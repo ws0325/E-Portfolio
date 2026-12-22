@@ -6,20 +6,16 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): an interactive story instead of a page to scroll. It fills the screen and has six chapters, each one flat colour, and in each the visitor does something before the result appears:
-  1. **One pixel**: press and hold to wake it.
-  2. **About**: sweep over noise until it sorts itself into a portrait.
-  3. **Fly Me To The Moon**: pull a rocket back, aim and launch it past the UFO.
-  4. **ChoraNomad**: slide the lock open and let someone in from the rain.
-  5. **AutoFigma-AppDesign**: pick three references and watch an app take shape.
-  6. **Your journey**: a chart of what the visitor just did, and the contact links. The numbers stay in the browser tab (`sessionStorage`) and are sent nowhere.
-- **For visitors in a hurry**: "Skip" shows a chapter's result at once, the Index opens any chapter directly, and links such as `index.html#room` do the same.
-- **Pixels**: the same few thousand pixels draw everything, from the portrait to the chart, and each project's picture is built from them before the real picture takes over.
-- **Controls**: mouse, touch, and keyboard (arrow keys to move, space to hold or launch). With "reduce motion" on, pixels jump into place instead of flying. Without JavaScript the story reads as a normal page.
-- **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("Fly Me To The Moon"), with a button to play the game.
+- **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
+- **Pixel swarm**: about 2,000 pixels tell the page's story. They start as the hero photo, break apart as you scroll, and rebuild themselves as a drawing for each skill, the number of the current project, an open book and an envelope. The pointer pushes them aside and a click knocks them loose.
+- **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
+- **Story mode** (`story.html`): a second, playful way through the same work, opened from the colour-changing pixel in the home page's hero. See [Story mode](#story-mode) below.
+- **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("FLY ME To THE MOON"), with a button to play the game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
-- **Project pages**: an ink-black page with loose pixels behind the text that follow the scroll at three depths. Each page uses the colour of its chapter.
+- **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
+- **Motion**: text that lights up word by word, headings that rise letter by letter, a marquee that follows the scroll speed, buttons that lean towards the pointer, scroll parallax, a progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
+- **Responsive layout** with a mobile menu.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
 ## Project: Lighting Design
@@ -48,14 +44,14 @@ A Claude Code skill that designs a whole iOS app in Figma from real Behance refe
 ```text
 E-Portfolio/
 ├── index.html              Home page
+├── story.html              Story mode
 ├── lighting-design.html    Project page for Lighting Design
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
-├── story.css               Home page: chapter colours, layout, type
-├── story.js                Home page: the pixels, the six chapters, moving between them
-├── styles.css              Project pages
-├── app.js                  Every page: Chinese text and language switch; on project pages also
-│                           the pixel background, cursor and reveal
-├── fonts/                  WS Pixel, a subset of the Fusion Pixel font (SIL Open Font License)
+├── styles.css              Styles for the home page and the project pages
+├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
+├── app.js                  Every page: pixel background, cursor, menu, reveal, language switch
+├── home.js                 Home page only: pixel swarm, scroll scenes, projects section
+├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL)
 ├── images/                 Pictures used by the pages
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
@@ -65,12 +61,29 @@ E-Portfolio/
 
 Folder and file names are lowercase, with hyphens and no spaces. Windows treats `Images` and `images` as the same folder, but web servers (including Vercel) do not, so mixed case can work on your own computer and then break online.
 
-## Changing the story
+## Changing the pixel drawings
 
-- **Words**: English is in `index.html`, Chinese in `translations` in `app.js` (matched by `data-i18n`). The few words the script writes itself, such as the chart labels, are in `WORDS` in `story.js`.
+Any element with `data-shape="<name>"` on the home page becomes a stop for the swarm, in page order. The drawings are small text maps in `DRAWINGS` in `home.js` (`#` is a pixel). `data-hold` on a parent marks the stretch of page during which the drawing stays complete.
+
+## Story mode
+
+`story.html` fills the screen and has six chapters, each one flat colour. In each the visitor does something before the result appears:
+
+1. **One pixel**: press and hold to wake it.
+2. **About**: sweep over noise until it sorts itself into a portrait.
+3. **Fly Me To The Moon**: pull a rocket back, aim and launch it past the UFO.
+4. **ChoraNomad**: slide the lock open and let someone in from the rain.
+5. **AutoFigma-AppDesign**: pick three references and watch an app take shape.
+6. **Your journey**: a chart of what the visitor just did, and the contact links. The numbers stay in the browser tab (`sessionStorage`) and are sent nowhere.
+
+"Skip" shows a chapter's result at once, the Index opens any chapter, and links such as `story.html#room` do the same. Mouse, touch and keyboard all work (arrow keys to move, space to hold or launch). Project pages opened from the story (`?from=story`) lead back to their chapter.
+
+To change it:
+
+- **Words**: English is in `story.html`, Chinese in `translations` in `app.js` (matched by `data-i18n`). The few words the script writes itself, such as the chart labels, are in `WORDS` in `story.js`.
 - **Colours**: one line per chapter at the top of `story.css`.
 - **Chapters**: each is an object in `SCENES` in `story.js`: `enter()` draws the task, `result()` draws the outcome, `tick()` runs every frame in between.
-- **Font**: `fonts/pixel.woff2` holds Latin letters and about 3,800 common Chinese characters. A rarer character falls back to the system font. The font is drawn on a 12px grid, so sizes that are multiples of 12 look sharpest.
+- **Font**: `fonts/pixel.woff2` holds Latin letters and about 3,800 common Chinese characters; a rarer one falls back to the system font. It is drawn on a 12px grid, so multiples of 12 look sharpest.
 
 ## Run it locally
 
@@ -83,7 +96,7 @@ Then open <http://localhost:5500>. Use a local server rather than opening the fi
 ## Adding another project
 
 1. Put the project's files in `projects/<project-name>/`.
-2. Add a page `<project-name>.html` next to `index.html`. For a chapter in the story, add a `<section class="scene">` and an Index link in `index.html`, a colour in `story.css`, and a scene plus its name in `ORDER` and `WORDS` in `story.js`.
+2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots, counter and pixel number pick it up by themselves).
 3. Keep names lowercase, with hyphens instead of spaces.
 
 ## Credits

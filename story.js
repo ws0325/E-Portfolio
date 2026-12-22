@@ -1,8 +1,9 @@
-// Home page: a story in six chapters, told by one set of pixels.
+// Story mode (story.html, opened from the pixel in the home page's hero): six chapters told by one
+// set of pixels.
 //
 // Every chapter has something to do ("ask") and a result ("tell"). The same few thousand
 // particles draw all of it: they are noise, a portrait, a rocket, a room, an app and a chart in turn.
-// The words live in index.html (English) and app.js (Chinese), the colours at the top of story.css.
+// The words live in story.html (English) and app.js (Chinese), the colours at the top of story.css.
 (() => {
     const $ = (sel, root = document) => root.querySelector(sel);
     const body = document.body;
@@ -14,8 +15,6 @@
     const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
     const ORDER = ['start', 'about', 'moon', 'room', 'figma', 'journey'];
-    // Old links to sections of the previous home page still land somewhere sensible
-    const ALIAS = { projects: 'moon', skills: 'about', blog: 'journey', contact: 'journey', hero: 'start' };
     const INKS = ['#1f3bff', '#c7bfff', '#b8ff5a', '#ff9fd0', '#e6ff4d', '#ffffff', '#23a98c'];
 
     // --- Words this script writes itself ---
@@ -820,11 +819,11 @@
         if (open) $('a', index).focus({ preventScroll: true });
     };
     $('#indexToggle').addEventListener('click', () => setIndex(!indexOpen()));
-    document.querySelectorAll('.index a, .logo').forEach(a => a.addEventListener('click', (e) => {
+    document.querySelectorAll('.index a').forEach(a => a.addEventListener('click', (e) => {
         e.preventDefault();
         setIndex(false);
         const id = a.getAttribute('href').slice(1);
-        go(id, { done: id !== 'start' });
+        go(id, { done: true });
     }));
 
     // --- Loop: fixed 60 steps a second, and nothing is drawn while nothing moves ---
@@ -846,7 +845,7 @@
         requestAnimationFrame(loop);
     };
 
-    const place = () => { const id = location.hash.slice(1); return ALIAS[id] || id; };
+    const place = () => location.hash.slice(1);
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);

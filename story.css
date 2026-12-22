@@ -1,4 +1,4 @@
-/* Wang Sai portfolio, home page: a story told on one full-screen stage.
+/* Wang Sai portfolio, story mode (story.html): a story told on one full-screen stage.
    Each chapter is one flat colour. The pixels are drawn on the canvas by story.js,
    and the text sits straight on the colour, with no boxes around it. */
 
@@ -65,7 +65,7 @@ html:not(.js) :is(.prompt, .unlock, .picks, #index, .bottom, #indexToggle, #lang
 .top { top: 0; }
 .bottom { bottom: 0; }
 .top > *, .bottom > * { pointer-events: auto; }
-.top a { text-decoration: none; }
+.top a { text-decoration: none; gap: 12px; }
 .top-actions { display: flex; gap: 32px; }
 .top button, .top a, .next { min-height: 44px; display: inline-flex; align-items: center; }
 .top button:hover, .top a:hover, .next:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }

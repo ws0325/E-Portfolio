@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- Custom cursor: a pixel, with a square frame that trails behind it ---
+    // --- Custom cursor: an orange pixel, with a square frame that trails behind it ---
     const cursorDot = document.getElementById('cursorDot');
     const cursorRing = document.getElementById('cursorRing');
     const mouse = { x: -100, y: -100, seen: false }; // starts off-screen
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
         animateCursor();
 
         // Grow over anything clickable
-        document.querySelectorAll('a, button').forEach(el => {
+        document.querySelectorAll('a, button, .carousel').forEach(el => {
             el.addEventListener('mouseenter', () => {
                 cursorRing.classList.add('active');
                 cursorDot.classList.add('active');
@@ -51,6 +51,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 cursorRing.classList.remove('active');
                 cursorDot.classList.remove('active');
             });
+        });
+    }
+
+    // --- Navbar Scroll Effect ---
+    // The home page bar is clear at the top and gains a backdrop once you scroll;
+    // project pages ship with the backdrop already on and keep it.
+    const navbar = document.querySelector('.navbar');
+    if (navbar && !navbar.classList.contains('scrolled')) {
+        const updateNavbar = () => navbar.classList.toggle('scrolled', window.scrollY > 50);
+        updateNavbar();
+        window.addEventListener('scroll', updateNavbar, { passive: true });
+    }
+
+    // --- Mobile Navigation Menu ---
+    // On small screens the nav links are hidden; the hamburger button drops them down.
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('primaryNav');
+
+    if (navToggle && navLinks) {
+        const setMenuOpen = (open) => {
+            navLinks.classList.toggle('open', open);
+            navToggle.setAttribute('aria-expanded', String(open));
+        };
+
+        navToggle.addEventListener('click', () => {
+            setMenuOpen(!navLinks.classList.contains('open'));
+        });
+
+        // Close after picking a section, tapping outside, pressing Escape,
+        // or widening the window back to the desktop layout
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+        document.addEventListener('click', (e) => {
+            if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+                setMenuOpen(false);
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+                setMenuOpen(false);
+                navToggle.focus();
+            }
+        });
+        window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => {
+            if (e.matches) setMenuOpen(false);
         });
     }
 
@@ -83,16 +129,16 @@ document.addEventListener('DOMContentLoaded', () => {
         yearEl.textContent = new Date().getFullYear();
     }
 
-    // --- Motion settings for the background ---
+    // --- Motion settings shared by the background, the parallax and the carousel ---
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const smallScreen = window.matchMedia('(max-width: 768px)');
     // Parallax strength: full on desktop, gentler on phones, off when the visitor asks for reduced motion
     const parallaxStrength = () => (reducedMotion.matches ? 0 : (smallScreen.matches ? 0.6 : 1));
 
     // --- Pixel field: the page background ---
-    // Small groups of square pixels in the page's accent colours cover the whole page in
-    // three depth layers. Each layer follows a different share of the scroll, so near ones slide past
-    // faster than far ones. Where a group sits is worked out from its grid cell alone, so the pattern
+    // Orange pixel-art sparks (little starbursts, crosses and single pixels) cover the whole page in
+    // three depth layers. Each layer follows a different share of the scroll, so near sparks slide past
+    // faster than far ones. Where a spark sits is worked out from its grid cell alone, so the pattern
     // is the same on every visit and carries on for as long as the page does.
     let field = document.getElementById('pixel-field');
     if (!field && !document.body.classList.contains('story')) {
@@ -109,28 +155,75 @@ document.addEventListener('DOMContentLoaded', () => {
         // Sprites, one character per pixel
         const SPRITES = {
             dot: ['#'],
-            pair: ['##'],
-            block: ['##', '##'],
-            stair: ['#..', '##.', '.##'],
-            bar: ['#', '#', '#']
+            plus3: [
+                '.#.',
+                '###',
+                '.#.'
+            ],
+            plus5: [
+                '..#..',
+                '..#..',
+                '#####',
+                '..#..',
+                '..#..'
+            ],
+            burst5: [
+                '#.#.#',
+                '.###.',
+                '#####',
+                '.###.',
+                '#.#.#'
+            ],
+            spark7: [
+                '...#...',
+                '.#.#.#.',
+                '..###..',
+                '#######',
+                '..###..',
+                '.#.#.#.',
+                '...#...'
+            ],
+            spark9: [
+                '....#....',
+                '.#..#..#.',
+                '..#.#.#..',
+                '...###...',
+                '#########',
+                '...###...',
+                '..#.#.#..',
+                '.#..#..#.',
+                '....#....'
+            ],
+            spark11: [
+                '.....#.....',
+                '.#...#...#.',
+                '..#..#..#..',
+                '...#.#.#...',
+                '....###....',
+                '###########',
+                '....###....',
+                '...#.#.#...',
+                '..#..#..#..',
+                '.#...#...#.',
+                '.....#.....'
+            ]
         };
         const sprite = (name) => {
             const rows = SPRITES[name];
             const pixels = [];
             rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') pixels.push([x, y]); }));
-            return { size: Math.max(rows.length, rows[0].length), pixels };
+            return { size: rows.length, pixels };
         };
 
         // Far to near. px: size of one sprite pixel; cell: grid spacing; speed: share of the scroll the
-        // layer follows; fill: how many cells hold a group; alpha: brightness
+        // layer follows; fill: how many cells hold a spark; alpha: brightness
         const LAYERS = [
-            { px: 2, cell: 46, speed: 0.08, fill: 0.5, alpha: 0.35, sprites: ['dot'] },
-            { px: 4, cell: 120, speed: 0.24, fill: 0.4, alpha: 0.45, sprites: ['dot', 'pair', 'bar'] },
-            { px: 8, cell: 300, speed: 0.5, fill: 0.4, alpha: 0.6, sprites: ['dot', 'stair', 'block'] }
+            { px: 2, cell: 46, speed: 0.08, fill: 0.62, alpha: 0.34, sprites: ['dot', 'dot', 'dot', 'plus3'] },
+            { px: 3, cell: 104, speed: 0.24, fill: 0.48, alpha: 0.5, sprites: ['plus3', 'burst5', 'plus5', 'dot', 'spark7'] },
+            { px: 4, cell: 230, speed: 0.5, fill: 0.4, alpha: 0.85, sprites: ['spark9', 'spark7', 'spark11', 'burst5'] }
         ].map(layer => ({ ...layer, sprites: layer.sprites.map(sprite) }));
-        const theme = getComputedStyle(document.body);
-        const COLORS = ['--accent-primary', '--accent-hover', '--accent-third'].map(name => theme.getPropertyValue(name).trim());
-        const GLOW_RADIUS = 170; // groups light up within this distance of the pointer
+        const COLORS = ['#ff6a2b', '#d97757', '#ff8f4d'];
+        const GLOW_RADIUS = 170; // sparks light up within this distance of the pointer
 
         // Repeatable pseudo-random number in [0, 1) for a grid cell
         const hash = (x, y, salt) => {
@@ -172,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (let col = -1; col < cols; col++) {
                         if (hash(col, row, li) > layer.fill) continue;
                         const sp = layer.sprites[Math.floor(hash(col, row, li + 11) * layer.sprites.length)];
-                        // Nudge the group inside its cell, staying on the layer's pixel grid
+                        // Nudge the spark inside its cell, staying on the layer's pixel grid
                         const room = Math.max(1, Math.floor(cell / px) - sp.size);
                         const x = col * cell + Math.floor(hash(col, row, li + 23) * room) * px;
                         const y = row * cell + Math.floor(hash(col, row, li + 37) * room) * px - offset;
@@ -220,6 +313,43 @@ document.addEventListener('DOMContentLoaded', () => {
         [reducedMotion, smallScreen].forEach(query => query.addEventListener('change', () => { lastDrawn = -1; }));
     }
 
+    // --- Scroll progress bar ---
+    const progressBar = document.getElementById('scrollProgress');
+    if (progressBar) {
+        const updateProgress = () => {
+            const range = document.documentElement.scrollHeight - window.innerHeight;
+            const done = range > 0 ? Math.min(1, Math.max(0, window.scrollY) / range) : 0;
+            progressBar.style.setProperty('--progress', done.toFixed(4));
+        };
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+    }
+
+    // --- Navigation: mark the link of the section on screen ---
+    const sectionLinks = new Map();
+    document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+        const section = document.getElementById(link.getAttribute('href').slice(1));
+        if (section) sectionLinks.set(section, link);
+    });
+    if (sectionLinks.size) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                sectionLinks.forEach(link => link.classList.remove('active'));
+                sectionLinks.get(entry.target).classList.add('active');
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        sectionLinks.forEach((link, section) => sectionObserver.observe(section));
+        // Above the first section (in the hero) no link is marked
+        const hero = document.getElementById('hero');
+        if (hero) {
+            new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting) sectionLinks.forEach(link => link.classList.remove('active'));
+            }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
+        }
+    }
+
     // --- Interactive Click Effects ---
     const attachClickEffect = (selector, activeClass, duration) => {
         document.querySelectorAll(selector).forEach(el => {
@@ -237,7 +367,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     attachClickEffect('.effect-pop', 'pop-active', 150);
+    attachClickEffect('.effect-spin-click', 'spin-active', 500);
     attachClickEffect('.effect-slide', 'slide-active', 200);
+    attachClickEffect('.effect-bounce', 'bounce-active', 200);
 
     // Special Ripple Effect
     document.querySelectorAll('.effect-ripple').forEach(btn => {
@@ -263,13 +395,65 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // --- Project pages opened from story mode lead back to the chapter they came from ---
+    const backLink = document.querySelector('.btn-back');
+    if (backLink && new URLSearchParams(location.search).get('from') === 'story') {
+        backLink.href = `story.html#${backLink.dataset.chapter}`;
+        const label = backLink.querySelector('[data-i18n]');
+        label.dataset.i18n = 's_back';
+        label.textContent = 'Back to the story';
+    }
+
     // --- Language Switcher ---
     // English lives in the HTML itself. Each element's original markup is remembered on load,
     // so switching back to English restores exactly what the page shipped with (icons included).
     const translations = {
         zh: {
-            // Home page: the story
-            logo: "汪塞",
+            // Home page
+            logo: "汪塞<span class='accent'>.</span>",
+            nav_about: "关于我",
+            nav_projects: "项目展示",
+            nav_blog: "博客",
+            nav_contact: "联系我",
+            hero_status: "开放工作机会",
+            hero_greeting: "你好，我是",
+            hero_name: "汪塞",
+            hero_role: "创意开发者与设计师",
+            hero_desc: "我致力于用代码与对细节的热情，构建具有交互性且兼具美感的数字体验。",
+            hero_btn_work: "查看作品",
+            about_title: "关于我",
+            about_p1: "我是一名充满热情的开发者，专注于构建现代化的网络应用。我致力于创造不仅性能优异且视觉效果出众的网页体验。",
+            about_p2: "带着对设计敏锐的眼光和对代码的热爱，我将美学与功能完美结合。欢迎来到我的数字简历。",
+            skill_1: "JavaScript (ES6+)",
+            skill_2: "HTML5 & UI/UX设计",
+            skill_3: "原生 CSS 样式设计",
+            skill_4: "交互式动画",
+            projects_title: "精选作品",
+            projects_hint: "滚动、拖动或点击箭头切换",
+            project_view: "查看项目",
+            hero_scroll: "向下滚动",
+            project_1_title: "带我飞向月球 (ISD 60504)",
+            project_1_desc: "基于 p5.js 和 ml5.js 开发的双人互动基于手势追踪的游戏。",
+            project_2_title: "ChoraNomad - 3D 房间原型",
+            project_2_desc: "用 Three.js 制作的雨夜街边玻璃共享工作间原型：预约、付款、扫码进门，并在 3D 空间里体验线上会议。",
+            project_3_title: "AutoFigma-AppDesign（Figma 自动设计）",
+            project_3_desc: "一个 Claude Code 技能：参考真实的 Behance 作品，在 Figma 里设计整个 iOS App，并避免“AI 味”。",
+            bento_badge: "学习博客",
+            bento_title: "我的学术进展",
+            bento_desc: "深入了解我在泰莱大学（Taylor's University）期间的反思、项目文档以及创意发展过程。",
+            bento_link: '阅读博客 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
+            contact_title: "保持联系",
+            contact_desc: "点击下方的按钮直接通过邮件与我联系。我会尽快回复您！",
+            contact_submit: "邮件联系我",
+            contact_copy: "复制邮箱地址",
+            footer_text: "汪塞. 倾心打造.",
+
+            // Story mode (story.html)
+            hero_story: "玩一遍故事版",
+            hero_story_note: "六个小章节，主角是一个像素",
+            s_home: "作品集",
+            s_back: "回到故事",
+            s5_home: "回到作品集",
             s_index: "目录",
             s_case: "查看完整案例",
             s0_title: "这是一个像素。",
@@ -279,8 +463,6 @@ document.addEventListener('DOMContentLoaded', () => {
             s1_text: "设计，就是让每一块回到它该在的位置。",
             s1_prompt: "划过像素，把它们归位",
             s1_done: "你好，我是汪塞。",
-            hero_role: "创意开发者与设计师",
-            hero_desc: "我致力于用代码与对细节的热情，构建具有交互性且兼具美感的数字体验。",
             s2_title: "如果你的手，就是手柄呢？",
             s2_text: "一个人飞向月球，另一个人负责拦住他。",
             s2_prompt: "把火箭往后拉，瞄准，松手",
@@ -301,20 +483,15 @@ document.addEventListener('DOMContentLoaded', () => {
             s5_title: "其实，你一直是那个用户。",
             s5_text: "这是你的旅程图，由你刚才的操作画成，没有离开过你的浏览器。",
             s5_ask: "下一个作品，一起做吗？",
-            s5_blog: "学习博客",
             s5_again: "再来一次",
             n_about: "关于我",
             n_contact: "联系我",
             n_douyin: "抖音",
             n_podcast: "播客",
             n_note: "从这里进入，会直接看到结果，不用解谜。",
-            contact_submit: "邮件联系我",
-            // Project titles on the write-up pages
-            project_1_title: "带我飞向月球",
-            project_3_title: "AutoFigma-AppDesign",
 
             // Project 1 page
-            p1_back_btn: "回到故事",
+            p1_back_btn: "返回精选作品",
             p1_subtitle: "一次关于交互式计算机视觉与数字物理的深度实践。",
             p1_play_now: "启动互动体验",
             p1_overview_title: "1. 项目背景",
@@ -396,7 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (langToggleBtn) {
             langToggleBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
         }
-        // story.js writes some of its text itself and has to redo that
+        // home.js splits some of this text into letters and has to redo that
         document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));
     };
 
