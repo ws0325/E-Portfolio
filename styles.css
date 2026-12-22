@@ -43,13 +43,14 @@ html {
 
 body {
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip; /* not "hidden", which would stop position: sticky from working */
     position: relative;
     z-index: 1;
 }
 
-/* Background sparks: a fixed canvas behind the whole page */
-#pixel-field {
+/* Background sparks, and on the home page the pixel swarm: fixed canvases behind the whole page */
+#pixel-field,
+#pixel-swarm {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -435,7 +436,7 @@ a {
     display: inline-flex;
     padding: 6px;
     color: var(--text-secondary);
-    transition: color 0.25s, transform 0.25s;
+    transition: color 0.25s, transform 0.25s, translate 0.25s ease-out;
 }
 
 .social-link:hover {
@@ -537,7 +538,7 @@ a {
     clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
             100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
             4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
-    transition: background-color 0.25s, transform 0.25s;
+    transition: background-color 0.25s, transform 0.25s, translate 0.25s ease-out;
 }
 
 .btn-premium:hover {
@@ -569,48 +570,171 @@ a:hover > .text-link {
     gap: 16px;
 }
 
-/* --- About --- */
-.about-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(32px, 6vw, 96px);
-    align-items: start;
+/* --- Split text (home.js wraps words and letters in spans) --- */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
+.word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.char {
+    display: inline-block;
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+}
+
+/* Headings: letters rise out of the baseline one after another */
+[data-split="rise"] .word {
+    overflow: clip;
+    overflow-clip-margin: 0.04em;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+}
+
+[data-split="rise"] .char {
+    translate: 0 115%;
+    transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i) * 28ms);
+}
+
+[data-split="rise"].is-in .char {
+    translate: 0 0;
+}
+
+/* Large links: a wave runs through the letters on hover */
+[data-wave] .char {
+    transition-delay: calc(var(--i) * 14ms);
+}
+
+a:hover > [data-wave] .char,
+a[data-wave]:hover .char {
+    translate: 0 -0.09em;
+    color: var(--accent-primary);
+}
+
+/* The photo hides while the pixel copy of it is moving */
+.hero-avatar-img {
+    transition: opacity 0.35s ease;
+}
+
+.hero-avatar.is-pixels .hero-avatar-img {
+    opacity: 0;
+}
+
+/* --- About --- */
 .about-lead {
-    font-size: clamp(1.4rem, 2.5vw, 2.1rem);
-    line-height: 1.35;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.7rem, 4.5vw, 3.9rem);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.035em;
     color: var(--ink);
-    margin: 0;
+    margin: 0 0 clamp(40px, 9vh, 96px);
+}
+
+.about-note {
+    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    max-width: 32em;
+    margin: 0 0 0 auto;
+}
+
+.skills {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(16px, 5vw, 80px);
+    margin-top: clamp(60px, 14vh, 140px);
 }
 
 .skills-list {
     list-style: none;
-    display: grid;
-    gap: 14px;
-    margin-top: 32px;
+    padding: 12vh 0;
 }
 
 .skills-list li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    letter-spacing: 0.04em;
+    padding: clamp(20px, 5vh, 48px) 0;
+    font-size: clamp(1.4rem, 4.6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    color: var(--text-muted);
+    transition: color 0.35s;
+}
+
+.skills-list li span {
+    display: inline-block;
+    transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skills-list li.is-active {
     color: var(--ink);
 }
 
-.skills-list li::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: var(--accent-primary);
-    flex-shrink: 0;
+.skills-list li.is-active span {
+    translate: clamp(8px, 2vw, 30px) 0;
 }
 
-/* --- Projects carousel --- */
+.skills-figure {
+    position: sticky;
+    top: calc(50vh - min(17vw, 180px));
+    height: min(34vw, 360px);
+}
+
+/* --- Marquee --- */
+.marquee {
+    margin: 0 calc(50% - 50vw);
+    padding: clamp(40px, 9vh, 100px) 0;
+    overflow: clip;
+    user-select: none;
+}
+
+.marquee-row {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    font-size: clamp(2.6rem, 8.5vw, 8rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.12;
+    white-space: nowrap;
+}
+
+.marquee-row span {
+    display: inline-flex;
+    align-items: center;
+}
+
+.marquee-row span::after {
+    content: '';
+    width: 0.14em;
+    height: 0.14em;
+    margin: 0 0.34em;
+    background: var(--accent-primary);
+}
+
+.marquee-row:nth-child(2) {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(244, 241, 234, 0.45);
+}
+
+/* --- Projects --- */
+.works-stage {
+    position: relative;
+}
+
+.works-number {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 96px;
+    height: 64px;
+}
+
 .carousel-controls {
     display: flex;
     align-items: center;
@@ -638,7 +762,7 @@ a:hover > .text-link {
     border: 1px solid var(--line);
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, translate 0.25s ease-out;
 }
 
 .carousel-btn:hover:not(:disabled) {
@@ -652,14 +776,12 @@ a:hover > .text-link {
     cursor: default;
 }
 
+/* Default (phones, tablets, reduced motion): a strip you swipe */
 .carousel {
     --slide: min(760px, 84vw);
     --gap: clamp(20px, 3vw, 44px);
-    display: flex;
-    gap: var(--gap);
     /* Bleed to both edges of the window while the first slide lines up with the page text */
     margin: 0 calc(50% - 50vw);
-    padding: 0 var(--edge);
     scroll-padding: 0 var(--edge);
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -673,8 +795,15 @@ a:hover > .text-link {
     display: none;
 }
 
+.carousel-track {
+    display: flex;
+    width: max-content;
+    gap: var(--gap);
+    padding: 0 var(--edge);
+}
+
 /* Room after the last slide, so it can also snap to the left edge */
-.carousel::after {
+.carousel-track::after {
     content: '';
     flex: 0 0 max(0px, calc(100vw - var(--slide) - var(--edge) - var(--gap)));
 }
@@ -682,57 +811,45 @@ a:hover > .text-link {
 .carousel.is-dragging {
     cursor: grabbing;
     scroll-snap-type: none;
-    scroll-behavior: auto;
     user-select: none;
 }
 
 .slide {
     flex: 0 0 var(--slide);
+    width: var(--slide);
     scroll-snap-align: start;
-    /* Projects waiting their turn are dimmed (not made see-through, so the sparks stay behind them) */
-    filter: brightness(0.35) saturate(0.6);
-    transition: filter 0.5s ease;
-}
-
-.slide.is-active {
-    filter: none;
 }
 
 .slide-media {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: #111;
     -webkit-user-drag: none;
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.35s ease-out;
 }
 
-.slide-media img {
+.slide-media img,
+.slide-media canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transform: scale(1.02);
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-user-drag: none;
     user-select: none;
 }
 
-.slide.is-active .slide-media:hover img {
-    transform: scale(1.07);
+/* Low-resolution copy that home.js draws over the picture while it is off to the side */
+.slide-media canvas {
+    image-rendering: pixelated;
 }
 
 .slide-body {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: clamp(16px, 3vw, 40px);
     padding-top: 26px;
-}
-
-.slide-num {
-    font-family: var(--font-mono);
-    font-size: clamp(1.6rem, 3vw, 2.6rem);
-    line-height: 1;
-    color: var(--accent-primary);
 }
 
 .slide-text h3 {
@@ -774,8 +891,7 @@ a:hover > .text-link {
 .carousel-foot {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    gap: 20px 40px;
     margin-top: 40px;
 }
 
@@ -821,21 +937,98 @@ a:hover > .text-link {
     color: var(--text-muted);
 }
 
-/* --- Blog --- */
+/* Desktop: the stage pins to the screen and scrolling down moves the projects sideways */
+.section-projects.is-pinned {
+    padding: 0;
+    scroll-margin-top: 0;
+    height: calc(100vh + var(--steps, 2) * 110vh);
+}
+
+.is-pinned .works-stage {
+    --stage: min(1400px, 100vw - 2 * var(--gutter));
+    position: sticky;
+    top: 0;
+    width: var(--stage);
+    margin-left: calc(50% - var(--stage) / 2);
+    height: 100vh;
+    padding: 88px 0 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.is-pinned .section-head {
+    margin-bottom: clamp(20px, 4vh, 44px);
+}
+
+.is-pinned .works-number {
+    top: 96px;
+    width: 34%;
+    height: clamp(110px, 21vh, 200px);
+}
+
+.is-pinned .carousel {
+    margin: 0 calc(50% - 50vw);
+    overflow: clip;
+    overflow-clip-margin: 40px;
+}
+
+.is-pinned .carousel-track {
+    --edge: calc(50vw - var(--stage) / 2);
+    --slide: var(--stage);
+    gap: 12vw;
+    will-change: transform;
+}
+
+.is-pinned .carousel-track::after {
+    content: none;
+}
+
+.is-pinned .slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 72px);
+    align-items: end;
+}
+
+.is-pinned .slide-media {
+    max-height: 58vh;
+    width: 100%;
+}
+
+.is-pinned .slide-body {
+    padding: 0;
+}
+
+.is-pinned .slide-text .text-link {
+    margin-bottom: 0;
+}
+
+.is-pinned .carousel-foot {
+    margin-top: clamp(20px, 4vh, 40px);
+}
+
+/* --- Blog and contact: text on the left, the swarm's drawing on the right --- */
+.split-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+}
+
+.row-figure {
+    height: min(26vw, 300px);
+}
+
 .blog-link {
     display: block;
-    max-width: 900px;
 }
 
 .blog-link h3 {
-    font-size: clamp(2rem, 6vw, 4.6rem);
-    letter-spacing: -0.05em;
-    margin-bottom: 22px;
-    transition: color 0.3s;
-}
-
-.blog-link:hover h3 {
-    color: var(--accent-primary);
+    font-size: clamp(2.4rem, 7.4vw, 6.4rem);
+    line-height: 1;
+    letter-spacing: -0.055em;
+    margin-bottom: 28px;
 }
 
 .blog-link p {
@@ -844,7 +1037,13 @@ a:hover > .text-link {
     margin-bottom: 30px;
 }
 
-/* --- Contact --- */
+.section-contact {
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
 .contact-lead {
     font-size: 1.15rem;
     max-width: 30em;
@@ -853,19 +1052,88 @@ a:hover > .text-link {
 
 .contact-mail {
     display: inline-block;
-    font-size: clamp(1.5rem, 5.4vw, 4rem);
+    font-size: clamp(1.5rem, 3.9vw, 3.3rem);
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.1;
     margin-bottom: 40px;
     overflow-wrap: anywhere;
-    background: linear-gradient(var(--accent-primary) 0 0) left bottom / 0 3px no-repeat;
-    transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
 }
 
-.contact-mail:hover {
-    color: var(--accent-primary);
-    background-size: 100% 3px;
+/* Let the address break anywhere on narrow phones */
+.contact-mail .word {
+    display: inline;
+    white-space: normal;
+}
+
+.contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 34px;
+}
+
+button.text-link {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+/* The cursor frame opens up and carries a word over project pictures and the blog link */
+.cursor-ring::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #0b0b0c;
+    opacity: 0;
+}
+
+.cursor-ring.has-label {
+    width: 78px;
+    height: 78px;
+    rotate: 0deg;
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.cursor-ring.has-label::after {
+    opacity: 1;
+}
+
+.cursor-dot.has-label {
+    opacity: 0;
+}
+
+@media (max-width: 768px) {
+    /* Above the heading, clear of its text */
+    .works-number {
+        top: -72px;
+    }
+
+    .skills {
+        grid-template-columns: minmax(0, 1fr) 92px;
+    }
+
+    .skills-figure {
+        top: calc(50vh - 46px);
+        height: 92px;
+    }
+
+    .split-row {
+        grid-template-columns: 1fr;
+    }
+
+    .row-figure {
+        height: 150px;
+        order: -1;
+    }
 }
 
 /* --- Footer --- */
@@ -982,10 +1250,6 @@ footer {
         width: clamp(140px, 30vw, 200px);
         margin: 18px;
     }
-
-    .about-body {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* --- Phones --- */
@@ -1031,22 +1295,8 @@ footer {
         display: none;
     }
 
-    .carousel-controls {
-        margin-left: 0;
-        width: 100%;
-    }
-
-    .carousel-count {
-        margin-right: auto;
-    }
-
     .carousel-hint {
         display: none;
-    }
-
-    .slide-body {
-        grid-template-columns: 1fr;
-        gap: 10px;
     }
 
     .footer-container {
@@ -1070,6 +1320,11 @@ footer {
     .reveal {
         opacity: 1;
         transform: none;
+        transition: none;
+    }
+
+    [data-split="rise"] .char {
+        translate: 0 0;
         transition: none;
     }
 

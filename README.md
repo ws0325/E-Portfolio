@@ -7,12 +7,13 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 ## What is on the site
 
 - **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
-- **Projects carousel**: move between projects with the arrow buttons, the dots, the keyboard arrows, a swipe, or by dragging with the mouse.
+- **Pixel swarm**: about 2,000 pixels tell the page's story. They start as the hero photo, break apart as you scroll, and rebuild themselves as a drawing for each skill, the number of the current project, an open book and an envelope. The pointer pushes them aside and a click knocks them loose.
+- **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
 - **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("FLY ME To THE MOON"), with a button to play the game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
 - **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
-- **Motion**: scroll parallax, a scroll progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
+- **Motion**: text that lights up word by word, headings that rise letter by letter, a marquee that follows the scroll speed, buttons that lean towards the pointer, scroll parallax, a progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
 - **Responsive layout** with a mobile menu.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
@@ -45,7 +46,8 @@ E-Portfolio/
 ├── lighting-design.html    Project page for Lighting Design
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
 ├── styles.css              Styles for all pages
-├── app.js                  Pixel background, parallax, carousel, cursor, menu, language switch
+├── app.js                  Every page: pixel background, cursor, menu, reveal, language switch
+├── home.js                 Home page only: pixel swarm, scroll scenes, projects section
 ├── images/                 Pictures used by the pages
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
@@ -54,6 +56,10 @@ E-Portfolio/
 ```
 
 Folder and file names are lowercase, with hyphens and no spaces. Windows treats `Images` and `images` as the same folder, but web servers (including Vercel) do not, so mixed case can work on your own computer and then break online.
+
+## Changing the pixel drawings
+
+Any element with `data-shape="<name>"` on the home page becomes a stop for the swarm, in page order. The drawings are small text maps in `DRAWINGS` in `home.js` (`#` is a pixel). `data-hold` on a parent marks the stretch of page during which the drawing stays complete.
 
 ## Run it locally
 
@@ -66,7 +72,7 @@ Then open <http://localhost:5500>. Use a local server rather than opening the fi
 ## Adding another project
 
 1. Put the project's files in `projects/<project-name>/`.
-2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots and counter pick it up by themselves).
+2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots, counter and pixel number pick it up by themselves).
 3. Keep names lowercase, with hyphens instead of spaces.
 
 ## Credits

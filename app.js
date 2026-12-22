@@ -313,64 +313,17 @@ document.addEventListener('DOMContentLoaded', () => {
         [reducedMotion, smallScreen].forEach(query => query.addEventListener('change', () => { lastDrawn = -1; }));
     }
 
-    // --- Scroll progress bar and hero parallax ---
-    // The hero text drifts up and fades as you scroll away, and the photo lags a little behind it.
-    // Only the `translate` property and opacity are touched, so the scroll-reveal transforms are left alone.
+    // --- Scroll progress bar ---
     const progressBar = document.getElementById('scrollProgress');
-    const hero = document.getElementById('hero');
-    const heroText = hero ? hero.querySelector('.hero-text') : null;
-    const heroAvatar = hero ? hero.querySelector('.hero-avatar') : null;
-    const heroCue = hero ? hero.querySelector('.scroll-cue') : null;
-    const stackedHero = window.matchMedia('(max-width: 1024px)'); // the photo sits above the text here
-
-    if (progressBar || hero) {
-        const updateScrollEffects = () => {
-            const scrollY = Math.max(0, window.scrollY);
-
-            if (progressBar) {
-                const range = document.documentElement.scrollHeight - window.innerHeight;
-                progressBar.style.setProperty('--progress', range > 0 ? Math.min(1, scrollY / range).toFixed(4) : '0');
-            }
-
-            if (!hero) return;
-            const strength = parallaxStrength();
-            if (strength === 0) {
-                [heroText, heroAvatar, heroCue].forEach(el => {
-                    if (el) {
-                        el.style.translate = '';
-                        el.style.opacity = '';
-                    }
-                });
-                return;
-            }
-            const heroEnd = Math.max(1, hero.offsetTop + hero.offsetHeight);
-            const progress = Math.min(1, scrollY / heroEnd);
-            const distance = Math.min(scrollY, heroEnd) * strength;
-            if (heroText) {
-                heroText.style.translate = `0 ${(-distance * 0.16).toFixed(1)}px`;
-                heroText.style.opacity = (1 - Math.max(0, (progress - 0.2) / 0.7)).toFixed(3);
-            }
-            if (heroAvatar) {
-                heroAvatar.style.translate = stackedHero.matches ? '' : `0 ${(distance * 0.14).toFixed(1)}px`;
-                heroAvatar.style.opacity = (1 - Math.max(0, (progress - 0.35) / 0.6)).toFixed(3);
-            }
-            if (heroCue) heroCue.style.opacity = (1 - Math.min(1, progress * 6)).toFixed(3);
+    if (progressBar) {
+        const updateProgress = () => {
+            const range = document.documentElement.scrollHeight - window.innerHeight;
+            const done = range > 0 ? Math.min(1, Math.max(0, window.scrollY) / range) : 0;
+            progressBar.style.setProperty('--progress', done.toFixed(4));
         };
-
-        let effectsQueued = false;
-        const queueScrollEffects = () => {
-            if (effectsQueued) return;
-            effectsQueued = true;
-            requestAnimationFrame(() => {
-                effectsQueued = false;
-                updateScrollEffects();
-            });
-        };
-
-        updateScrollEffects();
-        window.addEventListener('scroll', queueScrollEffects, { passive: true });
-        window.addEventListener('resize', queueScrollEffects);
-        [reducedMotion, smallScreen, stackedHero].forEach(query => query.addEventListener('change', queueScrollEffects));
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
     }
 
     // --- Navigation: mark the link of the section on screen ---
@@ -389,134 +342,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { rootMargin: '-45% 0px -50% 0px' });
         sectionLinks.forEach((link, section) => sectionObserver.observe(section));
         // Above the first section (in the hero) no link is marked
+        const hero = document.getElementById('hero');
         if (hero) {
             new IntersectionObserver(([entry]) => {
                 if (entry.isIntersecting) sectionLinks.forEach(link => link.classList.remove('active'));
             }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
         }
-    }
-
-    // --- Projects carousel ---
-    // Move between projects with the arrow buttons, the dots, the keyboard arrows, a swipe or
-    // trackpad scroll, or by dragging with the mouse.
-    const carousel = document.getElementById('projCarousel');
-    if (carousel) {
-        const slides = Array.from(carousel.querySelectorAll('.slide'));
-        const prevBtn = document.getElementById('projPrev');
-        const nextBtn = document.getElementById('projNext');
-        const countEl = document.getElementById('projCount');
-        const dotsEl = document.getElementById('projDots');
-        const pad = (n) => String(n).padStart(2, '0');
-        let current = 0;
-
-        // Scroll position at which a slide sits at the left edge
-        const slideLeft = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
-        const nearestSlide = () => {
-            let best = 0;
-            slides.forEach((slide, i) => {
-                if (Math.abs(slideLeft(i) - carousel.scrollLeft) < Math.abs(slideLeft(best) - carousel.scrollLeft)) best = i;
-            });
-            return best;
-        };
-
-        const dots = slides.map((slide, i) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'carousel-dot';
-            dot.setAttribute('aria-label', `Project ${i + 1}`);
-            dot.addEventListener('click', () => goTo(i));
-            if (dotsEl) dotsEl.appendChild(dot);
-            return dot;
-        });
-
-        const render = () => {
-            slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-            dots.forEach((dot, i) => {
-                dot.classList.toggle('is-active', i === current);
-                dot.setAttribute('aria-current', i === current ? 'true' : 'false');
-            });
-            if (countEl) countEl.textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
-            if (prevBtn) prevBtn.disabled = current === 0;
-            if (nextBtn) nextBtn.disabled = current === slides.length - 1;
-        };
-
-        function goTo(i) {
-            current = Math.max(0, Math.min(slides.length - 1, i));
-            render();
-            carousel.scrollTo({ left: slideLeft(current), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-        }
-
-        if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
-        if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
-
-        carousel.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                goTo(current + 1);
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                goTo(current - 1);
-            }
-        });
-
-        // Swipes and trackpad scrolling move the strip themselves; follow along once it settles
-        let settleTimer;
-        carousel.addEventListener('scroll', () => {
-            clearTimeout(settleTimer);
-            settleTimer = setTimeout(() => {
-                if (drag.active) return;
-                const nearest = nearestSlide();
-                if (nearest !== current) {
-                    current = nearest;
-                    render();
-                }
-            }, 90);
-        }, { passive: true });
-
-        // Drag with the mouse (touch already scrolls natively)
-        const drag = { active: false, moved: false, startX: 0, startScroll: 0 };
-        carousel.addEventListener('pointerdown', (e) => {
-            if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            drag.active = true;
-            drag.moved = false;
-            drag.startX = e.clientX;
-            drag.startScroll = carousel.scrollLeft;
-        });
-        window.addEventListener('pointermove', (e) => {
-            if (!drag.active) return;
-            const dx = e.clientX - drag.startX;
-            if (!drag.moved && Math.abs(dx) > 5) {
-                drag.moved = true;
-                carousel.classList.add('is-dragging');
-            }
-            if (drag.moved) carousel.scrollLeft = drag.startScroll - dx;
-        });
-        const endDrag = (e) => {
-            if (!drag.active) return;
-            drag.active = false;
-            if (!drag.moved) return;
-            const dx = e.clientX - drag.startX;
-            // A decisive pull moves one project on; a small one settles on whichever is nearest
-            const target = dx < -70 ? current + 1 : dx > 70 ? current - 1 : nearestSlide();
-            // Leave the drag styling on until the glide starts, so scroll snapping does not jump first
-            requestAnimationFrame(() => {
-                goTo(target);
-                carousel.classList.remove('is-dragging');
-            });
-        };
-        window.addEventListener('pointerup', endDrag);
-        window.addEventListener('pointercancel', endDrag);
-        // A drag that ends over a link must not open it
-        carousel.addEventListener('click', (e) => {
-            if (drag.moved) {
-                e.preventDefault();
-                e.stopPropagation();
-                drag.moved = false;
-            }
-        }, true);
-
-        window.addEventListener('resize', () => carousel.scrollTo({ left: slideLeft(current), behavior: 'auto' }));
-        render();
     }
 
     // --- Interactive Click Effects ---
@@ -589,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
             skill_3: "原生 CSS 样式设计",
             skill_4: "交互式动画",
             projects_title: "精选作品",
-            projects_hint: "拖动、滑动或点击箭头切换",
+            projects_hint: "滚动、拖动或点击箭头切换",
             project_view: "查看项目",
             hero_scroll: "向下滚动",
             project_1_title: "带我飞向月球 (ISD 60504)",
@@ -605,6 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contact_title: "保持联系",
             contact_desc: "点击下方的按钮直接通过邮件与我联系。我会尽快回复您！",
             contact_submit: "邮件联系我",
+            contact_copy: "复制邮箱地址",
             footer_text: "汪塞. 倾心打造.",
 
             // Project 1 page
@@ -690,6 +522,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (langToggleBtn) {
             langToggleBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
         }
+        // home.js splits some of this text into letters and has to redo that
+        document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));
     };
 
     // Remember the choice across reloads and pages (storage can be blocked, e.g. in private mode)
