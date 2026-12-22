@@ -11,17 +11,10 @@
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-    <!-- Background: pixel-art sparks drawn by app.js, in three depth layers that drift as you scroll -->
-    <canvas id="pixel-field" aria-hidden="true"></canvas>
-    <!-- The pixel swarm (home.js): starts as the photo, then rebuilds itself inside each [data-shape] box below -->
-    <canvas id="pixel-swarm" aria-hidden="true"></canvas>
-
     <!-- Scroll progress -->
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-    <!-- Custom Cursor -->
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"></div>
+    <!-- Small glass tag that follows the mouse over project pictures (home.js) -->
+    <div class="cursor-tag bar" id="cursorTag" aria-hidden="true"></div>
 
     <!-- Navigation Header -->
     <header class="navbar">
@@ -46,91 +39,83 @@
 
     <main class="page">
 
+        <!-- Each data-shot names a camera position in scene.js; .glass boxes are drawn there too -->
+
         <!-- Hero -->
-        <section id="hero" class="hero">
-            <div class="hero-text">
-                <div class="status-badge reveal">
-                    <span class="status-dot"></span>
-                    <span class="status-text" data-i18n="hero_status">Available for work</span>
-                </div>
+        <section id="hero" class="hero" data-shot="hero">
+            <div class="hero-name">
                 <p class="greeting reveal" data-i18n="hero_greeting">Hello, I'm</p>
                 <h1 class="hero-title reveal" data-i18n="hero_name" data-split="letters">Wang Sai</h1>
-                <h2 class="hero-subtitle reveal" data-i18n="hero_role">Creative Developer & Designer</h2>
-                <p class="hero-description reveal" data-i18n="hero_desc">I build interactive, aesthetically pleasing digital experiences crafted with precision and passion.</p>
-                <div class="hero-actions reveal">
-                    <a href="#projects" class="btn-premium effect-ripple" data-magnet data-i18n="hero_btn_work">View Work</a>
-                    <div class="hero-socials">
-                        <a href="https://github.com/ws0325?tab=repositories" target="_blank" rel="noopener" class="social-link effect-bounce" data-magnet title="GitHub" aria-label="GitHub">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
-                                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
-                                <path d="M9 18c-4.51 2-5-2-7-2"></path>
-                            </svg>
-                        </a>
-                        <a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" class="social-link effect-bounce" data-magnet title="Douyin" aria-label="Douyin">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" pointer-events="none">
-                                <path d="M19.7 10.1c-1.3 0-2.5-.2-3.6-.6-.9-.3-1.8-.8-2.5-1.4V16c0 3.3-2.7 6-6 6s-6-2.7-6-6 2.7-6 6-6v3.2c-1.6 0-2.8 1.3-2.8 2.8s1.3 2.8 2.8 2.8 2.8-1.3 2.8-2.8V2h3.2c.1 1.7 1.1 3.2 2.6 4 1.1.6 2.4.9 3.6.9v3.2z"/>
-                            </svg>
-                        </a>
-                        <a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" class="social-link effect-bounce" data-magnet title="Podcast" aria-label="Podcast">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
-                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                                <line x1="12" y1="19" x2="12" y2="22"></line>
-                            </svg>
-                        </a>
-                    </div>
+            </div>
+            <div class="hero-card glass reveal">
+                <img src="images/avatar-photo.webp" alt="Wang Sai" class="hero-avatar">
+                <div>
+                    <h2 class="hero-subtitle" data-i18n="hero_role">Creative Developer & Designer</h2>
+                    <p class="hero-description" data-i18n="hero_desc">I build interactive, aesthetically pleasing digital experiences crafted with precision and passion.</p>
+                    <p class="status"><span class="status-dot"></span><span data-i18n="hero_status">Available for work</span></p>
                 </div>
             </div>
-            <div class="hero-avatar" data-shape="photo">
-                <img src="images/avatar-photo.webp" alt="Wang Sai Profile" class="hero-avatar-img">
+            <div class="hero-actions reveal">
+                <a href="#projects" class="btn-premium effect-ripple" data-magnet data-i18n="hero_btn_work">View Work</a>
+                <div class="hero-socials">
+                    <a href="https://github.com/ws0325?tab=repositories" target="_blank" rel="noopener" class="social-link bar effect-bounce" data-magnet title="GitHub" aria-label="GitHub">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+                            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                            <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                        </svg>
+                    </a>
+                    <a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" class="social-link bar effect-bounce" data-magnet title="Douyin" aria-label="Douyin">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" pointer-events="none">
+                            <path d="M19.7 10.1c-1.3 0-2.5-.2-3.6-.6-.9-.3-1.8-.8-2.5-1.4V16c0 3.3-2.7 6-6 6s-6-2.7-6-6 2.7-6 6-6v3.2c-1.6 0-2.8 1.3-2.8 2.8s1.3 2.8 2.8 2.8 2.8-1.3 2.8-2.8V2h3.2c.1 1.7 1.1 3.2 2.6 4 1.1.6 2.4.9 3.6.9v3.2z"/>
+                        </svg>
+                    </a>
+                    <a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" class="social-link bar effect-bounce" data-magnet title="Podcast" aria-label="Podcast">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="22"></line>
+                        </svg>
+                    </a>
+                </div>
             </div>
-            <a href="#about" class="scroll-cue" aria-label="Scroll down">
-                <span data-i18n="hero_scroll">Scroll</span>
-                <i></i>
-            </a>
         </section>
 
         <!-- About -->
-        <section id="about" class="section">
+        <section id="about" class="section" data-shot="about">
             <header class="section-head reveal">
-                <span class="section-index">01</span>
                 <h2 data-i18n="about_title" data-split="rise">About Me</h2>
             </header>
             <!-- Words light up one by one as this scrolls past -->
             <p class="about-lead" data-i18n="about_p1" data-split="words">I am a passionate developer focusing on building modern web applications. I strive to create web experiences that are not only performant but also visually striking.</p>
             <p class="about-note reveal" data-i18n="about_p2">With an eye for design and a love for code, I bridge the gap between aesthetics and functionality. Welcome to my digital portfolio.</p>
+        </section>
 
-            <!-- The figure stays put while the list scrolls; it redraws itself for the current skill -->
-            <div class="skills" data-hold>
-                <ul class="skills-list">
-                    <li data-glyph="js"><span data-i18n="skill_1">JavaScript (ES6+)</span></li>
-                    <li data-glyph="html"><span data-i18n="skill_2">HTML5 & UI/UX</span></li>
-                    <li data-glyph="css"><span data-i18n="skill_3">Vanilla CSS Styling</span></li>
-                    <li data-glyph="spark"><span data-i18n="skill_4">Interactive Animations</span></li>
-                </ul>
-                <div class="skills-figure" data-shape="js" id="skillsFigure" aria-hidden="true"></div>
-            </div>
+        <!-- One pane of glass slides behind the current skill -->
+        <section class="section section-skills" data-shot="skills">
+            <ul class="skills-list">
+                <li class="skills-pane glass" id="skillsPane" aria-hidden="true"></li>
+                <li class="skill" data-i18n="skill_1">JavaScript (ES6+)</li>
+                <li class="skill" data-i18n="skill_2">HTML5 & UI/UX</li>
+                <li class="skill" data-i18n="skill_3">Vanilla CSS Styling</li>
+                <li class="skill" data-i18n="skill_4">Interactive Animations</li>
+            </ul>
         </section>
 
         <!-- Tools used in the projects below; speeds up and changes direction with the scroll -->
-        <div class="marquee" id="marquee" aria-hidden="true">
-            <div class="marquee-row"><span>Three.js</span><span>p5.js</span><span>ml5.js</span><span>WebGL</span><span>Figma</span><span>Claude Code</span></div>
-            <div class="marquee-row"><span>JavaScript</span><span>HTML5</span><span>CSS</span><span>Hand tracking</span><span>Shaders</span><span>Design systems</span></div>
+        <div class="marquee glass" id="marquee" aria-hidden="true">
+            <div class="marquee-row"><span>Three.js</span><span>WebGL</span><span>p5.js</span><span>ml5.js</span><span>JavaScript</span><span>HTML5</span><span>CSS</span><span>Figma</span><span>Claude Code</span></div>
         </div>
 
         <!-- Projects -->
-        <section id="projects" class="section section-projects" data-hold>
+        <section id="projects" class="section section-projects" data-shot="works">
             <div class="works-stage">
             <header class="section-head reveal">
-                <span class="section-index">02</span>
                 <h2 data-i18n="projects_title" data-split="rise">Selected Works</h2>
             </header>
 
-            <div class="works-number" data-shape="01" id="worksNumber" aria-hidden="true"></div>
-
             <div class="carousel" id="projCarousel" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Selected works">
             <div class="carousel-track" id="projTrack">
-                <article class="slide" aria-roledescription="slide">
+                <article class="slide glass" aria-roledescription="slide">
                     <a href="lighting-design.html" class="slide-media" data-cursor="view" tabindex="-1" aria-hidden="true">
                         <img src="images/lighting-design-cover.jpg" alt="FLY ME To THE MOON game screen" loading="lazy" draggable="false">
                     </a>
@@ -143,7 +128,7 @@
                         </div>
                     </div>
                 </article>
-                <article class="slide" aria-roledescription="slide">
+                <article class="slide glass" aria-roledescription="slide">
                     <a href="projects/choranomad-3d/index.html" class="slide-media" data-cursor="view" tabindex="-1" aria-hidden="true">
                         <img src="images/choranomad-cover.jpg" alt="ChoraNomad glass work room on a rainy night street" loading="lazy" draggable="false">
                     </a>
@@ -156,7 +141,7 @@
                         </div>
                     </div>
                 </article>
-                <article class="slide" aria-roledescription="slide">
+                <article class="slide glass" aria-roledescription="slide">
                     <a href="autofigma-appdesign.html" class="slide-media" data-cursor="view" tabindex="-1" aria-hidden="true">
                         <img src="images/autofigma-cover.webp" alt="AutoFigma-AppDesign example screens" loading="lazy" draggable="false">
                     </a>
@@ -177,10 +162,10 @@
                 <span class="carousel-hint" data-i18n="projects_hint">Scroll, drag or use the arrows</span>
                 <div class="carousel-controls">
                     <span class="carousel-count" id="projCount" aria-live="polite">01 / 03</span>
-                    <button class="carousel-btn" data-magnet id="projPrev" type="button" aria-label="Previous project">
+                    <button class="carousel-btn bar" data-magnet id="projPrev" type="button" aria-label="Previous project">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                     </button>
-                    <button class="carousel-btn" data-magnet id="projNext" type="button" aria-label="Next project">
+                    <button class="carousel-btn bar" data-magnet id="projNext" type="button" aria-label="Next project">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </button>
                 </div>
@@ -189,38 +174,32 @@
         </section>
 
         <!-- Blog -->
-        <section id="blog" class="section">
+        <section id="blog" class="section section-blog" data-shot="blog">
             <header class="section-head reveal">
-                <span class="section-index">03</span>
                 <h2 data-i18n="bento_badge" data-split="rise">Learning Blog</h2>
             </header>
-            <div class="split-row" data-hold>
-                <a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" class="blog-link" data-cursor="read">
-                    <h3 data-i18n="bento_title" data-split="letters" data-wave>My Academic Progress</h3>
-                    <p class="reveal" data-i18n="bento_desc">Dive into my reflections, project documentation, and creative process developed during my time at Taylor's University.</p>
+            <a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" class="blog-link" data-cursor="read">
+                <h3 data-i18n="bento_title" data-split="letters" data-wave>My Academic Progress</h3>
+                <div class="blog-card glass">
+                    <p data-i18n="bento_desc">Dive into my reflections, project documentation, and creative process developed during my time at Taylor's University.</p>
                     <span class="text-link" data-i18n="bento_link">Explore Blog <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
-                </a>
-                <div class="row-figure" data-shape="book" aria-hidden="true"></div>
-            </div>
+                </div>
+            </a>
         </section>
 
         <!-- Contact -->
-        <section id="contact" class="section section-contact">
+        <section id="contact" class="section section-contact" data-shot="contact">
             <header class="section-head reveal">
-                <span class="section-index">04</span>
                 <h2 data-i18n="contact_title" data-split="rise">Let's Connect</h2>
             </header>
-            <div class="split-row" data-hold>
-                <div>
-                    <p class="contact-lead reveal" data-i18n="contact_desc">Click the button below to send me an email directly. I'll try my best to get back to you!</p>
-                    <a href="mailto:wangsai0325@gmail.com" class="contact-mail" data-split="letters" data-wave>wangsai0325@gmail.com</a>
-                    <div class="contact-actions reveal">
-                        <a href="mailto:wangsai0325@gmail.com" class="btn-premium effect-ripple" id="emailMeBtn" data-magnet data-i18n="contact_submit">Email Me</a>
-                        <button type="button" class="text-link" id="copyMail"><span data-i18n="contact_copy" id="copyMailText">Copy address</span></button>
-                        <span class="sr-only" id="copyStatus" role="status"></span>
-                    </div>
+            <div class="contact-card glass">
+                <p class="contact-lead" data-i18n="contact_desc">Click the button below to send me an email directly. I'll try my best to get back to you!</p>
+                <a href="mailto:wangsai0325@gmail.com" class="contact-mail" data-split="letters" data-wave>wangsai0325@gmail.com</a>
+                <div class="contact-actions">
+                    <a href="mailto:wangsai0325@gmail.com" class="btn-premium effect-ripple" id="emailMeBtn" data-magnet data-i18n="contact_submit">Email Me</a>
+                    <button type="button" class="btn-glass bar" data-magnet id="copyMail"><span data-i18n="contact_copy" id="copyMailText">Copy address</span></button>
+                    <span class="sr-only" id="copyStatus" role="status"></span>
                 </div>
-                <div class="row-figure" data-shape="mail" id="mailFigure" aria-hidden="true"></div>
             </div>
         </section>
 
@@ -240,6 +219,7 @@
     </footer>
 
     <!-- Scripts -->
+    <script src="scene.js"></script>
     <script src="app.js"></script>
     <script src="home.js"></script>
 </body>

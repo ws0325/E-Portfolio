@@ -7,15 +7,11 @@
     <title>ISD 60504 - FLY ME To THE MOON | Wang Sai</title>
     <link rel="stylesheet" href="styles.css">
     <style>
-        * {
-            cursor: none !important;
-        }
-
         .project-details-page {
             padding-top: 140px;
             padding-bottom: 120px;
             background: transparent;
-            color: #FAFAFA;
+            color: var(--ink);
         }
 
         .back-link-container {
@@ -28,7 +24,7 @@
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            color: #A1A1AA;
+            color: var(--text-secondary);
             font-weight: 500;
             font-size: 0.95rem;
             transition: all 0.3s ease;
@@ -36,7 +32,7 @@
         }
 
         .btn-back:hover {
-            color: #FF6A2B;
+            color: var(--accent-primary);
             transform: translateX(-4px);
         }
 
@@ -47,21 +43,19 @@
         }
 
         .project-title {
-            font-size: clamp(3.5rem, 6vw, 5.5rem);
-            line-height: 1.05;
+            font-size: clamp(2rem, 4.6vw, 4rem);
+            line-height: 1.2;
+            text-wrap: balance;
             margin-bottom: 24px;
-            letter-spacing: -0.05em;
-            font-weight: 800;
-            background: linear-gradient(135deg, #FFFFFF 0%, #A1A1AA 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: 0;
+            font-weight: 400;
+            font-family: var(--font-display);
             text-align: center;
         }
 
         .project-subtitle {
             font-size: 1.25rem;
-            color: #A1A1AA;
+            color: var(--text-secondary);
             text-align: center;
             max-width: 600px;
             margin: 0 auto 60px auto;
@@ -137,24 +131,25 @@
         }
 
         h2.section-heading {
-            font-size: 2.2rem;
+            font-size: 1.75rem;
             margin-top: 80px;
             margin-bottom: 32px;
-            font-weight: 700;
-            letter-spacing: -0.03em;
-            color: #FAFAFA;
+            font-weight: 400;
+            font-family: var(--font-display);
+            letter-spacing: 0;
+            color: var(--ink);
         }
 
         .content-paragraph {
             font-size: 1.15rem;
             line-height: 1.8;
-            color: #A1A1AA;
+            color: var(--text-secondary);
             margin-bottom: 24px;
             font-weight: 400;
         }
 
         .content-paragraph strong {
-            color: #FAFAFA;
+            color: var(--ink);
             font-weight: 600;
         }
 
@@ -170,7 +165,7 @@
             margin-bottom: 20px;
             font-size: 1.15rem;
             line-height: 1.6;
-            color: #A1A1AA;
+            color: var(--text-secondary);
         }
 
         .apple-list li::before {
@@ -186,13 +181,14 @@
         }
 
         .apple-list li strong {
-            color: #FAFAFA;
+            color: var(--ink);
         }
 
         /* IDE-Style Code Block */
         .premium-code-block {
-            background: #18181B;
-            /* Zinc 900 */
+            background: rgba(8, 18, 30, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 16px;
             margin: 32px 0 48px 0;
@@ -231,7 +227,7 @@
             margin-left: auto;
             margin-right: auto;
             font-size: 0.8rem;
-            color: #71717A;
+            color: var(--text-muted);
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
         }
 
@@ -259,7 +255,7 @@
 
         /* Indigo 400 */
         .code-comment {
-            color: #71717A;
+            color: var(--text-muted);
             font-style: italic;
         }
 
@@ -294,20 +290,20 @@
         .tech-table th {
             font-size: 1.1rem;
             font-weight: 600;
-            color: #FAFAFA;
+            color: var(--ink);
             width: 35%;
             vertical-align: top;
         }
 
         .tech-table td {
             font-size: 1.1rem;
-            color: #A1A1AA;
+            color: var(--text-secondary);
             vertical-align: top;
         }
 
         @media (max-width: 768px) {
             .project-title {
-                font-size: 2.5rem;
+                font-size: 1.9rem;
             }
 
             .tech-table th,
@@ -323,7 +319,7 @@
             }
 
             h2.section-heading {
-                font-size: 1.8rem;
+                font-size: 1.35rem;
             }
         }
     </style>
@@ -333,8 +329,6 @@
 </head>
 
 <body>
-    <div class="cursor-dot" id="cursorDot"></div>
-    <div class="cursor-ring" id="cursorRing"></div>
 
     <header class="navbar scrolled">
         <div class="nav-container">
@@ -377,7 +371,7 @@
             </div>
         </div>
 
-        <div class="project-content-wrapper">
+        <div class="project-content-wrapper glass project-pane">
             <h2 class="section-heading reveal" data-i18n="p1_overview_title">1. Project Context</h2>
             <p class="content-paragraph reveal" data-i18n="p1_overview_desc">
                 A real-time interactive 2-player experience developed for the ISD 60504 curriculum at Taylor's
@@ -417,7 +411,7 @@
 
             <h2 class="section-heading reveal" data-i18n="p1_tech_title">Technical Architecture</h2>
 
-            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 30px; color: #FAFAFA;" data-i18n="p1_tech_1_title">
+            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 30px; color: var(--ink);" data-i18n="p1_tech_1_title">
                 1. Gesture-to-Coordinate Mapping</h3>
             <p class="content-paragraph reveal" data-i18n="p1_tech_1_desc">
                 To ensure low-latency responsiveness, raw webcam input is transformed into a normalized game-space,
@@ -443,7 +437,7 @@
                 </div>
             </div>
 
-            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 50px; color: #FAFAFA;" data-i18n="p1_tech_2_title">
+            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 50px; color: var(--ink);" data-i18n="p1_tech_2_title">
                 2. Dynamic Kinematics Simulation</h3>
             <p class="content-paragraph reveal" data-i18n="p1_tech_2_desc">
                 The propulsion system follows classical kinetic models, where maximum velocity is dynamically calculated
@@ -470,7 +464,7 @@ pos.<span class="code-func">add</span>(vel);</pre>
                 </div>
             </div>
 
-            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 50px; color: #FAFAFA;" data-i18n="p1_tech_3_title">
+            <h3 class="reveal" style="font-size: 1.4rem; margin-top: 50px; color: var(--ink);" data-i18n="p1_tech_3_title">
                 3. State-Driven Scene Transitions</h3>
             <p class="content-paragraph reveal" data-i18n="p1_tech_3_desc">
                 Transitions between phases (Lunar Approach vs. Earth Return) are managed via a robust state machine,
@@ -489,10 +483,11 @@ pos.<span class="code-func">add</span>(vel);</pre>
     <footer>
         <div class="footer-container"
             style="max-width: 800px; margin: 0 auto; text-align: center; padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.05);">
-            <p style="color: #71717A;">&copy; <span id="year"></span> <span data-i18n="p1_footer_text">Wang Sai. Crafted with precision.</span></p>
+            <p style="color: var(--text-muted);">&copy; <span id="year"></span> <span data-i18n="p1_footer_text">Wang Sai. Crafted with precision.</span></p>
         </div>
     </footer>
 
+    <script src="scene.js"></script>
     <script src="app.js"></script>
 </body>
 
