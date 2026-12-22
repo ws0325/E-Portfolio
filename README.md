@@ -6,15 +6,14 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): hero, about, skills, projects, blog and contact sections. Headings and long text sit straight on the sky; glass panes hold the intro card, the projects and the contact details.
-- **Orbit scene**: the whole site looks out on a planet from low orbit, drawn live with WebGL. The camera has one shot per section and glides between them as you scroll: sunrise, night side, full planet, and a solar eclipse at the end. The pointer carries a lens and a click sends a ring through space.
-- **Glass**: every `.glass` element is real refracting glass: it blurs the scene behind it, bends it at the edges, splits the light a little, and catches highlights from the pointer.
-- **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture coming into focus. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
+- **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
+- **Pixel swarm**: about 2,000 pixels tell the page's story. They start as the hero photo, break apart as you scroll, and rebuild themselves as a drawing for each skill, the number of the current project, an open book and an envelope. The pointer pushes them aside and a click knocks them loose.
+- **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
 - **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("FLY ME To THE MOON"), with a button to play the game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
-- **Slow or missing graphics**: the scene lowers its own resolution when frames take too long, and without WebGL the page falls back to a still sky and the browser's own blur.
-- **Motion**: text that lights up word by word, headings that rise letter by letter, a pane of glass that slides to the current skill, a marquee that follows the scroll speed, buttons that lean towards the pointer. All of it respects the visitor's "reduce motion" setting.
+- **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
+- **Motion**: text that lights up word by word, headings that rise letter by letter, a marquee that follows the scroll speed, buttons that lean towards the pointer, scroll parallax, a progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
 - **Responsive layout** with a mobile menu.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
@@ -47,10 +46,8 @@ E-Portfolio/
 ├── lighting-design.html    Project page for Lighting Design
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
 ├── styles.css              Styles for all pages
-├── scene.js                Every page: the planet, the sky and the glass (WebGL)
-├── app.js                  Every page: menu, reveal, language switch
-├── home.js                 Home page only: scroll-driven text, projects section, pointer extras
-├── fonts/                  Michroma, the display font (SIL Open Font License)
+├── app.js                  Every page: pixel background, cursor, menu, reveal, language switch
+├── home.js                 Home page only: pixel swarm, scroll scenes, projects section
 ├── images/                 Pictures used by the pages
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
@@ -60,10 +57,9 @@ E-Portfolio/
 
 Folder and file names are lowercase, with hyphens and no spaces. Windows treats `Images` and `images` as the same folder, but web servers (including Vercel) do not, so mixed case can work on your own computer and then break online.
 
-## Changing the scene
+## Changing the pixel drawings
 
-- **Camera**: a section with `data-shot="<name>"` uses that entry of `SHOTS` in `scene.js` (planet position and size, sun direction and brightness, for wide and tall screens). Pages without any `data-shot` use the `page` shot.
-- **Glass**: add the class `glass` to any element and give it a `border-radius`; `scene.js` finds it by itself (up to 10 on screen at once). Use the class `bar` for small things that float over pictures.
+Any element with `data-shape="<name>"` on the home page becomes a stop for the swarm, in page order. The drawings are small text maps in `DRAWINGS` in `home.js` (`#` is a pixel). `data-hold` on a parent marks the stretch of page during which the drawing stays complete.
 
 ## Run it locally
 
@@ -76,7 +72,7 @@ Then open <http://localhost:5500>. Use a local server rather than opening the fi
 ## Adding another project
 
 1. Put the project's files in `projects/<project-name>/`.
-2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots and counter pick it up by themselves).
+2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots, counter and pixel number pick it up by themselves).
 3. Keep names lowercase, with hyphens instead of spaces.
 
 ## Credits

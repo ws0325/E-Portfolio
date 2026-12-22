@@ -7,11 +7,15 @@
     <title>AutoFigma-AppDesign | Wang Sai</title>
     <link rel="stylesheet" href="styles.css">
     <style>
+        * {
+            cursor: none !important;
+        }
+
         .project-details-page {
             padding-top: 140px;
             padding-bottom: 120px;
             background: transparent;
-            color: var(--ink);
+            color: #FAFAFA;
         }
 
         .back-link-container {
@@ -24,7 +28,7 @@
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            color: var(--text-secondary);
+            color: #A1A1AA;
             font-weight: 500;
             font-size: 0.95rem;
             transition: all 0.3s ease;
@@ -32,7 +36,7 @@
         }
 
         .btn-back:hover {
-            color: var(--accent-primary);
+            color: #FF6A2B;
             transform: translateX(-4px);
         }
 
@@ -43,19 +47,21 @@
         }
 
         .project-title {
-            font-size: clamp(2rem, 4.6vw, 4rem);
-            line-height: 1.2;
-            text-wrap: balance;
+            font-size: clamp(3.5rem, 6vw, 5.5rem);
+            line-height: 1.05;
             margin-bottom: 24px;
-            letter-spacing: 0;
-            font-weight: 400;
-            font-family: var(--font-display);
+            letter-spacing: -0.05em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF 0%, #A1A1AA 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
             text-align: center;
         }
 
         .project-subtitle {
             font-size: 1.25rem;
-            color: var(--text-secondary);
+            color: #A1A1AA;
             text-align: center;
             max-width: 600px;
             margin: 0 auto 60px auto;
@@ -131,25 +137,24 @@
         }
 
         h2.section-heading {
-            font-size: 1.75rem;
+            font-size: 2.2rem;
             margin-top: 80px;
             margin-bottom: 32px;
-            font-weight: 400;
-            font-family: var(--font-display);
-            letter-spacing: 0;
-            color: var(--ink);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #FAFAFA;
         }
 
         .content-paragraph {
             font-size: 1.15rem;
             line-height: 1.8;
-            color: var(--text-secondary);
+            color: #A1A1AA;
             margin-bottom: 24px;
             font-weight: 400;
         }
 
         .content-paragraph strong {
-            color: var(--ink);
+            color: #FAFAFA;
             font-weight: 600;
         }
 
@@ -165,7 +170,7 @@
             margin-bottom: 20px;
             font-size: 1.15rem;
             line-height: 1.6;
-            color: var(--text-secondary);
+            color: #A1A1AA;
         }
 
         .apple-list li::before {
@@ -181,14 +186,13 @@
         }
 
         .apple-list li strong {
-            color: var(--ink);
+            color: #FAFAFA;
         }
 
         /* IDE-Style Code Block */
         .premium-code-block {
-            background: rgba(8, 18, 30, 0.55);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            background: #18181B;
+            /* Zinc 900 */
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 16px;
             margin: 32px 0 48px 0;
@@ -227,7 +231,7 @@
             margin-left: auto;
             margin-right: auto;
             font-size: 0.8rem;
-            color: var(--text-muted);
+            color: #71717A;
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
         }
 
@@ -255,7 +259,7 @@
 
         /* Indigo 400 */
         .code-comment {
-            color: var(--text-muted);
+            color: #71717A;
             font-style: italic;
         }
 
@@ -290,20 +294,20 @@
         .tech-table th {
             font-size: 1.1rem;
             font-weight: 600;
-            color: var(--ink);
+            color: #FAFAFA;
             width: 35%;
             vertical-align: top;
         }
 
         .tech-table td {
             font-size: 1.1rem;
-            color: var(--text-secondary);
+            color: #A1A1AA;
             vertical-align: top;
         }
 
         @media (max-width: 768px) {
             .project-title {
-                font-size: 1.9rem;
+                font-size: 2.5rem;
             }
 
             .tech-table th,
@@ -319,7 +323,7 @@
             }
 
             h2.section-heading {
-                font-size: 1.35rem;
+                font-size: 1.8rem;
             }
         }
 
@@ -355,14 +359,14 @@
         .project-figure figcaption {
             margin-top: 16px;
             font-size: 0.95rem;
-            color: var(--text-muted);
+            color: #71717A;
         }
 
         .content-paragraph code,
         .apple-list code {
             font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
             font-size: 0.9em;
-            color: var(--ink);
+            color: #FAFAFA;
             background: rgba(255, 255, 255, 0.08);
             padding: 2px 6px;
             border-radius: 6px;
@@ -371,7 +375,7 @@
         .project-note {
             font-size: 0.95rem;
             line-height: 1.7;
-            color: var(--text-muted);
+            color: #71717A;
             margin-top: 64px;
         }
     </style>
@@ -381,6 +385,8 @@
 </head>
 
 <body>
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
 
     <header class="navbar scrolled">
         <div class="nav-container">
@@ -414,7 +420,7 @@
             </div>
         </div>
 
-        <div class="project-content-wrapper glass project-pane">
+        <div class="project-content-wrapper">
             <h2 class="section-heading reveal" data-i18n="p1_overview_title">1. Project Context</h2>
             <p class="content-paragraph reveal" data-i18n="p3_overview_desc">Ask an AI to “design a fitness app” with no other input and you get the average of its training data: cards inside cards, a border and a shadow on every block, purple-blue gradients and filler copy. <strong>figma-app-design-builder</strong> works the other way round. It learns from real work first, lets the person decide every style question, and only then designs, strictly by the agreed rules.</p>
 
@@ -503,11 +509,10 @@
     <footer>
         <div class="footer-container"
             style="max-width: 800px; margin: 0 auto; text-align: center; padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.05);">
-            <p style="color: var(--text-muted);">&copy; <span id="year"></span> <span data-i18n="p1_footer_text">Wang Sai. Crafted with precision.</span></p>
+            <p style="color: #71717A;">&copy; <span id="year"></span> <span data-i18n="p1_footer_text">Wang Sai. Crafted with precision.</span></p>
         </div>
     </footer>
 
-    <script src="scene.js"></script>
     <script src="app.js"></script>
 </body>
 

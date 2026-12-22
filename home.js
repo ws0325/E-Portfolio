@@ -1,5 +1,8 @@
-// Home page only: scroll-driven text, the sideways projects section and the pointer extras.
-// scene.js draws the planet and the glass; app.js holds what every page shares (navbar, reveal, language).
+// Home page only: the scroll-driven scenes and the pixel swarm.
+// app.js holds what every page shares (cursor, navbar, background sparks, reveal, language).
+//
+// The page is one story told by a single set of orange pixels. They start as the photo in the hero,
+// break apart as you scroll, and rebuild themselves inside each [data-shape] box they reach.
 document.addEventListener('DOMContentLoaded', () => {
 
     const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -12,7 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const roomToPin = window.matchMedia('(min-width: 1025px) and (min-height: 620px)');
     const isZh = () => document.documentElement.lang.startsWith('zh');
 
-    const pointer = window.Orbit.pointer; // toX, toY: where the mouse is
+    const pointer = { x: -9999, y: -9999, movedAt: -9999 };
+    window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.movedAt = performance.now();
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { pointer.x = pointer.y = -9999; });
 
     // ------------------------------------------------------------------ Split text
     // data-split="words" wraps words; "letters" and "rise" also wrap every letter.
@@ -67,27 +77,475 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { threshold: 0.4 });
     splitEls.filter(el => el.dataset.split === 'rise').forEach(el => riseObserver.observe(el));
 
+    // ------------------------------------------------------------------ Pixel swarm
+    const swarm = (() => {
+        const canvas = $('pixel-swarm');
+        const ctx = canvas.getContext('2d');
+        const avatar = document.querySelector('.hero-avatar');
+        const photo = avatar.querySelector('img');
+        const GRID = window.innerWidth < 769 ? 40 : 52; // the photo is this many pixels across
+        const ORANGES = [[255, 106, 43], [217, 119, 87], [255, 143, 77], [255, 122, 58]];
+        const ORANGE_CSS = ORANGES.map(c => `rgb(${c})`);
+
+        // 5x7 pixel letters, joined up into words such as "JS" or "01"
+        const FONT = {
+            J: '..### ...#. ...#. ...#. ...#. #..#. .##..',
+            S: '.#### #.... #.... .###. ....# ....# ####.',
+            '<': '...# ..#. .#.. #... .#.. ..#. ...#',
+            '>': '#... .#.. ..#. ...# ..#. .#.. #...',
+            '/': '....# ....# ...#. ..#.. .#... #.... #....',
+            '{': '..## .#.. .#.. #... .#.. .#.. ..##',
+            '}': '##.. ..#. ..#. ...# ..#. ..#. ##..',
+            0: '.###. #...# #..## #.#.# ##..# #...# .###.',
+            1: '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.',
+            2: '.###. #...# ....# ...#. ..#.. .#... #####',
+            3: '####. ....# ....# .###. ....# ....# ####.',
+            4: '#...# #...# #...# ##### ....# ....# ....#',
+            5: '##### #.... #.... ####. ....# ....# ####.',
+            6: '.###. #.... #.... ####. #...# #...# .###.',
+            7: '##### ....# ...#. ..#.. ..#.. ..#.. ..#..',
+            8: '.###. #...# #...# .###. #...# #...# .###.',
+            9: '.###. #...# #...# .#### ....# ....# .###.'
+        };
+        const word = (chars, gap = '.') => {
+            const glyphs = [...chars].map(ch => FONT[ch].split(' '));
+            return glyphs[0].map((_, row) => glyphs.map(g => g[row]).join(gap));
+        };
+        const DRAWINGS = {
+            js: word('JS'),
+            html: word('</>'),
+            css: word('{}', '...'),
+            spark: [
+                '.....#.....', '.#...#...#.', '..#..#..#..', '...#.#.#...', '....###....', '###########',
+                '....###....', '...#.#.#...', '..#..#..#..', '.#...#...#.', '.....#.....'
+            ],
+            book: [
+                '.######...######.', '#......#.#......#', '#.####..#..####.#', '#.......#.......#',
+                '#.####..#..####.#', '#.......#.......#', '#.####..#..####.#', '#.......#.......#',
+                '#######.#.#######', '.......###.......'
+            ],
+            mail: [
+                '#################', '##.............##', '#.#...........#.#', '#..#.........#..#',
+                '#...#.......#...#', '#....#.....#....#', '#.....#...#.....#', '#......###......#',
+                '#...............#', '#...............#', '#################'
+            ],
+            check: [
+                '..........#', '.........##', '........##.', '.......##..', '##....##...', '.##..##....', '..####.....', '...##......'
+            ]
+        };
+
+        // One number per project: 01, 02, 03 ...
+        document.querySelectorAll('.slide').forEach((_, i) => {
+            const number = String(i + 1).padStart(2, '0');
+            DRAWINGS[number] = word(number);
+        });
+
+        let N = 0;                 // number of pixels in the swarm: as many as the photo needs
+        let photoRgb = null;       // photo colour of each pixel (null if the picture cannot be read)
+        const shapes = {};
+        let order, rx, ry, depth, tone, ox, oy, vx, vy; // per-pixel data
+
+        // Sample the photo into a round mosaic; every tile becomes one pixel of the swarm
+        const buildPhoto = () => {
+            const xs = [];
+            const ys = [];
+            const rgb = [];
+            let data = null;
+            try {
+                const small = document.createElement('canvas');
+                small.width = small.height = GRID;
+                const sctx = small.getContext('2d', { willReadFrequently: true });
+                const side = Math.min(photo.naturalWidth, photo.naturalHeight);
+                sctx.imageSmoothingQuality = 'high';
+                sctx.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) / 2, side, side, 0, 0, GRID, GRID);
+                data = sctx.getImageData(0, 0, GRID, GRID).data;
+            } catch (e) { /* e.g. opened straight from disk: the swarm is then orange from the start */ }
+            const mid = (GRID - 1) / 2;
+            for (let y = 0; y < GRID; y++) {
+                for (let x = 0; x < GRID; x++) {
+                    if (Math.hypot(x - mid, y - mid) > GRID / 2 - 0.3) continue;
+                    xs.push(x + 0.5);
+                    ys.push(y + 0.5);
+                    if (data) {
+                        const at = (y * GRID + x) * 4;
+                        rgb.push([data[at], data[at + 1], data[at + 2]]);
+                    }
+                }
+            }
+            N = xs.length;
+            photoRgb = data ? rgb : null;
+            shapes.photo = { xs, ys, n: N, w: GRID, h: GRID, tile: 1.06 };
+        };
+
+        // Split every block of a drawing into k x k smaller pixels, so all drawings use up the whole swarm
+        const buildDrawing = (rows) => {
+            const on = [];
+            rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') on.push([x, y]); }));
+            const k = Math.max(1, Math.floor(Math.sqrt(N / on.length)));
+            const xs = [];
+            const ys = [];
+            on.forEach(([x, y]) => {
+                for (let a = 0; a < k; a++) {
+                    for (let b = 0; b < k; b++) {
+                        xs.push(x + (a + 0.5) / k);
+                        ys.push(y + (b + 0.5) / k);
+                    }
+                }
+            });
+            return { xs, ys, n: xs.length, w: rows[0].length, h: rows.length, tile: 0.8 / k };
+        };
+
+        // One stop per [data-shape] box. From `start` to `end` (scroll positions) the drawing is complete;
+        // between one stop's end and the next one's start the pixels are on their way.
+        const stops = Array.from(document.querySelectorAll('[data-shape]')).map(el => ({
+            el, hold: el.closest('[data-hold]') || el, shape: el.dataset.shape, prev: el.dataset.shape, morphAt: -9999, start: 0, end: 0
+        }));
+
+        let W = 0;
+        let H = 0;
+        const layout = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            W = w;
+            H = h;
+            const bottom = document.documentElement.scrollHeight - H;
+            stops.forEach((s, i) => {
+                const r = s.hold.getBoundingClientRect();
+                const top = r.top + window.scrollY;
+                s.start = i === 0 ? -Infinity : top - H * 0.35;
+                s.end = i === 0 ? H * 0.05 : top + r.height - H * 0.65;
+            });
+            const last = stops[stops.length - 1];
+            last.start = Math.min(last.start, bottom - 20);
+            last.end = Infinity;
+            // Leave the pixels enough scroll to travel in
+            for (let i = 1; i < stops.length; i++) {
+                stops[i - 1].end = Math.min(stops[i - 1].end, stops[i].start - H * 0.35);
+            }
+            dirty = true;
+        };
+
+        let dirty = true;
+        let shown = window.scrollY;   // eased scroll position
+        let introAt = -1;             // time the opening assembly started
+        let photoPixelsUntil = 0;     // tapping the photo shows its pixel version for a moment
+        let energy = 0;               // is anything still springing back?
+        let debris = [];              // loose pixels thrown out by a click
+        let lastStep = 0;
+        let lastGlimmer = 0;
+        const INTRO = 1500;
+
+        // Where a stop's drawing sits on screen right now
+        const place = (stop, name) => {
+            const r = stop.rect;
+            const shape = shapes[name];
+            const scale = Math.min(r.width / shape.w, r.height / shape.h);
+            return {
+                shape, scale,
+                x: r.left + (r.width - shape.w * scale) / 2,
+                y: r.top + (r.height - shape.h * scale) / 2,
+                size: shape.tile * scale,
+                spin: name === 'spark' && !reducedMotion.matches
+            };
+        };
+        const out = { x: 0, y: 0 };
+        const pointAt = (p, n, angle) => {
+            const j = p.shape === shapes.photo ? n : order[n] % p.shape.n;
+            let x = p.shape.xs[j];
+            let y = p.shape.ys[j];
+            if (p.spin) {
+                const cx = p.shape.w / 2;
+                const cy = p.shape.h / 2;
+                const c = Math.cos(angle);
+                const s = Math.sin(angle);
+                const dx = x - cx;
+                const dy = y - cy;
+                x = cx + (dx * c - dy * s) * 0.92;
+                y = cy + (dx * s + dy * c) * 0.92;
+            }
+            out.x = p.x + x * p.scale;
+            out.y = p.y + y * p.scale;
+            return out;
+        };
+
+        const setShape = (el, name) => {
+            const stop = stops.find(s => s.el === el);
+            if (!stop || stop.shape === name) return;
+            stop.prev = stop.shape;
+            stop.shape = name;
+            stop.morphAt = performance.now();
+            dirty = true;
+        };
+
+        // Throw pixels outwards from a point
+        const burst = (x, y, { radius = 160, power = 16, loose = 14 } = {}) => {
+            if (!N || reducedMotion.matches) return;
+            for (let n = 0; n < N; n++) {
+                const dx = px[n] - x;
+                const dy = py[n] - y;
+                const d = Math.hypot(dx, dy) || 1;
+                if (d > radius) continue;
+                const f = (1 - d / radius) * power * (0.5 + rx[n]);
+                vx[n] += (dx / d) * f;
+                vy[n] += (dy / d) * f;
+            }
+            for (let i = 0; i < loose; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const v = 2 + Math.random() * 6;
+                debris.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, size: 3 + Math.floor(Math.random() * 3) * 2, c: ORANGE_CSS[i % 4] });
+            }
+            energy = 1;
+        };
+
+        let px, py; // where each pixel was last drawn
+
+        const frame = (now) => {
+            if (!N) return;
+            const calm = reducedMotion.matches;
+            const target = window.scrollY;
+            const before = shown;
+            shown = calm || Math.abs(target - shown) < 0.5 ? target : mix(shown, target, 0.16);
+            if (shown !== before) dirty = true;
+
+            // Which two stops are we between, and how far along?
+            let i = 0;
+            while (i < stops.length - 1 && shown > stops[i].end) i++;
+            let from = stops[i];
+            let to = from;
+            let t = 0;
+            if (i > 0 && shown < stops[i].start) {
+                from = stops[i - 1];
+                t = (shown - from.end) / (stops[i].start - from.end);
+            }
+            if (calm) {
+                if (t >= 0.5) from = to;
+                t = 0;
+            }
+
+            const intro = introAt < 0 || calm ? 1 : clamp((now - introAt) / INTRO);
+            const pointerFresh = !calm && now - pointer.movedAt < 400;
+            const morphing = !calm && (now - from.morphAt < 900 || now - to.morphAt < 900);
+            from.rect = from.el.getBoundingClientRect();
+            to.rect = to.el.getBoundingClientRect();
+            const settled = t === 0 && from.shape !== 'photo';
+            const onScreen = t > 0 || (from.rect.bottom > -40 && from.rect.top < H + 40);
+            const spinning = !calm && onScreen && to.shape === 'spark' && t !== 0 || (!calm && settled && onScreen && from.shape === 'spark');
+            const glimmer = !calm && settled && onScreen && now - lastGlimmer > 140;
+
+            // The sharp photo covers its pixel copy whenever that copy is complete and at rest
+            const r0 = stops[0].rect || from.rect;
+            const overPhoto = from === stops[0] && Math.hypot(pointer.x - (r0.left + r0.width / 2), pointer.y - (r0.top + r0.height / 2)) < r0.width / 2;
+            avatar.classList.toggle('is-pixels', !calm && (from !== stops[0] || t > 0 || intro < 1 || overPhoto || now < photoPixelsUntil));
+
+            if (!(dirty || pointerFresh || morphing || spinning || glimmer || intro < 1 || energy > 0.02 || debris.length)) {
+                lastStep = now;
+                return;
+            }
+            dirty = false;
+            if (glimmer) lastGlimmer = now;
+
+            ctx.clearRect(0, 0, W, H);
+            if (!onScreen && !debris.length) return;
+
+            const steps = clamp(Math.floor((now - lastStep) / 16), 0, 3); // springs run at a fixed rate on any display
+            if (steps > 0) lastStep = now;
+
+            const a = place(from, from.shape);
+            const b = to === from ? a : place(to, to.shape);
+            const morphOf = (s) => (calm ? 1 : clamp((now - s.morphAt) / 850));
+            const main = t > 0.5 ? to : from;
+            const morph = morphOf(main);
+            const old = morph < 1 ? place(main, main.prev) : null;
+            const angle = Math.floor(now / 90) * (Math.PI / 60);
+            const glimmerSeed = Math.floor(now / 140);
+            const useSpring = !calm && (energy > 0.02 || pointerFresh);
+            const R = 95;
+            let moved = 0;
+
+            for (let n = 0; n < N; n++) {
+                let x;
+                let y;
+                let size;
+                let orange = from.shape === 'photo' ? 0 : 1; // 0 = photo colour, 1 = orange
+                let alpha = 1;
+
+                if (intro < 1) {
+                    // Opening: pixels rain in from all over and settle into the photo
+                    const e = smooth(clamp((intro - depth[n] * 0.35) / 0.65));
+                    pointAt(a, n, angle);
+                    x = mix(rx[n] * W, out.x, e);
+                    y = mix(ry[n] * H - H * 0.3, out.y, e);
+                    size = mix(4, a.size, e);
+                    orange = 1 - e;
+                    alpha = mix(0.15, 1, e);
+                } else if (t > 0) {
+                    // Travelling: out of the first drawing into a loose cloud, then into the next.
+                    // Each pixel leaves and lands at its own moment.
+                    const own = clamp((t - depth[n] * 0.3) / 0.7);
+                    const cloudX = rx[n] * W;
+                    const cloudY = ry[n] * H * 1.1 + (0.5 - own) * H * (0.3 + depth[n]);
+                    if (own < 0.5) {
+                        const e = smooth(own * 2);
+                        pointAt(a, n, angle);
+                        x = mix(out.x, cloudX, e);
+                        y = mix(out.y, cloudY, e);
+                        size = mix(a.size, 2.5 + depth[n] * 3, e);
+                        alpha = mix(1, 0.25, e);
+                        if (orange === 0) orange = clamp(e * 1.6);
+                    } else {
+                        const e = smooth(own * 2 - 1);
+                        pointAt(b, n, angle);
+                        x = mix(cloudX, out.x, e);
+                        y = mix(cloudY, out.y, e);
+                        size = mix(2.5 + depth[n] * 3, b.size, e);
+                        alpha = mix(0.25, 1, e);
+                        orange = 1;
+                    }
+                } else {
+                    pointAt(a, n, angle);
+                    x = out.x;
+                    y = out.y;
+                    size = a.size;
+                    if (old) {
+                        // Swapping drawings in place, with a small swirl on the way
+                        const e = smooth(clamp((morph - depth[n] * 0.4) / 0.6));
+                        const swell = Math.sin(e * Math.PI) * a.scale * 1.2;
+                        const nx = x;
+                        const ny = y;
+                        pointAt(old, n, angle);
+                        x = mix(out.x, nx, e) + (rx[n] - 0.5) * swell * 2;
+                        y = mix(out.y, ny, e) + (ry[n] - 0.5) * swell * 2;
+                        size = mix(old.size, a.size, e);
+                    }
+                }
+
+                if (useSpring) {
+                    if (steps > 0 && pointerFresh) {
+                        const dx = x + ox[n] - pointer.x;
+                        const dy = y + oy[n] - pointer.y;
+                        const d = Math.hypot(dx, dy);
+                        if (d < R && d > 0.01) {
+                            const f = (1 - d / R) * 2.6;
+                            vx[n] += (dx / d) * f;
+                            vy[n] += (dy / d) * f;
+                        }
+                    }
+                    for (let s = 0; s < steps; s++) {
+                        vx[n] = (vx[n] - ox[n] * 0.045) * 0.86;
+                        vy[n] = (vy[n] - oy[n] * 0.045) * 0.86;
+                        ox[n] += vx[n];
+                        oy[n] += vy[n];
+                    }
+                    const e = Math.abs(ox[n]) + Math.abs(oy[n]) + Math.abs(vx[n]) + Math.abs(vy[n]);
+                    if (e > moved) moved = e;
+                    x += ox[n];
+                    y += oy[n];
+                }
+
+                px[n] = x;
+                py[n] = y;
+                if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+
+                const c = ORANGES[tone[n]];
+                if (orange >= 1 || !photoRgb) {
+                    // A few pixels flash pale at any moment, so a finished drawing still feels alive
+                    ctx.fillStyle = settled && !calm && (n * 7919 + glimmerSeed * 104729) % 53 === 0 ? '#ffd9c2' : ORANGE_CSS[tone[n]];
+                } else {
+                    const q = photoRgb[n];
+                    ctx.fillStyle = orange <= 0 ? `rgb(${q[0]},${q[1]},${q[2]})`
+                        : `rgb(${mix(q[0], c[0], orange) | 0},${mix(q[1], c[1], orange) | 0},${mix(q[2], c[2], orange) | 0})`;
+                }
+                ctx.globalAlpha = alpha;
+                ctx.fillRect(x - size / 2, y - size / 2, size, size);
+            }
+            if (useSpring && steps > 0) {
+                energy = moved;
+                if (moved <= 0.02) [ox, oy, vx, vy].forEach(list => list.fill(0));
+            }
+
+            debris = debris.filter(d => d.life > 0);
+            debris.forEach(d => {
+                for (let s = 0; s < steps; s++) {
+                    d.vy += 0.22;
+                    d.vx *= 0.98;
+                    d.x += d.vx;
+                    d.y += d.vy;
+                    d.life -= 0.022;
+                }
+                ctx.globalAlpha = Math.ceil(clamp(d.life) * 4) / 4;
+                ctx.fillStyle = d.c;
+                ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
+            });
+            ctx.globalAlpha = 1;
+        };
+
+        const start = () => {
+            buildPhoto();
+            Object.entries(DRAWINGS).forEach(([name, rows]) => { shapes[name] = buildDrawing(rows); });
+            const list = (fill) => Float32Array.from({ length: N }, fill);
+            rx = list(Math.random);
+            ry = list(Math.random);
+            depth = list(Math.random);
+            tone = Uint8Array.from({ length: N }, () => Math.floor(Math.random() * ORANGES.length));
+            [ox, oy, vx, vy, px, py] = Array.from({ length: 6 }, () => new Float32Array(N));
+            order = Array.from({ length: N }, (_, n) => n);
+            for (let n = N - 1; n > 0; n--) {
+                const m = Math.floor(Math.random() * (n + 1));
+                [order[n], order[m]] = [order[m], order[n]];
+            }
+            layout();
+            if (window.scrollY < H * 0.3) introAt = performance.now();
+        };
+        if (photo.complete && photo.naturalWidth) start();
+        else {
+            photo.addEventListener('load', start, { once: true });
+        }
+
+        avatar.addEventListener('click', () => { photoPixelsUntil = performance.now() + 1500; });
+        // Clicking anywhere knocks some pixels loose
+        window.addEventListener('pointerdown', (e) => {
+            if (e.button === 0) burst(e.clientX, e.clientY);
+        }, { passive: true });
+
+        return { frame, layout: () => { if (N) layout(); }, setShape, burst };
+    })();
+
     // ------------------------------------------------------------------ Hero
     const hero = $('hero');
-    const heroName = hero.querySelector('.hero-name');
+    const heroText = hero.querySelector('.hero-text');
+    const heroAvatar = hero.querySelector('.hero-avatar');
+    const heroCue = hero.querySelector('.scroll-cue');
+    const stackedHero = window.matchMedia('(max-width: 1024px)');
 
-    // The letters of the name drift apart as you leave, and lift near the pointer while you are there
+    // The letters of the name drift apart as you leave, and lean away from the pointer while you are there
     const updateHero = (y) => {
         if (y > hero.offsetHeight * 1.1) return;
         const progress = clamp(y / hero.offsetHeight);
-        const middle = (heroChars.length - 1) / 2;
-        const row = pointer.toX > -900 && y < 200 ? heroTitle.getBoundingClientRect() : null;
+        const mid = (heroChars.length - 1) / 2;
+        const boxes = pointer.x > -1000 && y < 200 ? heroChars.map(c => c.parentNode.getBoundingClientRect().left + c.offsetLeft - c.parentNode.offsetLeft) : null;
         heroChars.forEach((c, i) => {
-            const x = (i - middle) * progress * 0.3;
-            let lift = -Math.abs(i - middle) * progress * 0.12;
-            if (row) {
-                const dx = pointer.toX - (row.left + c.offsetLeft - heroTitle.offsetLeft + c.offsetWidth / 2);
-                const dy = pointer.toY - (row.top + row.height / 2);
-                lift -= clamp(1 - Math.hypot(dx, dy * 0.8) / (row.height * 1.2)) * 0.13;
+            let x = (i - mid) * progress * 0.22;
+            let lift = (i % 2 ? -1 : -0.35) * progress * 0.9;
+            let near = 0;
+            if (boxes) {
+                const row = heroTitle.getBoundingClientRect();
+                const dx = pointer.x - (boxes[i] + c.offsetWidth / 2);
+                const dy = pointer.y - (row.top + row.height / 2);
+                near = clamp(1 - Math.hypot(dx, dy * 0.8) / (row.height * 1.1));
+                lift -= near * 0.12;
             }
             c.style.translate = `${x.toFixed(3)}em ${lift.toFixed(3)}em`;
+            c.style.color = near > 0.45 ? 'var(--accent-primary)' : '';
         });
-        heroName.style.opacity = (1 - clamp((progress - 0.35) / 0.5)).toFixed(3);
+        heroText.style.opacity = (1 - clamp((progress - 0.35) / 0.5)).toFixed(3);
+        heroAvatar.style.translate = stackedHero.matches ? '' : `0 ${(y * 0.14).toFixed(1)}px`;
+        heroCue.style.opacity = (1 - clamp(progress * 6)).toFixed(3);
     };
 
     // ------------------------------------------------------------------ About
@@ -99,14 +557,13 @@ document.addEventListener('DOMContentLoaded', () => {
         leadWords.forEach((w, i) => { w.style.opacity = mix(0.14, 1, clamp((reach - i) / 5)).toFixed(2); });
     };
 
-    // ------------------------------------------------------------------ Skills
-    const skillsPane = $('skillsPane');
-    const skills = Array.from(document.querySelectorAll('.skill'));
+    const skillsFigure = $('skillsFigure');
+    const skills = Array.from(document.querySelectorAll('.skills-list li'));
     let hoveredSkill = null;
     const activateSkill = (li) => {
-        skillsPane.style.transform = `translateY(${li.offsetTop}px)`;
         if (li.classList.contains('is-active')) return;
         skills.forEach(other => other.classList.toggle('is-active', other === li));
+        swarm.setShape(skillsFigure, li.dataset.glyph);
     };
     skills.forEach(li => {
         li.addEventListener('pointerenter', (e) => {
@@ -133,19 +590,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ------------------------------------------------------------------ Marquee
     const marquee = $('marquee');
-    const strip = marquee.querySelector('.marquee-row');
-    const tools = Array.from(strip.children);
-    const COPIES = 4; // enough to fill any screen while one set scrolls out of view
-    for (let i = 1; i < COPIES; i++) tools.forEach(tool => strip.append(tool.cloneNode(true)));
+    const rows = Array.from(marquee.querySelectorAll('.marquee-row')).map((el, i) => {
+        const items = Array.from(el.children);
+        // Enough copies to fill any screen while one set scrolls out of view
+        for (let copy = 0; copy < 3; copy++) items.forEach(item => el.append(item.cloneNode(true)));
+        return { el, x: 0, dir: i % 2 ? 1 : -1 };
+    });
     let speed = 0;
-    let stripX = 0;
     const updateMarquee = (dt, dy, vh) => {
-        speed = mix(speed, clamp(dy * 0.7, -50, 50), 0.12);
+        speed = mix(speed, clamp(dy * 0.9, -60, 60), 0.12);
         const r = marquee.getBoundingClientRect();
         if (r.bottom < 0 || r.top > vh) return;
-        const set = strip.scrollWidth / COPIES;
-        stripX = ((stripX - dt * 0.045 - speed) % set - set) % set; // stay within one set to the left
-        strip.style.transform = `translate3d(${stripX.toFixed(1)}px,0,0)`;
+        rows.forEach(row => {
+            const set = row.el.scrollWidth / 4;
+            row.x += row.dir * (dt * 0.05 + speed);
+            row.x = ((row.x % set) - set) % set; // stay within one set to the left
+            row.el.style.transform = `translate3d(${row.x.toFixed(1)}px,0,0) skewX(${(-row.dir * speed * 0.25).toFixed(2)}deg)`;
+        });
     };
 
     // ------------------------------------------------------------------ Projects
@@ -156,6 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const section = $('projects');
         const carousel = $('projCarousel');
         const track = $('projTrack');
+        const number = $('worksNumber');
         const prevBtn = $('projPrev');
         const nextBtn = $('projNext');
         const countEl = $('projCount');
@@ -191,19 +653,39 @@ document.addEventListener('DOMContentLoaded', () => {
             countEl.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
             prevBtn.disabled = i === 0;
             nextBtn.disabled = i === last;
+            swarm.setShape(number, pad(i + 1));
         };
 
-        // Pictures come into focus as they reach the middle, as if a pane of frosted glass were cleared
-        const pictures = slides.map(slide => {
-            const img = slide.querySelector('.slide-media img');
+        // Pictures lose resolution the further they are from the middle: 12 pixels across at worst, sharp at rest
+        const LEVELS = [180, 110, 64, 38, 22, 12];
+        const mosaics = slides.map(slide => {
+            const media = slide.querySelector('.slide-media');
+            const canvas = document.createElement('canvas');
+            canvas.style.display = 'none';
+            media.append(canvas);
+            const img = media.querySelector('img');
             img.loading = 'eager'; // needed before the picture itself is on screen
-            return { img, blur: -1 };
+            const m = { img, canvas, level: -1 };
+            img.addEventListener('load', () => { m.level = -1; update(); });
+            return m;
         });
-        const focusPicture = (picture, distance) => {
-            const blur = reducedMotion.matches ? 0 : Math.round(clamp((distance - 0.06) * 1.3) * 22);
-            if (blur === picture.blur) return;
-            picture.blur = blur;
-            picture.img.style.filter = blur ? `blur(${blur}px)` : '';
+        const drawMosaic = (m, distance) => {
+            const level = reducedMotion.matches || distance < 0.05 ? -2 : Math.min(LEVELS.length - 1, Math.floor((distance - 0.05) * 8));
+            if (level === m.level || !m.img.naturalWidth) return;
+            m.level = level;
+            m.canvas.style.display = level === -2 ? 'none' : 'block';
+            if (level === -2) return;
+            const box = m.img.getBoundingClientRect();
+            const ratio = m.img.offsetHeight / m.img.offsetWidth || box.height / box.width;
+            const w = LEVELS[level];
+            const h = Math.max(1, Math.round(w * ratio));
+            m.canvas.width = w;
+            m.canvas.height = h;
+            // Same crop as object-fit: cover
+            const s = Math.min(m.img.naturalWidth / w, m.img.naturalHeight / h);
+            const mctx = m.canvas.getContext('2d');
+            mctx.imageSmoothingQuality = 'high';
+            mctx.drawImage(m.img, (m.img.naturalWidth - w * s) / 2, (m.img.naturalHeight - h * s) / 2, w * s, h * s, 0, 0, w, h);
         };
 
         const stride = () => slides[1].offsetLeft - slides[0].offsetLeft;
@@ -220,7 +702,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 u = carousel.scrollLeft / stride();
             }
             setCurrent(clamp(Math.round(u), 0, last));
-            pictures.forEach((picture, i) => focusPicture(picture, Math.abs(u - i)));
+            mosaics.forEach((m, i) => drawMosaic(m, Math.abs(u - i)));
         };
 
         function goTo(i) {
@@ -292,11 +774,27 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
         }, true);
 
+        // Pictures tilt towards the pointer
+        slides.forEach(slide => {
+            const media = slide.querySelector('.slide-media');
+            media.addEventListener('pointermove', (e) => {
+                if (e.pointerType !== 'mouse' || reducedMotion.matches) return;
+                const r = media.getBoundingClientRect();
+                media.style.setProperty('--tilt-y', `${(((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2)}deg`);
+                media.style.setProperty('--tilt-x', `${(((e.clientY - r.top) / r.height - 0.5) * -7).toFixed(2)}deg`);
+            });
+            media.addEventListener('pointerleave', () => {
+                media.style.removeProperty('--tilt-x');
+                media.style.removeProperty('--tilt-y');
+            });
+        });
+
         const setMode = () => {
             pinned = roomToPin.matches && !reducedMotion.matches;
             section.classList.toggle('is-pinned', pinned);
             if (pinned) carousel.scrollLeft = 0;
             else track.style.transform = '';
+            mosaics.forEach(m => { m.level = -1; });
             update();
         };
         setMode();
@@ -319,11 +817,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ------------------------------------------------------------------ Contact
     const MAIL = 'wangsai0325@gmail.com';
+    const mailFigure = $('mailFigure');
     const copyText = $('copyMailText');
-    // Three rings run out through space from the button, like a signal being sent
-    const sendWave = () => {
-        const r = copyText.getBoundingClientRect();
-        [0, 260, 520].forEach(wait => setTimeout(() => window.Orbit.ripple(r.left + r.width / 2, r.top + r.height / 2), wait));
+    const burstMail = () => {
+        const r = mailFigure.getBoundingClientRect();
+        swarm.burst(r.left + r.width / 2, r.top + r.height / 2, { radius: 420, power: 34, loose: 24 });
     };
     const writeClipboard = async (text) => {
         try {
@@ -348,14 +846,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (copyLabel === null) copyLabel = copyText.textContent;
         copyText.textContent = ok ? (isZh() ? '已复制' : 'Copied') : MAIL;
         $('copyStatus').textContent = copyText.textContent;
-        if (ok) sendWave();
+        if (ok) {
+            swarm.setShape(mailFigure, 'check');
+            burstMail();
+        }
         clearTimeout(copyTimer);
         copyTimer = setTimeout(() => {
             copyText.textContent = copyLabel;
             copyLabel = null;
             $('copyStatus').textContent = '';
+            swarm.setShape(mailFigure, 'mail');
         }, 2200);
     });
+    $('emailMeBtn').addEventListener('click', burstMail);
 
     // ------------------------------------------------------------------ Pointer extras
     if (finePointer.matches) {
@@ -369,21 +872,24 @@ document.addEventListener('DOMContentLoaded', () => {
             el.addEventListener('pointerleave', () => { el.style.translate = ''; });
         });
 
-        // A small glass tag follows the mouse over project pictures and the blog link
+        // The cursor frame carries a word over pictures and the blog link
         const LABELS = { view: ['View', '查看'], read: ['Read', '阅读'] };
-        const tag = $('cursorTag');
+        const ring = $('cursorRing');
+        const dot = $('cursorDot');
         document.querySelectorAll('[data-cursor]').forEach(el => {
-            el.addEventListener('pointerenter', (e) => {
-                if (e.pointerType !== 'mouse') return;
-                tag.textContent = LABELS[el.dataset.cursor][isZh() ? 1 : 0];
-                tag.classList.add('is-on');
+            el.addEventListener('pointerenter', () => {
+                ring.dataset.label = LABELS[el.dataset.cursor][isZh() ? 1 : 0];
+                ring.classList.add('has-label');
+                dot.classList.add('has-label');
             });
-            el.addEventListener('pointermove', (e) => { tag.style.translate = `${e.clientX + 18}px ${e.clientY + 18}px`; });
-            el.addEventListener('pointerleave', () => tag.classList.remove('is-on'));
+            el.addEventListener('pointerleave', () => {
+                ring.classList.remove('has-label');
+                dot.classList.remove('has-label');
+            });
         });
     }
 
-    // ------------------------------------------------------------------ Runs just before scene.js draws each frame
+    // ------------------------------------------------------------------ One loop drives everything
     let lastY = -1;
     let lastTime = performance.now();
     let refresh = true;
@@ -403,21 +909,25 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         if (!reducedMotion.matches) {
-            updateHero(y);
+            if (dy !== 0 || refresh || now - pointer.movedAt < 100) updateHero(y);
             updateMarquee(dt, dy, vh);
         }
         refresh = false;
         lastY = y;
+        swarm.frame(now);
+        requestAnimationFrame(tick);
     };
 
-    const relayout = () => { refresh = true; };
+    const relayout = () => {
+        swarm.layout();
+        refresh = true;
+    };
     const changeMode = () => {
         // Drop whatever the animations left on the elements, then start again in the new mode
-        [...heroChars, ...leadWords, ...blogWords, heroName].forEach(el => {
+        [...heroChars, ...leadWords, ...blogWords, heroText, heroAvatar, heroCue].forEach(el => {
             el.style.translate = el.style.opacity = '';
         });
         works.setMode();
-        window.Orbit.relayout();
         relayout();
     };
     window.addEventListener('resize', relayout);
@@ -430,23 +940,12 @@ document.addEventListener('DOMContentLoaded', () => {
         relayout();
     });
 
-    // The pinned stage makes the page longer after the browser has already picked its scroll position,
-    // so jump again: to the section in the link, or on back and reload to where the visitor was.
-    window.addEventListener('pagehide', () => {
-        try { history.replaceState({ ...history.state, scrollY: window.scrollY }, ''); } catch (e) { /* not critical */ }
-    });
+    // The pinned stage makes the page longer than it was when the browser jumped to #projects and the like
     window.addEventListener('load', () => {
-        window.Orbit.relayout();
         relayout();
         const nav = performance.getEntriesByType('navigation')[0];
-        const returning = nav && nav.type !== 'navigate';
         const section = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-        if (returning && history.state && history.state.scrollY !== undefined) {
-            const to = history.state.scrollY;
-            requestAnimationFrame(() => window.scrollTo({ top: to, behavior: 'instant' }));
-        } else if (!returning && section) {
-            section.scrollIntoView({ behavior: 'instant' });
-        }
+        if (section && (!nav || nav.type === 'navigate')) section.scrollIntoView({ behavior: 'instant' });
     });
-    window.Orbit.onFrame(tick);
+    requestAnimationFrame(tick);
 });
