@@ -808,6 +808,7 @@ a[data-wave]:hover .char {
     color: var(--text-secondary);
     margin-right: 10px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .carousel-btn {
@@ -956,6 +957,17 @@ a[data-wave]:hover .char {
 .carousel-dots {
     display: flex;
     gap: 8px;
+}
+
+@media (max-width: 480px) {
+    .carousel-foot {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .carousel-dots {
+        gap: 4px;
+    }
 }
 
 /* Each dot is a small target with a pixel bar inside; the current one is longer and orange */

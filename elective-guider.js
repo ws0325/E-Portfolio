@@ -1,0 +1,187 @@
+// Case study page for Taylor's Free Elective Guider: the 152-course grid and the before/after slider.
+(() => {
+    // [code, English name, Chinese name], in the order of the squares: no exams, tests only, final exam, unverified
+    const COURSES = [
+        ["ADV61704", "Strategic Copywriting", "战略文案写作"],
+        ["ARC60604", "Computer Applications", "计算机应用"],
+        ["BCA61504", "Narrative Writing", "叙事写作"],
+        ["BCA61704", "Trends in New Media", "新媒体趋势"],
+        ["BIO60102", "Science Communication and Ethics", "科学传播与伦理"],
+        ["BLD60904", "Construction Supply Chain Management", "建筑供应链管理"],
+        ["BUS60104", "Introduction to International Business", "国际商务导论"],
+        ["BUS60304", "Entrepreneurship and Small Business", "创业与中小企业"],
+        ["BUS60904", "Social Entrepreneurship and Ethics", "社会创业与伦理"],
+        ["BUS61004", "Introduction To Family Business", "家族企业导论"],
+        ["BUS61704", "Understanding Entrepreneurialism", "理解创业精神"],
+        ["COM61304", "Illustration and Visual Narrative", "插画与视觉叙事"],
+        ["COM61904", "Public Speaking for Success", "成功演讲"],
+        ["COM62004", "Media Writing", "媒体写作"],
+        ["COM62404", "Intercultural Communication", "跨文化传播"],
+        ["COM62704", "Introduction to Mass Communication", "大众传播导论"],
+        ["COM63104", "Introduction to Social Media", "社交媒体导论"],
+        ["CUL64204", "Food Business Management", "食品企业管理"],
+        ["EPS60504", "Advancing Play and Learning", "促进游戏与学习"],
+        ["EVT60404", "Events Project Management", "活动项目管理"],
+        ["GCD60104", "Typography", "字体设计"],
+        ["GCD60804", "Design Principles", "设计原理"],
+        ["GCD61204", "Digital Photography and Imaging", "数字摄影与成像"],
+        ["GCD61304", "Intercultural Design", "跨文化设计"],
+        ["HOS60904", "Convention and Banquet Sales", "会展与宴会销售"],
+        ["IDS60604", "Narrative Media", "叙事媒体"],
+        ["IDS60904", "Materials and Finishes", "材料与饰面"],
+        ["ISD60304", "Embedded Systems", "嵌入式系统"],
+        ["ISD60504", "Lighting Interactive Design", "灯光交互设计"],
+        ["ITS61504", "Data Mining", "数据挖掘"],
+        ["ITS62204", "Mobile Applications Development", "移动应用开发"],
+        ["ITS63904", "Web Development Technologies", "Web 开发技术"],
+        ["ITS64504", "Web Applications Programming", "Web 应用开发"],
+        ["ITS67404", "Internet of Things", "物联网"],
+        ["JRN61304", "Activism and the Media", "行动主义与媒体"],
+        ["JRN61504", "Narrative Journalism", "叙事新闻"],
+        ["JRN61804", "Newsgathering and Writing", "新闻采集与写作"],
+        ["LAS60704", "Introduction to Creative Writing", "创意写作导论"],
+        ["LAW64404", "Legal Skills and Methods", "法律技能与方法"],
+        ["LAW65704", "Alternative Dispute Resolution", "替代性争议解决"],
+        ["MGT60904", "Occupational Health and Safety Management", "职业健康与安全管理"],
+        ["MKT60104", "Principles of Marketing", "市场营销原理"],
+        ["PRL61304", "Publicity and Media Relations", "宣传与媒体关系"],
+        ["PRL61404", "Promotional Writing", "促销写作"],
+        ["SED60104", "Performative Media", "表演性媒体"],
+        ["SED60204", "Home Automation", "智能家居"],
+        ["TOU60304", "Data and Media Analysis for Tourism", "旅游数据与媒体分析"],
+        ["TOU62204", "Adventure Tourism", "探险旅游"],
+        ["TOU63704", "Airport and Logistics Management", "机场与物流管理"],
+        ["VSA62404", "Fundamentals of Mechanics and Filmmaking", "电影制作机制基础"],
+        ["VSA63904", "Introduction to Acting", "表演导论"],
+        ["VSP60104", "Video and Sound Production", "视频与声音制作"],
+        ["ARC60504", "Architecture and Environment", "建筑与环境"],
+        ["ARC60804", "Architecture History and Theory", "建筑历史与理论"],
+        ["CUL61804", "Food Media", "食品媒体"],
+        ["EVT61704", "Sustainable Event Management", "可持续活动管理"],
+        ["HOS61604", "Luxury Brand Management", "奢侈品牌管理"],
+        ["IDS60104", "Design Communication", "设计传达"],
+        ["ITS63504", "Human Computer Interaction", "人机交互"],
+        ["JRN61604", "Journalism Fundamentals", "新闻学基础"],
+        ["LIN61304", "Korean I", "韩语 I"],
+        ["LIN61704", "Korean II", "韩语 II"],
+        ["LIN61804", "Chinese Language I", "中文 I"],
+        ["LIN61904", "Chinese Language II", "中文 II"],
+        ["PRL61004", "International Public Relations", "国际公共关系"],
+        ["PRL61104", "Crisis Management", "危机管理"],
+        ["PRL61204", "Public Relations Principles", "公共关系原理"],
+        ["TOU61304", "Holistic Approach to Health and Wellness", "整体健康与养生"],
+        ["VSA62304", "Fundamentals of Choir Performance", "合唱表演基础"],
+        ["ACC60104", "Introduction to Accounting", "会计学导论"],
+        ["ACC60704", "Malaysian Taxation", "马来西亚税务"],
+        ["ACC61504", "Ethics and Corporate Governance", "伦理与公司治理"],
+        ["ADV61404", "Brand Management", "品牌管理"],
+        ["ADV61504", "Advertising Fundamentals", "广告学基础"],
+        ["AGR60104", "Agricultural Sensing, Data Management and Automation", "农业传感、数据管理与自动化"],
+        ["AGR60304", "Sustainable Agriculture", "可持续农业"],
+        ["AGR60404", "Crop Development and Management", "作物发育与管理"],
+        ["BCA61404", "Audience Studies", "受众研究"],
+        ["BIO60904", "Cell Biology", "细胞生物学"],
+        ["BIO62204", "Introduction to Biotechnology", "生物技术导论"],
+        ["BNK60104", "Bank Management", "银行管理"],
+        ["BNK60404", "Wealth Management", "财富管理"],
+        ["BNK60504", "Islamic Banking and Finance", "伊斯兰银行与金融"],
+        ["BUS61204", "Environmental, Social, and Governance (ESG) Principles and Practices", "环境、社会与治理（ESG）原则与实践"],
+        ["CHM61004", "Principles of Organic Chemistry", "有机化学原理"],
+        ["CHM61104", "Fundamental of Chemistry", "化学基础"],
+        ["COM62304", "Organisational Communication", "组织传播"],
+        ["CSC60404", "Management Information Systems", "管理信息系统"],
+        ["CUL62004", "Sensory Evaluation of Food", "食品感官评价"],
+        ["CUL62604", "Food Sociology", "食品社会学"],
+        ["CUL62704", "Food Safety and Sanitation", "食品安全与卫生"],
+        ["CUL63204", "Food Packaging and Labelling", "食品包装与标签"],
+        ["EBC60104", "Behavioural Management in Special Education", "特殊教育行为管理"],
+        ["EBC60204", "Introduction to Children with Special Educational Needs", "特殊教育需要儿童导论"],
+        ["EBC60304", "Supporting Children with Specific Learning Difficulties (SLD)", "支持有特定学习障碍（SLD）的儿童"],
+        ["EBC60404", "Policy and Legislative Framework on Special Education", "特殊教育政策与立法框架"],
+        ["EBC60504", "Assessment and Intervention for Children with Special Educational Needs", "特殊教育需要儿童的评估与干预"],
+        ["ECN60104", "Microeconomics", "微观经济学"],
+        ["ECN60604", "Applied Econometrics", "应用计量经济学"],
+        ["EPS60104", "Promoting Children's Wellbeing", "促进儿童福祉"],
+        ["EVT60604", "Events and Entertainment", "活动与娱乐"],
+        ["EVT60704", "Conventions and Meetings Management", "会议与会展管理"],
+        ["EVT60904", "Event and Tourism Risk Management", "活动与旅游风险管理"],
+        ["EVT61104", "Event Sponsorship and Funding", "活动赞助与筹资"],
+        ["EVT61604", "Social Media for Events", "活动社交媒体"],
+        ["FIN60104", "Introduction to Finance", "金融学导论"],
+        ["FIN60304", "Financial Markets", "金融市场"],
+        ["FIN60804", "Futures And Options [Module 14] (BURSA)", "期货与期权 [Module 14]（BURSA）"],
+        ["FIN61004", "Personal Financial Planning", "个人理财规划"],
+        ["FIN61204", "Rules & Regulations of Futures and Options", "期货与期权规则与条例"],
+        ["FIN61804", "Portfolio Management", "投资组合管理"],
+        ["FIN61904", "Risk Management", "风险管理"],
+        ["FRE60104", "French - Basic", "法语（基础）"],
+        ["FRE60204", "French - Intermediate", "法语（中级）"],
+        ["HOS62204", "Service Quality Management in Hospitality", "酒店业服务质量管理"],
+        ["HRM60104", "Human Resource Management", "人力资源管理"],
+        ["ITS62604", "Programming", "程序设计"],
+        ["ITS62904", "Database Systems", "数据库系统"],
+        ["ITS63304", "Object Oriented Programming", "面向对象程序设计"],
+        ["ITS65704", "Data Science Principles", "数据科学原理"],
+        ["ITS66004", "Introduction to Mobile Computing", "移动计算导论"],
+        ["ITS67304", "Wireless Networks and Security", "无线网络与安全"],
+        ["LAS60304", "Introduction to Dance and Creative Processes", "舞蹈与创作过程导论"],
+        ["LAW60304", "Company Law in Malaysia", "马来西亚公司法"],
+        ["MGT60104", "Introduction to Management", "管理学导论"],
+        ["MGT60204", "Production and Operation Management", "生产与运营管理"],
+        ["MGT60804", "Leadership and Change Management", "领导力与变革管理"],
+        ["MGT61104", "Project Management Fundamentals", "项目管理基础"],
+        ["MGT61204", "Risk Management for Project", "项目风险管理"],
+        ["MGT61604", "Project Communication and Stakeholder Management", "项目沟通与利益相关者管理"],
+        ["MKT62304", "Marketing Analytics", "营销分析"],
+        ["MTH60204", "Mathematics of Finance", "金融数学"],
+        ["MTH60304", "Fundamentals of Linear Algebra", "线性代数基础"],
+        ["MTH60404", "Calculus", "微积分"],
+        ["NUT60102", "Diet, Nutrition and Lifestyle", "饮食、营养与生活方式"],
+        ["NUT60104", "Introduction to Food Science and Nutrition", "食品科学与营养导论"],
+        ["NUT60204", "Introduction to Human Nutrition", "人类营养学导论"],
+        ["PHS60504", "Perfumery", "香水学"],
+        ["PHS60604", "Halal Manufacturing", "清真制造"],
+        ["PSY60204", "Introduction to Psychology", "心理学导论"],
+        ["PSY60304", "Human Personality", "人格心理学"],
+        ["PSY60404", "Learning and Motivation", "学习与动机"],
+        ["PSY60604", "Developmental Psychology", "发展心理学"],
+        ["PSY60804", "Social Psychology", "社会心理学"],
+        ["PSY61904", "Ethics in Psychology", "心理学伦理"],
+        ["PSY62604", "History of Psychology", "心理学史"],
+        ["PSY70904", "Adult Clinical Psychology", "成人临床心理学"],
+        ["PSY71004", "Child and Adolescent Clinical Psychology", "儿童与青少年临床心理学"],
+        ["TOU60904", "Sociology of Tourism", "旅游社会学"],
+        ["TOU61704", "Destination Geography and Analysis", "目的地地理与分析"],
+        ["TOU61804", "Tourism Economics", "旅游经济学"],
+        ["DST60304", "Contemporary Design Theories", "当代设计理论"]
+    ];
+    const isChinese = () => document.documentElement.lang.startsWith('zh');
+
+    const grid = document.getElementById('courseGrid');
+    const label = document.querySelector('.course-name');
+    const squares = Array.from(grid.children);
+    let current = -1;
+    const show = (i) => {
+        if (i < 0 || i === current) return;
+        if (current >= 0) squares[current].classList.remove('is-on');
+        current = i;
+        squares[i].classList.add('is-on');
+        const [code, en, zh] = COURSES[i];
+        label.textContent = `${code}  ${isChinese() ? zh || en : en}`;
+    };
+    const point = (e) => show(squares.indexOf(e.target));
+    grid.addEventListener('pointerover', point);
+    grid.addEventListener('click', point);
+    // app.js puts the hint text back when the language changes
+    document.addEventListener('ws:language', () => {
+        if (current >= 0) squares[current].classList.remove('is-on');
+        current = -1;
+    });
+
+    document.querySelectorAll('[data-compare]').forEach((box) => {
+        const range = box.querySelector('input');
+        const update = () => box.style.setProperty('--cut', `${range.value}%`);
+        range.addEventListener('input', update);
+        update();
+    });
+})();

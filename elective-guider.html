@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taylor's Free Elective Guider: UX case study | Wang Sai</title>
+    <meta name="description" content="How I turned 152 university syllabi into one searchable elective guide: the problem, the design decisions, the iterations and what went wrong.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="elective-guider.css">
+    <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+
+<body>
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <header class="navbar scrolled">
+        <div class="nav-container">
+            <a href="index.html" class="logo">WS<span class="accent">.</span></a>
+            <div class="nav-actions">
+                <button class="lang-switch effect-pop" id="langToggle">EN / 中文</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="case">
+        <a href="index.html#projects" class="btn-back effect-slide">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+            <span data-i18n="p1_back_btn">Back to Selected Works</span>
+        </a>
+
+        <header class="case-head">
+            <p class="case-kicker" data-i18n="g_kicker">UX case study, 2026</p>
+            <h1 data-i18n="project_4_title">Taylor's Free Elective Guider</h1>
+            <p class="case-lead" data-i18n="g_lead">Students at Taylor’s University have a short window to pick a free elective, and the details sit in 152 separate syllabi. I put them in one place, so the first question, “does it have an exam?”, takes seconds to answer.</p>
+            <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="btn-premium effect-ripple" data-i18n="g_live">Open the live site</a>
+        </header>
+
+        <div class="case-cover reveal">
+            <div>
+                    <img class="shot-en" src="images/elective-guider/desktop-en.webp" width="1800" height="1125" alt="The guide on a computer: filters, the course list and Ask AI side by side">
+                    <img class="shot-zh" src="images/elective-guider/desktop-zh.webp" width="1800" height="1125" loading="lazy" alt="电脑版：筛选、课程列表和问 AI 并排">
+            </div>
+            <div class="cover-phone">
+                    <img class="shot-en" src="images/elective-guider/filter-en.webp" width="700" height="1192" alt="The course list on a phone, showing only courses with no exam">
+                    <img class="shot-zh" src="images/elective-guider/filter-zh.webp" width="700" height="1192" loading="lazy" alt="手机版课程列表，只显示没有考试的课">
+            </div>
+        </div>
+
+        <dl class="case-facts reveal">
+            <div><dt data-i18n="g_role_l">My role</dt><dd data-i18n="g_role_v">Research, UX and UI design, product decisions. Built with Claude Code.</dd></div>
+            <div><dt data-i18n="g_time_l">Timeline</dt><dd data-i18n="g_time_v">First version 10 November 2026. Latest release 20 December 2026.</dd></div>
+            <div><dt data-i18n="g_plat_l">Platform</dt><dd data-i18n="g_plat_v">Responsive website in English and Chinese, light and dark.</dd></div>
+            <div><dt data-i18n="g_stack_l">Built with</dt><dd data-i18n="g_stack_v">HTML, CSS, JavaScript, Vercel Functions, Upstash Redis, DeepSeek.</dd></div>
+        </dl>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">01</span>
+                <h2 data-i18n="g_why">Every intake asks the same questions again</h2>
+            </header>
+            <div class="case-two">
+                <p class="reveal" data-i18n="g_why_1">Is there a final exam? Is there group work? When is everything due? The answers exist, but they are spread across syllabi, announcements, group chats and the memory of older students. With registration open for only a short time, many people choose by hearsay.</p>
+                <p class="reveal" data-i18n="g_why_2"><strong>The goal:</strong> one open, searchable guide where a student can narrow 152 courses down to a few, check the facts, and hear from people who took them.</p>
+            </div>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">02</span>
+                <h2 data-i18n="g_data">I started with the syllabi, not the screens</h2>
+            </header>
+            <div class="case-two">
+                <p class="reveal" data-i18n="g_data_1">I went through all 152 syllabi and compared what they had in common. Workload and difficulty are opinions. How a course is assessed is written down for almost every one, so that became the main way to sort them.</p>
+                <p class="reveal" data-i18n="g_data_2">A script then cross-checked every course: weights must add up to 100%, and a “no exam” course cannot list an exam. One course has no assessment information anywhere, so the site says “Unverified” instead of guessing.</p>
+            </div>
+            <figure class="courses reveal">
+                <div>
+                    <div class="course-grid" id="courseGrid" role="img" aria-label="152 squares, one per course: 52 have no exams, 17 have tests during the semester only, 82 have a final exam, 1 is unverified"><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="test"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="final"></i><i class="open"></i></div>
+                    <p class="course-name" data-i18n="g_grid_hint">Each square is one course. Point at one, or tap it, to see its name.</p>
+                </div>
+                <ul class="course-key">
+                    <li class="key-none"><b>52</b> <span data-i18n="g_k_none">no exams at all</span></li>
+                    <li class="key-test"><b>17</b> <span data-i18n="g_k_test">tests in the semester, no final</span></li>
+                    <li class="key-final"><b>82</b> <span data-i18n="g_k_final">a final exam</span></li>
+                    <li class="key-open"><b>1</b> <span data-i18n="g_k_open">unverified</span></li>
+                </ul>
+            </figure>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">03</span>
+                <h2 data-i18n="g_rules">Three rules that settled later arguments</h2>
+            </header>
+            <div class="case-three">
+                <div class="reveal">
+                    <h3 data-i18n="g_r1_t">Facts, not ratings</h3>
+                    <p data-i18n="g_r1_1">There is no difficulty score. The guide shows tasks, weights and dates, and the student decides what counts as hard.</p>
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_r2_t">If unsure, say so</h3>
+                    <p data-i18n="g_r2_1">Missing information is labelled. The AI answers from the syllabi and reminds people to check the latest official one.</p>
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_r3_t">Useful before sign-up</h3>
+                    <p data-i18n="g_r3_1">Browsing, saving and asking the AI need no account. Only posting, replying and liking do.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">04</span>
+                <h2 data-i18n="g_flow">From 152 courses to one decision</h2>
+            </header>
+            <div class="phones">
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/filter-en.webp" width="700" height="1192" loading="lazy" alt="Course list filtered to courses with no exam">
+                    <img class="shot-zh" src="images/elective-guider/filter-zh.webp" width="700" height="1192" loading="lazy" alt="只显示无考试课程的列表">
+                    <figcaption><b data-i18n="g_f1_t">Narrow it down</b><span data-i18n="g_f1_d">Exam filters sit above the list, one tap away.</span></figcaption>
+                </figure>
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/detail-en.webp" width="700" height="1192" loading="lazy" alt="Course detail for Introduction to Psychology with exams at 40%">
+                    <img class="shot-zh" src="images/elective-guider/detail-zh.webp" width="700" height="1192" loading="lazy" alt="心理学导论的课程详情，考试占 40%">
+                    <figcaption><b data-i18n="g_f2_t">Check the facts</b><span data-i18n="g_f2_d">A single bar shows how much of the grade is exams.</span></figcaption>
+                </figure>
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/ai-en.webp" width="700" height="1192" loading="lazy" alt="Ask AI listing three writing courses with no exam">
+                    <img class="shot-zh" src="images/elective-guider/ai-zh.webp" width="700" height="1192" loading="lazy" alt="问 AI 列出三门没有考试的写作课">
+                    <figcaption><b data-i18n="g_f3_t">Ask in your own words</b><span data-i18n="g_f3_d">Describe what you want, or send a screenshot of your options.</span></figcaption>
+                </figure>
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/community-after-en.webp" width="700" height="1192" loading="lazy" alt="The Community feed">
+                    <img class="shot-zh" src="images/elective-guider/community-after-zh.webp" width="700" height="1192" loading="lazy" alt="社区帖子列表">
+                    <figcaption><b data-i18n="g_f4_t">Hear from students</b><span data-i18n="g_f4_d">The one thing a syllabus cannot tell you.</span></figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">05</span>
+                <h2 data-i18n="g_look">Making the page quieter</h2>
+            </header>
+            <div class="case-two">
+                <p class="reveal" data-i18n="g_look_1">The first version worked, but everything had a border and nothing stood out. I ran the redesign with my own <a href="autofigma-appdesign.html">AutoFigma-AppDesign</a> process: 225 Behance projects narrowed to 18, then to 3 references, plus Apple’s website.</p>
+                <p class="reveal" data-i18n="g_look_2">Measuring my own site was more useful than collecting inspiration. It had five corner sizes, four font weights and boxes inside boxes. The redesign keeps two of each, separates areas with shades of grey, and saves blue for what matters.</p>
+            </div>
+            <figure class="reveal">
+                <div class="compare" data-compare>
+                    <div>
+                    <img class="shot-en" src="images/elective-guider/first-version-en.webp" width="1800" height="1125" loading="lazy" alt="First version: outlined boxes around every filter, course and task">
+                    <img class="shot-zh" src="images/elective-guider/first-version-zh.webp" width="1800" height="1125" loading="lazy" alt="第一版：筛选、课程和考核项都有边框">
+                    </div>
+                    <div class="compare-top">
+                    <img class="shot-en" src="images/elective-guider/redesign-en.webp" width="1800" height="1125" loading="lazy" alt="Redesign: white panels on grey, no outlines">
+                    <img class="shot-zh" src="images/elective-guider/redesign-zh.webp" width="1800" height="1125" loading="lazy" alt="改版后：浅灰底上放白色面板，没有边框">
+                    </div>
+                    <input type="range" min="0" max="100" value="50" aria-label="Compare the first version with the redesign">
+                    <div class="compare-line" aria-hidden="true"></div>
+                </div>
+                <div class="compare-names"><span data-i18n="g_cmp_a">First version, 10 November</span><span data-i18n="g_cmp_b">Redesign, 11 November</span></div>
+            </figure>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">06</span>
+                <h2 data-i18n="g_iter">Eight rounds on one feature</h2>
+            </header>
+            <div class="case-two">
+                <p class="reveal" data-i18n="g_iter_1">Students most want to know what people who took the course think, and neither a syllabus nor an AI can tell them. So I added a community. My first version put rules and a form in front of the posts.</p>
+                <p class="reveal" data-i18n="g_iter_2">Over eight rounds before launch it became a page of its own, writing moved behind a button, and the rules shrank to one line. After launch, replies moved to a separate page for each post, because long threads were burying the list.</p>
+            </div>
+            <div class="phones phones-3">
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/community-first-en.webp" width="700" height="1192" loading="lazy" alt="First community version with rules and a form on top">
+                    <img class="shot-zh" src="images/elective-guider/community-first-zh.webp" width="700" height="1192" loading="lazy" alt="社区第一版，顶部是规则和发帖表单">
+                    <figcaption><b data-i18n="g_c1_t">1. Form first</b><span data-i18n="g_c1_d">You had to scroll past the rules and the form to read anything.</span></figcaption>
+                </figure>
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/community-before-en.webp" width="700" height="1192" loading="lazy" alt="Second version with posts in grey cards">
+                    <img class="shot-zh" src="images/elective-guider/community-before-zh.webp" width="700" height="1192" loading="lazy" alt="中间版本，帖子放在灰色卡片里">
+                    <figcaption><b data-i18n="g_c2_t">2. Posts first</b><span data-i18n="g_c2_d">The form is gone, but grey cards and open replies fill the screen.</span></figcaption>
+                </figure>
+                <figure class="reveal">
+                    <img class="shot-en" src="images/elective-guider/community-after-en.webp" width="700" height="1192" loading="lazy" alt="Current community feed with search and thin dividers">
+                    <img class="shot-zh" src="images/elective-guider/community-after-zh.webp" width="700" height="1192" loading="lazy" alt="现在的社区列表，有搜索和细线分隔">
+                    <figcaption><b data-i18n="g_c3_t">3. Easy to scan</b><span data-i18n="g_c3_d">Thin lines, clear names, and replies one tap away.</span></figcaption>
+                </figure>
+            </div>
+            <table class="measured reveal">
+                <thead><tr><th scope="col" data-i18n="g_m_h">Measured on a phone, step 2 to step 3</th><th scope="col" data-i18n="g_m_b">Before</th><th scope="col" data-i18n="g_m_a">After</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row" data-i18n="g_m1">Height of the same three posts</th><td>814 px</td><td>442 px</td></tr>
+                    <tr><th scope="row" data-i18n="g_m2">Contrast of the time text</th><td>2.99 : 1</td><td>5.07 : 1</td></tr>
+                    <tr><th scope="row" data-i18n="g_m3">Height of the like and reply buttons</th><td>36 px</td><td>44 px</td></tr>
+                </tbody>
+            </table>
+
+            <div class="beside case-sub">
+                <div class="reveal">
+                    <h3 data-i18n="g_tour_t">People did not know what it could do</h3>
+                    <p data-i18n="g_tour_1">First-time visitors saw a list and missed the rest, so a four-step tour now points at the real controls: exam filters, course details, Ask AI and Community.</p>
+                    <p data-i18n="g_tour_2">It runs once, can be skipped at any step, and stays away when someone arrives from a shared link, because they already came for something.</p>
+                </div>
+                <div class="phone reveal">
+                    <img class="shot-en" src="images/elective-guider/tour-en.webp" width="700" height="1192" loading="lazy" alt="First step of the tour, highlighting the exam filters">
+                    <img class="shot-zh" src="images/elective-guider/tour-zh.webp" width="700" height="1192" loading="lazy" alt="新手引导第一步，高亮考试筛选">
+                </div>
+            </div>
+            <div class="beside flip case-sub">
+                <div class="phone reveal">
+                    <img class="shot-en" src="images/elective-guider/me-en.webp" width="700" height="1192" loading="lazy" alt="Personal page with two unread replies and two notification switches">
+                    <img class="shot-zh" src="images/elective-guider/me-zh.webp" width="700" height="1192" loading="lazy" alt="个人中心，有两条未读回复和两个提醒开关">
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_note_t">Replies went unnoticed</h3>
+                    <p data-i18n="g_note_1">Using the community myself, I found that a reply to my post gave no sign at all. Now a small number appears on the Community tab, and a personal page lists who replied and to what.</p>
+                    <p data-i18n="g_note_2">I kept it inside the website. Phone notifications would need each student to install the site first, so they can wait.</p>
+                </div>
+            </div>
+            <div class="case-three case-sub">
+                <div class="reveal">
+                    <h3 data-i18n="g_d1_t">Sort by popular, but not by default</h3>
+                    <p data-i18n="g_d1_1">A friend suggested ranking by popularity. I added it as an option: as the default, popular courses would only get more popular, and “fewest exams first” is why people come.</p>
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_d2_t">One confusing word</h3>
+                    <p data-i18n="g_d2_1">In Chinese, the word for “prerequisite” (先修课) looks and sounds like “elective” (选修课). I changed it to a plainer term, 前置课程.</p>
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_d3_t">Not every tip applies</h3>
+                    <p data-i18n="g_d3_1">I judged five interface tips one by one. Lighter text in dark mode was dropped, because Chinese system fonts turn too thin to read.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">07</span>
+                <h2 data-i18n="g_wrong">What went wrong</h2>
+            </header>
+            <div class="case-two">
+                <div class="reveal">
+                    <h3 data-i18n="g_w1_t">Course details would not open on iPhone</h3>
+                    <p data-i18n="g_w1_1">A friend tapped a course and the screen only went grey. A layout change I had checked only in Chrome collapsed to zero height in Safari. I fixed it the same day, and the friend confirmed it on their phone.</p>
+                    <p class="lesson" data-i18n="g_w1_2"><strong>What changed:</strong> a sweep of 244 layout checks across eight screen sizes and both languages, and a real iPhone on the checklist.</p>
+                </div>
+                <div class="reveal">
+                    <h3 data-i18n="g_w2_t">Live AI typing lasted 27 minutes</h3>
+                    <p data-i18n="g_w2_1">Answers that appear word by word passed every local test, then failed for everyone after release at 21:35. A quick fix did not help, so I rolled back at 22:02 instead of trying more fixes on students.</p>
+                    <p class="lesson" data-i18n="g_w2_2"><strong>What changed:</strong> anything that depends on an outside service is tested on a preview site with the real connection first.</p>
+                </div>
+            </div>
+            <div class="case-sub">
+                <div class="reveal">
+                    <h3 data-i18n="g_w3_t">A finished redesign I did not ship</h3>
+                    <p data-i18n="g_w3_1">On 24 November I tried a new look based on the style guide of my ChoraNomad project: larger titles, white cards and a live card counting the questions left. It was built and tested. After seeing it whole, I kept the existing design, and nothing was released.</p>
+                </div>
+                <div class="reveal" style="margin-top: 36px;">
+                    <img class="shot-en" src="images/elective-guider/rejected-en.webp" width="1800" height="1125" loading="lazy" alt="The unreleased redesign with white cards and a black card showing questions left">
+                    <img class="shot-zh" src="images/elective-guider/rejected-zh.webp" width="1800" height="1125" loading="lazy" alt="没有上线的改版：白色卡片，黑色卡片显示剩余次数">
+                </div>
+            </div>
+        </section>
+
+        <section class="case-section">
+            <header class="section-head reveal">
+                <span class="section-index">08</span>
+                <h2 data-i18n="g_end">Where it stands</h2>
+            </header>
+            <div class="case-two">
+                <p class="reveal" data-i18n="g_end_1">The guide is live with all 152 courses, AI answers based on the syllabi, and a community. An admin area lets me correct a course in about a minute without touching code.</p>
+                <p class="reveal" data-i18n="g_end_2"><strong>What I would do next:</strong> proper usability testing. So far the changes came from my own use and comments from friends. I want to watch students who have never seen the site choose a course, and see where they hesitate.</p>
+            </div>
+            <div class="case-end reveal">
+                <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="btn-premium effect-ripple" data-i18n="g_live">Open the live site</a>
+                <a href="index.html#projects" class="text-link"><span data-i18n="g_more">More projects</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+            </div>
+            <p class="case-note" data-i18n="g_note">An independent student project, not an official Taylor’s University service. Syllabus content belongs to the university. Names, posts and the AI answer in these screenshots are samples; the course information is real.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <p>&copy; <span id="year"></span> <span data-i18n="p1_footer_text">Wang Sai. Crafted with precision.</span></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="elective-guider.js"></script>
+</body>
+
+</html>
