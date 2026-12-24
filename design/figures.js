@@ -181,6 +181,44 @@ const films = {
         drawings: [{}, { a: -12 }, { b: -12 }],
         play: [[1, 260], [0, 130], [2, 260], [0, 330]],
     },
+    // The kinds of work: outlines (the first drawing), and coloured in when chosen (the second); the others are the small move.
+    // Same height as the signs of the menu
+    'kind-best': {
+        size: [188, 240], foot: [94, 120], small: true,
+        draw: ({ on = 1, r = 0 }) => at(0, 8, 1, shape(`M${Array.from({ length: 10 }, (_, i) => { const q = (i * Math.PI) / 5, l = i % 2 ? 40 : 80; return `${(Math.sin(q) * l).toFixed(1)} ${(-Math.cos(q) * l).toFixed(1)}`; }).join(' L')}Z`, on ? O : W, 10), r),
+        drawings: [{ on: 0 }, {}, { r: -16 }, { r: 14 }],
+        play: [[1, 90], [2, 170], [3, 170], [2, 170], [3, 170], [1, 400]],
+    },
+    'kind-products': {
+        size: [128, 240], foot: [64, 120], small: true,
+        draw: ({ on = 1, y = 0, r = 0 }) => at(0, 0, 1, box(-48, -73, 96, 146, 18, W, 10) + box(-24, -44 + y, 48, 40, 6, on ? O : W, 8) + line('M-22 20 H22 M-22 42 H4', 8), r),
+        drawings: [{ on: 0 }, {}, { r: -7 }, { r: 7 }],
+        play: [[1, 90], [2, 120], [3, 120], [2, 120], [3, 120], [1, 400]],
+    },
+    'kind-tools': {
+        size: [192, 240], foot: [96, 120], small: true,
+        draw: ({ on = 1, cursor = 1 }) => box(-87, -73, 174, 146, 14, W, 10) + shape('M-87-36 V-59 Q-87-73-73-73 H73 Q87-73 87-59 V-36Z', on ? O : W, 10) + line('M-54-10 L-26 14 L-54 38', 11) + (cursor ? line('M-4 38 H42', 11) : ''),
+        drawings: [{ on: 0 }, {}, { cursor: 0 }, { cursor: 0 }],
+        play: [[2, 190], [1, 230], [2, 190], [1, 230], [2, 190], [1, 400]],
+    },
+    'kind-games': {
+        size: [160, 240], foot: [80, 120], small: true,
+        draw: ({ on = 1, x = 0 }) => line(`M0 26 Q0-10 ${x}-44`, 13) + dot(x, -47, 25, on ? O : W, 10) + shape('M-64 73 V44 Q-64 24-44 24 H44 Q64 24 64 44 V73Z', W, 10) + line('M22 48 H38', 11),
+        drawings: [{ on: 0 }, {}, { x: -34 }, { x: 34 }],
+        play: [[1, 90], [2, 170], [3, 170], [2, 170], [3, 170], [1, 400]],
+    },
+    'kind-media': {
+        size: [150, 240], foot: [75, 120], small: true,
+        draw: ({ on = 1, up = 0, r = 0 }) => at(0, 0, 1, line('M-48-14 V-6 Q-48 42 0 42 Q48 42 48-6 V-14 M0 42 V72 M-30 73 H30', 10) + box(-27, -73 - up, 54, 90, 27, on ? O : W, 10) + line(`M-10 ${-46 - up} H10 M-10 ${-24 - up} H10`, 7), r),
+        drawings: [{ on: 0 }, {}, { r: -9 }, { r: 9 }],
+        play: [[1, 90], [2, 150], [3, 150], [2, 150], [3, 150], [1, 400]],
+    },
+    'kind-about': {
+        size: [146, 240], foot: [73, 120], small: true,
+        draw: ({ on = 1, ...m }) => at(0, 445.5, 1.21, on ? head(m.dx || -10, m.tilt || 0, m.mouth, m.blink) : head(-10, 0).replace(/(<path d="M-47 6[^>]*?fill=")[^"]*("[^>]*stroke-width=")4/, `$1${W}$26`)),
+        drawings: [{ on: 0 }, {}, { tilt: -7, dx: 10 }, { blink: true }],
+        play: [[1, 160], [3, 130], [1, 160], [2, 500], [1, 400]],
+    },
     // Home page, opening. He sits on the last letter of the name and fishes: Codex. The one who draws is Claude Code, the one with the bucket Gemini
     fish: {
         size: [470, 500], foot: [110, 540],

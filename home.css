@@ -91,10 +91,17 @@ html:lang(zh) .intro p { word-break: keep-all; } /* breaks only between the thre
 [hidden] { display: none !important; }
 .kinds, .kind-top { display: none; }
 .sorted .kind-top { display: block; }
-.sorted .kinds { position: sticky; z-index: 2; top: 0; display: flex; gap: clamp(20px, 2.6vw, 34px); margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; background: linear-gradient(var(--ink), var(--ink)) center top / calc(100% - 2 * var(--gutter)) 2px no-repeat; }
+.sorted .kinds { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; gap: 10px; margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter); overflow: auto hidden; scrollbar-width: none; background: linear-gradient(var(--ink), var(--ink)) center top / calc(100% - 2 * var(--gutter)) 2px no-repeat; }
 .kinds.stuck { background-color: var(--paper); } /* only while something passes below it */
 .kinds::-webkit-scrollbar { display: none; }
-.kinds a { flex: none; padding: 18px 0; font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-decoration: none; color: #6f6a64; transition: color 0.2s; }
+.kinds a { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 0 7px; font-size: 1.25rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-decoration: none; color: #6f6a64; transition: color 0.2s; }
+/* The sign of a kind is an outline; the chosen one is coloured in, moves once and gets a drawn line below its word */
+.kinds .film { height: 54px; margin: -3px 0; opacity: 0.72; transition: opacity 0.2s; }
+.kinds span { padding: 5px 0 7px; background: url('images/figures/stroke.svg') left bottom / 0 6px no-repeat; transition: background-size 0.35s; }
+.kinds :hover > .film, .kinds [aria-current] > .film { opacity: 1; }
+.kinds a:not(:hover, :focus-visible, [aria-current]) > .film { animation: none; }
+.kinds [aria-current] > .film { background-position-x: 33.333%; animation-iteration-count: 1; }
+.kinds [aria-current] > span { background-size: 100% 6px; }
 html:lang(zh) .kinds a { letter-spacing: 0; }
 .kinds a:hover, .kinds a[aria-current] { color: var(--ink); }
 .sorted .works { margin-top: 6px; }
@@ -152,6 +159,10 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .opening nav a, .opening nav button { flex-direction: column; gap: 0; min-width: 44px; padding: 0; } /* the sign above its word */
     .opening nav .film { height: 50px; margin: -8px 0 -4px; }
     .opening nav span { padding: 0 0 4px; }
+    .sorted .kinds { gap: 8px; }
+    .kinds a { flex-direction: column; gap: 0; min-width: 40px; padding: 4px 0 5px; font-size: 0.9375rem; line-height: 1.3; letter-spacing: -0.01em; }
+    .kinds .film { height: 46px; margin: -4px 0 -5px; }
+    .kinds span { padding: 0 0 6px; }
 }
 
 @media (max-width: 700px) {
