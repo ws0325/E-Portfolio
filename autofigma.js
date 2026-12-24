@@ -1,6 +1,7 @@
-// Project page for AutoFigma-AppDesign: one artboard goes from blank to a finished screen.
+// Project page for AutoFigma-AppDesign: words or a conversation on the left, and the artboard that changes with them.
 //
 //   stage    which scene is on, and how far its words have faded in (--show, --slide)
+//   chat     the window of the conversation. Only the scenes with data-chat use it; it leaves in between
 //   scenes   for each scene: where the artboard is (pose), what it shows (dress), and what is drawn around it
 //   canvas   the dots of the design canvas move and zoom with the artboard, like the camera in a design tool
 //
@@ -91,6 +92,7 @@
     const act = Object.fromEntries(acts.map((a) => [a.name, a]));
     const pointer = { x: null, y: null, at: -1e9, act: '' };
 
+    let settled = () => {}; // set once the chat is there
     const measure = () => {
         W = under.canvas.clientWidth;
         H = under.canvas.clientHeight;
@@ -108,17 +110,25 @@
             a.to = a.from + outer.height - V;
             const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
             let [top, end] = [f.top - s.top, f.bottom - s.top];
-            if (small || a.name === 'pages') { // the words may need more room than the layout expects
+            if (small) { // the words may need more room than the layout expects
                 const words = $('.words', a.el);
                 const [from, height] = [words.offsetTop, words.offsetHeight];
-                if (from + height / 2 > V / 2 && small) end = Math.min(end, from - 18);
-                else if (from + height + 18 > top) { const more = from + height + 18 - top; top += more; if (end > V) end += more; }
+                if (from + height + 14 > top) top = from + height + 14;
+                if (scenes[a.name].select) [top, end] = [top + 20, end - 20]; // room for the label and the size
             }
             a.f = { x: f.left, y: top, w: f.width, h: end - top, cx: f.left + f.width / 2, cy: (top + end) / 2 };
         });
+        settled();
     };
     const fit = (f, share = 1) => Math.min(f.w / BW, f.h / BH) * share;
     const centred = (f, share) => ({ x: f.cx, y: f.cy, k: fit(f, share) });
+    // On phones the artboard would get tiny; there the camera goes closer, to the part around y
+    const closeUp = (f, y, share = 1) => {
+        if (!small) return centred(f, share);
+        const k = (f.w * 0.64) / BW;
+        const middle = clamp(y, f.h / k / 2, BH - f.h / k / 2);
+        return { x: f.cx, y: f.cy + (BH / 2 - middle) * k, k };
+    };
 
     $$('.live').forEach((el) => {
         const name = el.closest('.act').dataset.scene;
@@ -129,6 +139,9 @@
     });
 
     // ------------------------------------------------------------------ data
+    // Place in the ranking by popularity (0 = removed before), and Light or Dark for those that were looked at
+    const RANK = [6, 1, 3, 16, 8, 7, 13, 4, 25, 0, 18, 5, 2, 14, 9, 24, 26, 10, 20, 12, 19, 17, 23, 11, 0, 0, 21, 22, 27, 0, 15, 0];
+    const TONE = 'LDDLLLLD---LDxL--D-L---L------x-';
     // The 32 candidates on Behance, read on 9 November 2026: title, appreciations, views, and the name of a pick
     // or "out" if a hard filter removed the work
     const WORKS = [
@@ -164,8 +177,8 @@
         ["Fitness App Pitch Deck — Investor Presentation Design", 10, 28, "out"],
         ["Gym Booking and Nutrition Mobile App UI/UX Design", 37, 124, ""],
         ["Redesign Kaimen | Fitness App | Website | HR Dashboard", 26, 109, "out"],
-    ].map(([title, likes, views, state], i) => ({ title, likes, views, state, i }));
-    const PICK = { Femotion: ['#c5ff74', INK], LGrow: ['#4b45f4', '#4b45f4'], NutriPal: ['#17181c', INK] };
+    ].map(([title, likes, views, state], i) => ({ title, likes, views, state, i, rank: RANK[i], tone: TONE[i] }));
+    const PICK = { Femotion: ['#c5ff74', 'Light', '浅色'], LGrow: ['#4b45f4', 'Dark', '深色'], NutriPal: ['#17181c', 'Black and white', '黑白'] };
 
     // The other screens of the example app in Dark, cut out of the overview picture: column and row in it
     const sheet = new Image();
@@ -206,13 +219,6 @@
         ['accent', 'corner', 'mode'].forEach((key) => { if (b.dataset[key]) choose(key, b.dataset[key]); });
     }));
 
-    // The sentence is typed once, when the page opens
-    const said = $('.say span');
-    const type = (t) => {
-        const whole = said.dataset.whole || (said.dataset.whole = said.textContent);
-        wear('typed', Math.round(whole.length * clamp(t)), (n) => { said.textContent = whole.slice(0, n); });
-    };
-
     // The line between the two answers, moved with the slider or on the artboard
     const split = { input: $('.split'), at: 0.5, moved: false };
     split.input.addEventListener('input', () => { split.moved = true; split.at = split.input.value / 100; });
@@ -229,9 +235,7 @@
     // Only touch the page when something changes
     const worn = {};
     const wear = (key, value, how) => { if (worn[key] !== value) { worn[key] = value; how(value); } };
-    const dress = ({ app: hasApp = true, wire = false, ai: hasAi = false, into = 0, fall = 0, look = LOOK, edits = null, paper = '#fff', say: hasSay = false, brief = -1, white = false, split = -1 }) => {
-        wear('say', hasSay, (v) => board.classList.toggle('has-say', v));
-        wear('brief', brief.toFixed(3), (v) => { board.classList.toggle('has-brief', brief >= 0); board.style.setProperty('--brief', v); });
+    const dress = ({ app: hasApp = true, wire = false, ai: hasAi = false, into = 0, fall = 0, look = LOOK, edits = null, paper = '#fff', white = false, split = -1 }) => {
         wear('white', white, (v) => app.classList.toggle('white', v));
         wear('split', split.toFixed(4), (v) => { board.classList.toggle('has-split', split >= 0); board.style.setProperty('--split', v); });
         wear('app', hasApp, (v) => board.classList.toggle('has-app', v));
@@ -246,9 +250,30 @@
     };
 
     // ------------------------------------------------------------------ scenes
-    const LIKES = [0, Math.log10(4200)];
-    const VIEWS = [Math.log10(4), Math.log10(52000)];
-    let found = null;
+    const APPS = [['Fitness', '健身'], ['Recipes', '菜谱'], ['Budget', '记账'], ['Travel', '旅行'], ['Sleep', '睡眠'], ['Reading', '阅读'], ['Plants', '养花'], ['Pets', '宠物']];
+    const template = new Image(); // the same template filled in for each of them
+    template.src = 'images/autofigma-template.webp';
+    const TREE = [['Today', 'Preview', 'Workout', 'Summary'], ['Library', 'Exercise'], ['Progress', 'Session'], ['Profile', 'Plan', 'Reminders', 'Account']];
+    // Miniatures that stand for the works. The real pictures belong to their authors and are not shown.
+    const LOOKS = {
+        grey: { paper: '#d3d6de', block: '#bfc3ce', accent: '#aeb3c0' },
+        x: { paper: '#e3e5ea', block: '#c9cdd6', accent: '#b3b8c4' },
+        L: { paper: '#ffffff', block: '#e4e6ec', accent: '#c4c8d2' },
+        D: { paper: '#17181c', block: '#3a3c45', accent: '#6a6e7b' },
+    };
+    const miniature = (c, w, h, { paper, block, accent }, n) => {
+        const piece = (x, y, pw, ph, colour, round = 0.03) => { box(c, (x - 0.5) * w, y * h - h / 2, pw * w, ph * h, round * h); c.fillStyle = colour; c.fill(); };
+        box(c, -w / 2, -h / 2, w, h, w * 0.15);
+        c.fillStyle = paper;
+        c.fill();
+        const kind = n % 4;
+        piece(0.1, 0.07, 0.42, 0.035, block, 0.01);
+        if (kind === 0) { piece(0.1, 0.15, 0.8, 0.3, accent); [0.5, 0.62, 0.74].forEach((y) => piece(0.1, y, 0.8, 0.09, block, 0.02)); }
+        if (kind === 1) { piece(0.1, 0.15, 0.37, 0.18, block); piece(0.53, 0.15, 0.37, 0.18, accent); piece(0.1, 0.37, 0.8, 0.27, block); piece(0.1, 0.69, 0.8, 0.14, block); }
+        if (kind === 2) { c.beginPath(); c.arc(0, -h * 0.18, w * 0.3, 0, 7); c.strokeStyle = accent; c.lineWidth = w * 0.1; c.stroke(); piece(0.1, 0.55, 0.8, 0.12, block); piece(0.1, 0.71, 0.8, 0.12, block); }
+        if (kind === 3) { piece(0.1, 0.15, 0.8, 0.12, block); [0.13, 0.24, 0.35, 0.46, 0.57, 0.68, 0.79].forEach((x, i) => { const tall = 0.08 + seeded(n * 7 + i) * 0.2; piece(x, 0.6 - tall, 0.07, tall, i === 4 ? accent : block, 0.01); }); piece(0.1, 0.66, 0.8, 0.17, block); }
+        piece(0.22, 0.89, 0.56, 0.055, kind === 0 || kind === 2 ? accent : block, 0.028);
+    };
 
     const MARKS = [
         // Values and sources from DESIGN.md: what was measured, where to look, how far the scene has to be
@@ -267,98 +292,226 @@
         open: {
             select: 1,
             pose: (f) => centred(f, small ? 0.86 : 0.94),
+            // The finished design comes first: what this is about can be seen at once
             dress() {
-                type(still.matches ? 1 : (performance.now() - born - 1500) / 1300);
-                dress({ app: false, say: true });
+                const t = still.matches ? 9999 : performance.now() - born;
+                dress({ app: t > 1500, wire: t < 2300 });
             },
         },
 
         average: {
-            select: 0.5,
-            pose: (f) => centred(f, 1),
-            dress: (p) => dress({ app: false, say: p <= 0.03, ai: p > 0.03 && p < 0.99, into: part(p, 0.03, 0.4), fall: ease(part(p, 0.7, 0.98)) }),
-        },
-
-        // The questions, and what was answered for the example app
-        ask: {
-            clip: 1,
-            pose(f) {
-                if (!small) return centred(f, 1);
-                const k = Math.min(f.w / BW, f.h / 640); // only the upper part has something to read
-                return { x: f.cx, y: f.y + (BH / 2) * k, k };
+            // One template, eight apps: the artboard is the first of them, the others are stamped next to it
+            place(f) {
+                const [cw, ch] = [f.w / 4, f.h / 2];
+                const h = Math.min(ch - (small ? 22 : 40), ((cw * 0.88) * BH) / BW);
+                return { h, w: (h * BW) / BH, spot: (n) => ({ x: f.x + cw * ((n % 4) + 0.5), y: f.y + ch * (Math.floor(n / 4) + 0.5) - (small ? 8 : 12) }) };
             },
-            dress: (p) => dress({ app: false, brief: part(p, 0.02, 0.5) * 4 }),
-        },
-
-        // Every candidate at its place: views to the right, appreciations upwards
-        pick: {
-            pose: (f) => (small ? { x: f.x + f.w * 0.86, y: f.y + f.h * 0.72, k: fit(f, 0.42) } : { x: f.x + f.w * 0.88, y: f.cy, k: fit(f, 0.44) }),
-            dress: () => dress({ app: false }),
-            draw(f, p, time) {
+            pose(f, p) {
+                const { h, spot } = this.place(f);
+                const [a, b, t] = [centred(f, 1), spot(0), ease(part(p, 0.4, 0.5))];
+                return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), k: Math.exp(mix(Math.log(a.k), Math.log(h / BH), t)) };
+            },
+            dress: (p) => dress({ app: false, ai: p > 0.17 && p < 0.99, into: part(p, 0.19, 0.38), fall: ease(part(p, 0.83, 0.985)) }),
+            draw(f, p) {
                 const c = under;
-                const area = { x: f.x + (small ? 6 : 10), y: f.y + 14, w: f.w * (small ? 0.72 : 0.68), h: f.h - (small ? 40 : 60) };
-                const [mw, mh] = small ? [11, 23] : [17, 36];
-                write(c, say('more views →', '浏览更多 →'), area.x + area.w, area.y + area.h + 26, small ? 13 : 15, { colour: SOFT, align: 'right' });
-                write(c, say('↑ more likes', '↑ 点赞更多'), area.x, area.y - 4, small ? 13 : 15, { colour: SOFT });
-                const rest = ease(part(p, 0.42, 0.56)); // the others step back
-                let near = null;
-                const mine = pointer.act === 'pick' && time - pointer.at < 4000;
-                WORKS.forEach((w) => {
-                    w.x = area.x + mw + (area.w - mw * 2) * ((Math.log10(w.views) - VIEWS[0]) / (VIEWS[1] - VIEWS[0]));
-                    w.y = area.y + area.h - mh / 2 - (area.h - mh * 1.6) * ((Math.log10(w.likes) - LIKES[0]) / (LIKES[1] - LIKES[0]));
-                    if (mine) { const d = Math.hypot(w.x - pointer.x, w.y - pointer.y); if (d < 34 && (!near || d < near.d)) near = { w, d }; }
-                });
-                WORKS.forEach((w) => {
-                    const into = ease(part(p, 0.02 + (w.i % 16) * 0.011, 0.12 + (w.i % 16) * 0.011));
-                    if (!into) return;
-                    const pick = PICK[w.state];
-                    const grow = pick ? 1 + 0.55 * rest : 1;
-                    const out = w.state === 'out' ? ease(part(p, 0.28, 0.42)) : 0;
-                    c.save();
-                    c.globalAlpha *= into * (1 - out) * (pick ? 1 : 1 - 0.62 * rest);
-                    c.translate(w.x, w.y + (1 - into) * 24 + out * out * 160);
-                    c.rotate(out * (seeded(w.i) - 0.5) * 2);
-                    c.scale(grow, grow);
-                    box(c, -mw / 2, -mh / 2, mw, mh, 3);
-                    c.fillStyle = pick && rest > 0 ? pick[0] : w === near?.w ? BLUE : '#aeb2bd';
-                    c.fill();
-                    c.restore();
-                    if (w.state === 'out' && p > 0.22 && p < 0.4) { c.save(); c.globalAlpha *= 1 - out; line(c, w.x - mw * 0.7, w.y + mh * 0.3, w.x + mw * 0.7, w.y - mh * 0.3, RED, 2); c.restore(); }
-                });
-                // The three picks send what they know to the artboard
-                const send = part(p, 0.6, 0.9);
-                WORKS.filter((w) => PICK[w.state]).forEach((w, i) => {
-                    if (rest > 0) {
+                const { w, h, spot } = this.place(f);
+                APPS.forEach((names, n) => {
+                    const g = part(p, 0.48 + n * 0.018, 0.52 + n * 0.018);
+                    const fall = part(p, 0.82 + ((n * 3) % 8) * 0.008, 0.97);
+                    if (!g || fall === 1) return;
+                    const { x, y } = spot(n);
+                    if (n && template.complete && template.naturalWidth) {
+                        const cut = template.naturalWidth / APPS.length;
                         c.save();
-                        c.globalAlpha *= rest;
-                        const [lx, ly, align] = { Femotion: [-mw * 1.3, 0, 'right'], LGrow: [0, -mh * 0.78 - (small ? 10 : 14), 'center'], NutriPal: [-mw * 0.4, mh * 0.78 + (small ? 12 : 16), 'center'] }[w.state];
-                        write(c, w.state, w.x + lx, w.y + ly, small ? 14 : 18, { align, weight: 500, colour: PICK[w.state][1] });
+                        c.globalAlpha *= clamp(g * 3) * (1 - part(fall, 0.7, 1));
+                        c.translate(x, y + fall * fall * V * 0.8);
+                        c.rotate((seeded(n) - 0.5) * 1.3 * fall);
+                        const k = 1 + (1 - ease(g)) * 0.35; // stamped from above
+                        c.shadowColor = 'rgba(23,24,40,.16)';
+                        c.shadowBlur = 16 + (k - 1) * 60;
+                        c.shadowOffsetY = 6;
+                        c.drawImage(template, cut * n, 0, cut, template.naturalHeight, (-w / 2) * k, (-h / 2) * k, w * k, h * k);
                         c.restore();
                     }
-                    const k = ease(part(send, i * 0.16, 0.6 + i * 0.16));
-                    if (!k) return;
-                    const [tx, ty] = at(0, BH * (0.3 + 0.2 * i));
-                    const [sx, sy] = [w.x + mw * 0.8, w.y];
-                    const bend = Math.max(40, (tx - sx) * 0.5);
-                    const q = (t) => { const u = 1 - t; return [u * u * u * sx + 3 * u * u * t * (sx + bend) + 3 * u * t * t * (tx - bend) + t * t * t * tx, u * u * u * sy + 3 * u * u * t * sy + 3 * u * t * t * ty + t * t * t * ty]; };
-                    c.beginPath();
-                    for (let t = 0; t <= k + 0.001; t += 0.025) c.lineTo(...q(Math.min(t, k)));
-                    c.strokeStyle = PICK[w.state][0];
-                    c.lineWidth = 3;
-                    c.lineCap = 'round';
-                    c.stroke();
-                    if (!still.matches && k === 1) for (let n = 0; n < 2; n++) { const [dx, dy] = q((time / 1700 + n / 2 + i * 0.2) % 1); c.beginPath(); c.arc(dx, dy, 5, 0, 7); c.fillStyle = PICK[w.state][0]; c.fill(); }
+                    c.save();
+                    c.globalAlpha *= g * (1 - part(p, 0.81, 0.85));
+                    write(c, say(...names), x, y + h / 2 + (small ? 12 : 20), small ? 13 : 16, { align: 'center', colour: SOFT });
+                    c.restore();
                 });
-                if (near?.w !== found) {
-                    found = near?.w;
+            },
+        },
+
+        // The answers become a list of screens: one row for each tab, the artboard is the first of them
+        ask: {
+            place(f) {
+                const [w, h] = small ? [(f.h * 0.6 * BW) / BH, f.h * 0.6] : [(f.h * (V < 520 ? 0.15 : 0.185) * BW) / BH, f.h * (V < 520 ? 0.15 : 0.185)];
+                return { w, h, spot: (row, n) => (small ? { x: f.x + (f.w * (row + 0.5)) / 4 - 6 + n * 7, y: f.cy - 2 - n * 7 } : { x: f.x + (f.w * (n + 0.5)) / 4, y: f.y + (f.h * (row + 0.5)) / 4 - 12 }) };
+            },
+            pose(f, p) {
+                const { h, spot } = this.place(f);
+                const [a, b, t] = [centred(f, 0.94), spot(0, 0), ease(part(p, 0.4, 0.54))];
+                return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), k: Math.exp(mix(Math.log(a.k), Math.log(h / BH), t)) };
+            },
+            dress: () => dress({ app: false }),
+            draw(f, p) {
+                const c = under;
+                const { w, h, spot } = this.place(f);
+                TREE.forEach((names, row) => {
+                    for (let n = names.length - 1; n >= 0; n--) {
+                        const g = ease(part(p, 0.5 + row * 0.05 + n * 0.04, 0.6 + row * 0.05 + n * 0.04));
+                        if (!g) continue;
+                        const { x, y } = spot(row, n);
+                        c.save();
+                        c.globalAlpha *= g;
+                        if (n && !small) { const from = spot(row, n - 1).x + w / 2; line(c, from + 8, y, mix(from + 8, x - w / 2 - 8, g), y, '#a9aebb', 2); }
+                        if (row || n) {
+                            c.shadowColor = 'rgba(23,24,40,.13)';
+                            c.shadowBlur = 14;
+                            c.shadowOffsetY = 5;
+                            c.fillStyle = '#fff';
+                            c.fillRect(x - (w * g) / 2, y - (h * g) / 2, w * g, h * g);
+                            c.shadowColor = 'transparent';
+                            c.strokeStyle = 'rgba(23,24,28,.12)';
+                            c.strokeRect(x - (w * g) / 2, y - (h * g) / 2, w * g, h * g);
+                        }
+                        if (!n || !small) write(c, names[n], n ? x : spot(row, 0).x, spot(row, 0).y + h / 2 + (V < 520 ? 11 : 20), V < 520 ? 12 : small ? 14 : 16, { align: 'center', colour: n ? SOFT : INK, weight: n ? 400 : 500 });
+                        c.restore();
+                    }
+                });
+            },
+        },
+
+        // A whole wall of candidates: they fly in, five drop out, the rest line up by popularity, sixteen are
+        // looked at, three come to the front and turn into the artboard
+        pick: {
+            pose: (f) => centred(f, small ? 0.9 : 0.8),
+            hide: (p) => p > 0.02 && p < 0.955,
+            dress: (p) => dress({ app: p > 0.9, wire: p > 0.9 }),
+            draw(f, p, time) {
+                const c = under;
+                const calm = still.matches;
+                const low = small || V < 520;
+                const head = low ? 40 : 104;
+                const [cw, ch] = [f.w / 8, (f.h - head) / 4];
+                const mh = Math.min(ch * 0.88, ((cw * 0.8) * BH) / BW);
+                const mw = (mh * BW) / BH;
+                const slot = (n) => [f.x + cw * ((n % 8) + 0.5), f.y + head + ch * (Math.floor(n / 8) + 0.5)];
+                const front = ease(part(p, 0.72, 0.83));
+                const join = ease(part(p, 0.89, 0.97));
+                const mine = pointer.act === 'pick' && time - pointer.at < 4000 && p > 0.16 && front < 0.4;
+                let near = null;
+                const list = WORKS.map((w) => {
+                    const [ax, ay] = slot((w.i * 13 + 5) % 32); // no order at first
+                    const [bx, by] = slot(Math.max(0, w.rank - 1));
+                    const sort = w.rank ? ease(part(p, 0.4 + w.rank * 0.0022, 0.47 + w.rank * 0.0022)) : 0;
+                    let [x, y, k, turn, alpha] = [mix(ax, bx, sort), mix(ay, by, sort) - Math.sin(Math.PI * sort) * 10, 1, Math.sin(Math.PI * sort) * (seeded(w.i) - 0.5) * 0.5, 1];
+                    // Out of the depth, past the camera
+                    const start = seeded(w.i + 50) * 0.13;
+                    const near0 = calm ? 1 : 1 - (1 - part(p, start, start + 0.13)) ** 3;
+                    alpha = clamp(part(p, start, start + 0.05));
+                    // not across the words: they are on the left, on phones above
+                    x = mix(f.cx + (x - f.cx) * (small ? 2.6 : 1.1) + (small ? 0 : f.w * 0.22), x, near0);
+                    y = mix(small ? f.cy + f.h * 0.3 + (y - f.y) * 0.9 : f.cy + (y - f.cy) * 2.6 + 80, y, near0);
+                    k = mix(small ? 2.4 : 3, 1, near0);
+                    turn += (1 - near0) * (seeded(w.i + 9) - 0.5) * 1.6;
+                    const out = w.rank ? 0 : part(p, 0.3, 0.41);
+                    if (!w.rank) { const fall = ease((out - 0.35) / 0.65); y += fall * fall * f.h * 0.5; turn += fall * (seeded(w.i) - 0.5) * 2.4; alpha *= 1 - fall; }
+                    const look = 0.5 + w.rank * 0.0105;
+                    const lit = w.rank && w.rank <= 16 ? ease(part(p, look, look + 0.02)) : 0;
+                    const bump = w.rank && w.rank <= 16 ? Math.sin(Math.PI * part(p, look - 0.012, look + 0.035)) : 0;
+                    k *= 1 + bump * 0.22;
+                    const pick = PICK[w.state];
+                    if (pick) {
+                        const j = ['Femotion', 'LGrow', 'NutriPal'].indexOf(w.state);
+                        const big = Math.min((f.w * 0.27) / mw, (f.h * 0.56) / mh);
+                        x = mix(x, f.cx + (j - 1) * f.w * 0.325, front);
+                        y = mix(y, f.cy + (small ? 4 : 6), front);
+                        k = mix(k, big, front);
+                        x = mix(x, now.x, join);
+                        y = mix(y, now.y, join);
+                        k = mix(k, (BH * now.k) / mh, join);
+                        turn += Math.sin(Math.PI * join) * (j - 1) * 0.12;
+                        alpha *= 1 - ease(part(p, 0.955, 0.995));
+                    } else { k *= 1 - front * 0.16; alpha *= 1 - front * 0.87; alpha *= 1 - join; }
+                    if (mine && !pick && w.rank + 1) { const d = Math.hypot((x - pointer.x) / cw, (y - pointer.y) / ch); if (d < 0.62 && (!near || d < near.d)) near = { w, d, x, y }; }
+                    if (mine && pick) { const d = Math.hypot((x - pointer.x) / cw, (y - pointer.y) / ch); if (d < 0.62 && (!near || d < near.d)) near = { w, d, x, y }; }
+                    return { w, x, y, k, turn, alpha, lit, bump, out, pick };
+                });
+                list.sort((a, b) => a.k - b.k || (a.pick ? 1 : 0) - (b.pick ? 1 : 0)).forEach((t) => {
+                    if (t.alpha <= 0.01) return;
+                    c.save();
+                    c.globalAlpha *= t.alpha;
+                    c.translate(t.x, t.y);
+                    c.rotate(t.turn);
+                    c.scale(t.k, t.k);
+                    const grown = t.pick ? front : 0;
+                    if (t.k > 1.05 || grown) { c.shadowColor = 'rgba(23,24,40,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 10; }
+                    miniature(c, mw, mh, LOOKS.grey, t.w.i);
+                    c.shadowColor = 'transparent';
+                    if (t.lit) {
+                        c.save();
+                        c.globalAlpha *= t.lit;
+                        miniature(c, mw, mh, LOOKS[t.w.tone] || LOOKS.x, t.w.i);
+                        if (grown) { c.globalAlpha *= grown; miniature(c, mw, mh, { ...LOOKS[t.w.tone], accent: t.pick[0] }, t.w.i); }
+                        c.restore();
+                    }
+                    const ring = t.out ? RED : t.w === near?.w || t.bump > 0.05 ? BLUE : '';
+                    if (ring) {
+                        c.globalAlpha *= t.out ? part(t.out, 0, 0.2) : t.w === near?.w ? 1 : t.bump;
+                        box(c, -mw / 2 - 2, -mh / 2 - 2, mw + 4, mh + 4, mw * 0.17);
+                        c.strokeStyle = ring;
+                        c.lineWidth = small ? 1.5 : 2.5;
+                        c.stroke();
+                        if (t.out) [[-1, 1], [1, 1]].forEach(([a, b]) => line(c, -mw * 0.26 * a, -mw * 0.26 * b, mw * 0.26 * a, mw * 0.26 * b, RED, small ? 2 : 3.5));
+                    }
+                    c.restore();
+                });
+                // How many are left
+                const left = Math.round(32 * part(p, 0.02, 0.19) - 5 * part(p, 0.32, 0.4) - 24 * part(p, 0.72, 0.82));
+                if (left > 0) {
+                    const size = low ? 36 : 86;
+                    c.save();
+                    c.globalAlpha *= 1 - join;
+                    const [nx, ny] = [f.x + (cw - mw) / 2, f.y + (low ? 16 : 40)];
+                    write(c, String(left), nx, ny, size, { weight: 500 });
+                    const wide = c.measureText(String(left)).width;
+                    write(c, left <= 3 ? say('picked', '个选中') : p < 0.3 ? say('candidates', '个候选') : say('left, by popularity', '个留下，按人气排'), nx + wide + (low ? 8 : 16), ny + size * 0.2, low ? 15 : 21, { colour: SOFT });
+                    c.restore();
+                }
+                if (front > 0.5) {
+                    c.save();
+                    c.globalAlpha *= part(front, 0.5, 1) * (1 - part(join, 0, 0.3));
+                    list.filter((t) => t.pick).forEach((t) => {
+                        const y = t.y + (mh * t.k) / 2 + (small ? 16 : 30);
+                        write(c, t.w.state, t.x, y, small ? 15 : 22, { align: 'center', weight: 500 });
+                        write(c, say(t.pick[1], t.pick[2]), t.x, y + (small ? 17 : 27), small ? 13 : 16, { align: 'center', colour: SOFT });
+                    });
+                    c.restore();
+                }
+                if (near) {
                     const number = (n) => n.toLocaleString('en-US');
-                    $('.found').textContent = found ? `${found.title} · ${say(`${number(found.likes)} likes, ${number(found.views)} views`, `${number(found.likes)} 点赞，${number(found.views)} 浏览`)}` : '';
+                    const text = [near.w.title, say(`${number(near.w.likes)} likes, ${number(near.w.views)} views`, `${number(near.w.likes)} 点赞，${number(near.w.views)} 浏览`)];
+                    const o = over;
+                    o.font = `500 15px ${FONT}`;
+                    const half = Math.max(...text.map((t) => o.measureText(t).width)) / 2;
+                    const x = clamp(near.x, f.x + half, Math.max(f.x + half, f.x + f.w - half));
+                    const y = near.y + mh / 2 + 16;
+                    text.forEach((t, n) => {
+                        o.textAlign = 'center';
+                        o.textBaseline = 'middle';
+                        o.lineJoin = 'round';
+                        o.strokeStyle = 'rgba(236,238,241,.96)';
+                        o.lineWidth = 9;
+                        o.strokeText(t, x, y + n * 21);
+                    });
+                    text.forEach((t, n) => write(o, t, x, y + n * 21, 15, { align: 'center', weight: 500, colour: n ? SOFT : INK }));
                 }
             },
         },
 
         // A grey first version under the grid. The camera goes from one measurement to the next.
         measure: {
+            clip: 1,
             look(p) {
                 let y = MARKS[0].y;
                 MARKS.forEach((m, i) => { if (i) y = mix(y, m.y, ease(part(p, m.on - 0.12, m.on - 0.01))); });
@@ -379,7 +532,8 @@
                 c.save();
                 c.beginPath();
                 const end = Math.min(y0 + BH * k, small ? f.y + f.h : H);
-                c.rect(x0, Math.max(y0, 0), BW * k, end - Math.max(y0, 0));
+                const top = Math.max(y0, small ? f.y : 0);
+                c.rect(x0, top, BW * k, end - top);
                 c.clip();
                 c.globalAlpha *= into;
                 // One line for every fourth pixel, a stronger one for every fortieth
@@ -466,22 +620,22 @@
 
         // What happened, until the visitor takes over: all black, cyan with white text, cyan with dark text
         choose: {
-            select: 0,
-            pose: (f) => centred(f, small ? 0.96 : 1),
+            clip: 1,
+            pose: (f) => closeUp(f, 390),
             dress(p) {
-                if (!touched) choose('accent', p < 0.3 ? 'ink' : 'cyan');
-                dress({ wire: p < 0.045, look: chosen, white: !touched && p >= 0.3 && p < 0.58 });
+                if (!touched) choose('accent', p < 0.44 ? 'ink' : 'cyan');
+                dress({ wire: !touched && p < 0.2, look: chosen, white: !touched && p >= 0.44 && p < 0.62 });
             },
             draw(f, p) {
                 if (touched) return;
-                [[0.36, 0.54, '1.81:1', RED, say('white text', '白字')], [0.62, 2, '10.31:1', '#0d8a44', say('dark text', '深色字')]].forEach(([from, to, ratio, colour, what]) => {
-                    const g = ease(part(p, from, from + 0.05)) * (1 - ease(part(p, to, to + 0.04)));
+                [[0.47, 0.59, '1.81:1', RED, say('white text', '白字')], [0.65, 2, '10.31:1', '#0d8a44', say('dark text', '深色字')]].forEach(([from, to, ratio, colour, what]) => {
+                    const g = ease(part(p, from, from + 0.04)) * (1 - ease(part(p, to, to + 0.03)));
                     if (!g) return;
                     const [x, y] = at(0, 496);
                     over.save();
                     over.globalAlpha *= g;
-                    write(over, ratio, x - (small ? 10 : 26), y - (small ? 6 : 10), small ? 19 : 34, { colour, align: 'right', weight: 500 });
-                    write(over, what, x - (small ? 10 : 26), y + (small ? 13 : 20), small ? 13 : 17, { colour, align: 'right' });
+                    write(over, ratio, x - (small ? 8 : 24), y - (small ? 6 : 10), small ? 17 : 32, { colour, align: 'right', weight: 500 });
+                    write(over, what, x - (small ? 8 : 24), y + (small ? 13 : 20), small ? 13 : 17, { colour, align: 'right' });
                     over.restore();
                 });
             },
@@ -489,13 +643,14 @@
 
         // The artboard takes its place among the others
         pages: {
-            // Two rows of eight. The artboard is the fourth in the first row; on phones the rows slide by.
+            // Six in a row; on phones there are two rows of eight that slide by
             place(f, p) {
-                const h = small ? f.h * 0.47 : Math.min(f.h * 0.47, (f.w / 8.9) * (BH / BW));
+                const [across, rows] = small ? [8, 2] : [6, 3];
+                const h = small ? f.h * 0.47 : Math.min((f.h / rows) * 0.92, (f.w / across / 1.14) * (BH / BW));
                 const w = (h * BW) / BH;
-                const [sx, sy] = [w * 1.16, h * 1.08];
+                const [sx, sy] = [w * (small ? 1.16 : 1.14), h * 1.08];
                 const slide = small ? mix(2.6, -1.3, ease(part(p, 0.1, 0.95))) * sx : 0;
-                return { w, h, spot: (n) => ({ x: f.cx + ((n % 8) - 3.5) * sx + slide * 0.9, y: f.cy + (Math.floor(n / 8) - 0.5) * sy }) };
+                return { w, h, spot: (n) => ({ x: f.cx + ((n % across) - (across - 1) / 2) * sx + slide * 0.9, y: f.cy + (Math.floor(n / across) - (rows - 1) / 2) * sy }) };
             },
             pose(f, p) {
                 const { h, spot } = this.place(f, p);
@@ -578,18 +733,22 @@
 
         // Both answers to the sentence on one artboard. The line between them can be moved.
         again: {
-            select: 0,
-            pose: (f) => centred(f, small ? 0.96 : 1),
-            where: (p) => (split.moved ? split.at : mix(1, 0.5, ease(part(p, 0.12, 0.5)))),
+            pose: (f) => centred(f, 1),
+            // The first answer slides in over the finished design, covers it, and slides out again. A line that the
+            // visitor has moved stays where it is and goes home before the scene ends.
+            where: (p) => (split.moved ? split.at * ease(part(p, 0.02, 0.1)) * (1 - ease(part(p, 0.86, 0.98))) : ease(part(p, 0.18, 0.44)) * (1 - ease(part(p, 0.58, 0.9)))),
             dress(p) {
                 const v = this.where(p);
                 if (!split.moved) split.input.value = Math.round(v * 100);
-                dress({ look: result(), ai: true, into: 1, split: v });
+                dress({ look: result(), ai: v > 0, into: 1, split: v });
             },
             draw(f, p) {
                 const x = at(BW * this.where(p), 0)[0];
-                const [top, end] = [at(0, 0)[1], Math.min(at(0, BH)[1], H)];
-                const middle = Math.min((top + end) / 2, V - 60);
+                const seen = clamp(Math.min(this.where(p), 1 - this.where(p)) * 30);
+                if (!seen) return;
+                const [top, end] = small ? [f.y, f.y + f.h] : [at(0, 0)[1], at(0, BH)[1]];
+                const middle = (top + end) / 2;
+                over.globalAlpha *= seen;
                 line(over, x, top - 8, x, end + 8, INK, 2);
                 over.beginPath();
                 over.arc(x, middle, 17, 0, 7);
@@ -613,8 +772,70 @@
     };
     const PI2 = Math.PI * 2;
 
+    // ------------------------------------------------------------------ chat
+    const chat = $('.chat');
+    const thread = $('.thread', chat);
+    const list = $('ol', thread);
+    const typed = $('.typed', chat);
+    const messages = acts.flatMap((a) => $$('.talk > li', a.el).map((el) => ({ el, a, at: Number(el.dataset.at), me: el.matches('.me'), on: false })));
+    messages.forEach((m) => list.append(m.el));
+    acts.forEach((a) => { a.chat = 'chat' in a.el.dataset; });
+    $$('.talk').forEach((el) => el.remove());
+    const LEAD = 0.13; // how long before it is sent a message is being typed, as a part of its scene
+    let lines = 0; // number of the last message on show
+    let height = 0;
+
+    // What the AI says appears word by word, in Chinese sign by sign
+    const cutUp = () => {
+        messages.forEach((m) => {
+            if (m.me) { m.text = m.el.textContent.trim(); return; }
+            const p = m.el.matches('.it') ? $('p', m.el) : null;
+            if (!p) return;
+            const text = p.textContent;
+            p.replaceChildren(...(text.match(zh() ? /[A-Za-z0-9.:“‘]+|[^]/gu : /\S+\s*/g) || []).map((bit, n) => { const i = document.createElement('i'); i.textContent = bit; i.style.setProperty('--n', n); return i; }));
+        });
+    };
+    const settle = () => {
+        height = thread.clientHeight;
+        messages.forEach((m) => { m.end = m.el.offsetTop + m.el.offsetHeight; });
+        lines = -1;
+    };
+    new ResizeObserver(() => { height = thread.clientHeight; lines = -1; }).observe(thread); // a long message makes the input taller
+    const talk = () => {
+        let last = 0;
+        let writing = '';
+        messages.forEach((m, n) => {
+            const on = m.a.run > m.at;
+            if (on !== m.on) { m.on = on; m.el.classList.toggle('on', on); }
+            if (on) last = n + 1;
+            else if (m.me && !writing) {
+                const t = m.a.run > 0 ? (m.a.run - m.at + LEAD) / LEAD : 0;
+                if (t > 0) writing = m.text.slice(0, Math.ceil(m.text.length * t));
+            }
+        });
+        wear('typed', writing, (v) => { typed.textContent = v; chat.classList.toggle('writing', Boolean(v)); });
+        // It comes with the first scene that needs it and leaves after the last one in a row
+        let seen = 0;
+        acts.forEach((a, i) => {
+            if (!a.chat) return;
+            let [from, to] = [i, i];
+            while (acts[from - 1]?.chat) from--;
+            while (acts[to + 1]?.chat) to++;
+            seen = Math.max(seen, ease(acts[from].enter) * (1 - ease(acts[to].leave)));
+        });
+        if (still.matches) seen = Math.round(seen);
+        wear('seen', seen.toFixed(3), (v) => { chat.style.setProperty('--seen', v); chat.classList.toggle('is-off', seen < 0.01); });
+        wear('chosen', act.choose.run > 0.17, (v) => chat.classList.toggle('chosen', v));
+        if (last !== lines) {
+            lines = last;
+            const end = last ? messages[last - 1].end + 18 : 0;
+            list.style.transform = `translateY(${Math.min(0, height - end)}px)`;
+        }
+    };
+
     // ------------------------------------------------------------------ one loop
     const born = performance.now();
+    let there = 1; // the artboard steps aside for the wall of candidates
     const items = $$('.states li');
 
     const frame = (time) => {
@@ -623,6 +844,7 @@
         acts.forEach((a, i) => {
             const enter = i ? clamp((y - a.from - V * 0.1) / (V * 0.2)) : 1;
             const leave = i < acts.length - 1 ? clamp((y - a.to + V * 0.3) / (V * 0.2)) : 0;
+            Object.assign(a, { enter, leave });
             a.run = clamp((y - a.from) / (a.to - a.from));
             const show = calm ? Number(enter > 0.5 && leave < 0.5) : ease(enter) * (1 - ease(leave));
             if (show !== a.show) {
@@ -659,9 +881,12 @@
         now.w = Math.max(0.004, drawn);
         now.h = Math.max(0.004, drawn ** 1.25);
         // On phones a zoomed artboard ends where the words begin
-        const floorOf = (n) => (small && scenes[acts[n].name].clip ? acts[n].f.y + acts[n].f.h : small && n === acts.length - 1 ? V : H + 60);
+        const floorOf = (n) => (small && scenes[acts[n].name].clip && acts[n].chat ? acts[n].f.y + acts[n].f.h : H + 60);
+        const ceilingOf = (n) => (small && scenes[acts[n].name].clip ? acts[n].f.y : -60);
         const floor = (k < 1 ? mix(floorOf(i - 1), floorOf(i), k) : floorOf(i)) - gone;
+        const ceiling = (k < 1 ? mix(ceilingOf(i - 1), ceilingOf(i), k) : ceilingOf(i)) - gone;
         const [bx, by] = at(0, 0);
+        const lid = Math.max(0, (ceiling - by) / (BH * now.k));
         const cut = Math.max(0, 1 - (floor - by) / (BH * now.k));
         const turn = (tilt * Math.PI) / 180;
         // The tilt goes round the centre of the artboard
@@ -669,10 +894,14 @@
         const tx = now.x - (hw * Math.cos(turn) - hh * Math.sin(turn));
         const ty = now.y - (hw * Math.sin(turn) + hh * Math.cos(turn));
         board.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${now.k.toFixed(4)})`;
-        wear('cut', drawn < 1 || cut > 0 ? `inset(0 ${((1 - now.w) * 100).toFixed(2)}% ${(Math.max(1 - now.h, cut) * 100).toFixed(2)}% 0)` : '', (v) => { board.style.clipPath = v; });
+        wear('cut', drawn < 1 || cut > 0 || lid > 0 ? `inset(${(lid * 100).toFixed(2)}% ${((1 - now.w) * 100).toFixed(2)}% ${(Math.max(1 - now.h, cut) * 100).toFixed(2)}% 0)` : '', (v) => { board.style.clipPath = v; });
         // The look changes halfway between two scenes
         const wearing = k < 0.5 ? i - 1 : i;
         scenes[acts[wearing].name].dress(k < 0.5 || y > acts[i].from ? acts[wearing].run : 0);
+
+        const away = scenes[acts[wearing].name].hide?.(acts[wearing].run) ? 0 : 1;
+        there = calm ? away : there + clamp(away - there, -0.12, 0.12);
+        wear('there', there.toFixed(2), (v) => { board.style.opacity = v; });
 
         [under, over].forEach((c) => c.clearRect(0, 0, W, H));
         // Dots of the canvas, tied to the artboard; they thin out when the camera is far away
@@ -689,8 +918,8 @@
             under.shadowBlur = 46;
             under.shadowOffsetY = 18 * Math.min(1, now.k + 0.3);
             under.fillStyle = '#fff';
-            under.globalAlpha = drawn;
-            under.fillRect(bx, by, BW * now.k * now.w, BH * now.k * Math.min(now.h, 1 - cut));
+            under.globalAlpha = drawn * there;
+            under.fillRect(bx, by + BH * now.k * lid, BW * now.k * now.w, BH * now.k * Math.max(0, Math.min(now.h, 1 - cut) - lid));
             under.restore();
         }
 
@@ -702,7 +931,7 @@
                 over.beginPath();
                 over.rect(0, 0, W, Math.min(floor, H));
                 over.clip();
-                select(scene.select * near * (a.name === 'average' ? 1 - part(a.run, 0.02, 0.1) : 1), a.name === 'end' ? 'Today' : 'Frame 1');
+                select(scene.select * near, 'Today');
                 over.restore();
             }
             if (a.show <= 0 || !scene.draw || (a !== acts[i] && a !== acts[i - 1])) return;
@@ -718,8 +947,10 @@
             over.restore();
         }
 
+        talk();
+
         const fix = EDITS.filter((e) => act.audit.run >= e.from - 0.1).length - 1;
-        items.forEach((li, n) => li.classList.toggle('is-now', n === fix));
+        items.forEach((li, n) => { li.classList.toggle('is-now', n === fix); li.classList.toggle('is-done', act.audit.run >= EDITS[n].to); });
         requestAnimationFrame(frame);
     };
 
@@ -739,12 +970,13 @@
     window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); });
     window.addEventListener('load', measure);
     document.addEventListener('ws:language', () => {
-        delete said.dataset.whole; // app.js has just put the whole sentence there
-        delete worn.typed;
+        cutUp();
         measure();
         label();
     });
     document.fonts.ready.then(measure);
+    settled = settle;
+    cutUp();
     label();
     measure();
     requestAnimationFrame(frame);

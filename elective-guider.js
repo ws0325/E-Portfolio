@@ -9,7 +9,9 @@
 //
 // The course list and the statistics are in elective-guider-data.js.
 (() => {
-    const { courses, views, stats } = window.GUIDER;
+    const { courses, stats } = window.GUIDER;
+    // The chart shows the time around the two openings of course registration; the data file goes on to 23 December
+    const views = window.GUIDER.views.filter(([day]) => day <= '2026-11-26');
     const root = document.documentElement;
     const $ = (selector, from = document) => from.querySelector(selector);
     const $$ = (selector, from = document) => Array.from(from.querySelectorAll(selector));
@@ -742,11 +744,9 @@
         '2026-11-11': ['the redesign', '界面改版'],
         '2026-11-12': ['iPhone bug fixed', '修好 iPhone 上的问题'],
         '2026-11-14': ['the community opens', '社区上线'],
-        '2026-11-16': ['registration Monday', '选课的星期一'],
+        '2026-11-16': ['registration opens', '开放选修课'],
         '2026-11-17': ['an AI update failed and was rolled back in 27 minutes', 'AI 更新失败，27 分钟内撤回'],
-        '2026-11-23': ['the busiest day', '访问量最高的一天'],
-        '2026-12-10': ['course sorting added', '课程列表加入排序'],
-        '2026-12-20': ['reply notifications added', '加入回复提醒'],
+        '2026-11-23': ['registration opens again', '再次开放选修课'],
     };
     picture('views', (me) => {
         const n = views.length;
@@ -786,8 +786,9 @@
                 write(x, v, L - 10, py(v), big ? 19 : small ? 12 : 14, '#5b6679', { align: 'right', base: 'middle' });
             });
             views.forEach(([day], i) => {
-                if (new Date(`${day}T00:00:00`).getDay() !== 1 || (small && i % 14 !== 6 || (small && i > 34)) || (big && i > n - 4)) return;
-                write(x, dateName(day), px(i), h - B + (big ? 32 : 24), big ? 19 : small ? 12 : 14, '#5b6679', { align: i > n - 4 ? 'right' : 'center' });
+                if (i && i < n - 1 && new Date(`${day}T00:00:00`).getDay() !== 1) return;
+                if ((small || big) && i === n - 1) return;
+                write(x, dateName(day), px(i), h - B + (big ? 32 : 24), big ? 19 : small ? 12 : 14, '#5b6679', { align: i === n - 1 ? 'right' : i ? 'center' : 'left' });
             });
             const reached = (slim.matches && !still.matches ? lineAt() : inOut(t / 3.4)) * (n - 1);
             const trace = () => { for (let f = 0; f <= reached; f += 0.08) x.lineTo(...at(f)); x.lineTo(...at(reached)); };
@@ -825,7 +826,7 @@
                 sunAt = pts[chosen];
             } else {
                 views.forEach(([day, v], i) => {
-                    if (day === '2026-11-16' || day === '2026-11-23') label(i, v, dateName(day), out((reached - i) / 2.5));
+                    if (day === '2026-11-16' || day === '2026-11-23') label(i, v, say(...EVENTS[day]), out((reached - i) / 1.5));
                 });
                 sunAt = at(reached);
             }
@@ -1048,8 +1049,8 @@
         // On arrival it comes up from below
         if (y < V) p.y += (1 - out((performance.now() - born - 150) / 1500)) * V * 0.5;
     };
-    // How far the page-view line has got: slowly through the busy weeks, then quickly to the end
-    const lineAt = () => { const t = clamp((progressOf($('[data-act="views"]')) - 0.12) / 0.7); return t < 0.68 ? (t / 0.68) * 0.4 : 0.4 + ((t - 0.68) / 0.32) * 0.6; };
+    // How far the page-view line has got
+    const lineAt = () => clamp((progressOf($('[data-act="views"]')) - 0.12) / 0.7);
     const follow = (long) => clamp(W * 0.56 - (0.11 + 0.85 * lineAt() - 0.5) * long, W - 14 - long / 2, 14 + long / 2);
 
     // Upright phones: fade the words of each act in and out as the page scrolls

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoFigma-AppDesign | Wang Sai</title>
-    <meta name="description" content="A Claude Code skill that studies real app designs, lets you decide on the style and draws every screen in Figma. Told by one artboard, from blank to finished.">
+    <meta name="description" content="A design skill for Claude Code with no fixed template: it learns from real app designs, lets you decide on the style and draws every screen in Figma.">
     <meta name="theme-color" content="#eceef1">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="autofigma.css">
@@ -20,14 +20,6 @@
     <!-- The artboard that travels through the page: one screen of the example app, rebuilt in design pixels (393 × 852) -->
     <div class="board" aria-hidden="true">
         <div class="frame">
-            <!-- The sentence everything starts with, and the answers to the questions that come back -->
-            <p class="say"><span data-i18n="a_say">Design me a fitness app.</span></p>
-            <div class="brief">
-                <p class="said" data-i18n="a_say">Design me a fitness app.</p>
-                <p><small data-i18n="a_q1">Who is it for?</small><span data-i18n="a_a1">People who train three times a week</span></p>
-                <p><small data-i18n="a_q2">What is hard for them?</small><span data-i18n="a_a2">They forget what they lifted last time</span></p>
-                <p><small data-i18n="a_q3">How should it feel?</small><span data-i18n="a_a3">Calm and focused</span></p>
-            </div>
             <div class="app">
                 <span class="t" style="left:33px;top:18.0px;font:600 17px/22px var(--app)">9:41</span>
                 <svg class="bars" style="left:295px;top:20px" width="74" height="16" viewBox="0 0 74 16" fill="currentColor"><rect x="1" y="9" width="3" height="4" rx="1"/><rect x="6" y="7" width="3" height="6" rx="1"/><rect x="11" y="4.5" width="3" height="8.5" rx="1"/><rect x="16" y="2" width="3" height="11" rx="1"/><path d="M32.5 13l-2.400-2.6a3.6 3.6 0 0 1 4.800 0zM27.7 7.900a7 7 0 0 1 9.6 0l-1.300 1.400a5.200 5.200 0 0 0-7 0zM25.200 5.200a10.800 10.800 0 0 1 14.6 0l-1.300 1.400a8.900 8.900 0 0 0-12 0z"/><rect x="46" y="2" width="23" height="11.5" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="47.7" y="3.7" width="19.6" height="8.1" rx="2"/></svg>
@@ -126,131 +118,145 @@
     </nav>
 
     <main>
-        <!-- The artboard moves through these scenes in order. autofigma.js puts it into the .field of the one that is on -->
-        <header class="act" data-scene="open" style="--for: 80">
+        <!-- Scenes with data-chat happen in the window of the conversation: autofigma.js puts their messages (.talk) into it
+             and shows each from its data-at on (0 to 1, the way through its scene). The other scenes only have a few words.
+             The artboard moves to the .field of the scene. -->
+        <header class="act" data-scene="open" style="--for: 60">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
                     <h1>AutoFigma</h1>
-                    <p data-i18n="a_lead">“Design me a fitness app.” How do you get an AI to answer that with something that does not look like AI made it?</p>
-                    <a href="https://github.com/ws0325/AutoFigma-AppDesign" target="_blank" rel="noopener" class="go" data-i18n="a_github">View on GitHub</a>
-                    <p class="meta" data-i18n="a_meta">An open-source skill for Claude Code. Concept, skill design and the example are my work.</p>
+                    <p data-i18n="a_lead">A design skill with no fixed template. It learns from real apps, then designs one just for yours. Concept, skill and example by me.</p>
                 </div>
             </div>
         </header>
 
-        <section class="act flip" data-scene="average" style="--for: 170">
+        <section class="act" data-chat data-scene="average" style="--for: 390">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_avg_t">With one sentence, it draws the average</h2>
-                    <p data-i18n="a_avg_p">Purple gradients, cards inside cards, “Unleash your potential”. The sentence was all it had to go on, so it drew what it has seen most.</p>
+                    <h2 data-i18n="a_avg_t">With a template, everything looks the same</h2>
                 </div>
+                <ol class="talk">
+                    <li class="me" data-at="0.15"><p data-i18n="a_t1">Design me a fitness app.</p></li>
+                    <li class="tool" data-at="0.18"><p><b>template-skill</b> <span data-i18n="a_t2">applies its fixed template</span></p></li>
+                    <li class="it" data-at="0.25"><p data-i18n="a_t2b">Done! Unleash your potential 🚀</p></li>
+                    <li class="me" data-at="0.42"><p data-i18n="a_t3">And for recipes, budgets, travel?</p></li>
+                    <li class="it" data-at="0.46"><p data-i18n="a_t3b">Done! Done! Done! 🚀🚀🚀</p></li>
+                    <li class="me" data-at="0.74"><p data-i18n="a_t3c">They are all the same.</p></li>
+                    <li class="tool" data-at="0.8"><p><b>figma-app-design-builder</b> <span data-i18n="a_t4">loaded instead</span></p></li>
+                </ol>
             </div>
         </section>
 
-        <section class="act" data-scene="ask" style="--for: 210">
+        <section class="act" data-chat data-scene="ask" style="--for: 290">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_ask_t">So it asks before it draws</h2>
-                    <p data-i18n="a_ask_p">Who is it for, what is the problem, how should it feel? These are the answers for the example app, Repwise.</p>
+                    <h2 data-i18n="a_ask_t">AutoFigma has no template, so it asks</h2>
                 </div>
+                <ol class="talk">
+                    <li class="it" data-at="0.03"><p data-i18n="a_t5">I don’t use a template. Who is it for, what is hard for them, and how should it feel?</p></li>
+                    <li class="me" data-at="0.4"><p data-i18n="a_t6">People who train three times a week and keep forgetting what they lifted. Calm and focused.</p></li>
+                    <li class="it" data-at="0.48"><p data-i18n="a_t7">Noted. First, every screen this app needs.</p></li>
+                </ol>
             </div>
         </section>
 
-        <section class="act" data-scene="pick" style="--for: 250">
+        <section class="act" data-scene="pick" style="--for: 290">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_pick_t">The most popular ones look alike</h2>
-                    <p data-i18n="a_pick_p">The first eight by popularity had only two styles between them. So I had 16 of the 32 candidates looked at, and kept three that clearly differ.</p>
-                    <p class="found" aria-live="off"></p>
+                    <h2 data-i18n="a_pick_t">It learns from real work</h2>
+                    <p data-i18n="a_pick_p">32 candidates, 5 of them unsuitable. The first eight by popularity have only two styles between them, so it looks on to number 16 and keeps three that clearly differ.</p>
                 </div>
             </div>
         </section>
 
-        <section class="act flip" data-scene="measure" style="--for: 230">
+        <section class="act" data-scene="measure" style="--for: 260">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_mea_t">“Nice” is hard to pass on. Numbers are not.</h2>
-                    <p data-i18n="a_mea_p">The three picks go under a grid that counts in pixels of the design: margins, corners, button heights. Each number is noted with its source.</p>
-                    <p class="try" data-i18n="a_mea_try">Move over the screen to read its pixels.</p>
+                    <h2 data-i18n="a_mea_t">What makes it good, in numbers</h2>
+                    <p data-i18n="a_mea_p">Put a screenshot under a grid and one cell is one pixel. Every number goes into the design spec together with its source.</p>
                 </div>
             </div>
         </section>
 
-        <section class="act" data-scene="choose" style="--for: 250">
+        <section class="act" data-chat data-scene="choose" style="--for: 360">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_cho_t">The first version was all black. I didn’t like it.</h2>
-                    <p data-i18n="a_cho_p">I asked for a livelier colour and got cyan. White text on it only reached 1.81:1, too weak to read. Near-black reaches 10.31:1.</p>
-                    <p class="try" data-i18n="a_cho_try">Your turn. Every option names the work it comes from.</p>
-                    <div class="picks">
-                        <div role="group" aria-label="Accent"><button type="button" data-accent="lime" aria-pressed="false" data-en="Lime" data-zh="柠檬绿" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Lime"></button><button type="button" data-accent="blue" aria-pressed="false" data-en="Blue" data-zh="蓝色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Blue"></button><button type="button" data-accent="ink" aria-pressed="false" data-en="Black and white" data-zh="黑白" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Black and white"></button><button type="button" data-accent="cyan" aria-pressed="true" data-en="Cyan" data-zh="青色" data-from-en="my own choice" data-from-zh="我自己选的" aria-label="Cyan"></button><span></span></div>
-                        <div role="group" aria-label="Corners"><button type="button" data-corner="12" aria-pressed="false" data-en="Corners 12" data-zh="圆角 12" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Corners 12"></button><button type="button" data-corner="20" aria-pressed="true" data-en="Corners 20" data-zh="圆角 20" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Corners 20"></button><span></span></div>
-                        <div role="group" aria-label="Appearance"><button type="button" data-mode="light" aria-pressed="true" data-en="Light" data-zh="浅色" data-from-en="Femotion, NutriPal" data-from-zh="Femotion、NutriPal" aria-label="Light"></button><button type="button" data-mode="dark" aria-pressed="false" data-en="Dark" data-zh="深色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Dark"></button><span></span></div>
-                    </div>
+                    <h2 data-i18n="a_cho_t">A person makes the decisions</h2>
                 </div>
+                <ol class="talk">
+                    <li class="it" data-at="0.02"><p data-i18n="a_t13">I found three directions. Which one should it follow?</p><ul class="options"><li><b>A</b><span data-i18n="a_o1">Light, lime</span><small>Femotion</small></li><li><b>B</b><span data-i18n="a_o2">Dark, blue</span><small>LGrow</small></li><li><b>C</b><span data-i18n="a_o3">Black and white</span><small>NutriPal</small></li></ul></li>
+                    <li class="me" data-at="0.17"><p data-i18n="a_t14">C</p></li>
+                    <li class="me" data-at="0.42"><p data-i18n="a_t15">Pure black doesn’t look good. Make it more vivid, cyan for example.</p></li>
+                    <li class="it" data-at="0.46"><p data-i18n="a_t16">Cyan it is. But white text on it only reaches 1.81:1, too weak to read.</p></li>
+                    <li class="it" data-at="0.62"><p data-i18n="a_t17">Near-black text reaches 10.31:1, so I used that.</p></li>
+                    <li class="it" data-at="0.74"><p data-i18n="a_t18">Now you choose:</p><div class="picks"><div role="group" aria-label="Accent"><button type="button" data-accent="lime" aria-pressed="false" data-en="Lime" data-zh="柠檬绿" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Lime"></button><button type="button" data-accent="blue" aria-pressed="false" data-en="Blue" data-zh="蓝色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Blue"></button><button type="button" data-accent="ink" aria-pressed="false" data-en="Black and white" data-zh="黑白" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Black and white"></button><button type="button" data-accent="cyan" aria-pressed="true" data-en="Cyan" data-zh="青色" data-from-en="my own choice" data-from-zh="我自己选的" aria-label="Cyan"></button><span></span></div><div role="group" aria-label="Corners"><button type="button" data-corner="12" aria-pressed="false" data-en="Corners 12" data-zh="圆角 12" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Corners 12"></button><button type="button" data-corner="20" aria-pressed="true" data-en="Corners 20" data-zh="圆角 20" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Corners 20"></button><span></span></div><div role="group" aria-label="Appearance"><button type="button" data-mode="light" aria-pressed="true" data-en="Light" data-zh="浅色" data-from-en="Femotion, NutriPal" data-from-zh="Femotion、NutriPal" aria-label="Light"></button><button type="button" data-mode="dark" aria-pressed="false" data-en="Dark" data-zh="深色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Dark"></button><span></span></div></div></li>
+                </ol>
             </div>
         </section>
 
-        <section class="act wide" data-scene="pages" style="--for: 230">
+        <section class="act" data-scene="pages" style="--for: 240">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_pag_t">One colour changes, 18 screens follow</h2>
-                    <p data-i18n="a_pag_p">All screens share the same variables, so nothing is redrawn by hand. And nobody has to guess any more: last time’s weight is there before the workout starts.</p>
+                    <h2 data-i18n="a_pag_t">Then every screen follows</h2>
+                    <p data-i18n="a_pag_p">All 18 screens share one set of variables: change a colour once and it changes everywhere. And last time’s weight is there before the workout starts.</p>
                 </div>
             </div>
         </section>
 
-        <section class="act flip" data-scene="audit" style="--for: 280">
+        <section class="act" data-scene="audit" style="--for: 310">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_aud_t">Then I had it walk through as a user</h2>
-                    <p data-i18n="a_aud_p">From the first tap to the last, eight more things got fixed. The biggest: too many words. That rule went back into the skill, so the next app starts with it.</p>
-                    <ul class="states">
-                        <li data-i18n="a_aud_1">“Push A” was said twice</li>
-                        <li data-i18n="a_aud_2">Sessions and workouts were the same thing</li>
-                        <li data-i18n="a_aud_3">“Personal record” repeated the PR mark</li>
-                    </ul>
+                    <h2 data-i18n="a_aud_t">It checks its own work as a user</h2>
+                    <p data-i18n="a_aud_p">It walks through the app from the first tap to the last and fixes eight things. “Use fewer words” even becomes a rule of the skill, so the next app starts with it.</p>
+                    <ul class="states"><li data-i18n="a_aud_1">“Push A” said twice</li><li data-i18n="a_aud_2">Sessions or workouts? Pick one</li><li data-i18n="a_aud_3">“Personal record” repeats the PR mark</li></ul>
                 </div>
             </div>
         </section>
 
-        <section class="act" data-scene="again" style="--for: 190">
+        <section class="act" data-scene="again" style="--for: 220">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_aga_t">The same sentence, twice</h2>
-                    <p data-i18n="a_aga_p">Left: drawn straight away. Right: asked first, learned from real work, and decided by a person.</p>
+                    <h2 data-i18n="a_aga_t">One sentence, two results</h2>
+                    <p data-i18n="a_aga_p">Left, from a template. Right, learned first and then drawn.</p>
                     <input type="range" class="split" min="0" max="100" value="50" data-en="Compare the two versions" data-zh="对比两个版本" aria-label="Compare the two versions">
                 </div>
             </div>
         </section>
 
-        <section class="act" data-scene="end" style="--for: 70">
+        <section class="act" data-scene="end" style="--for: 90">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
                     <h2 data-i18n="a_end_t">The next sentence is yours</h2>
-                    <p data-i18n="a_end_p">Add these two lines in Claude Code, restart it, and say what you want. It also needs the Figma MCP server and a browser tool that can open Behance.</p>
+                    <p data-i18n="a_end_p">Add it to Claude Code and say what you want to make. It studies again for every new app. You also need the Figma MCP server and a browser that can open Behance.</p>
                     <pre><code>/plugin marketplace add ws0325/AutoFigma-AppDesign
 /plugin install figma-app-design-builder@autofigma-appdesign</code></pre>
-                    <button type="button" class="go copy" data-done-en="Copied" data-done-zh="已复制" data-i18n="a_copy">Copy both lines</button>
-                    <a href="https://github.com/ws0325/AutoFigma-AppDesign" target="_blank" rel="noopener" class="more" data-i18n="a_github">View on GitHub</a>
-                    <a href="index.html#figma" class="more" data-i18n="a_more">More projects</a>
+                    <button type="button" class="copy" data-done-en="Copied" data-done-zh="已复制" data-i18n="a_copy">Copy both lines</button>
+                    <p><a href="https://github.com/ws0325/AutoFigma-AppDesign" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a> <a href="index.html#figma" data-i18n="a_more">More projects</a></p>
                 </div>
             </div>
         </section>
+
     </main>
 
+    <!-- The window of the conversation; autofigma.js fills it with the messages of the scenes -->
+    <section class="chat" aria-label="Conversation with Claude Code">
+        <header><i></i><i></i><i></i><span>Claude Code</span></header>
+        <div class="thread"><ol></ol></div>
+        <div class="input"><span class="typed"></span><i class="caret"></i><span class="hint" data-i18n="a_input">Say what you want to make</span></div>
+    </section>
+
     <footer>
-        <p data-i18n="a_note">Independent project, not affiliated with or endorsed by Apple, Adobe, Behance, Figma or Nielsen Norman Group. Behance works belong to their authors; the skill only studies layout patterns and measurable values.</p>
+        <p data-i18n="a_note">The conversation is condensed from the records of the example; the template skill at the start is an illustration, not a real product. Independent project, not affiliated with or endorsed by Apple, Adobe, Behance, Figma or Nielsen Norman Group. Behance works belong to their authors; the skill only studies layout patterns and measurable values.</p>
     </footer>
 
     <script src="app.js"></script>
