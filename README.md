@@ -6,14 +6,13 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
-- **Home page**: the works come first, each with a cover, a name, one line and its field. There are only two small movements: the photo puts itself together from pixels once, and what lies on a cover drifts while you scroll. The bigger animations are on the project pages.
+- **Home page** (`index.html`): a real photo opens it, then the works come first, each with a cover, a name, one line, its field and, for the larger ones, three true numbers. After them: how I work, other things, contact. The movements are small: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and a [3D figure](#the-3d-figure) walks up to look at the works. The bigger animations are on the project pages.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from “Off the clock” on the home page. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`) and tells one idea: a fixed template makes every app look the same, while this skill has none and learns from real work each time. An artboard changes from scene to scene; the window with the conversation only comes in for the three scenes where a person and the AI really talk (`data-chat` in the markup). The conversation is condensed from the example run in the skill's repository, where all its numbers come from; only the “template skill” at the start is made up. Its eight screens are in `images/autofigma-template.webp`.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
-- **Fallbacks**: the home page is complete without JavaScript, and the "reduce motion" setting turns its movements off.
+- **Fallbacks**: the home page is complete without JavaScript and without WebGL (only the 3D figure is missing then), and the "reduce motion" setting turns its movements off.
 - **Phones** get their own staging, with the words above and the picture below.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
@@ -44,6 +43,12 @@ A bilingual guide to 152 free electives at Taylor's University, with an AI chat 
 
 The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`. `elective-guider-data.js` holds the course list and the site's anonymous statistics, both copied on 24 December 2026. The chart of page views shows 10 to 26 November, the time around the two openings of course registration. The phone is one element that moves between the `.dock` places in the page (`data-screen` says what it shows there). On upright phones the page works as one fixed stage instead: every scene is an `.act`, the words fade in and out in place, and the phone flies between large positions without ever leaving the screen. Its guide is a small working copy built from that data; it never contacts the real site. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples. Without JavaScript the page still shows all the text, screenshots and numbers.
 
+## The 3D figure
+
+`me.js` draws a small figure that stands in front of the works with its back to the visitor, like someone in a gallery. It walks in when a work arrives and waves at the end of the page. It shows wherever an element with the class `stand` is: the bottom centre of that element is where the feet are, and its height is the height of the figure.
+
+The face is never shown on purpose: the figure turns no further than its cheek (`CHEEK` in `me.js`), and the colours of the facial features are removed from the model. `models/me.glb` (about 420 KB) was reduced from a much larger scan-like model, given a new texture and a simple skeleton, and is compressed with meshopt. `lib/three.min.js` holds only the parts of [three.js](https://threejs.org) r188 (MIT licence) that the figure needs, bundled with esbuild.
+
 ## Folder structure
 
 ```text
@@ -54,12 +59,15 @@ E-Portfolio/
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign (with autofigma.css and autofigma.js)
 ├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
 ├── home.css, home.js       Home page: layout and covers; the photo, the drift and the copy button
+├── me.js                   Home page: the 3D figure (with models/ and lib/)
 ├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
 ├── app.js                  Every page: Chinese texts, language switch, fade-in
 ├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL);
 │                           Hanken Grotesk, used by the other pages, and Inter, used in the AutoFigma
 │                           page's example app (both SIL OFL)
 ├── images/                 Pictures used by the pages
+├── lib/                    three.js, only the parts in use
+├── models/                 The 3D figure
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
     └── choranomad-3d/      The 3D room prototype: built bundle (Vite output) plus

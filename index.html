@@ -18,6 +18,7 @@
     <header class="opening">
         <nav>
             <a href="#projects" data-i18n="h_nav_work">Work</a>
+            <a href="#how" data-i18n="h_nav_how">How I work</a>
             <a href="#contact" data-i18n="h_nav_contact">Contact</a>
             <button type="button" id="langToggle">EN / 中文</button>
         </nav>
@@ -30,47 +31,80 @@
     </header>
 
     <main>
-        <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field. "wide" takes the whole row,
-             two without it share a row. From about seven works on, move older ones to the list described in the README. -->
+        <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field. "wide" takes the whole row and can
+             have three facts and a place for the 3D figure (.stand); two without it share a row. From about seven works on,
+             move older ones to the list described in the README. -->
         <section class="works" id="projects">
             <article class="wide" id="guider">
                 <a class="cover" href="elective-guider.html" tabindex="-1" aria-hidden="true">
                     <img class="mac" src="images/covers/guider-mac.webp" alt="" width="1700" height="1003">
                     <img class="phone" src="images/covers/guider-phone.webp" alt="" width="593" height="1225">
                 </a>
-                <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
-                <p data-i18n="h_g_p">152 free electives: which ones have no final exam? Now you can simply look it up. 2,464 visits so far.</p>
-                <p class="field" data-i18n="h_g_k">UX design, front end</p>
+                <div class="what">
+                    <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
+                    <p data-i18n="h_g_p">152 free electives: which ones have no final exam? Now you can simply look it up.</p>
+                    <p class="field" data-i18n="h_g_k">UX design, front end</p>
+                </div>
+                <ul class="facts">
+                    <li><b>2,464</b> <span data-i18n="h_g_1">page views</span></li>
+                    <li><b>152</b> <span data-i18n="h_g_2">free electives</span></li>
+                    <li><b>87%</b> <span data-i18n="h_g_3">read on a phone</span></li>
+                </ul>
+                <i class="stand" aria-hidden="true"></i>
             </article>
 
-            <article id="figma">
+            <article class="wide" id="figma">
                 <a class="cover" href="autofigma-appdesign.html" tabindex="-1" aria-hidden="true">
                     <img src="images/covers/autofigma-blue.webp" alt="" width="707" height="1534" loading="lazy">
                     <img src="images/covers/autofigma-light.webp" alt="" width="707" height="1534" loading="lazy">
                     <img src="images/covers/autofigma-dark.webp" alt="" width="707" height="1534" loading="lazy">
                 </a>
-                <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
-                <p data-i18n="h_f_p">A design skill with no fixed template: it learns from real, well-made apps, then designs one for yours.</p>
-                <p class="field" data-i18n="h_f_k">AI design tool, open source</p>
+                <div class="what">
+                    <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
+                    <p data-i18n="h_f_p">A design skill with no fixed template: it learns from real, well-made apps, then designs one for yours.</p>
+                    <p class="field" data-i18n="h_f_k">AI design tool, open source</p>
+                </div>
+                <ul class="facts">
+                    <li><b>32</b> <span data-i18n="h_f_1">real works studied</span></li>
+                    <li><b>3</b> <span data-i18n="h_f_2">kept to learn from</span></li>
+                    <li><b>18</b> <span data-i18n="h_f_3">screens designed</span></li>
+                </ul>
+                <i class="stand" aria-hidden="true"></i>
             </article>
 
             <article id="moon">
                 <a class="cover" href="lighting-design.html" tabindex="-1" aria-hidden="true">
                     <img class="full" src="images/covers/moon.webp" alt="" width="1280" height="960" loading="lazy">
                 </a>
-                <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
-                <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
-                <p class="field" data-i18n="h_m_k">Game, team project</p>
+                <div class="what">
+                    <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
+                    <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
+                    <p class="field" data-i18n="h_m_k">Game, team project</p>
+                </div>
             </article>
 
-            <article class="wide" id="room">
+            <article id="room">
                 <a class="cover" href="projects/choranomad-3d/index.html" tabindex="-1" aria-hidden="true">
                     <img class="full" src="images/covers/choranomad.webp" alt="" width="1920" height="1080" loading="lazy">
                 </a>
-                <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
-                <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
-                <p class="field" data-i18n="h_c_k">3D prototype</p>
+                <div class="what">
+                    <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
+                    <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
+                    <p class="field" data-i18n="h_c_k">3D prototype</p>
+                </div>
             </article>
+        </section>
+
+        <section class="how" id="how">
+            <div>
+                <h2 data-i18n="h_w_t">From a real question to something that works</h2>
+                <ol>
+                    <li><h3 data-i18n="h_w_1">Ask first</h3><p data-i18n="h_w_1p">Before the elective guide, everyone asked the same thing: does this course have a final exam? So the answer is the first thing you see on the site.</p></li>
+                    <li><h3 data-i18n="h_w_2">Study, compare, choose</h3><p data-i18n="h_w_2p">For the AutoFigma example, 32 real works were studied and only three kept. The style is always decided by a person.</p></li>
+                    <li><h3 data-i18n="h_w_3">Then build it</h3><p data-i18n="h_w_3p">Layout, motion and 3D end up as code that really runs, with Claude Code as my partner. This site too.</p></li>
+                </ol>
+            </div>
+            <i class="stand" aria-hidden="true"></i>
         </section>
 
         <section class="beyond" id="beyond">
@@ -85,6 +119,7 @@
     </main>
 
     <footer id="contact">
+        <i class="stand" aria-hidden="true" data-do="wave"></i>
         <h2 data-i18n="h_e_t">Shall we make something?</h2>
         <p class="mail"><a href="mailto:wangsai0325@gmail.com">wangsai0325@gmail.com</a> <button type="button" id="copyMail" data-done-en="Copied" data-done-zh="已复制" data-i18n="h_e_copy">Copy</button></p>
         <p class="end"><span>© <span id="year">2026</span> <span data-i18n="h_e_by">Wang Sai</span></span> <a href="https://github.com/ws0325?tab=repositories" target="_blank" rel="noopener">GitHub</a></p>
@@ -92,6 +127,7 @@
 
     <script src="app.js"></script>
     <script src="home.js"></script>
+    <script>addEventListener('load', () => { import('./me.js').catch(() => {}); }); // the 3D figure; the page is complete without it</script>
 </body>
 
 </html>
