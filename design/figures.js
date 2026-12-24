@@ -10,6 +10,9 @@ const word = (x, y, text, size, colour = K) => `<text x="${x}" y="${y}" text-anc
 const phone = (x, y, r) => at(x, y, 1, box(-19, -36, 38, 66, 9, K) + flat(-13, -28, 26, 50, 4, W), r);
 
 const bucket = line('M-24 24 Q0-22 24 24', 4) + shape('M-29 22 H29 L23 74 H-23Z', W) + shape('M-29 22 Q0 12 29 22 Q31 34 18 33 L15 50 Q9 57 5 48 L3 32 Q-16 36-29 22Z', O, 4);
+const brow = (dx, kind) => ({ sad: line(`M${-23 + dx}-4 l13-6 M${25 + dx}-4 l-13-6`, 4), angry: line(`M${-23 + dx}-10 l15 7 M${25 + dx}-10 l-15 7`, 4.4), odd: line(`M${-22 + dx}-3 h13 M${10 + dx}-9 q8-6 14-1`, 4) })[kind];
+const rucksack = shape('M-50-290 Q-68-282-68-240 V-166 Q-68-148-50-148 H50 Q68-148 68-166 V-240 Q68-282 50-290Z', G);
+const straps = line('M-29-292 Q-34-240-31-170 M29-292 Q34-240 31-170', 9, K);
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
     look: {
@@ -278,7 +281,66 @@ const films = {
         drawings: [{}, { step: 1 }, { step: 2 }, { step: 3 }],
         play: [[0, 150], [1, 150], [2, 150], [3, 150]],
     },
-
+    // The case about the library app (ar-case.js says which drawing is there): the four students of the interviews, two drawings each
+    asked: {
+        size: [260, 480], foot: [130, 465], still: true,
+        draw: ({ who, moves }) => man({ ...[
+            { hair: 'bob', wear: W, l: [-90, -200, -14, -196], r: moves ? [104, -300, 60, -370] : [90, -200, 14, -192], both: true, dx: -8, tilt: moves ? -6 : -3, mouth: 'down', brows: brow(-8, 'sad') },
+            { hair: 'curls', wear: K, r: moves ? [90, -220, 96, -272] : [90, -212, 66, -156], dx: 10, d: 1, back: 'l', tilt: 3, mouth: moves ? 'open' : '' },
+            { hair: 'crop', wear: G, l: [-90, -200, 30, -214], r: [90, -200, -30, -204], both: true, dx: moves ? 10 : -10, tilt: moves ? 4 : -2, mouth: 'flat' },
+            { friend: true, wear: W, l: moves ? [-104, -300, -56, -366] : [-90, -212, -64, -156], dx: -10, tilt: moves ? -7 : -3, mouth: 'doubt', brows: brow(-10, 'sad') },
+        ][who] }),
+        drawings: [0, 1, 2, 3].flatMap((who) => [{ who }, { who, moves: true }]),
+    },
+    // Emma, the persona: she waits, blinks, looks around, scratches her head, has the book
+    emma: {
+        size: [330, 490], foot: [180, 475], fine: true, still: true,
+        draw: ({ scratch, found, y = 0, ...m }) => rucksack + man({ friend: true, wear: W, over: straps, tilt: -5, both: true, ...(found ? { r: [104, -262, 96, -318 + y], dx: 12, d: 1, tilt: -4 + y * 0.2, both: false, back: 'l', hold: at(96, -362 + y, 0.94, box(-31, -44, 62, 88, 6, O) + line('M-17-41 V41', 4) + line('M0-20 H18 M0-5 H12', 5), 8) }
+            : { l: [-90, -200, -88, -236], r: scratch ? [104, -300, scratch, -372] : undefined, hold: phone(-98, -254, -12) }), ...m }),
+        drawings: [{}, { blink: true }, { dx: 12, tilt: 4, mouth: 'doubt' }, { dx: 8, tilt: 3, scratch: 52, mouth: 'doubt', brows: brow(8, 'sad') }, { dx: 8, tilt: -2, scratch: 63, mouth: 'doubt', brows: brow(8, 'sad') }, { found: true }, { found: true, y: -14 }, { found: true, blink: true }],
+    },
+    'emma-walk': {
+        size: [320, 480], foot: [160, 460], still: true,
+        draw: ({ step = 0 }) => at(0, step % 2 ? -5 : 0, 1, rucksack) + man({ friend: true, wear: W, over: straps, dx: 12, d: 1, back: 'l', tilt: step % 2 ? 4 : 2, up: step % 2 ? 5 : 0, hips: 10,
+            legs: [[[20, -90, -46, -28], [40, -90, 50, -17]], [[60, -100, -20, -50], [20, -80, 6, -14]], [[40, -90, 50, -17], [20, -90, -46, -28]], [[20, -80, 6, -14], [60, -100, -20, -50]]][step],
+            shoes: [[32, -14], [46, 0], [-14, 32], [0, 46]][step],
+            l: [[-90, -212, -58, -160], undefined, [-96, -216, -84, -162], undefined][step],
+            r: [96, -190, 88, -236], hold: phone(98, -254, 12) }),
+        drawings: [{}, { step: 1 }, { step: 2 }, { step: 3 }],
+    },
+    // Her five moods on the way: sure, puzzled, unsure, annoyed, disappointed
+    moods: {
+        size: [150, 160], foot: [75, 448], still: true,
+        draw: ({ dx = 0, tilt = 0, mouth, brows }) => head(dx, tilt, mouth, false, true, { brows }),
+        drawings: [{ dx: -4, tilt: -3 }, { dx: -10, tilt: -8, mouth: 'doubt', brows: brow(-10, 'odd') }, { dx: 11, tilt: 4, mouth: 'flat', brows: brow(11, 'sad') }, { mouth: 'cross', brows: brow(0, 'angry') }, { dx: -7, tilt: 7, mouth: 'down', brows: brow(-7, 'sad') }],
+    },
+    // The stops of the way through the app
+    stops: {
+        size: [150, 150], foot: [75, 75], still: true,
+        draw: ({ i }) => [
+            () => dot(-8, -8, 36, W, 6) + line('M18 18 L46 46', 13) + line('M-28-14 q5-14 18-17', 4),
+            () => box(-34, -48, 68, 94, 7, W) + line('M-19-46 V44', 4) + line('M-3-22 H20 M-3-6 H12', 5),
+            () => line('M-56 46 H56 M-56-46 H56') + box(-46, -34, 20, 80, 2, G, 4) + box(-22, -26, 18, 72, 2, W, 4) + `<g stroke-dasharray="7 9">${box(4, -34, 20, 80, 2, 'none', 4)}</g>` + box(32, -28, 16, 74, 2, K, 4),
+            () => shape('M-54-30 L-18-44 L18-30 L54-44 V32 L18 46 L-18 32 L-54 46Z', W) + line('M-18-44 V32 M18-30 V46', 4) + `<g>${line('M-40 22 L-28 4 L4 8 L30-14', 6)}</g>` + dot(32, -16, 7, K, 0),
+            () => box(-33, -56, 66, 112, 13, K) + flat(-24, -46, 48, 92, 7, W) + line('M0 34 V8 L12-6 V-22', 7) + line('M2-14 L12-26 L22-14', 6),
+            () => box(-34, -48, 68, 94, 7, O) + line('M-19-46 V44', 4) + line('M-4 0 L6 11 L23-13', 7),
+            () => line('M0-44 V-58', 5) + dot(0, -60, 5, K, 0) + box(-42, -44, 84, 66, 18, W) + dot(-16, -14, 5.5, K, 0) + dot(16, -14, 5.5, K, 0) + line('M-12 4 q12 9 24 0', 4.5) + box(-26, 28, 52, 24, 8, G),
+        ][i](),
+        drawings: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ i })),
+    },
+    // The ten of the last test, three drawings each: with the book, with a second one (or without a clue), and just standing there
+    ten: {
+        size: [250, 500], foot: [125, 485], small: true, still: true,
+        draw: ({ who, pose }) => {
+            const [hair, wear, lost] = [['bob', K], ['crop', W], ['friend', G], ['curls', W, true], ['bun', K], ['spiky', G], ['side', K, true], ['friend', K], ['crop', G, true], ['bun', W]][who];
+            const look = { friend: hair === 'friend', hair, wear, dx: who % 2 ? 10 : -10, d: who % 2 ? 1 : -1, tilt: who % 3 - 1 };
+            const book = (x, y, r, f) => at(x, y, 0.86, box(-31, -44, 62, 88, 6, f) + line('M-17-41 V41', 4) + line('M0-20 H18 M0-5 H12', 5, f === K ? W : K), r);
+            if (pose === 2) return man(look);
+            if (pose === 1 && lost) return man({ ...look, dx: 8, tilt: 6, mouth: 'doubt', brows: brow(8, 'sad'), l: [-90, -200, -84, -236], r: [104, -300, 56, -370], both: true, hold: phone(-90, -252, -12) });
+            return man({ ...look, both: pose === 1, l: pose === 1 ? [-104, -262, -82, -318] : undefined, r: [104, -262, 82, -318], hold: book(80, -356, 8, O) + (pose === 1 ? book(-80, -356, -8, W) : '') });
+        },
+        drawings: Array.from({ length: 30 }, (_, i) => ({ who: Math.floor(i / 3), pose: i % 3 })),
+    },
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it
 for (const [name, move] of Object.entries(moves)) films[`cover-${name}`] = { size: [800, 600], scale: 1.2, cover: name, ...move };
@@ -289,8 +351,11 @@ const sheet = (name) => {
 };
 const css = () => `/* The moving figures. Written by design/figures.js, which also draws them: change them there. */
 .film { display: block; background-position: 0 0; background-repeat: no-repeat; }
-${Object.entries(films).map(([name, { size: [w, h], drawings, play }]) => {
-        const last = drawings.length - 1, whole = play.reduce((sum, [, ms]) => sum + ms, 0);
+${Object.entries(films).map(([name, { size: [w, h], drawings, play, still }]) => {
+        const last = drawings.length - 1;
+        // still: the page says which drawing it wants (--n)
+        if (still) return `.film.${name} { aspect-ratio: ${w} / ${h}; background-image: url('images/figures/${name}.webp'); background-size: ${drawings.length * 100}% 100%; background-position-x: calc(var(--n, 0) * ${+(100 / last).toFixed(4)}%); }`;
+        const whole = play.reduce((sum, [, ms]) => sum + ms, 0);
         let t = 0;
         const steps = play.map(([n, ms]) => { const step = `${+((t / whole) * 100).toFixed(2)}% { background-position-x: ${+((n / last) * 100).toFixed(3)}%; }`; t += ms; return step; });
         return `.film.${name} { aspect-ratio: ${w} / ${h}; background-image: url('images/${name.startsWith('cover-') ? `covers/${name.slice(6)}-moving` : `figures/${name}`}.webp'); background-size: ${drawings.length * 100}% 100%; animation: film-${name} ${whole}ms step-end infinite; }\n@keyframes film-${name} { ${steps.join(' ')} }`;

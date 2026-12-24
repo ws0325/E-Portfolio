@@ -56,14 +56,231 @@
                 </p>
             </div>
         </section>
+
+        <!-- The case itself: a scene stays in place while its picture is played (ar-case.js). Without the script everything here is plain text. -->
+        <section class="scene asked" data-scene="asked">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_ask_t">Three of the four had looked for a book and not found it</h2>
+                    <p data-i18n="l_ask_p">Our group of four asked four others, each from a different course. One is in the library almost every day, another once a month.</p>
+                </div></div>
+                <ul class="picture">
+                    <li><q data-i18n="l_ask_1">Useless, incompetent, frustrating.</q><i class="film asked"></i><b data-i18n="l_ask_1b">Education</b><span data-i18n="l_ask_1c">once a week</span></li>
+                    <li><q class="plain" data-i18n="l_ask_2">Just asks the staff for help.</q><i class="film asked"></i><b data-i18n="l_ask_2b">Software engineering</b><span data-i18n="l_ask_2c">almost every day</span></li>
+                    <li><q data-i18n="l_ask_3">I do not try to find books in the library.</q><i class="film asked"></i><b data-i18n="l_ask_3b">Mass communication</b><span data-i18n="l_ask_3c">once a month</span></li>
+                    <li><q data-i18n="l_ask_4">Looks intimidating and complicated.</q><i class="film asked"></i><b data-i18n="l_ask_4b">Actuarial studies</b><span data-i18n="l_ask_4c">twice a week</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="scene persona" data-scene="persona">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_emma_t">Emma, 19, in her first year</h2>
+                    <p data-i18n="l_emma_p">She does not exist, but everything about her comes from those four conversations.</p>
+                </div></div>
+                <div class="picture">
+                    <i class="film emma"></i>
+                    <div class="note wants"><h3 data-i18n="l_emma_1">She wants to</h3><p data-i18n="l_emma_1p"><span>find the book by herself</span><span>save time</span><span>feel sure of the way</span></p></div>
+                    <div class="note stuck"><h3 data-i18n="l_emma_2">She gets stuck</h3><p data-i18n="l_emma_2p"><span>The numbers mean nothing to her</span><span>She can’t tell where the shelf is</span><span>In the end she gives up</span></p></div>
+                    <div class="note does"><h3 data-i18n="l_emma_3">Most days she</h3><p data-i18n="l_emma_3p"><span>studies in the library</span><span>googles rather than borrows</span><span>asks staff or friends when lost</span></p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene journey" data-scene="journey" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="l_way_t">The search goes well, then it’s downhill</h2>
+                        <p data-i18n="l_way_p">Emma’s way from looking up a book to giving up on it, in five steps. Her mood turns the moment the screen hands her a number.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="l_gap_t">That drop is what we set out to fix</h2>
+                        <p data-i18n="l_gap_p">How can Emma get from the search result to the right shelf without having to understand a call number?</p>
+                    </div>
+                </div>
+                <ol class="picture">
+                    <li class="first"><i class="film moods"></i><b data-i18n="l_way_1">Needs a book</b><span data-i18n="l_way_1a">searches the catalogue</span><q data-i18n="l_way_1q">I found the book.</q><em data-i18n="l_way_1m">confident</em></li>
+                    <li><i class="film moods"></i><b data-i18n="l_way_2">Where is it?</b><span data-i18n="l_way_2a">reads the call number</span><q data-i18n="l_way_2q">What does this code mean?</q><em data-i18n="l_way_2m">confused</em></li>
+                    <li><i class="film moods"></i><b data-i18n="l_way_3">Finding the way</b><span data-i18n="l_way_3a">walks past the shelves</span><q data-i18n="l_way_3q">Am I in the right aisle?</q><em data-i18n="l_way_3m">uncertain</em></li>
+                    <li><i class="film moods"></i><b data-i18n="l_way_4">At the shelf</b><span data-i18n="l_way_4a">scans the spines</span><q data-i18n="l_way_4q">There are so many books.</q><em data-i18n="l_way_4m">frustrated</em></li>
+                    <li><i class="film moods"></i><b data-i18n="l_way_5">Still no book</b><span data-i18n="l_way_5a">asks the staff or gives up</span><q data-i18n="l_way_5q">This is taking too long.</q><em data-i18n="l_way_5m">disappointed</em></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="scene flow" data-scene="flow">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_flow_t">One way to the book, and another if it’s gone</h2>
+                    <p data-i18n="l_flow_p">This part was mine. If the book is there, the app leads her to it. If somebody has borrowed it, the AI suggests a similar one and leads her to that, so nobody ends up in front of a gap.</p>
+                </div></div>
+                <ol class="picture">
+                    <li data-i18n="l_flow_1">Search</li>
+                    <li data-i18n="l_flow_2">Pick a book</li>
+                    <li data-i18n="l_flow_3">Is it there?</li>
+                    <li class="other" data-i18n="l_flow_x">On loan: the AI suggests a similar one</li>
+                    <li data-i18n="l_flow_4">See the map</li>
+                    <li data-i18n="l_flow_5">Follow the line</li>
+                    <li data-i18n="l_flow_6">Take the book</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="scene side paper" data-scene="paper">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_pad_t">Tried on paper first</h2>
+                    <p data-i18n="l_pad_p">Every screen is drawn by hand and sits on a pad in a cardboard phone. A tap means turning the page. These are the original sheets, so go ahead and tap.</p>
+                </div></div>
+                <div class="picture">
+                    <button type="button" class="pad" data-sheets="home search results book map shelf" aria-label="Paper prototype: next page"></button>
+                    <p class="hint" aria-live="polite">
+                        <span data-i18n="l_pad_1">Tap “Find a Book”</span><span data-i18n="l_pad_2">Type in what you need</span><span data-i18n="l_pad_3">Pick the first one</span><span data-i18n="l_pad_4">Go now</span><span data-i18n="l_pad_5">Open the camera</span><span data-i18n="l_pad_6">The blue one is your book</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene changes" data-scene="changes" data-tall="3">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_chg_t">The first page was too full</h2>
+                    <p data-i18n="l_chg_p">Another group went through the paper version with a list of usability rules. After that I changed three things.</p>
+                </div></div>
+                <ul class="picture">
+                    <li><button type="button" class="pad" data-sheets="home home-2" aria-label="Home, before and after"></button><b data-i18n="l_chg_1">Home: fewer things at once</b></li>
+                    <li><button type="button" class="pad" data-sheets="search search-2" aria-label="Search, before and after"></button><b data-i18n="l_chg_2">Categories: one row instead of a list</b></li>
+                    <li><button type="button" class="pad" data-sheets="intro-1 intro-2 intro-3" aria-label="Introduction"></button><b data-i18n="l_chg_3">New: three pages for the first visit</b></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="scene side tests" data-scene="tests" data-beats="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="l_try_1t">Which book was it again?</h2>
+                        <p data-i18n="l_try_1p">Three students tried the next version in the library and thought out loud. The first opened the camera and no longer knew which book it was about. Now the title and the shelf stay on top.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="l_try_2t">And what do I do now?</h2>
+                        <p data-i18n="l_try_2p">The second had never used AR. The camera opened, and there was nothing to say how to begin. Now three short steps come first.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="l_try_3t">Am I getting closer?</h2>
+                        <p data-i18n="l_try_3p">The third followed the arrows without knowing how far it was, or whether that was it. Now the metres count down, and at the end there is a button for “found it”.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <i class="film ten"></i>
+                    <div class="device" aria-hidden="true"><div class="glass">
+                        <canvas></canvas>
+                        <p class="turn"><span data-i18n="l_ar_turn">Turn right</span></p>
+                        <div class="card"><i></i><b data-i18n="l_b_1">Interaction design</b><span data-i18n="l_b_1s">Floor 3, shelf QA&nbsp;76</span></div>
+                        <div class="guide"><p data-i18n="l_ar_g1">Look around once</p><p data-i18n="l_ar_g2">Follow the line</p><p data-i18n="l_ar_g3">Stop at the lit book</p></div>
+                        <p class="far"><b>12</b> <span data-i18n="l_ar_m">m to go</span></p>
+                        <p class="done" data-i18n="l_ar_done">Found it</p>
+                    </div></div>
+                    <p class="switch"><button type="button" data-i18n="l_before">before</button><button type="button" data-i18n="l_after">after</button></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene result" data-scene="result" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="l_ten_t">All ten found the book, seven got a suggestion</h2>
+                        <p data-i18n="l_ten_p">Ten people tried the finished prototype. Everybody got to the book with AR. Having the AI suggest another one worked for seven of them.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="l_sus_t">70.75 out of 100 for ease of use</h2>
+                        <p data-i18n="l_sus_p">Everyone stands on the score they gave in the SUS, a standard questionnaire. The usual average is about 68. So it is all right, but not for everybody: the lowest score was 42.5.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <p class="task one"><b>10/10</b> <span data-i18n="l_ten_1">found the book</span></p>
+                    <p class="task two"><b>7/10</b> <span data-i18n="l_ten_2">got a suggestion</span></p>
+                    <p class="mean"><b>70.75</b></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene side screens" data-scene="screens">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_new_t">What I changed afterwards</h2>
+                    <p data-i18n="l_new_p">Three people had not got a suggestion. In this version it comes by itself as soon as a book is on loan. The screens are redrawn for this page and have not been tested yet. Go and find a book.</p>
+                </div></div>
+                <div class="picture">
+                    <div class="device"><div class="glass">
+                        <div class="screen" data-name="home">
+                            <h4 data-i18n="l_n_hi">Hello Emma</h4>
+                            <h3 data-i18n="l_n_ask">Which book are you looking for?</h3>
+                            <button type="button" class="search" data-to="list" data-i18n="l_n_search">Title or author</button>
+                            <h4 class="low" data-i18n="l_n_last">Borrowed before</h4>
+                            <div class="covers"><i></i><i></i><i></i></div>
+                        </div>
+                        <div class="screen" data-name="list">
+                            <p class="search" data-i18n="l_b_1">Interaction design</p>
+                            <button type="button" class="book" data-to="book" data-book="1"><i></i><b data-i18n="l_b_1">Interaction design</b><span data-i18n="l_n_here">on the shelf</span></button>
+                            <button type="button" class="book out" data-to="loan"><i></i><b data-i18n="l_b_2">The quiet interface</b><span data-i18n="l_n_out">on loan</span></button>
+                        </div>
+                        <div class="screen" data-name="loan">
+                            <div class="book out"><i></i><b data-i18n="l_b_2">The quiet interface</b><span data-i18n="l_n_out">on loan</span></div>
+                            <h4 data-i18n="l_n_like">Similar, and here right now</h4>
+                            <button type="button" class="book" data-to="book" data-book="3"><i></i><b data-i18n="l_b_3">Screens for people</b><span data-i18n="l_n_here">on the shelf</span></button>
+                            <button type="button" class="book" data-to="book" data-book="1"><i></i><b data-i18n="l_b_1">Interaction design</b><span data-i18n="l_n_here">on the shelf</span></button>
+                        </div>
+                        <div class="screen" data-name="book">
+                            <i class="cover"></i>
+                            <h3 class="title" data-i18n="l_b_1">Interaction design</h3>
+                            <p data-i18n="l_b_1s">Floor 3, shelf QA&nbsp;76</p>
+                            <button type="button" class="go" data-to="map" data-i18n="l_n_go">Take me there</button>
+                        </div>
+                        <div class="screen" data-name="map">
+                            <h4 data-i18n="l_n_floor">Floor 3</h4>
+                            <svg class="plan" aria-hidden="true"></svg>
+                            <button type="button" class="go" data-to="ar" data-i18n="l_n_cam">Open the camera</button>
+                        </div>
+                        <div class="screen" data-name="ar">
+                            <canvas></canvas>
+                            <div class="card"><i></i><b class="title" data-i18n="l_b_1">Interaction design</b><span data-i18n="l_b_1s">Floor 3, shelf QA&nbsp;76</span></div>
+                            <p class="step"><span data-i18n="l_ar_g1">Look around once</span><span data-i18n="l_ar_g2">Follow the line</span></p>
+                            <p class="far"><b>18</b> <span data-i18n="l_ar_m">m to go</span></p>
+                            <button type="button" class="go done" data-to="found" data-i18n="l_ar_done">Found it</button>
+                        </div>
+                        <div class="screen" data-name="found">
+                            <canvas></canvas>
+                            <h3 data-i18n="l_n_this">This one</h3>
+                            <button type="button" class="go" data-to="home" data-i18n="l_n_again">Look for another book</button>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene last" data-scene="last">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <h2 data-i18n="l_end_t">What is still missing</h2>
+                    <p data-i18n="l_end_p">So far this is only something to click through. Next, the camera has to recognise which shelf it is looking at. Then somebody has to walk through the real library with it and come out with the book.</p>
+                    <a class="more" href="index.html#products"><span data-i18n="l_end_a">More works</span> <b aria-hidden="true">→</b></a>
+                </div></div>
+                <div class="picture"><i class="film emma-walk"></i></div>
+            </div>
+        </section>
     </main>
 
     <footer>
-        <p data-i18n="l_note">ARchive is a prototype our group made for the course Human Computer Interaction at Taylor’s University in 2026. I did the user flow, the sketches, the paper prototype and the first round of changes.</p>
+        <p data-i18n="l_note">ARchive is a prototype our group made for the course Human Computer Interaction at Taylor’s University in 2026. I did the user flow, the sketches, the paper prototype and the first round of changes. The interviews, Emma, her journey map and the look of the version that was tested are the work of my teammates; for this page I had it all drawn again.</p>
     </footer>
 
     <script src="app.js"></script>
     <script src="ar-library.js"></script>
+    <script src="ar-case.js"></script>
 </body>
 
 </html>

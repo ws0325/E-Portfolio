@@ -17,14 +17,29 @@ const ground = (a = 90, b = 710, y = 540) => line(`M${a} ${y} H${b}`);
 
 // ---- The figure: 0 0 is the ground between his feet, he is about 430 tall. dx is where he looks (-12 to 12), l and r
 // are the arms on the left and right of the picture: where the elbow points (x, y) and where the hand is (x, y). back: the arm that is behind the body.
-const head = (dx, tilt, mouth, blink, friend) => `<g transform="translate(0 -352) rotate(${tilt})">
+// Other people have other hair (`hair`), and a face can say more than a smile (`mouth`, `brows`)
+const HAIR = {
+    bob: 'M-52 36 C-68-28-54-80 0-80 C54-80 68-28 52 36 L35 38 C43 12 42-6 36-22 C14-17-14-17-36-22 C-42-6-43 12-35 38Z',
+    bun: 'M-46 4 C-58-46-38-70-17-74 C-29-102 29-102 17-74 C38-70 58-46 46 4 C42-20 28-32 6-40 C-12-30-36-22-46 4Z',
+    curls: 'M-46 8 C-64 4-64-18-54-24 C-66-40-50-58-38-56 C-38-76-14-82-4-72 C8-86 32-78 34-62 C52-62 64-44 53-28 C66-18 62 6 46 8 L41-14 C30-8 24-26 14-22 C6-10-6-12-10-24 C-20-10-34-12-41-14Z',
+    crop: 'M-46 2 C-56-42-40-72 0-72 C40-72 56-42 46 2 L40-20 C24-32-22-34-40-20Z',
+    side: 'M-46 6 C-58-40-44-74 4-76 C46-78 58-36 46 6 L40-16 C22-14-8-24-20-42 C-24-26-34-16-40-14Z',
+};
+const MOUTHS = {
+    open: (x) => `<ellipse cx="${x + 1}" cy="36" rx="6" ry="7.5" fill="${K}"/>`,
+    doubt: (x) => line(`M${x - 11} 37 q5-7 10-1 q5 6 11-2`, 3.8),
+    flat: (x) => line(`M${x - 8} 37 h17`, 3.8),
+    cross: (x) => line(`M${x - 13} 39 l6-6 l6 6 l6-6 l6 6 l5-5`, 3.6),
+    down: (x) => line(`M${x - 10} 40 q10-10 20 0`, 3.8),
+};
+const head = (dx, tilt, mouth, blink, friend, { hair, brows = '' } = {}) => `<g transform="translate(0 -352) rotate(${tilt})">
   ${shape(`M-44-6 C-46 26-26 52 ${dx * 0.3} 52 C28 52 46 26 44-6 C42-46-42-46-44-6Z`)}
   ${shape(dx > 0 ? 'M-45 0 c-14-6-14 20 2 17' : 'M45 0 c14-6 14 20-2 17')}
-  ${friend ? `<path d="M-50 40 C-70-30-52-80 0-80 C52-80 70-30 50 40 L34 42 C46 12 44-12 34-28 C8-14-14-14-34-26 C-44-10-46 14-34 42Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`
+  ${HAIR[hair] ? `<path d="${HAIR[hair]}" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>` : friend ? `<path d="M-50 40 C-70-30-52-80 0-80 C52-80 70-30 50 40 L34 42 C46 12 44-12 34-28 C8-14-14-14-34-26 C-44-10-46 14-34 42Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`
         : `<path d="M-47 6 C-56-14-56-38-42-52 L-46-62 L-28-62 L-24-76 L-8-68 L4-82 L16-69 L34-74 L36-60 L50-54 C58-36 56-12 47 6 L41-10 L34-22 L26-8 L17-24 L6-9 L-3-24 L-14-8 L-22-22 L-33-7 L-40-14Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`}
   ${blink ? line(`M${-19 + dx} 11 h10 M${11 + dx} 11 h10`, 3.6) : `<ellipse cx="${-14 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/><ellipse cx="${16 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/>`}
   ${line(`M${1 + dx * 1.3} 14 q${dx > 0 ? 6 : -6} 8 ${dx > 0 ? -1 : 1} 10`, 3.4)}
-  ${mouth === 'open' ? `<ellipse cx="${2 + dx}" cy="36" rx="6" ry="7.5" fill="${K}"/>` : line(`M${-9 + dx} 33 q10 9 20-1`, 3.8)}</g>`;
+  ${brows}${MOUTHS[mouth] ? MOUTHS[mouth](1 + dx) : line(`M${-9 + dx} 33 q10 9 20-1`, 3.8)}</g>`;
 // Arms and legs have two parts of a fixed length. Where the elbow or the knee goes follows from that; `hint` only says on
 // which side of the straight line it is.
 const joint = ([sx, sy], [hx, hy], hint, a, what) => {
@@ -61,11 +76,11 @@ const INKS = `<linearGradient gradientUnits="userSpaceOnUse" id="codex" x1="12" 
 const REST = { l: [-90, -212, -64, -156], r: [90, -212, 64, -156] }; // arms that hang beside the body
 // both: both arms are in front of the body. hold: what is in the hands; it lies over the arms and under the fingers.
 // sits: the legs go hip, knee, foot as given. up: lifts everything but the feet. hips: how far they are from the middle.
-// logo: what is printed on the shirt, chest: where and how large.
-const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], sits = false, blink = false, friend = false, both = false, up = 0, hips = 20, logo, chest = [0, -224, 78] }) => {
-    const shirt = friend ? O : K;
-    const cloth = (parts) => parts.map((f) => `<path d="${f}" fill="${K}" stroke="${K}" stroke-width="${friend ? 9 : 4}" stroke-linejoin="round"/>`).join('') + (friend ? parts.map((f) => `<path d="${f}" fill="${O}"/>`).join('') : '');
-    const arm = (a, side) => sleeved(a[3] < -300 ? [40 * side, -272] : [38 * side, -266], a, friend); // a raised arm lifts the shoulder
+// logo: what is printed on the shirt, chest: where and how large. wear: the colour of the shirt, over: what lies on it.
+const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], sits = false, blink = false, friend = false, both = false, up = 0, hips = 20, logo, chest = [0, -224, 78], hair, brows, wear = friend ? O : K, over = '' }) => {
+    const shirt = wear, light = shirt !== K;
+    const cloth = (parts) => parts.map((f) => `<path d="${f}" fill="${K}" stroke="${K}" stroke-width="${light ? 9 : 4}" stroke-linejoin="round"/>`).join('') + (light ? parts.map((f) => `<path d="${f}" fill="${shirt}"/>`).join('') : '');
+    const arm = (a, side) => sleeved(a[3] < -300 ? [40 * side, -272] : [38 * side, -266], a, light); // a raised arm lifts the shoulder
     const arms = { l: arm(l, -1), r: arm(r, 1) }, behind = arms[back], front = arms[back === 'l' ? 'r' : 'l'];
     const leg = ([kx, ky, fx, fy], i) => {
         const hip = [(i ? 1 : -1) * (sits ? 14 : hips), (sits ? -150 : -158) - up], foot = [fx, fy];
@@ -73,11 +88,11 @@ const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 2
         return tube(bend(hip, knee, toward(foot, knee, 5), sits ? 20 : 30), 30, G) + shoe(foot, d, shoes[i]);
     };
     const top = (body) => (up ? at(0, -up, 1, body) : body);
-    const face = head(dx, tilt, mouth, blink, friend), fill = (a) => `<path d="${a.sleeve}" fill="${shirt}"/>${a.edge}`;
+    const face = head(dx, tilt, mouth, blink, friend, { hair, brows }), fill = (a) => `<path d="${a.sleeve}" fill="${shirt}"/>${a.edge}`;
     // First the outline of the whole shirt, so that no seam shows; an arm in front then comes out of its sleeve
     return top(both ? '' : behind.skin + behind.hand) + legs.map(leg).join('')
         + top(shape('M-13-320 v30 h26 v-30Z') + cloth([behind.sleeve, front.sleeve, TORSO])
-            + print(logo, ...chest)
+            + print(logo, ...chest) + over
             + (both ? behind.skin + fill(behind) + front.skin + fill(front) + face + hold + behind.hand + front.hand : face + front.skin + fill(front) + hold + front.hand));
 };
 // He sits and looks to the right, seen half from the side: the far leg and the far arm are behind the body, the near ones in
@@ -101,6 +116,16 @@ const scenes = {
         ${at(300, 540, 1, `${box(-128, -470, 256, 470, 40, K)}${flat(-114, -456, 228, 442, 28, W)}${flat(-34, -446, 68, 17, 9, K)}${bars(-92, -404, 96)}
             ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : P, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
         ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
+
+    // The library app: he holds up his phone, the line runs along the floor and up to the book. way: how far it has come (0 to 3)
+    library: (m = {}) => {
+        const widths = [27, 20, 32, 23, 29, 19, 34, 24, 28, 21, 30], fills = [W, W, G, W, K, W, W, G, W, W, K];
+        const row = (r) => { let x = r === 2 ? 516 : 462, out = ''; for (let i = 0; x < 690; i++) { const k = (i * 3 + r * 4) % 11, w = Math.min(widths[k], 702 - x), h = 48 + ((i * 7 + r * 5) % 4) * 6; if (w > 14 && !(r === 3 && i === 4)) out += box(x, 169 + r * 88 - h, w, h, 2, fills[k], 4); x += w + 1; } return out; };
+        const path = ['M196 533 H300', 'M196 533 H408', 'M196 533 H408 V312', 'M196 533 H408 V312 H462'][m.way ?? 3];
+        return `${ground(70, 740)}${box(448, 78, 268, 462, 6, P)}${[0, 1, 2, 3, 4].map(row).join('')}${[0, 1, 2, 3, 4].map((r) => line(`M448 ${171 + r * 88} H716`, 6)).join('')}
+        ${tube(path, 12, O)}${at(0, m.hop ? -7 : 0, 1, box(466, 280, 38, 65, 3, (m.way ?? 3) === 3 ? O : W) + line('M477 283 V342', 4))}
+        ${at(206, 540, 1.06, man({ r: [96, -196, 92, -250], dx: 12, d: 1, back: 'l', tilt: m.tilt ?? 2, blink: m.blink, hold: at(103, -270, 1, box(-19, -36, 38, 66, 9, K) + flat(-13, -28, 26, 50, 4, W) + line('M0 14 V-4 L6-10', 4, O), 10) }))}`;
+    },
 
     autofigma: (m = {}) => `${ground()}${[[110, 70], [226, 70], [342, 70], [110, 268], [226, 268]].map(([x, y], i) => box(x, y, 98, 178, 18) + [
         () => `<circle cx="${x + 49}" cy="${y + 58}" r="25" fill="none" stroke="${K}" stroke-width="9"/>${bars(x + 18, y + 112, 58, 3)}`,
@@ -157,6 +182,7 @@ const scenes = {
 // ---- What moves on a cover: the drawings of a flip book and how long each one stays (design/figures.js makes the strips)
 const moves = {
     guider: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
+    library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
     autofigma: { drawings: [{}, { turn: 1, y: -10, tilt: 0 }, { turn: -6, y: -20, tilt: 4 }, { arm: [104, -250, 116, -308], tilt: -7 }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [1, 150], [2, 900], [1, 150], [0, 400], [3, 190], [0, 190], [3, 190], [0, 190], [3, 190], [0, 700]] },
     choranomad: { drawings: [{}, { rain: 1 }, { rain: 2 }, { blink: true }, { rain: 1, tilt: -3 }, { rain: 2, tilt: -3 }], play: [[0, 190], [1, 190], [2, 190], [0, 190], [1, 190], [2, 190], [3, 150], [4, 190], [5, 190], [0, 190], [4, 190], [5, 190], [0, 190], [1, 190], [2, 190]] },
     moon: { drawings: [{}, { fly: -9 }, { fly: -17, star: 1 }, { fly: 8, star: 1 }, { fly: 15 }, { blink: true, star: 1 }], play: [[0, 700], [5, 130], [0, 400], [1, 260], [2, 700], [1, 260], [0, 260], [3, 260], [4, 700], [3, 260]] },
