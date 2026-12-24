@@ -35,15 +35,15 @@
         zh: {
             skip: '跳过', next: '继续',
             names: { start: '一个像素', about: '关于我', moon: '月球', room: '房间', figma: 'App', journey: '你的旅程' },
-            sec: (s) => `${s}秒`, skipped: '跳过了', unseen: '没打开', ref: (n) => `参考 ${n}`,
+            sec: (s) => `${s}秒`, skipped: '已跳过', unseen: '未进入', ref: (n) => `参考 ${n}`,
             notes: {
-                start: () => '叫醒了它', about: (s) => `归位 ${s.moved} 个`,
+                start: () => '已唤醒', about: (s) => `归位 ${s.moved} 个`,
                 moon: (s) => (s.tries === 1 ? '一次命中' : `发射 ${s.tries} 次`),
-                room: () => '门开了', figma: () => '选了 3 个'
+                room: () => '成功开门', figma: () => '选了 3 个'
             },
-            summary: (sec, solved) => `你在这里待了 ${sec} 秒，${solved === 5 ? '完成了全部 5 章' : `5 章里完成了 ${solved} 章`}。`,
-            empty: '你直接来到了这里，所以旅程图还是空的。再来一次，把它画出来。',
-            copied: '已复制', failed: '复制没有成功，邮箱是 wangsai0325@gmail.com'
+            summary: (sec, solved) => `你在这里停留了 ${sec} 秒，${solved === 5 ? '完成了全部 5 章' : `5 章里完成了 ${solved} 章`}。`,
+            empty: '你直接跳到了这一章，所以旅程图还是空的。重新体验一次，就能生成你自己的旅程图。',
+            copied: '已复制', failed: '复制失败，邮箱是 wangsai0325@gmail.com'
         }
     };
     const words = () => WORDS[document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'];

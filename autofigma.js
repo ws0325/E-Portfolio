@@ -528,7 +528,7 @@
                     const [nx, ny] = [f.x + (cw - mw) / 2, f.y + (low ? 16 : 40)];
                     write(c, String(left), nx, ny, size, { weight: 500 });
                     const wide = c.measureText(String(left)).width;
-                    write(c, left <= 3 ? say('picked', '个选中') : p < 0.3 ? say('candidates', '个候选') : say('left, by popularity', '个留下，按人气排'), nx + wide + (low ? 8 : 16), ny + size * 0.2, low ? 15 : 21, { colour: SOFT });
+                    write(c, left <= 3 ? say('picked', '个入选') : p < 0.3 ? say('candidates', '个候选') : say('left, by popularity', '个保留，按热度排序'), nx + wide + (low ? 8 : 16), ny + size * 0.2, low ? 15 : 21, { colour: SOFT });
                     c.restore();
                 }
                 if (front > 0.5) {
@@ -543,7 +543,7 @@
                 }
                 if (near) {
                     const number = (n) => n.toLocaleString('en-US');
-                    const text = [near.w.title, say(`${number(near.w.likes)} likes, ${number(near.w.views)} views`, `${number(near.w.likes)} 点赞，${number(near.w.views)} 浏览`)];
+                    const text = [near.w.title, say(`${number(near.w.likes)} likes, ${number(near.w.views)} views`, `${number(near.w.likes)} 次点赞，${number(near.w.views)} 次浏览`)];
                     const o = over;
                     o.font = `500 15px ${FONT}`;
                     const half = Math.max(...text.map((t) => o.measureText(t).width)) / 2;

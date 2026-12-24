@@ -20,9 +20,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const WORKS = [
     { name: { en: 'Taylor’s Free Elective Guider', zh: 'Taylor’s 选修课指南' }, task: { en: 'Catch the courses with no exam. Mind the exams.', zh: '接住没有考试的课，躲开考卷' },
         got: { en: (n, m) => `${n} of ${m} courses with no exam`, zh: (n, m) => `接住 ${n} / ${m} 门没有考试的课` } },
-    { name: { en: 'AutoFigma', zh: 'AutoFigma' }, task: { en: 'Catch the real designs. Avoid the templates that all look the same.', zh: '接住真正的设计，躲开一模一样的模板' },
+    { name: { en: 'AutoFigma', zh: 'AutoFigma' }, task: { en: 'Catch the real designs. Avoid the templates that all look the same.', zh: '接住真正的设计，躲开千篇一律的模板' },
         got: { en: (n, m) => `${n} of ${m} real designs`, zh: (n, m) => `接住 ${n} / ${m} 个真正的设计` } },
-    { name: { en: 'Fly Me To The Moon', zh: '带我飞向月球' }, task: { en: 'No gravity here. Catch the energy orbs, avoid the rocks.', zh: '没有重力了。接住能量球，躲开陨石' },
+    { name: { en: 'Fly Me To The Moon', zh: '带我飞向月球' }, task: { en: 'No gravity here. Catch the energy orbs, avoid the rocks.', zh: '进入失重区，接住能量球，躲开陨石' },
         got: { en: (n, m) => `${n} of ${m} energy orbs`, zh: (n, m) => `接住 ${n} / ${m} 个能量球` } },
     { name: { en: 'ChoraNomad', zh: 'ChoraNomad' }, task: { en: 'Catch the entry codes, then land on the mat at the door.', zh: '接住入场码，最后落在门口的垫子上' },
         got: { en: (n, m) => `${n} of ${m} entry codes`, zh: (n, m) => `接住 ${n} / ${m} 个入场码` } },
@@ -35,10 +35,10 @@ const TEXT = {
     name: { en: 'Wang Sai', zh: '汪塞' },
     code: { en: 'ENTRY CODE', zh: '入场码' },
     sign: { en: 'OPEN', zh: '营业中' },
-    best: { en: (n) => `Your best so far: ${n}`, zh: (n) => `你的最好成绩：${n}` },
+    best: { en: (n) => `Your best so far: ${n}`, zh: (n) => `最高纪录：${n}` },
     record: { en: (n) => `A new best: ${n}`, zh: (n) => `新纪录：${n}` },
-    on: { en: 'Sound on', zh: '声音 开' },
-    off: { en: 'Sound off', zh: '声音 关' },
+    on: { en: 'Sound on', zh: '声音：开' },
+    off: { en: 'Sound off', zh: '声音：关' },
 };
 
 // speed: how fast the world comes up; gap: seconds between two things; items: what comes, + to catch and - to avoid

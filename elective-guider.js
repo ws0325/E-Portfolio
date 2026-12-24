@@ -322,7 +322,7 @@
     // Sorting the courses, and naming the one under the pointer
     const courseBox = $('.courses');
     const reading = $('.course-name');
-    const hint = () => (touch.matches ? say('Tap a circle to open that course on the phone.', '点一个圆点，手机会打开那门课。') : say('Click a circle to open that course on the phone.', '点一个圆点，手机会打开那门课。'));
+    const hint = () => (touch.matches ? say('Tap a circle to open that course on the phone.', '点击圆点，在手机上查看那门课。') : say('Click a circle to open that course on the phone.', '点击圆点，在手机上查看那门课。'));
     const pick = (e) => {
         const box = courseBox.getBoundingClientRect();
         const { places } = forms.find((f) => f.el === courseBox);
@@ -484,7 +484,7 @@
             let y1 = top;
             write(x, say('Of all courses', '占全部课程'), 0, small ? 14 : 16, 15, SOFT);
             x.globalAlpha = out((t - 0.7) / 0.6);
-            write(x, say('Of all opens', '占全部打开次数'), w, small ? 14 : 16, 15, SOFT, { align: 'right' });
+            write(x, say('Of all opens', '占全部点击'), w, small ? 14 : 16, 15, SOFT, { align: 'right' });
             groups.forEach((g) => {
                 const s0 = body * g.a;
                 const s1 = body * mix(g.a, g.b, open);
@@ -514,7 +514,7 @@
 
     // What people asked: speech bubbles, as large as the number of questions
     picture('questions', (me) => {
-        const TOPICS = { course: ['one course', '某一门课'], content: ['course content', '课程内容'], other: ['other', '其他'], exam: ['exams', '考试'], workload: ['workload', '工作量'], group: ['group work', '小组作业'] };
+        const TOPICS = { course: ['one course', '具体课程'], content: ['course content', '课程内容'], other: ['other', '其他'], exam: ['exams', '考试'], workload: ['workload', '工作量'], group: ['group work', '小组作业'] };
         let bubbles = [];
         let size = '';
         const pack = (w, h) => {
@@ -741,11 +741,11 @@
     const EVENTS = {
         '2026-11-10': ['launch night', '上线当晚'],
         '2026-11-11': ['the redesign', '界面改版'],
-        '2026-11-12': ['iPhone bug fixed', '修好 iPhone 上的问题'],
+        '2026-11-12': ['iPhone bug fixed', '修复 iPhone 上的问题'],
         '2026-11-14': ['the community opens', '社区上线'],
-        '2026-11-16': ['registration opens', '开放选修课'],
-        '2026-11-17': ['an AI update failed and was rolled back in 27 minutes', 'AI 更新失败，27 分钟内撤回'],
-        '2026-11-23': ['registration opens again', '再次开放选修课'],
+        '2026-11-16': ['registration opens', '开放选课'],
+        '2026-11-17': ['an AI update failed and was rolled back in 27 minutes', 'AI 更新失败，27 分钟内回滚'],
+        '2026-11-23': ['registration opens again', '再次开放选课'],
     };
     picture('views', (me) => {
         const n = views.length;
@@ -853,9 +853,9 @@
         const DOT = { A: '#1f9d55', B: '#c98500', C: '#d9342b', pending: '#8b92a0' };
         const ICONS = '<svg viewBox="0 0 70 13" aria-hidden="true"><path d="M0 9h3v4H0zM5 6.500h3v6.500H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M32 12.500 29.600 10a3.400 3.400 0 0 1 4.800 0ZM27.400 7.800a6.500 6.500 0 0 1 9.200 0l-1.400 1.400a4.500 4.500 0 0 0-6.400 0ZM25.200 5.600a9.600 9.600 0 0 1 13.600 0l-1.400 1.400a7.600 7.600 0 0 0-10.800 0Z"/><rect x="44" y="1.500" width="21" height="10" rx="3"/><path d="M66.500 5v3a1.700 1.700 0 0 0 0-3Z"/></svg>';
         const QUESTIONS = [
-            [['Any writing courses with no exam?', '有没有写作类、没有考试的课？'], (c) => /writ/i.test(c.en) && c.type === 'A'],
-            [['Can I learn a language without a final?', '想学语言，有没有不用期末考的？'], (c) => /korean|language/i.test(c.en) && c.type === 'B'],
-            [['No exam and no group work?', '没有考试，也没有小组作业？'], (c) => c.type === 'A' && !c.tasks.some(([task]) => /group/i.test(task))],
+            [['Any writing courses with no exam?', '有没有不用考试的写作课？'], (c) => /writ/i.test(c.en) && c.type === 'A'],
+            [['Can I learn a language without a final?', '有没有不用期末考的语言课？'], (c) => /korean|language/i.test(c.en) && c.type === 'B'],
+            [['No exam and no group work?', '哪些课没有考试和小组作业？'], (c) => c.type === 'A' && !c.tasks.some(([task]) => /group/i.test(task))],
         ];
         const state = { view: 'list', type: null, open: null, question: 0 };
         let timers = [];
