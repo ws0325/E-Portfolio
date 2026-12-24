@@ -55,6 +55,7 @@
     const show = (name) => {
         if (name === kind) return;
         kind = name;
+        document.querySelector('.still')?.classList.remove('still');
         let n = 0;
         things.forEach((el) => {
             el.hidden = !el.dataset.kind.split(' ').includes(name);
@@ -74,8 +75,9 @@
         if (names.includes(id)) show(id);
         else if (work) { // a link to one work, as the back links of the project pages are
             show(work.dataset.kind.split(' ')[0]);
-            // offsetTop, because the work is still sliding in
-            scrollTo({ top: work.offsetTop - kinds.offsetHeight - 14, behavior: 'instant' });
+            // The browser goes to the work by itself once more when the page has loaded, so nothing may be sliding in then
+            work.classList.add('still');
+            work.scrollIntoView();
             return;
         } else if (first || !id) show(names[0]);
         else return;
@@ -85,6 +87,9 @@
     };
     document.documentElement.classList.add('sorted');
     kinds.insertAdjacentHTML('beforebegin', '<i class="kind-top" aria-hidden="true"></i>'); // the row itself sticks to the top
+    const bar = () => document.documentElement.style.setProperty('--bar', `${kinds.offsetHeight}px`);
+    bar();
+    addEventListener('resize', bar);
     go(true);
     addEventListener('hashchange', () => go(false));
 
