@@ -1,86 +1,22 @@
-// The case of the library page: what it is, then (below the opening, ar-library.js) all of it, told from the start to the looking back: what it is, the process, interviews, persona, journey, ideas, drafts,
-// tests, the finished app, the result.
-// Every scene stays in place for a while (.hold is sticky). As soon as it is there its picture plays by itself to the end, so nothing
-// ever stops halfway; a scene with several beats (data-beats) goes on to the next one with the scrolling. The texts are in ar-library.html,
-// the figures come from design/figures.js (--n says which drawing), the sketches, the paper sheets and all the screens are the group's own (images/ar-library).
-(() => {
-    const root = document.documentElement;
-    const all = (what, el = document) => [...el.querySelectorAll(what)], one = (what, el = document) => el.querySelector(what);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-width: 860px) and (orientation: portrait)');
-    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
-    root.classList.add('told');
-
-    // ---- Lines by hand: the same wobble as everywhere on the page
-    const shake = ([x, y]) => [x + 0.9 * Math.sin(y * 0.05 + x * 0.021 + 1.7) + 0.5 * Math.sin(y * 0.113 + 2), y + 0.9 * Math.sin(x * 0.047 + y * 0.017 + 0.4) + 0.5 * Math.sin(x * 0.131)];
-    const dense = (points) => points.flatMap((b, i) => {
-        if (!i) return [b];
-        const a = points[i - 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 14));
-        return Array.from({ length: n }, (_, k) => [mix(a[0], b[0], (k + 1) / n), mix(a[1], b[1], (k + 1) / n)]);
-    });
-    const curve = (points) => points.slice(1).flatMap((c, i) => { // goes smoothly through all points
-        const b = points[i], a = points[i - 1] || b, d = points[i + 2] || c;
-        return Array.from({ length: 16 }, (_, k) => {
-            const t = (k + (i ? 1 : 0)) / (i ? 16 : 15);
-            return [0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3));
-        });
-    });
-    const corners = (points, r) => points.flatMap((p, i) => { // straight, with round corners
-        if (!i || i === points.length - 1) return [p];
-        const to = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(r, l / 2) / l; return [mix(p[0], q[0], k), mix(p[1], q[1], k)]; };
-        const a = to(points[i - 1]), b = to(points[i + 1]);
-        return Array.from({ length: 7 }, (_, k) => { const t = k / 6; return [0, 1].map((j) => mix(mix(a[j], p[j], t), mix(p[j], b[j], t), t)); });
-    });
-    const wire = (svg, points, cls = '', grow = true) => {
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', `M${dense(points).map((q) => shake(q).map((v) => v.toFixed(1)).join(' ')).join('L')}`);
-        if (grow) p.setAttribute('pathLength', 1);
-        p.setAttribute('class', `${cls}${grow ? ' grow' : ''}`);
-        svg.append(p);
-        return p;
-    };
-    const way = (svg, points, cls = '') => [wire(svg, points, `edge ${cls}`), wire(svg, points, `way ${cls}`)]; // the orange line
-
-    // ---- The scenes and their clock
-    const scenes = all('.scene').map((el) => {
-        const picture = one('.picture', el), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('class', 'wires'); svg.setAttribute('aria-hidden', 'true');
-        picture.prepend(svg);
-        return { el, picture, svg, name: el.dataset.scene, texts: all('.words', el), timers: new Set(), beat: -1, run: 0 };
-    });
-    const after = (s, ms, fn) => {
-        if (calm.matches) return fn();
-        const t = setTimeout(() => { s.timers.delete(t); fn(); }, ms);
-        s.timers.add(t);
-    };
-    const during = (s, ms, fn, done = () => {}) => { // fn gets 0 to 1
-        if (calm.matches) { fn(1); return done(); }
-        const run = s.run, start = performance.now();
-        const step = (t) => { if (s.run !== run) return; const k = clamp((t - start) / ms); fn(k); if (k < 1) requestAnimationFrame(step); else done(); };
-        requestAnimationFrame(step);
-    };
-    const live = (s, el, list) => { // a flip book: [drawing, milliseconds]
-        const run = s.run;
-        let i = 0;
-        const next = () => { if (s.run !== run || !el.isConnected) return; const [n, ms] = list[i++ % list.length]; el.style.setProperty('--n', n); if (!calm.matches && list.length > 1) after(s, ms, next); };
-        next();
-    };
-    const stop = (s) => { s.timers.forEach(clearTimeout); s.timers.clear(); s.run++; };
-    const show = (...els) => els.flat().forEach((el) => el.classList.add('here')), hide = (...els) => els.flat().forEach((el) => el.classList.remove('here'));
-    const row = (s, els, from, step) => els.forEach((el, i) => after(s, from + i * step, () => show(el)));
-    const film = (s, name, n = 0) => { const el = document.createElement('i'); el.className = `film ${name}`; el.style.setProperty('--n', n); s.picture.append(el); return el; };
-    const put = (el, vars) => { for (const [k, v] of Object.entries(vars)) el.style.setProperty(`--${k}`, typeof v === 'number' ? `${v.toFixed(1)}px` : v); };
-    const size = (s) => [s.picture.clientWidth, s.picture.clientHeight];
-    const box = (s, el) => { // where something is in the picture, without what moves it
-        let x = 0, y = 0, at = el;
-        while (at && at !== s.picture) { x += at.offsetLeft; y += at.offsetTop; at = at.offsetParent; }
-        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-    };
-    const top = (s) => { const svg = s.svg.cloneNode(false); s.picture.append(svg); return svg; }; // lines that lie on the pictures
-    const loop = (x, y, w, h) => Array.from({ length: 47 }, (_, i) => { const a = -2.2 + (i / 44) * Math.PI * 2, r = 1 + (i / 46) * 0.05; return [x + Math.cos(a) * w * 0.5 * r, y + Math.sin(a) * h * 0.5 * r]; });
+// The case of the library page (below the opening, ar-library.js): what it is, the process, interviews, persona, journey, ideas, drafts, tests, the
+// finished app, the result, the looking back. scenes.js moves it; here is what every scene draws. The texts are in ar-library.html, the figures come
+// from design/figures.js (--n says which drawing), the sketches, the paper sheets and all the screens are the group's own (images/ar-library).
+wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, after, during, live, stop, show, hide, row, film, put, size, box, top, loop, person }) => {
     const shot = (name, from = 'app') => { const img = new Image(402, 874); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = `images/ar-library/${from}/${name}.webp`; return img; };
     const phone = (...pictures) => { const el = document.createElement('span'); el.className = 'phone'; el.append(...pictures); return el; };
     const TALL = 402 / 874; // the shape of the screens
     const EMMA = { calm: [[0, 1700], [1, 130], [0, 900], [2, 900], [1, 130]], lost: [[0, 1100], [1, 130], [2, 800], [3, 210], [4, 210], [3, 210], [4, 210], [2, 600]], glad: [[5, 420], [6, 420], [5, 420], [6, 420], [5, 1300], [7, 130]] };
+
+    // ---- A pad of paper in a cardboard phone: the sheet on top goes over, below it is the next one
+    const pad = (el, spots, changed = () => {}) => {
+        const names = el.dataset.sheets.split(' ');
+        const sheets = names.map((name, i) => { const img = new Image(420, 860); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = `images/ar-library/${name}.webp`; img.style.zIndex = names.length - i; el.append(img); return img; });
+        const rings = (spots || []).map(([x, y]) => { const r = document.createElement('span'); r.className = 'ring'; Object.assign(r.style, { left: `${5.2 + x * 0.896}%`, top: `${6.6 + y * 0.898}%`, zIndex: 20 }); el.append(r); return r; });
+        let i = 0;
+        const set = () => { sheets.forEach((img, k) => img.classList.toggle('over', k < i)); rings.forEach((r, k) => r.classList.toggle('here', k === i)); changed(i); };
+        set();
+        return { el, count: names.length, last: () => i === names.length - 1, turn: () => { i = (i + 1) % names.length; set(); }, reset: () => { i = 0; set(); } };
+    };
 
     // Each scene: make (once), lay (whenever the size or the language changes), play (when a beat begins)
     const plan = {
@@ -179,28 +115,7 @@
                 s.people.forEach((el, i) => { after(s, 250 + i * 700, () => show(el)); after(s, 520 + i * 700, () => show(s.said[i])); live(s, el, [[i * 2, 1500 + i * 230], [i * 2 + 1, 950]]); });
             },
         },
-        persona: {
-            make(s) { s.emma = one('.film', s.picture); s.notes = all('.note', s.picture); [s.emma, ...s.notes].forEach((el) => el.classList.add('in')); },
-            lay(s) {
-                const e = box(s, s.emma), k = e.w / 330, tall = upright.matches;
-                // Her head, the phone in her hand, her rucksack
-                const ends = tall ? [[212, 96], [284, 214], [222, 300]] : [[80, 96], [284, 214], [62, 268]];
-                s.lines = s.notes.map((note, i) => {
-                    const h = box(s, one('h3', note)), left = !tall && i !== 1, from = [left ? h.x + h.w + 14 : h.x - 12, h.y + h.h / 2], to = [e.x + ends[i][0] * k, e.y + ends[i][1] * k];
-                    const middle = [mix(from[0], to[0], 0.55), mix(from[1], to[1], 0.5) - (tall ? 5 : 16)];
-                    const tip = [to[0] - from[0], to[1] - middle[1]], a = Math.atan2(to[1] - middle[1], to[0] - middle[0]), wing = (r) => [to[0] - 11 * Math.cos(a + r), to[1] - 11 * Math.sin(a + r)];
-                    return Math.hypot(...tip) < 6 ? [] : [wire(s.svg, curve([from, middle, to])), wire(s.svg, [wing(0.55), to, wing(-0.55)])];
-                });
-            },
-            play(s) {
-                after(s, 150, () => show(s.emma));
-                live(s, s.emma, EMMA.lost);
-                s.notes.forEach((note, i) => {
-                    after(s, 700 + i * 800, () => show(note));
-                    s.lines[i].forEach((l, k) => { put(l, { for: k ? '0.2s' : '0.6s' }); after(s, 900 + i * 800 + k * 480, () => l.classList.add('grown')); });
-                });
-            },
-        },
+        persona: person({ wide: 330, ends: [[80, 96], [284, 214], [62, 268]], tall: [[212, 96], [284, 214], [222, 300]], moves: EMMA.lost }),
         journey: {
             make(s) {
                 s.steps = all('li', s.picture).map((li, i) => { const face = one('.film', li); put(face, { n: String(i) }); face.classList.add('pop'); const words = all('b, span, q, em', li); words.forEach((el) => el.classList.add('in')); return { li, face, words }; });
@@ -543,62 +458,5 @@ const tall = upright.matches;
             },
         },
     };
-
-    // ---- A pad of paper in a cardboard phone: the sheet on top goes over, below it is the next one
-    const pad = (el, spots, changed = () => {}) => {
-        const names = el.dataset.sheets.split(' ');
-        const sheets = names.map((name, i) => { const img = new Image(420, 860); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = `images/ar-library/${name}.webp`; img.style.zIndex = names.length - i; el.append(img); return img; });
-        const rings = (spots || []).map(([x, y]) => { const r = document.createElement('span'); r.className = 'ring'; Object.assign(r.style, { left: `${5.2 + x * 0.896}%`, top: `${6.6 + y * 0.898}%`, zIndex: 20 }); el.append(r); return r; });
-        let i = 0;
-        const set = () => { sheets.forEach((img, k) => img.classList.toggle('over', k < i)); rings.forEach((r, k) => r.classList.toggle('here', k === i)); changed(i); };
-        set();
-        return { el, count: names.length, last: () => i === names.length - 1, turn: () => { i = (i + 1) % names.length; set(); }, reset: () => { i = 0; set(); } };
-    };
-
-    // ---- From scrolling to scenes and beats
-    const beats = (s) => +(upright.matches && s.el.dataset.tall || s.el.dataset.beats || 1);
-    const lay = () => {
-        for (const s of scenes) {
-            stop(s);
-            const n = beats(s);
-            s.el.style.setProperty('--long', wsStops.paged ? (n - 1) * 100 * wsStops.STEP : n > 1 ? n * 85 : 45);
-            s.svg.replaceChildren();
-            plan[s.name].lay?.(s);
-            if (s.beat >= 0) { s.beat = Math.min(s.beat, n - 1); plan[s.name].play(s, s.beat); }
-        }
-        look();
-        // Where the page rests: at every beat of every scene. On touch screens a scene is as long as its beats, so a swipe turns one page
-        wsStops.set([...one('.walk').stops(), ...scenes.flatMap((s) => {
-            const b = s.el.getBoundingClientRect(), n = beats(s), long = b.height - one('.hold', s.el).offsetHeight;
-            return Array.from({ length: n }, (_, i) => b.top + scrollY + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n));
-        }), ...wsStops.cover(one('.part'))].map((y) => ({ y, u: y })));
-    };
-    const where = one('.where'), ways = all('a', where);
-    const look = () => {
-        const vh = innerHeight, mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
-        where.classList.toggle('here', !!step); where.classList.toggle('left', !!mid?.el.classList.contains('side'));
-        if (step) ways.forEach((a, i) => { if (i + 1 === +step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
-        for (const s of scenes) {
-            const b = s.el.getBoundingClientRect(), n = beats(s);
-            if (b.bottom < 0 || b.top > vh) { // gone: next time it plays again
-                if (s.beat >= 0) { stop(s); s.beat = -1; s.el.classList.remove('on'); all('.here, .grown', s.picture).forEach((el) => { if (!el.closest('.screens, .hint, .pad')) el.classList.remove('here', 'grown'); }); s.texts.forEach((t) => t.classList.remove('now')); }
-                continue;
-            }
-            if (s.beat < 0 && (b.top > vh * 0.55 || b.bottom < vh * 0.45)) continue;
-            const beat = wsStops.paged ? clamp(Math.round(-b.top / (vh * wsStops.STEP)), 0, n - 1) : Math.min(n - 1, Math.floor(clamp(-b.top / (b.height - vh)) * n));
-            if (beat === s.beat) continue;
-            stop(s);
-            s.beat = beat;
-            s.el.classList.add('on');
-            s.texts.forEach((t, i) => t.classList.toggle('now', i === Math.min(beat, s.texts.length - 1)));
-            plan[s.name].play(s, beat);
-        }
-    };
-    for (const s of scenes) plan[s.name].make(s);
-    let queued = false, wide = innerWidth, wait;
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; look(); }); } }, { passive: true });
-    addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(lay, 120); });
-    document.addEventListener('ws:language', lay);
-    document.fonts?.ready.then(lay);
-    lay();
-})();
+    return plan;
+}, { before: () => document.querySelector('.walk').stops(), keep: '.screens, .hint, .pad' });
