@@ -1,0 +1,90 @@
+/* Project page for ARchive, the library app: paper, ink and one orange, like the covers of the home page.
+   One picture stays in place while the visitor scrolls; ar-library.js draws it and says which words are there (--show, --slide). */
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('fonts/hanken-grotesk.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --ink: #161412;
+    --soft: #6a6661;
+    --orange: #ff8552;
+    --gutter: clamp(22px, 5.5vw, 90px);
+}
+
+html { background: #f4f1ec; -webkit-text-size-adjust: 100%; }
+body { font-family: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; line-height: 1.6; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px var(--gutter); font-size: 0.98rem; }
+.top a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); text-decoration: none; transition: color 0.3s; }
+.top button { min-height: 44px; padding: 0 4px; color: var(--soft); transition: color 0.3s; }
+.top a:hover, .top button:hover { color: var(--ink); }
+
+h1, h2 { font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 1; letter-spacing: -0.045em; }
+h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.1; letter-spacing: -0.035em; }
+html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-all; }
+html:lang(zh) h2 { line-height: 1.24; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.words p { max-width: 32em; margin-top: 18px; font-size: clamp(1.05rem, 1.25vw, 1.18rem); line-height: 1.7; color: var(--soft); text-wrap: pretty; }
+
+/* --- Only with the script: without it the texts simply follow each other --- */
+html:not(.moving) .words { padding: 90px var(--gutter) 0; }
+html:not(.moving) :is(canvas, .says) { display: none; }
+
+.moving .walk { height: calc(100vh + 480vh); height: calc(100svh + 480svh); }
+.moving .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.moving .words { position: absolute; left: var(--gutter); opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 36px)); }
+.moving .words:not(.on) { visibility: hidden; }
+.moving .first { top: 50%; width: min(41vw, 640px); translate: 0 -50%; }
+.moving .words:not(.first) { top: 92px; right: var(--gutter); display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; gap: 5vw; }
+.moving .words:not(.first) p { margin: 0 0 0.25em; }
+
+/* What the app says at the bottom of its picture */
+.says { position: absolute; left: 50%; top: calc(var(--foot, 0) * 1px); min-width: 11em; height: 44px; border-radius: 22px; font-weight: 500; font-size: 1.0625rem; line-height: 44px; text-align: center; white-space: nowrap; color: #fff; background: var(--ink); transform: translate(-50%, calc(-100% - 20px)); opacity: var(--show, 0); transition: opacity 0.3s; }
+.says span { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; }
+.says .on { opacity: 1; }
+.says::before { content: ''; position: absolute; }
+
+footer { position: relative; padding: 60px var(--gutter); }
+footer p { max-width: 46em; margin: 0 auto; font-size: 1rem; color: var(--soft); text-align: center; text-wrap: pretty; }
+
+/* --- Upright screens: the same from top to bottom, first the words, then the picture --- */
+@media (max-width: 860px) and (orientation: portrait) {
+    :root { --gutter: 18px; }
+    .top { padding: 10px var(--gutter); }
+    h1, html:lang(zh) h1 { font-size: 2.8rem; }
+    h2 { font-size: 1.8rem; line-height: 1.16; }
+    html:lang(zh) h2 { font-size: 1.7rem; }
+    .moving .first, .moving .words:not(.first) { top: 68px; right: var(--gutter); width: auto; translate: none; display: block; }
+    .words p, .moving .words:not(.first) p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.52; }
+    .moving .walk { height: 400vh; height: 400svh; }
+}
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
+    h1, html:lang(zh) h1 { font-size: 2.3rem; }
+    h2, html:lang(zh) h2 { font-size: 1.5rem; }
+    .words p, .moving .words:not(.first) p { font-size: 1rem; line-height: 1.42; }
+    .moving .first, .moving .words:not(.first) { top: 58px; }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+    h1, html:lang(zh) h1 { font-size: 1.95rem; }
+    h2, html:lang(zh) h2 { font-size: 1.4rem; }
+    .top { padding-top: 2px; padding-bottom: 0; }
+    .words p { margin-top: 6px; font-size: 0.94rem; line-height: 1.42; }
+    .moving .words:not(.first) { top: 48px; }
+    .says { height: 34px; line-height: 34px; font-size: 0.94rem; transform: translate(-50%, calc(-100% - 12px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

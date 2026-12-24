@@ -259,6 +259,25 @@ const films = {
         drawings: [{}, { blink: true }, { r: [56, -200, 106, -236], tilt: -12 }, { l: [-104, -240, -122, -318] }, { l: [-98, -240, -84, -326] }],
         play: [[0, 900], [1, 130], [0, 670], [2, 700], [0, 300], [2, 700], [0, 700], [3, 210], [4, 210], [3, 210], [4, 210], [3, 210], [0, 1200], [1, 130], [0, 520]],
     },
+    // The library page (library.js draws both into its picture): he looks from his phone to the shelves and does not know where
+    // to go; at the end he has the book
+    seek: {
+        size: [400, 500], foot: [200, 480], fine: true,
+        draw: ({ found, scratch, y = 0, ...m }) => man(found ? { r: [104, -262, 100, -330 + y], dx: 12, d: 1, back: 'l', tilt: -5 + y * 0.2, ...m, hold: at(104, -374 + y, 1, box(-31, -44, 62, 88, 6, O) + line('M-17-41 V41', 4) + line('M0-20 H18 M0-5 H12', 5), 8) }
+            : { l: [-90, -200, -88, -236], r: scratch ? [104, -300, scratch, -372] : undefined, tilt: -5, both: true, ...m, hold: phone(-98, -254, -12) }),
+        drawings: [{}, { blink: true }, { dx: 12, tilt: 4 }, { dx: 8, tilt: 3, scratch: 52 }, { dx: 8, tilt: -2, scratch: 63 }, { found: true }, { found: true, y: -16 }, { found: true, blink: true }],
+        play: [[0, 900], [2, 600], [3, 200], [4, 200], [3, 200], [4, 200], [2, 500], [1, 130]],
+    },
+    follow: {
+        size: [320, 480], foot: [160, 460],
+        draw: ({ step = 0 }) => man({ dx: 12, d: 1, back: 'l', tilt: step % 2 ? 4 : 2, up: step % 2 ? 5 : 0, hips: 10,
+            legs: [[[20, -90, -46, -28], [40, -90, 50, -17]], [[60, -100, -20, -50], [20, -80, 6, -14]], [[40, -90, 50, -17], [20, -90, -46, -28]], [[20, -80, 6, -14], [60, -100, -20, -50]]][step],
+            shoes: [[32, -14], [46, 0], [-14, 32], [0, 46]][step],
+            l: [[-90, -212, -58, -160], undefined, [-96, -216, -84, -162], undefined][step],
+            r: [96, -190, 88, -236], hold: phone(98, -254, 12) }),
+        drawings: [{}, { step: 1 }, { step: 2 }, { step: 3 }],
+        play: [[0, 150], [1, 150], [2, 150], [3, 150]],
+    },
 
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it
@@ -284,12 +303,12 @@ if (require.main === module) (async () => {
     const fs = require('fs'), dir = `${__dirname}/../images/figures`;
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
-    const sharp = await browser.newPage({ deviceScaleFactor: 1.75 }), coarse = await browser.newPage({ deviceScaleFactor: 1.2 });
+    const sharp = await browser.newPage({ deviceScaleFactor: 1.75 }), coarse = await browser.newPage({ deviceScaleFactor: 1.2 }), finest = await browser.newPage({ deviceScaleFactor: 2.4 });
     fs.mkdirSync(dir, { recursive: true });
     const font = fs.readFileSync(`${__dirname}/../fonts/hanken-grotesk.woff2`).toString('base64');
     for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(films)) {
-        const { size: [w, h], drawings, cover, small } = films[name];
-        const page = cover || small ? coarse : sharp;
+        const { size: [w, h], drawings, cover, small, fine } = films[name];
+        const page = cover || small ? coarse : fine ? finest : sharp;
         await page.setViewportSize({ width: w * drawings.length, height: h });
         await page.setContent(`<style>@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(data:font/woff2;base64,${font}); }</style><body style="margin:0">${sheet(name)}`);
         await page.evaluate(() => document.fonts.ready);
