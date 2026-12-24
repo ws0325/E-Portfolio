@@ -87,7 +87,7 @@ html:not(.told) .heap { margin-top: 12px; }
 .ways .who .film { width: var(--face, 62px); }
 .ways .who span { position: absolute; left: 50%; top: 0; translate: -50% -100%; line-height: 1.3; font-weight: 600; white-space: nowrap; text-shadow: 0 0 4px #f4f1ec, 0 0 4px #f4f1ec, 0 0 5px #f4f1ec; transition: top 0.3s, translate 0.3s; }
 .ways .who.under span { top: 100%; translate: -50% 0; }
-.ways .wires .lin { stroke: var(--ink); stroke-width: 5; stroke-dasharray: none; }
+.ways .wires .lin { stroke: var(--ink); stroke-width: 5; }
 html:not(.told) .ways .who { display: none; }
 
 /* Three quiet places */

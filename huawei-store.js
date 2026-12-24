@@ -490,7 +490,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 };
                 enter(s, s.room, 100, () => { s.room.colour(0, 0); }); s.lines.forEach((l, i) => set(l, i, 0));
                 const face = parseFloat(s.picture.style.getPropertyValue('--face')), names = () => { // when they come near each other, the lower one has his name under him
-                    const [a, b] = s.lines.map((l) => l.spot), near = Math.abs(a[0] - b[0]) < face * 1.7 && Math.abs(a[1] - b[1]) < face * 2.8;
+                    const [a, b] = s.lines.map((l) => l.spot), near = Math.abs(a[0] - b[0]) < face * 1.1 && Math.abs(a[1] - b[1]) < face * 1.5 + 30;
                     s.who.forEach((el, i) => el.classList.toggle('under', near && (i ? b[1] > a[1] : a[1] > b[1])));
                 };
                 after(s, 500, () => { show(s.who); during(s, end, (t) => { s.lines.forEach((l, i) => set(l, i, (t * end) / 1000)); names(); }); });
