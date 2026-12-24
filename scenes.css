@@ -194,6 +194,12 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
     .brief h1 { font-size: 1.85rem; }
     .told .note p { font-size: 0.95rem; line-height: 1.24; }
 }
+@media (max-width: 374px) and (orientation: portrait) {
+    .where, .told .scene small, .told .scene:not(.side) .words small { font-size: 0.9rem; }
+}
+@media (max-width: 340px) and (orientation: portrait) {
+    .where a:not([aria-current]) { display: none; }
+}
 @media (max-height: 520px) and (orientation: landscape) {
     .told .hold { padding: 14px var(--gutter) 10px; }
     .told .picture { margin-top: 8px; }

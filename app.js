@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hw_bri_t: "会回应人的<wbr>华为门店",
             hw_bri_p: "从用户调研和消费旅程出发，重新设计门店的空间体验，让人愿意走进来、动手试，离开后还记得。",
             hw_bri_r: "用户研究、空间与交互设计、三维建模",
-            hw_bri_g: "独立完成，泰莱大学空间设计课程",
+            hw_bri_g: "独立完成，泰莱大学<wbr>空间设计课程",
             hw_bri_w: "2025&nbsp;年&nbsp;4&nbsp;月到&nbsp;7&nbsp;月，<wbr>2026&nbsp;年&nbsp;12&nbsp;月重做",
             hw_bri_u: "Blender、Figma、Google&nbsp;表单、Claude&nbsp;Code",
             hw_p_why: "项目背景",
