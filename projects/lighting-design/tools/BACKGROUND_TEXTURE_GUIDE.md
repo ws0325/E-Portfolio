@@ -57,44 +57,16 @@ lighting-design/
 ### Use Your Own Image:
 1. Create a PNG image (512x512 or 1024x1024 recommended; it is stretched to fill the screen)
 2. Save it as `bg-texture.png` in the `image/` folder
-3. Reload the game
-
-### Modify Background Drawing:
-Edit the `drawBackground()` function in `sketch_260227b.js`:
-```javascript
-function drawBackground() {
-  let bgImage = customBgTexture || backgroundTexture;
-  if (enableBgTexture && bgImage) {
-    image(bgImage, 0, 0, width, height);
-  } else {
-    background(5, 10, 25);  // Plain colour used when the texture is switched off
-  }
-}
-```
-
-### Modify Edge Textures:
-Edit the "Edge Decorative Orbs" section of `draw()` in `sketch_260227b.js`:
-- Change the size: `width * 0.2` (adjust the multiplier)
-- Swap the pictures: replace `image/earth.png` and `image/moon.png`
+3. Reload the game and press **B**
 
 ## Technical Details
 
-### Variables (in sketch_260227b.js):
-- `backgroundTexture` - the default background (`image/background.jpeg`)
-- `customBgTexture` - the optional `image/bg-texture.png` (`null` when not found)
-- `enableBgTexture` - whether a background texture is drawn (toggled with B)
-
-### Functions:
-- `drawBackground()` - draws the background texture, or the plain colour when it is off
-- `loadOptionalBgTexture()` - loads `bg-texture.png` only if the file exists
-- `keyPressed()` - handles the B and T keys
-- `logTextureStatus()` - prints the texture status
+The sky is drawn in `look.js`. The default sky is made from `image/background.jpeg`; `image/bg-texture.png` is only loaded the first time you press **B**.
 
 ## Troubleshooting
 
 **Custom texture not showing?**
 - Check that the file is at `image/bg-texture.png` and the filename is exactly `bg-texture.png`
-- Reload the game, then press **T**: it should say `loaded`
 - Make sure the texture is switched on (press **B**)
 - Check the browser console (press F12) for errors
 

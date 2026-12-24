@@ -11,7 +11,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 - **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from the colour-changing pixel in the home page's hero. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
-- **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
+- **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`): one artboard goes from blank to a finished screen on a design canvas, and visitors can read its pixels and choose its colours. All numbers come from the example run in the skill's repository.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
 - **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
@@ -21,7 +21,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## Project: Lighting Design
 
-A two-player interactive game controlled by hand tracking (p5.js and ml5.js), built with a team for a university assignment. It runs in the browser and needs a webcam. The playable copy lives in [`projects/lighting-design/`](projects/lighting-design/); its README explains the controls, the file layout and the project history.
+A game controlled by hand tracking (p5.js and ml5.js), built with a team for a university assignment. It runs in the browser; without a webcam it can be played with a mouse or a finger, and the computer can fly the UFO. The playable copy lives in [`projects/lighting-design/`](projects/lighting-design/); its README explains the controls, the rules and the files.
 
 ## Project: ChoraNomad 3D Room Prototype
 

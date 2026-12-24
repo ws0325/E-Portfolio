@@ -1,0 +1,241 @@
+/* Project page for AutoFigma-AppDesign. It has its own look and does not use styles.css.
+   The page is one design canvas: every scene (.act) lies in the same place and stays for --for, the words take
+   turns, and one artboard (.board) changes from blank to a finished screen. autofigma.js moves it and draws what
+   lies under it (#under) and over it (#over); each .field is an empty box that says where a scene happens. */
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('fonts/hanken-grotesk.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face { /* the typeface of the example app */
+    font-family: 'Inter';
+    src: url('fonts/inter-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --ink: #17181c;
+    --soft: #565a64;
+    --blue: #0a7cff;
+    --gutter: clamp(22px, 5.5vw, 90px);
+    --app: 'Inter', system-ui, sans-serif;
+}
+
+html { background: #eceef1; -webkit-text-size-adjust: 100%; }
+body { font-family: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; line-height: 1.6; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+
+#under, #over { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+#under { z-index: -3; }
+#over { z-index: -1; }
+
+.top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px var(--gutter); font-size: 0.98rem; }
+.top a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); text-decoration: none; transition: color 0.3s; }
+.top button { min-height: 44px; padding: 0 4px; color: var(--soft); transition: color 0.3s; }
+.top a:hover, .top button:hover { color: var(--ink); }
+
+h1, h2 { font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: 1; letter-spacing: -0.05em; }
+h2 { max-width: 13ch; font-size: clamp(2.05rem, 4.5vw, 4.2rem); line-height: 1.07; letter-spacing: -0.04em; }
+html:lang(zh) h2 { max-width: none; line-height: 1.24; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.words p { max-width: 30em; margin-top: 26px; font-size: clamp(1.1rem, 1.4vw, 1.28rem); line-height: 1.65; color: var(--soft); text-wrap: pretty; }
+.words .meta, .words .try { font-size: 1rem; }
+.words .try { color: #0063d6; }
+.go { display: inline-block; margin-top: 34px; padding: 15px 30px; border-radius: 4px; font-size: 1.05rem; font-weight: 500; line-height: 1.6; text-decoration: none; color: #fff; background: var(--ink); transition: background-color 0.3s; }
+.go:hover { background: var(--blue); }
+.more { margin-left: 26px; text-underline-offset: 6px; text-decoration-color: rgba(23, 24, 28, 0.3); text-decoration-thickness: 2px; }
+.more:hover { text-decoration-color: currentColor; }
+
+pre { margin-top: 26px; font: 500 0.92rem/1.9 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.words .found { min-height: 3.2em; margin-top: 18px; font-size: 1rem; line-height: 1.6; color: var(--ink); }
+
+.states { display: grid; gap: 10px; margin-top: 30px; list-style: none; font-size: 1.1rem; }
+.states li { position: relative; opacity: 0.45; transition: opacity 0.5s, padding 0.5s; }
+.states li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 0; height: 2px; background: var(--blue); transition: width 0.5s; }
+.states .is-now { padding-left: 46px; opacity: 1; }
+.states .is-now::before { width: 32px; }
+
+/* The choices: shapes instead of words, the words follow the one that is chosen */
+.picks { display: grid; gap: 14px; margin-top: 30px; }
+.picks > div { display: flex; align-items: center; gap: 8px; }
+.picks button { position: relative; width: 48px; height: 48px; border-radius: 50%; }
+.picks button::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--c); transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.picks button::after { content: ''; position: absolute; inset: 2px; border: 2px solid var(--ink); border-radius: 50%; opacity: 0; transform: scale(0.8); transition: opacity 0.25s, transform 0.4s; }
+.picks button:hover::before { transform: scale(1.12); }
+.picks [aria-pressed='true']::after { opacity: 1; transform: none; }
+.picks span { margin-left: 10px; font-size: 1.02rem; }
+.picks [data-accent='lime'] { --c: #c5ff74; }
+.picks [data-accent='blue'] { --c: #4b45f4; }
+.picks [data-accent='ink'] { --c: linear-gradient(90deg, #17181c 50%, #fff 50%); }
+.picks [data-accent='cyan'] { --c: #22d3ee; }
+.picks [data-corner]::before { inset: 14px 8px 8px 14px; border-radius: 6px 0 0 0; border: solid var(--ink); border-width: 3px 0 0 3px; }
+.picks [data-corner='20']::before { border-top-left-radius: 15px; }
+.picks [data-mode='light'] { --c: #fff; }
+.picks [data-mode='dark'] { --c: #000; }
+
+footer { position: relative; padding: 34px var(--gutter) 60px; }
+footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--soft); text-align: center; text-wrap: pretty; }
+
+/* --- The artboard. All sizes in here are the ones of the design. --- */
+.board { display: none; }
+.moving .board { display: block; position: fixed; z-index: -2; top: 0; left: 0; width: 393px; height: 852px; transform-origin: 0 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.frame { position: absolute; inset: 0; background: #fff; }
+.app, .ai { position: absolute; inset: 0; }
+.app {
+    --bg: #f8f8f8; --surface: #fff; --muted: #efeff1; --text: #18181b; --quiet: #6b6b70; --track: #e4e4e7; --nav: #18181b; --tab: #a1a1aa;
+    --accent: #22d3ee; --on: #0b1418; --corner: 20px;
+    overflow: hidden; background: var(--bg); color: var(--text); opacity: 0; transition: opacity 0.5s, background-color 0.5s;
+}
+.has-app .app { opacity: 1; }
+.app[data-mode='dark'] { --bg: #000; --surface: #1c1c1e; --muted: #2c2c2e; --text: #fff; --quiet: #a1a1aa; --track: #3a3a3c; --nav: #2c2c2e; }
+.app[data-accent='lime'] { --accent: #c5ff74; }
+.app[data-accent='blue'] { --accent: #4b45f4; --on: #fff; }
+.app[data-accent='ink'] { --accent: var(--text); --on: var(--bg); }
+.app[data-accent='ink'] .nav + .act-fill { background: #fff; }
+.app[data-accent='ink'] .tab.on { color: #18181b; }
+.app[data-corner='12'] { --corner: 12px; }
+.app > * { position: absolute; font-style: normal; transition: background-color 0.5s, color 0.5s, border-radius 0.5s, border-color 0.5s, opacity 0.5s; }
+.app .t { white-space: nowrap; letter-spacing: -0.01em; }
+.app .soft, .app small { color: var(--quiet); }
+.app small { font-size: 16px; }
+.app em, .app q, .app s { font-style: normal; text-decoration: none; quotes: none; }
+.app .caps { letter-spacing: 0.04em; }
+.app i { display: grid; place-items: center; }
+.app b { font: 600 17px/1 var(--app); }
+.app .card { border-radius: var(--corner); background: var(--surface); }
+.app .round { border-radius: 50%; }
+.app .pill { border-radius: 32px; }
+.app .muted { background: var(--muted); }
+.app .day { border-radius: 50%; background: var(--muted); }
+.app .day b { font-weight: 400; font-size: 15px; color: var(--quiet); }
+.app .done { background: var(--accent); color: var(--on); }
+.app .now { background: none; border: 2px solid var(--accent); }
+.app .now b { font-weight: 600; font-size: 16px; color: var(--text); }
+.app .act-fill { background: var(--accent); color: var(--on); }
+.app .tick { border-radius: 2px; background: var(--track); }
+.app .tick.on, .app .dot { background: var(--accent); }
+.app .dot { border-radius: 50%; }
+.app .nav { background: var(--nav); }
+.app .tab { align-content: center; gap: 2px; color: var(--tab); }
+.app .tab b { font: 500 11px/13px var(--app); }
+.app .tab.on { color: var(--on); }
+.app .home { background: var(--text); }
+
+/* Measured, but not designed yet: grey shapes only */
+.app.wire { --bg: #f4f4f6; --surface: #fff; --muted: #e6e6ea; --accent: #cfd0d6; --nav: #c3c4cb; --track: #e6e6ea; }
+.app.wire .t { border-radius: 4px; color: transparent; background: #dddee3; }
+.app.wire .t small { color: transparent; }
+.app.wire svg, .app.wire b { opacity: 0; }
+.app svg, .app b { transition: opacity 0.5s; }
+.app.wire .now { border-color: #cfd0d6; }
+
+/* The problems the walk-through found: extra words that are deleted again (--1, --2, --3 go from 0 to 1) */
+.app em, .app q, .app s { display: inline-block; overflow: hidden; vertical-align: bottom; max-width: 0; opacity: 0; white-space: pre; }
+.app s { max-width: none; opacity: 1; }
+.auditing [data-edit='1'] em { max-width: calc((1 - var(--e1, 0)) * 70px); opacity: calc(1 - var(--e1, 0)); }
+.auditing [data-edit='3'] em { max-width: calc((1 - var(--e3, 0)) * 130px); opacity: calc(1 - var(--e3, 0)); }
+.auditing [data-edit='2'] q { max-width: calc((1 - var(--e2, 0)) * 80px); opacity: calc(1 - var(--e2, 0)); }
+.auditing [data-edit='2'] s { max-width: calc(var(--e2, 0) * 90px); opacity: var(--e2, 0); }
+
+/* What you get without help. --in brings the pieces, --fall drops them off the artboard. */
+.ai { font-family: var(--app); color: #1f1147; visibility: hidden; }
+.has-ai .ai { visibility: visible; }
+.ai .p { position: absolute; left: 16px; right: 16px; padding: 14px; border: 1px solid #d9ccff; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(109, 40, 217, 0.22);
+    opacity: calc(clamp(0, var(--in, 0) * 9 - var(--n), 1) * clamp(0, 2.4 - var(--fall, 0) * 2.4, 1));
+    transform: translateY(calc((1 - clamp(0, var(--in, 0) * 9 - var(--n), 1)) * 40px + var(--fall, 0) * var(--fall, 0) * var(--d) * 1px)) rotate(calc(var(--fall, 0) * var(--r) * 1deg)); }
+.ai b { display: block; font: 700 17px/1.3 var(--app); }
+.ai small { display: block; font-size: 12px; line-height: 1.4; color: #7c6ba8; }
+.ai .head { --n: 0; --d: 1100; --r: -14; left: 0; right: 0; top: 0; height: 168px; padding: 60px 22px 0; border: 0; border-radius: 0 0 28px 28px; color: #fff; background: linear-gradient(120deg, #7c3aed, #4f46e5 60%, #2563eb); }
+.ai .head u { position: absolute; top: 20px; left: 33px; font: 600 17px/1 var(--app); text-decoration: none; }
+.ai .head b { font-size: 24px; }
+.ai .head small { font-size: 14px; color: #ddd6fe; }
+.ai .hero { --n: 1; --d: 900; --r: 9; top: 144px; height: 160px; text-align: center; }
+.ai .hero b { font-size: 26px; font-weight: 800; color: transparent; background: linear-gradient(90deg, #7c3aed, #ec4899); -webkit-background-clip: text; background-clip: text; }
+.ai .hero span { display: block; margin: 14px 24px 0; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(90deg, #8b5cf6, #ec4899); box-shadow: 0 8px 18px rgba(236, 72, 153, 0.45); }
+.ai .tile { top: 320px; right: auto; width: 111px; height: 128px; padding: 10px; text-align: center; }
+.ai .tile div { margin: 0 auto 8px; width: 40px; border: 1px solid #e4d9ff; border-radius: 10px; font-size: 20px; line-height: 38px; background: #f5f0ff; }
+.ai .tile b { font-size: 20px; }
+.ai .tile small { font-size: 10px; }
+.ai .a { --n: 2; --d: 1300; --r: -30; left: 16px; }
+.ai .b { --n: 2.6; --d: 800; --r: 18; left: 141px; }
+.ai .c { --n: 3.2; --d: 1150; --r: 34; left: 266px; }
+.ai .list { --n: 4; --d: 700; --r: -7; top: 464px; height: 196px; }
+.ai .list div { display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 9px; border: 1px solid #e4d9ff; border-radius: 12px; background: #faf7ff; box-shadow: 0 3px 8px rgba(109, 40, 217, 0.14); }
+.ai .list span { width: 40px; border-radius: 10px; font-size: 20px; line-height: 40px; text-align: center; background: linear-gradient(135deg, #a78bfa, #f472b6); }
+.ai .list p { font: 600 14px/1.4 var(--app); }
+.ai .quote { --n: 5; --d: 950; --r: 11; top: 676px; height: 84px; color: #fff; background: linear-gradient(120deg, #6366f1, #a855f7, #ec4899); }
+.ai .quote small { color: #f3e8ff; }
+.ai .dock { --n: 6; --d: 500; --r: -5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; height: 76px; border-radius: 24px 24px 0 0; font-size: 22px; }
+
+.field { display: none; }
+
+/* --- The stage. Only with the script: without it the texts simply follow each other. --- */
+html:not(.moving) .act { padding: 110px var(--gutter) 40px; }
+html:not(.moving) .picks, html:not(.moving) .found, html:not(.moving) .try, html:not(.moving) .copy { display: none; }
+
+.moving .act { position: relative; height: calc((100 + var(--for)) * 1vh); height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
+.moving .act + .act { margin-top: -100vh; margin-top: -100svh; }
+.moving .act.is-live { pointer-events: auto; }
+.moving .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1600px; margin: 0 auto; }
+.moving .words { position: absolute; top: 50%; left: var(--gutter); width: min(42%, 640px); opacity: var(--show, 0); transform: translateY(-50%); }
+.moving .words > * { transform: translateY(calc(var(--slide, 0) * 50px)); }
+.moving .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 80px)); }
+.moving .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 112px)); }
+.moving .field { display: block; position: absolute; top: 10%; bottom: 9%; left: 50%; right: var(--gutter); touch-action: pan-y; }
+.moving .flip .words { left: auto; right: var(--gutter); }
+.moving .flip .field { left: var(--gutter); right: 50%; }
+.moving .wide .words { top: 10%; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+.wide h2, html:not(.moving) h2 { max-width: none; }
+.moving .wide .field { top: 34%; bottom: 5%; left: var(--gutter); right: var(--gutter); }
+
+/* --- Upright screens: words and artboard take turns at the top and at the bottom --- */
+@media (max-width: 860px) and (orientation: portrait) {
+    .words { text-align: center; }
+    h1, h2, .words p { margin-inline: auto; }
+    .moving .words, .moving .flip .words, .moving .wide .words { top: 7svh; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+    .moving .flip .words { top: auto; bottom: 5svh; }
+    .moving [data-scene='open'] .words { top: max(12svh, 80px); }
+    .moving .field, .moving .wide .field { top: 44svh; bottom: 3svh; left: 16px; right: 16px; }
+    .moving .flip .field { top: 5svh; bottom: 42svh; left: 16px; right: 16px; }
+    .moving [data-scene='open'] .field { top: 56svh; bottom: -34svh; }
+    .moving [data-scene='choose'] .field { top: 48svh; bottom: -28svh; }
+    .moving .wide .field { top: 36svh; bottom: 4svh; }
+    .moving [data-scene='end'] .field { top: 66svh; bottom: -40svh; }
+    h1 { font-size: min(4rem, 17vw, 9svh); }
+    h2 { font-size: min(2.35rem, 10vw, 5.2svh); }
+    .words p { margin-top: 1.6svh; font-size: clamp(0.93rem, 2.2svh, 1.1rem); line-height: 1.55; }
+    .words .meta, .words .try, .words .found { font-size: 0.95rem; }
+    .words .found { margin-top: 1svh; }
+    .go { margin-top: 2.4svh; padding: 13px 28px; }
+    .more { display: inline-block; margin: 14px 12px 0; }
+    .states { justify-items: center; gap: 0.3svh; margin-top: 1.4svh; font-size: clamp(0.92rem, 2.2svh, 1.05rem); }
+    .picks { justify-items: center; gap: 0.4svh; margin-top: 1.4svh; }
+    .picks > div { flex-wrap: wrap; justify-content: center; }
+    .picks span { width: 100%; margin: -6px 0 0; font-size: 0.95rem; }
+    .picks > div:nth-child(n + 2) { display: none; } /* one question is enough on a small screen, the other two follow by themselves */
+    pre { margin-top: 1.6svh; font-size: 0.8rem; line-height: 1.6; }
+    footer { padding-bottom: 40px; }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.8rem; }
+    .words p, pre { margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
+    .go { margin-top: 14px; padding: 9px 22px; }
+    .states { gap: 2px; margin-top: 10px; font-size: 0.95rem; }
+    .picks { gap: 0; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
