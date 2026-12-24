@@ -52,6 +52,7 @@ html:not(.told) .heap { margin-top: 12px; }
 .persona .film.lin { --flip: -1; }
 
 /* Their ways through a store of today */
+.picture > ol { display: contents; }
 .told .curves .picture { margin-bottom: 2.2em; }
 .told .curves .fine { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(12px, 2.4vh, 24px); }
 .told .curves li > * { position: absolute; left: var(--x); translate: -50% 0; opacity: 0; white-space: nowrap; transition: opacity 0.4s; }
