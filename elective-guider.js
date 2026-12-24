@@ -219,9 +219,33 @@
                 form.to = box.top + y - H * 0.02;
             }
         });
+        stops();
     };
 
+    // Where the page rests (stops.js): on an upright phone at every beat, otherwise at every scene, and in the pinned ones at every part
+    const PARTS = { steps: 3, bug: 2, talk: 3 };
+    const stops = () => {
+        const y = window.scrollY;
+        const list = slim.matches
+            ? acts.flatMap((a, i) => { const n = BEATS[a.el.dataset.act] || 1; return Array.from({ length: n }, (_, k) => (!i ? 0 : wsStops.paged && i === acts.length - 1 ? a.to : mix(a.from, a.to, (k + 0.5) / n))); })
+            : $$('main .duo:not(.stage), main .desk, main .scene:not(.stage), main .pin, main .dawn').flatMap((el) => {
+                const box = el.getBoundingClientRect();
+                const n = el === dawn ? 1 : PARTS[el.dataset.act];
+                if (!n) return wsStops.cover(el);
+                return Array.from({ length: n }, (_, k) => box.top + y + (el === dawn ? (wsStops.paged ? 0.4 : 0.72) : (k + 0.5) / n) * (box.height - V));
+            });
+        wsStops.set(list.map((at) => ({ y: at, u: at })));
+    };
+    if (wsStops.paged) Object.entries(PARTS).forEach(([name, n]) => $(`[data-act='${name}']`).style.setProperty('--long', 100 + n * 100 * wsStops.STEP));
+
     const progressOf = (el) => { const box = el.getBoundingClientRect(); return clamp(-box.top / Math.max(1, box.height - V)); };
+
+    // On touch screens what a scene draws with the scrolling elsewhere runs by itself as soon as the scene is there, to its end
+    const clocks = {};
+    const plays = (name, where, dt, seconds) => {
+        clocks[name] = still.matches ? Number(where >= 0) : where < 0 ? 0 : where > 0 ? 1 : clamp((clocks[name] || 0) + dt / seconds);
+        return clocks[name];
+    };
 
     let before = 0;
     const frame = (now) => {
@@ -232,10 +256,10 @@
 
         // The hour: nothing happens until registration day, when the paper warms up and the sun rises
         const dawnTop = dawn.getBoundingClientRect().top + y;
-        const up = progressOf(dawn);
+        const up = wsStops.paged ? plays('dawn', slim.matches ? Math.sign(beatOf(y).i - acts.findIndex((a) => a.el === dawn)) : y < dawnTop - H * 0.35 ? -1 : 0, dt, 2.6) : progressOf(dawn);
         morning = y < dawnTop ? 0.3 * clamp(y / dawnTop) : 0.3 + 0.7 * clamp(up / 0.62);
         sky.draw(morning);
-        $('.words', dawn).classList.toggle('is-up', up > 0.56);
+        $('.words', dawn).classList.toggle('is-up', up > (wsStops.paged ? 0.3 : 0.56));
 
         if (slim.matches) direct(y, now, dt);
         const beat = slim.matches && beatOf(y);
@@ -1051,6 +1075,7 @@
     });
     const measureActs = (y) => {
         giveRoom();
+        if (wsStops.paged) acts.forEach(({ el }, i) => el.style.setProperty('--for', ((BEATS[el.dataset.act] || 1) - (i && i < acts.length - 1 ? 0 : 0.5)) * 100 * wsStops.STEP));
         acts.forEach((a, i) => {
             const box = a.el.getBoundingClientRect();
             a.from = box.top + y;
@@ -1097,7 +1122,7 @@
         return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: land ? box.height : box.width, turn: land ? d.turn : 0, tilt: d.tilt };
     };
     // How far the page-view line has got
-    const lineAt = () => clamp((progressOf($('[data-act="views"]')) - 0.12) / 0.7);
+    const lineAt = () => clamp(((wsStops.paged ? clocks.views || 0 : progressOf($('[data-act="views"]'))) - 0.12) / 0.7);
     // Upright phones: the scroll only decides which beat it is. The way there takes its own time and always goes to the end, so
     // wherever the thumb stops, nothing is left halfway.
     const tally = $('.tally');
@@ -1134,7 +1159,9 @@
             a.el.classList.toggle('is-live', on && show > 0.6);
             if (show > 0.3) pictures.forEach((p) => { if (p.act === a && p.start === null && !p.step && !p.layer) p.start = now; });
         });
-        const desk = progressOf($('[data-act="desk"]'));
+        const side = (name) => Math.sign(beat.i - acts.findIndex((a) => a.el.dataset.act === name));
+        const desk = wsStops.paged ? plays('desk', side('desk'), dt, 3.2) : progressOf($('[data-act="desk"]'));
+        if (wsStops.paged) plays('views', side('views'), dt, 4.4);
         if (!wiped && desk > 0 && desk < 1) wipe(100 - 100 * inOut((desk - 0.24) / 0.42));
         if (acts.some((a) => a.el.dataset.act === 'views' && a.show > 0)) {
             const reached = lineAt() * (total.length - 1);

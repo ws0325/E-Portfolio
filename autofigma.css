@@ -58,6 +58,7 @@ html:lang(zh) h2 { line-height: 1.24; letter-spacing: -0.01em; word-break: keep-
 .chat li, .talk li { list-style: none; }
 .moving .chat { position: fixed; z-index: 2; display: flex; flex-direction: column; top: 38vh; top: 38svh; height: 54vh; height: 54svh; left: max(var(--gutter), calc((100vw - 1600px) / 2 + var(--gutter))); width: min(43vw, 640px); overflow: hidden; border-radius: 14px; color: var(--text); background: var(--paper); box-shadow: 0 18px 44px rgba(60, 44, 28, 0.2); opacity: var(--seen, 0); transform: translateY(calc((1 - var(--seen, 0)) * 60px)); }
 .moving .chat.is-off { visibility: hidden; }
+.moving .chat.is-off * { pointer-events: none; } /* it must not lie on top of what comes next */
 .chat > header { display: flex; align-items: center; gap: 8px; flex: none; height: 42px; padding: 0 16px; font-size: 0.92rem; color: var(--dim); border-bottom: 1px solid var(--line); }
 .chat > header i { width: 11px; height: 11px; border-radius: 50%; background: #4d4741; }
 .chat > header span { margin-left: 8px; }
@@ -240,6 +241,8 @@ html:not(.moving) .me { font-weight: 500; }
 .moving .act + .act { margin-top: -100vh; margin-top: -100svh; }
 .moving .act.is-live { pointer-events: auto; }
 .moving .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1600px; margin: 0 auto; }
+/* With stops (stops.js) the story follows at its own pace, so the scenes stay until it is their turn to go */
+.paged .act:not([data-scene='end']) .stage { position: fixed; left: 0; right: 0; }
 .moving .words { position: absolute; top: 50%; left: var(--gutter); width: min(43vw, 640px); transform: translateY(-50%); opacity: var(--show, 0); }
 .moving [data-chat] .words { top: auto; bottom: calc(62% + 30px); transform: none; }
 .moving .words > * { transform: translateY(calc(var(--slide, 0) * 40px)); }

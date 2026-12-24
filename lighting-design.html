@@ -31,7 +31,7 @@
 
     <main>
         <!-- The rocket flies through these scenes in order. fly-me.js draws the one named by data-scene in its .field -->
-        <header class="act" data-scene="open" style="--for: 70">
+        <header class="act" data-scene="open" data-rest="0" style="--for: 70">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -43,7 +43,7 @@
             </div>
         </header>
 
-        <section class="act flip" data-scene="steer" style="--for: 130">
+        <section class="act flip" data-scene="steer" data-rest="0.5" style="--for: 130">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
@@ -54,7 +54,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="hits" style="--for: 300">
+        <section class="act" data-scene="hits" data-rest="0.29 0.55 0.85" style="--for: 300">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -69,7 +69,7 @@
             </div>
         </section>
 
-        <section class="act flip" data-scene="ufo" style="--for: 140">
+        <section class="act flip" data-scene="ufo" data-rest="0.5" style="--for: 140">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
@@ -80,7 +80,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="moon" style="--for: 330">
+        <section class="act" data-scene="moon" data-rest="0.32 0.9" style="--for: 330">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words steps">
@@ -96,7 +96,7 @@
             </div>
         </section>
 
-        <section class="act wide" data-scene="made" style="--for: 240">
+        <section class="act wide" data-scene="made" data-rest="0.46 0.82" style="--for: 240">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -106,7 +106,7 @@
             </div>
         </section>
 
-        <section class="act flip" data-scene="land" style="--for: 110">
+        <section class="act flip" data-scene="land" data-rest="1" style="--for: 110">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -121,6 +121,7 @@
     </main>
 
     <script src="app.js"></script>
+    <script src="stops.js"></script>
     <script src="fly-me.js"></script>
 </body>
 

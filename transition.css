@@ -10,6 +10,9 @@
 html { --run: clamp(150px, 23vh, 220px); --hand: calc(var(--run) * 0.206); } /* --run: his height; --hand: how far in he holds the edge */
 .film.pull, .film.sketch { image-rendering: auto; }
 
+/* Touch screens on the project pages: stops.js moves the page up and down, one stop for each swipe */
+html.paged, .paged body { touch-action: pan-x pinch-zoom; overscroll-behavior-y: none; }
+
 /* Before the script has run, the sheet is already there (html.arriving is set in the head). It goes by itself if nothing comes */
 html.arriving::before { content: ''; position: fixed; inset: 0; z-index: 2147483000; background: #ff8552; animation: ws-give-up 0s 8s forwards; }
 html.arriving:has(.ws-sheet)::before { content: none; }

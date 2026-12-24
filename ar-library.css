@@ -50,6 +50,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .moving .walk .words:not(.first) { top: 92px; right: var(--gutter); display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; gap: 0 5vw; }
 .moving .walk .words:not(.first) p { margin: 0 0 0.25em; }
 
+.paged.moving .walk { height: calc(100svh + 195svh); } /* three times the step in stops.js */
+
 /* What the app says at the bottom of its picture */
 .says { position: absolute; left: 50%; top: calc(var(--foot, 0) * 1px); min-width: 11em; height: 44px; border-radius: 22px; font-weight: 500; font-size: 1.0625rem; line-height: 44px; text-align: center; white-space: nowrap; color: #fff; background: var(--ink); transform: translate(-50%, calc(-100% - 20px)); opacity: var(--show, 0); transition: opacity 0.3s; }
 .says span { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; }

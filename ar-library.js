@@ -355,8 +355,8 @@
         const box = walk.getBoundingClientRect();
         if (box.bottom < -50) return;
         const f = clamp(-box.top / (box.height - vh));
-        if (calm.matches || upright.matches || (touch.matches && vh < 520)) {
-            // On a phone the picture never stops halfway: it runs on to the next place to rest by itself
+        if (calm.matches || upright.matches || wsStops.paged) {
+            // On a touch screen the picture never stops halfway: it runs on to the next place to rest by itself
             const to = RESTS[Math.min(3, Math.floor(f * 3 + 0.72))];
             if (calm.matches) now = to;
             else {
@@ -382,6 +382,8 @@
     };
 
     let wide = innerWidth;
+    // The places where it is complete; ar-case.js hands them to stops.js with all the others
+    walk.stops = () => { const b = walk.getBoundingClientRect(); return RESTS.map((t, i) => b.top + scrollY + (wsStops.paged || upright.matches ? i / 3 : t / END) * (b.height - vh)); };
     addEventListener('resize', () => { if (touch.matches && innerWidth === wide) return; wide = innerWidth; measure(); if (touch.matches) setTimeout(measure, 350); });
     document.addEventListener('ws:language', measure);
     document.fonts?.ready.then(measure);

@@ -64,6 +64,8 @@ html:not(.flying) .act { padding: 110px var(--gutter) 40px; }
 .flying .act + .act { margin-top: -100vh; margin-top: -100svh; }
 .flying .act.is-live { pointer-events: auto; }
 .flying .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1600px; margin: 0 auto; }
+/* With stops (stops.js) the story follows at its own pace, so the scenes stay until it is their turn to go */
+.paged .act:not([data-scene='land']) .stage { position: fixed; left: 0; right: 0; }
 .flying .words { position: absolute; top: 50%; left: var(--gutter); width: min(41%, 620px); opacity: var(--show, 0); transform: translateY(-50%); }
 .flying .words > * { transform: translateY(calc(var(--slide, 0) * 50px)); }
 .flying .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 80px)); }

@@ -126,7 +126,7 @@
         <!-- Scenes with data-chat happen in the window of the conversation: autofigma.js puts their messages (.talk) into it
              and shows each from its data-at on (0 to 1, the way through its scene). The other scenes only have a few words.
              The artboard moves to the .field of the scene. -->
-        <header class="act" data-scene="open" style="--for: 60">
+        <header class="act" data-scene="open" data-rest="0" style="--for: 60">
             <div class="stage">
                 <div class="field"></div>
                 <div class="who" aria-hidden="true"><i class="film draw"></i></div>
@@ -137,7 +137,7 @@
             </div>
         </header>
 
-        <section class="act" data-chat data-scene="average" style="--for: 390">
+        <section class="act" data-chat data-scene="average" data-rest="0.44 0.79" style="--for: 390">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -155,7 +155,7 @@
             </div>
         </section>
 
-        <section class="act" data-chat data-scene="ask" style="--for: 290">
+        <section class="act" data-chat data-scene="ask" data-rest="0.25 0.89" style="--for: 290">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -169,7 +169,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="pick" style="--for: 290">
+        <section class="act" data-scene="pick" data-rest="0.27 0.7 0.87" style="--for: 290">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
@@ -179,7 +179,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="measure" style="--for: 260">
+        <section class="act" data-scene="measure" data-rest="0.26 0.52 0.86" style="--for: 260">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
@@ -190,7 +190,7 @@
             </div>
         </section>
 
-        <section class="act" data-chat data-scene="choose" style="--for: 360">
+        <section class="act" data-chat data-scene="choose" data-rest="0.28 0.58 0.9" style="--for: 360">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -207,7 +207,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="pages" style="--for: 240">
+        <section class="act" data-scene="pages" data-rest="0.8" style="--for: 240">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -218,7 +218,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="audit" style="--for: 310">
+        <section class="act" data-scene="audit" data-rest="0.26 0.56 0.9" style="--for: 310">
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
@@ -230,7 +230,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="again" style="--for: 220">
+        <section class="act" data-scene="again" data-rest="0.51 0.74" style="--for: 220">
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
@@ -241,7 +241,7 @@
             </div>
         </section>
 
-        <section class="act" data-scene="end" style="--for: 90">
+        <section class="act" data-scene="end" data-rest="1" style="--for: 90">
             <div class="stage">
                 <div class="field"></div>
                 <div class="who" aria-hidden="true"><i class="film type"></i></div>
@@ -270,6 +270,7 @@
     </footer>
 
     <script src="app.js"></script>
+    <script src="stops.js"></script>
     <script src="autofigma.js"></script>
 </body>
 

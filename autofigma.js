@@ -136,10 +136,8 @@
             c.setTransform(dpr, 0, 0, dpr, 0, 0);
         });
         V = acts[0].stage.offsetHeight;
+        wsStops.acts(acts, V);
         acts.forEach((a) => {
-            const outer = a.el.getBoundingClientRect();
-            a.from = outer.top + window.scrollY;
-            a.to = a.from + outer.height - V;
             const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
             const [top, end] = [f.top - s.top, f.bottom - s.top];
             a.f = small ? stand(a) : { x: f.left, y: top, w: f.width, h: end - top };
@@ -891,7 +889,7 @@
     const items = $$('.states li');
 
     const frame = (time) => {
-        const y = window.scrollY;
+        const y = wsStops.view(time);
         const calm = still.matches;
         acts.forEach((a, i) => {
             const enter = i ? clamp((y - a.from - V * 0.1) / (V * 0.2)) : 1;
@@ -925,7 +923,7 @@
             tilt = calm ? 0 : Math.sin(Math.PI * k) * (i % 2 ? -1 : 1) * (small ? 2.5 : 5);
         }
         Object.assign(now, pose);
-        const gone = Math.max(0, y - acts[acts.length - 1].to);
+        const gone = wsStops.gone();
         now.y -= gone;
 
         // Opening: the frame is dragged out with the pointer of a design tool

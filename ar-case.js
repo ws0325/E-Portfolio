@@ -561,12 +561,17 @@ const tall = upright.matches;
         for (const s of scenes) {
             stop(s);
             const n = beats(s);
-            s.el.style.setProperty('--long', n > 1 ? n * 85 : 45);
+            s.el.style.setProperty('--long', wsStops.paged ? (n - 1) * 100 * wsStops.STEP : n > 1 ? n * 85 : 45);
             s.svg.replaceChildren();
             plan[s.name].lay?.(s);
             if (s.beat >= 0) { s.beat = Math.min(s.beat, n - 1); plan[s.name].play(s, s.beat); }
         }
         look();
+        // Where the page rests: at every beat of every scene. On touch screens a scene is as long as its beats, so a swipe turns one page
+        wsStops.set([...one('.walk').stops(), ...scenes.flatMap((s) => {
+            const b = s.el.getBoundingClientRect(), n = beats(s), long = b.height - one('.hold', s.el).offsetHeight;
+            return Array.from({ length: n }, (_, i) => b.top + scrollY + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n));
+        }), ...wsStops.cover(one('.part'))].map((y) => ({ y, u: y })));
     };
     const where = one('.where'), ways = all('a', where);
     const look = () => {
@@ -580,7 +585,7 @@ const tall = upright.matches;
                 continue;
             }
             if (s.beat < 0 && (b.top > vh * 0.55 || b.bottom < vh * 0.45)) continue;
-            const beat = Math.min(n - 1, Math.floor(clamp(-b.top / (b.height - vh)) * n));
+            const beat = wsStops.paged ? clamp(Math.round(-b.top / (vh * wsStops.STEP)), 0, n - 1) : Math.min(n - 1, Math.floor(clamp(-b.top / (b.height - vh)) * n));
             if (beat === s.beat) continue;
             stop(s);
             s.beat = beat;

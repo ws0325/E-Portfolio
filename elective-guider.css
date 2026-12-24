@@ -119,6 +119,7 @@ html:not(.has-sky) .plain { display: block; margin-top: 60px; font-size: 4.5rem;
 
 /* Scenes that stay while the phone changes */
 .pin { height: calc(var(--long) * 1vh); }
+.paged .pin { height: calc(var(--long) * 1svh); }
 .pin .stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; padding-block: 0; }
 .states { display: grid; gap: 10px; margin-top: 44px; list-style: none; font-size: 1.1rem; }
 .states li { position: relative; padding-left: 0; opacity: 0.35; transition: opacity 0.5s, padding 0.5s var(--rise); }
@@ -264,6 +265,7 @@ html:not(.has-sky) .step { grid-area: auto; opacity: 1; transform: none; visibil
 .dawn .words { opacity: 0; transform: translateY(24px); transition: opacity 1s ease, transform 1.2s var(--rise); display: grid; justify-items: center; }
 .dawn .when { margin-bottom: 22px; font-size: 1.05rem; }
 .dawn .is-up { opacity: 1; transform: none; }
+.paged .dawn { height: 130vh; height: 130svh; } /* there it plays by itself, see stops.js */
 html:not(.has-sky) .dawn { height: auto; }
 html:not(.has-sky) .dawn .form { display: none; }
 html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }

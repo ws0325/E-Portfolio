@@ -175,10 +175,8 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         V = acts[0].stage.offsetHeight;
         L = clamp(Math.min(W * 0.16, V * 0.105), 50, 92);
+        wsStops.acts(acts, V);
         acts.forEach((a) => {
-            const box = a.el.getBoundingClientRect();
-            a.from = box.top + window.scrollY;
-            a.to = a.from + box.height - V;
             const words = $('.words', a.el);
             if (slim.matches) a.el.style.setProperty('--under', words.offsetTop + words.offsetHeight + 14);
             const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
@@ -586,7 +584,7 @@
     const frame = (now) => {
         const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
         before = now;
-        const y = window.scrollY;
+        const y = wsStops.view(now);
         const calm = still.matches;
 
         // Words
@@ -661,7 +659,7 @@
         });
 
         // The last scene scrolls away in the normal way, and everything on the canvas with it
-        const gone = Math.max(0, y - acts[acts.length - 1].to);
+        const gone = wsStops.gone();
         ctx.translate(0, -gone);
 
         acts.forEach((a) => {
