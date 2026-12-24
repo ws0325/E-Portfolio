@@ -56,7 +56,8 @@ html:lang(zh) h1 { font-size: clamp(5.4rem, 16vw, 17rem); line-height: 1; letter
 .kinds a { flex: none; padding: clamp(16px, 1.8vw, 28px) 0; font-size: clamp(1.3rem, 2.5vw, 2.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; text-decoration: none; color: #8b8680; transition: color 0.2s; }
 html:lang(zh) .kinds a { letter-spacing: 0; }
 .kinds a:hover, .kinds a[aria-current] { color: var(--ink); }
-.sorted .works, .sorted .list, .sorted .how { margin-top: clamp(18px, 2vw, 32px); }
+.sorted .works, .sorted .list, .sorted .me { margin-top: clamp(18px, 2vw, 32px); }
+.sorted .how { margin-top: clamp(64px, 8vw, 130px); }
 .sorted main { min-height: 78vh; padding-bottom: clamp(90px, 12vw, 200px); }
 .sorted [data-kind]:not([hidden], .still) { animation: arrive 0.5s calc(var(--n, 0) * 70ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateY(22px); } }
@@ -101,11 +102,18 @@ html:lang(zh) .kinds a { letter-spacing: 0; }
 .list span:last-child { text-align: right; }
 .list a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
 
+/* --- Who I am --- */
+.me { display: grid; grid-template-columns: 1fr 1fr; gap: 14px var(--gap); align-items: baseline; margin-top: clamp(90px, 12vw, 200px); }
+.me h2 { font-size: clamp(2.2rem, 3.8vw, 3.8rem); line-height: 1.12; letter-spacing: -0.035em; }
+html:lang(zh) .me h2 { letter-spacing: -0.01em; }
+.me p { font-size: clamp(1.25rem, 1.7vw, 1.6rem); line-height: 1.5; text-wrap: balance; }
+html:lang(zh) .me p { word-break: keep-all; }
+
 /* --- How I work --- */
 .how { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); margin-top: clamp(90px, 12vw, 200px); scroll-margin-top: 60px; }
-.how h2 { font-size: clamp(2.3rem, 5vw, 5rem); line-height: 1.08; letter-spacing: -0.04em; }
+.how h2 { font-size: clamp(1.6rem, 2.4vw, 2.4rem); line-height: 1.2; letter-spacing: -0.03em; }
 html:lang(zh) .how h2 { line-height: 1.24; letter-spacing: -0.01em; }
-.how ol { display: grid; gap: clamp(28px, 3vw, 48px); padding-top: 0.6em; list-style: none; }
+.how ol { display: grid; gap: clamp(28px, 3vw, 48px); padding-top: 0.2em; list-style: none; }
 .how h3 { font-size: 1.35rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; }
 .how p { max-width: 32em; margin-top: 4px; color: var(--soft); }
 
@@ -126,7 +134,7 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .intro .quiet { margin-top: 8px; }
     .photo { width: 88%; margin: 26px auto 0; }
     .works { grid-template-columns: minmax(0, 1fr); }
-    .wide, .how, .wide:not(:has(.facts)) .what { grid-template-columns: minmax(0, 1fr); }
+    .wide, .me, .how, .wide:not(:has(.facts)) .what { grid-template-columns: minmax(0, 1fr); }
     .wide:not(:has(.facts)) .what > p:not(.field) { grid-area: auto; margin-top: 6px; }
     .facts { margin-top: 22px; }
     .facts span { font-size: 0.95rem; }
