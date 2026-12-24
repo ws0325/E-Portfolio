@@ -8,6 +8,7 @@
     <meta name="description" content="Selected work by Wang Sai, who designs interfaces and writes the code that makes them move.">
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="home.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -28,6 +29,7 @@
             <p class="quiet" data-i18n="h_open">Available for work</p>
         </div>
         <div class="photo"><img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high"></div>
+        <div class="who" aria-hidden="true"><i class="film hello"></i><i class="pixel"></i></div>
     </header>
 
     <main>
@@ -51,7 +53,7 @@
                     <i class="pixel" style="left: 82%; bottom: 10%"></i>
                 </a>
                 <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
-                <p><span data-i18n="h_g_p">Taylor’s has 152 free electives, and before registering everyone wants to know which ones have no final exam. I sorted all the syllabi into a site you can search, or just ask the AI. Most people use it on their phone.</span></p>
+                <p><span data-i18n="h_g_p">The worst part of choosing an elective is finding out afterwards that the exam counts for half the grade. I sorted all 152 syllabi, so you can see before you choose which courses have exams and how much they count.</span></p>
                 <p class="field"><span data-i18n="h_g_k">UX design, front end, 2,464 page views</span></p>
             </article>
 
@@ -61,7 +63,7 @@
                     <i class="pixel" style="left: 83%; bottom: 10%"></i>
                 </a>
                 <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
-                <p><span data-i18n="h_f_p">Ask an AI to design an app and the results tend to look alike. So I wrote this Claude Code skill: it studies three good apps on Behance first, asks which direction you like, and then draws the whole app in Figma.</span></p>
+                <p><span data-i18n="h_f_p">Design skills with a fixed template make every app look the same. This one has no template: for each app it studies three real designs, lets you pick the direction, and then draws all the screens in Figma.</span></p>
                 <p class="field"><span data-i18n="h_f_k">AI design tool, open source</span></p>
             </article>
 
@@ -71,7 +73,7 @@
                     <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
                 </a>
                 <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
-                <p><span data-i18n="h_c_p">A glass room on the street that you can rent when you suddenly have a meeting. I built it as a 3D prototype: it’s raining, you book and pay on your phone, scan the code at the door, and join your call inside.</span></p>
+                <p><span data-i18n="h_c_p">You’re out, a video call is about to start, and there is nowhere quiet to sit. ChoraNomad is a glass work room on the street that you book on your phone. In this 3D prototype you pay, scan the code at the door and take the call inside while it rains.</span></p>
                 <p class="field"><span data-i18n="h_c_k">3D prototype</span></p>
             </article>
 
@@ -139,9 +141,9 @@
         <section class="how" id="how" data-kind="about">
             <h2 data-i18n="h_w_t">How I work</h2>
             <ol>
-                <li><h3 data-i18n="h_w_1">Listen to what people ask</h3><p data-i18n="h_w_1p">For the elective guide, the question was always the same: does this course have an exam? So that is the first thing you see when the site opens, and everything else comes after it.</p></li>
-                <li><h3 data-i18n="h_w_2">Look at good work before drawing</h3><p data-i18n="h_w_2p">The example app for AutoFigma started with 32 real works. Only three were kept, each in a clearly different style, and I picked the direction from those.</p></li>
-                <li><h3 data-i18n="h_w_3">Put it online, then keep fixing it</h3><p data-i18n="h_w_3p">I redid the guide’s interface the day after launch. The day after that, a friend found that courses wouldn’t open on an iPhone, and it was fixed the same evening. I write the code together with Claude Code, so changes like these are quick.</p></li>
+                <li><h3 data-i18n="h_w_1">Listen to what people ask</h3><p data-i18n="h_w_1p">With the elective guide, the question was always the same: does this course have an exam? So that is the first thing you see when it opens, and everything else comes after.</p></li>
+                <li><h3 data-i18n="h_w_2">Look at good work before drawing</h3><p data-i18n="h_w_2p">The example app for AutoFigma started with 32 real designs. The eight most popular looked much alike, so I kept going until number 16 to find three that really differ, and chose from those.</p></li>
+                <li><h3 data-i18n="h_w_3">Put it online, then keep fixing it</h3><p data-i18n="h_w_3p">A friend tapped a course in my guide on an iPhone and got a grey screen, four days before registration. It was fixed that evening. I write the code together with Claude Code, so changes like that are quick.</p></li>
             </ol>
         </section>
     </main>

@@ -984,7 +984,19 @@
     const TALL = 2.105;
     const docks = $$('.dock').map((el) => ({ el, screen: el.dataset.screen, turn: Number(el.dataset.turn || 0), tilt: Number(el.dataset.tilt || 0), pin: el.closest('.pin, .dawn') }));
     // Upright phones: where the acts begin and end, and where the phone stands in each of them
+    // The words decide where the phone stands: it moves out of their way when they need more room than the layout expects
+    const giveRoom = () => acts.forEach(({ el }) => {
+        const [words, dock] = [$('.words', el), $('.dock', el)];
+        if (!words || !dock || el.dataset.act === 'dawn') return;
+        el.style.removeProperty('--at');
+        const [top, bottom] = [words.offsetTop, words.offsetTop + words.offsetHeight];
+        if (['ask', 'bug', 'water'].includes(el.dataset.act)) {
+            const over = bottom + 14 - V; // the phone hangs in from above
+            if (over > 0) el.style.setProperty('--at', `${dock.offsetTop + dock.offsetHeight - over}px`);
+        } else if (bottom + 18 > dock.offsetTop && top < dock.offsetTop) el.style.setProperty('--at', `${bottom + 18}px`);
+    });
     const measureActs = (y) => {
+        giveRoom();
         acts.forEach((a, i) => {
             const box = a.el.getBoundingClientRect();
             a.from = box.top + y;

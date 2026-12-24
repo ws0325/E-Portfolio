@@ -1,5 +1,6 @@
 // Draws the covers of the home page: one figure (black hair, black T-shirt), black, white and one orange, on a line.
-// To draw them again, or a new one:  node design/covers.js [name]   (needs Playwright; writes images/covers/<name>.webp and images/figures/<name>.webp)
+// To draw them again, or a new one:  node design/covers.js [name]   (needs Playwright; writes images/covers/<name>.webp)
+// The moving figures of the pages are drawn in design/figures.js with the same parts.
 // The small orange pixel is not in the pictures. It stands on them in index.html (.pixel), because it can hop.
 const K = '#161412', O = '#ff8552', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', LW = 5;
 
@@ -16,22 +17,25 @@ const ground = (a = 90, b = 710, y = 540) => line(`M${a} ${y} H${b}`);
 
 // ---- The figure: 0 0 is the ground between his feet, he is about 430 tall. dx is where he looks (-12 to 12), l and r
 // are the arms on the left and right of the picture: elbow x, y, hand x, y. back: the arm that is behind the body.
-const head = (dx, tilt, mouth) => `<g transform="translate(0 -352) rotate(${tilt})">
+const head = (dx, tilt, mouth, blink, friend) => `<g transform="translate(0 -352) rotate(${tilt})">
   ${shape(`M-44-6 C-46 26-26 52 ${dx * 0.3} 52 C28 52 46 26 44-6 C42-46-42-46-44-6Z`)}
   ${shape(dx > 0 ? 'M-45 0 c-14-6-14 20 2 17' : 'M45 0 c14-6 14 20-2 17')}
-  <path d="M-47 6 C-56-14-56-38-42-52 L-46-62 L-28-62 L-24-76 L-8-68 L4-82 L16-69 L34-74 L36-60 L50-54 C58-36 56-12 47 6 L41-10 L34-22 L26-8 L17-24 L6-9 L-3-24 L-14-8 L-22-22 L-33-7 L-40-14Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
-  <ellipse cx="${-14 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/><ellipse cx="${16 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/>
+  ${friend ? `<path d="M-50 40 C-70-30-52-80 0-80 C52-80 70-30 50 40 L34 42 C46 12 44-12 34-28 C8-14-14-14-34-26 C-44-10-46 14-34 42Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`
+        : `<path d="M-47 6 C-56-14-56-38-42-52 L-46-62 L-28-62 L-24-76 L-8-68 L4-82 L16-69 L34-74 L36-60 L50-54 C58-36 56-12 47 6 L41-10 L34-22 L26-8 L17-24 L6-9 L-3-24 L-14-8 L-22-22 L-33-7 L-40-14Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`}
+  ${blink ? line(`M${-19 + dx} 11 h10 M${11 + dx} 11 h10`, 3.6) : `<ellipse cx="${-14 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/><ellipse cx="${16 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/>`}
   ${line(`M${1 + dx * 1.3} 14 q${dx > 0 ? 6 : -6} 8 ${dx > 0 ? -1 : 1} 10`, 3.4)}
   ${mouth === 'open' ? `<ellipse cx="${2 + dx}" cy="36" rx="6" ry="7.5" fill="${K}"/>` : line(`M${-9 + dx} 33 q10 9 20-1`, 3.8)}</g>`;
 const shoe = (x, y, d, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${shape(`M${-15 * d}-20 l${25 * d} 0 q${22 * d} 4 ${24 * d} 20 l${-50 * d} 0 q${-4 * d}-10 ${d}-20Z`)}</g>`;
-const man = ({ l, r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], bent = false }) => {
+const man = ({ l, r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], bent = false, blink = false, friend = false, both = false }) => {
+    const shirt = friend ? O : K;
     const arm = ([ex, ey, hx, hy], s) => tube(`M${40 * s}-268 Q${ex} ${ey} ${hx} ${hy}`, 15) + dot(hx, hy, 13)
-        + `<path d="M${38 * s}-272 L${40 * s + (ex - 40 * s) * 0.5} ${-268 + (ey + 268) * 0.5}" stroke="${K}" stroke-width="40" fill="none"/><circle cx="${38 * s}" cy="-271" r="20" fill="${K}"/>`;
+        + `<path d="M${38 * s}-272 L${40 * s + (ex - 40 * s) * 0.5} ${-268 + (ey + 268) * 0.5}" stroke="${K}" stroke-width="40" fill="none"/><circle cx="${38 * s}" cy="-271" r="20" fill="${K}"/>`
+        + (friend ? `<path d="M${38 * s}-272 L${40 * s + (ex - 40 * s) * 0.45} ${-268 + (ey + 268) * 0.45}" stroke="${O}" stroke-width="31" fill="none"/><circle cx="${38 * s}" cy="-271" r="15.5" fill="${O}"/>` : '');
     const behind = back === 'l' ? arm(l, -1) : arm(r, 1), front = back === 'l' ? arm(r, 1) : arm(l, -1);
     const leg = ([kx, ky, fx, fy], i) => tube(bent ? `M${i ? 20 : -20}-168 L${kx} ${ky} L${fx} ${fy}` : `M${i ? 20 : -20}-160 Q${kx} ${ky} ${fx} ${fy}`, 30, G);
     const feet = legs.map(([, , fx, fy], i) => shoe(fx, fy + 14, d, shoes[i])).join('');
-    const body = shape('M-13-320 v30 h26 v-30Z') + `<path d="M-50-286 Q-30-300-14-300 Q0-288 14-300 Q30-300 50-286 L47-152 Q0-142-47-152Z" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`;
-    return `${behind}${bent ? '' : legs.map(leg).join('') + feet}${body}${bent ? legs.map(leg).join('') + feet : ''}${head(dx, tilt, mouth)}${hold}${front}`;
+    const body = shape('M-13-320 v30 h26 v-30Z') + `<path d="M-50-286 Q-30-300-14-300 Q0-288 14-300 Q30-300 50-286 L47-152 Q0-142-47-152Z" fill="${shirt}" stroke="${K}" stroke-width="${friend ? LW : 4}" stroke-linejoin="round"/>`;
+    return `${both ? '' : behind}${bent ? '' : legs.map(leg).join('') + feet}${body}${bent ? legs.map(leg).join('') + feet : ''}${head(dx, tilt, mouth, blink, friend)}${hold}${both ? behind : ''}${front}`;
 };
 const cloud = (x, y, s) => at(x, y, s, shape('M-70 20 C-100 20-100-18-68-18 C-62-52-14-56-2-30 C22-50 58-34 54-8 C88-10 88 20 62 20Z'));
 const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} ${y} h${18 * s}`, 4);
@@ -97,35 +101,25 @@ const scenes = {
         ${dot(346, 305, 14)}${dot(470, 304, 14)}
         ${box(70, 84, 214, 164, 12, W)}${line('M70 116 h214', 4)}${dot(90, 100, 4, K, 0)}${dot(105, 100, 4, K, 0)}${dot(120, 100, 4, K, 0)}${flat(88, 132, 78, 58, 6, O)}${bars(184, 142, 78, 3)}${line('M90 212 h170 M90 230 h110', 4)}`,
 };
-// The same figure on its own, for the project pages: 440 x 470, he stands at 300, 455
-const figures = {
-    look: man({ l: [-80, -232, -128, -262], r: [82, -214, 50, -176] }) + `${line('M-140-262 L-176-262', 15)}<circle cx="-226" cy="-262" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-254-282 q12-18 32-16')}${dot(-134, -262, 14)}`,
-    hang: man({ l: [-72, -208, -112, -206], r: [86, -262, 74, -330], tilt: -4 }),
-    worry: man({ l: [-84, -206, -70, -238], r: [100, -286, 52, -368], tilt: 6, mouth: 'open' }) + `${at(-78, -262, 1, box(-17, -34, 34, 62, 8, G) + dot(8, 16, 12), -12)}${line('M-70-396 l-14-12 M-80-368 l-20-4 M-56-420 l-8-16')}`,
-    wave: man({ l: [-96, -236, -104, -322], r: [82, -214, 50, -176], tilt: -5 }) + line('M-128-352 l-12-10 M-134-326 l-16 0'),
-};
-const HAND = `<filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
-const drawFigure = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 470" width="440" height="470"><defs>${HAND}</defs><g filter="url(#hand)">${at(300, 455, 1, figures[name])}</g></svg>`;
+const HAND = `<filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
 const draw = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
     <rect width="800" height="600" fill="${P}"/><g filter="url(#hand)">${scenes[name]}</g></svg>`;
-module.exports = { scenes, draw, figures, drawFigure };
+module.exports = { scenes, draw, man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
 
 if (require.main === module) (async () => {
-    const names = process.argv[2] ? [process.argv[2]] : [...Object.keys(scenes), ...Object.keys(figures)];
+    const names = process.argv[2] ? [process.argv[2]] : Object.keys(scenes);
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
-    const page = await browser.newPage({ deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 2 });
     for (const name of names) {
-        const alone = name in figures;
-        await page.setViewportSize(alone ? { width: 440, height: 470 } : { width: 800, height: 600 });
-        await page.setContent(`<body style="margin:0">${alone ? drawFigure(name) : draw(name)}`);
+        await page.setContent(`<body style="margin:0">${draw(name)}`);
         const webp = await page.evaluate(async (png) => { // the browser is also the webp encoder
             const img = await createImageBitmap(await (await fetch(png)).blob());
             const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
             c.getContext('2d').drawImage(img, 0, 0);
             return c.toDataURL('image/webp', 0.9);
-        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: true })).toString('base64')}`);
-        require('fs').writeFileSync(`${__dirname}/../images/${alone ? 'figures' : 'covers'}/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
+        }, `data:image/png;base64,${(await page.screenshot()).toString('base64')}`);
+        require('fs').writeFileSync(`${__dirname}/../images/covers/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
     }
     await browser.close();
 })();

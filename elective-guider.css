@@ -79,21 +79,23 @@ html:not(.has-sky) .plain { display: block; margin-top: 60px; font-size: 4.5rem;
 .words .centre { margin-inline: auto; text-align: center; }
 .words > .meta { margin-top: 24px; font-size: 1rem; }
 
-/* The figure from the covers. He is as tall as the phone and stands to its right, so that his hand reaches it. */
+/* The figure from the covers (figures.css). At the opening and at the end he stands next to the phone, elsewhere below the words. */
 .who { display: none; }
-.who img { position: relative; }
-.who i { position: absolute; width: 9%; aspect-ratio: 1; background: url('images/covers/pixel.svg') center / contain no-repeat; }
+.film { flex: none; pointer-events: none; }
+.words .film { height: clamp(130px, 25svh, 230px); margin-top: 26px; }
+.cube { position: absolute; aspect-ratio: 1; background: url('images/covers/pixel.svg') center / contain no-repeat; transform-origin: 50% 100%; animation: hop 5.2s infinite; }
+@keyframes hop { 0%, 14%, 100% { transform: none; } 2% { transform: scale(1.12, 0.84); } 6% { transform: translateY(-80%) scale(0.95, 1.06); } 11% { transform: scale(1.1, 0.88); } }
 @media (min-width: 1180px) and (min-height: 560px) {
-    .opening, .ending { --size: min(35svh, 370px); grid-template-columns: minmax(0, 500px) auto auto; column-gap: 0; }
-    .opening .words, .ending .words { padding-right: clamp(40px, 5vw, 90px); }
-    .opening .who, .ending .who { display: block; position: sticky; z-index: 5; top: calc(50svh - var(--size) * 1.0525); align-self: start; display: flex; align-items: flex-end; width: calc(var(--size) * 1.98); height: calc(var(--size) * 2.105); margin-left: calc(var(--size) * -0.84); pointer-events: none; }
-    .opening .who i, .ending .who i { right: 0; bottom: 1.5%; }
+    .opening, .ending { --size: min(35svh, 370px, 19.5vw); --tall: calc(var(--size) * 1.86); grid-template-columns: minmax(0, 480px) auto auto; column-gap: 0; }
+    .opening .words, .ending .words { padding-right: clamp(30px, 4vw, 70px); }
+    .opening .who, .ending .who { display: block; position: sticky; z-index: 5; top: calc(50svh + var(--size) * 1.0525 - var(--tall)); align-self: start; height: var(--tall); margin-left: calc(var(--size) * -0.52); pointer-events: none; }
+    .ending .who { margin-left: calc(var(--size) * -0.12); }
+    .who .film { height: 100%; }
     .bug .words { position: relative; }
-    .bug .who { display: block; position: absolute; right: 0; top: calc(100% - 78px); width: 230px; }
-    .bug .who i { right: -4%; bottom: 3%; }
 }
+.who .look + .cube { left: 78.2%; bottom: 50%; width: 6.4%; }
+.who .wave + .cube { left: 96%; bottom: 2.5%; width: 11%; }
 
-/* A place where the phone stops. It is empty: the phone is one element that floats above the page. */
 .dock { --size: min(35svh, 370px); position: sticky; top: calc(50svh - var(--size) * 1.0525); align-self: start; width: var(--size); aspect-ratio: 1 / 2.105; }
 .stage .dock { position: static; align-self: center; }
 .dock.small { --size: 100%; position: absolute; top: auto; right: 1%; bottom: -7%; width: 17.5%; }
@@ -281,6 +283,7 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .sorts, .key, .states { justify-content: center; justify-items: center; }
     .words { width: 100%; }
     .words p, h1, h2 { margin-inline: auto; }
+    h2 { max-width: none; }
 
     /* One stage. All acts lie on top of each other and stay for --for; elective-guider.js fades the words
        (--show, --slide) and flies the phone from one .dock to the next. */
@@ -312,13 +315,16 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .has-sky [data-act='open'] .words { top: max(13svh, 84px); }
     .has-sky [data-act='open'] .go { margin-top: 2.6svh; }
     /* He stands beside the phone: cut off by the edge of the screen at the opening, next to its foot at the end */
-    .has-sky .opening .who, .has-sky .ending .who { display: block; position: absolute; z-index: 5; pointer-events: none; opacity: var(--show, 0); }
-    .has-sky [data-act='open'] { --aside: -9vw; }
-    .has-sky .opening .who { top: calc(var(--at) + 7svh); right: -7vw; width: 80vw; }
-    .has-sky .opening .who i { display: none; }
-    .has-sky [data-act='end'] { --aside: -7vw; }
-    .has-sky .ending .who { top: calc(var(--at) + var(--size) * 2.105 - 58vw); right: -4vw; width: 56vw; }
-    .has-sky .ending .who i { right: 6%; bottom: 1.5%; }
+    .has-sky .opening, .has-sky .ending { z-index: 5; pointer-events: none; }
+    .has-sky .is-live :is(.opening, .ending) a { pointer-events: auto; }
+    .has-sky :is(.opening, .ending) .who { display: block; position: absolute; opacity: var(--show, 0); }
+    .has-sky .who .film { width: 100%; }
+    .has-sky [data-act='open'] { --size: 68vw; --aside: -14vw; }
+    .has-sky .opening .who { top: calc(var(--at) + 5svh); left: 27vw; width: 104vw; clip-path: inset(0 33% 0 0); } /* no room for the pile */
+    .has-sky [data-act='end'] { --aside: -9vw; }
+    .has-sky .ending .who { top: calc(var(--at) + var(--size) * 2.105 - 62vw); right: -1vw; width: 50vw; }
+    .has-sky .ending .who .cube { display: none; }
+    .has-sky .act .words > .film { display: none; }
     .has-sky [data-act='ask'] { --at: 66svh; }
     .has-sky [data-act='courses'] { --at: 74svh; }
     .has-sky [data-act='courses'] .words { top: 5svh; }
@@ -329,7 +335,7 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .has-sky .act .reading { display: none; }
     .has-sky .act .key { gap: 2px 18px; margin-top: calc(1.4svh + 26px); font-size: 0.86rem; }
     .has-sky [data-act='steps'] { --at: 55svh; }
-    .has-sky .act .step .picture { height: 22svh; margin-top: 2svh; }
+    .has-sky .act .step .picture { height: 20svh; margin-top: 1.6svh; }
     .has-sky [data-act='look'] { --at: 70svh; --size: 70vw; --aside: 6vw; }
     .has-sky [data-act='look'] .picture { height: 25svh; margin-top: 2svh; }
     .has-sky [data-act='desk'] { --at: 53svh; --aside: 15vw; }
@@ -369,6 +375,10 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 }
 
 /* Small phones: leave out the asides */
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 760px) {
+    .aside { display: none; }
+    .has-sky .act .courses { height: 23svh; }
+}
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 600px) {
     .has-sky .act .says, .has-sky .act .meta { display: none; }
     .has-sky [data-act='courses'] { --at: 81svh; }

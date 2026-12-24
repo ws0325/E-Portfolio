@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoFigma-AppDesign | Wang Sai</title>
     <meta name="description" content="A design skill for Claude Code with no fixed template: it learns from real app designs, lets you decide on the style and draws every screen in Figma.">
-    <meta name="theme-color" content="#eceef1">
+    <meta name="theme-color" content="#f4f1ec">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="autofigma.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -124,9 +125,10 @@
         <header class="act" data-scene="open" style="--for: 60">
             <div class="stage">
                 <div class="field"></div>
+                <div class="who" aria-hidden="true"><i class="film draw"></i></div>
                 <div class="words">
                     <h1>AutoFigma</h1>
-                    <p data-i18n="a_lead">A skill I wrote for Claude Code. Tell it what app you want to make, and it finds three good ones on Behance, measures them, asks which direction you like, and then draws all the screens in Figma.</p>
+                    <p data-i18n="a_lead">Ask an AI for an app and you usually get cards inside cards, a purple-blue gradient and the line “Unleash your potential”. So I wrote this skill for Claude Code. It has no template: for every app it studies three real designs, lets you pick the direction, and then draws all the screens in Figma.</p>
                 </div>
             </div>
         </header>
@@ -135,7 +137,7 @@
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_avg_t">From a template, every app looks the same</h2>
+                    <h2 data-i18n="a_avg_t">Eight topics, and still the same app</h2>
                 </div>
                 <ol class="talk">
                     <li class="me" data-at="0.15"><p data-i18n="a_t1">Design me a fitness app.</p></li>
@@ -143,7 +145,7 @@
                     <li class="it" data-at="0.25"><p data-i18n="a_t2b">Done! Unleash your potential 🚀</p></li>
                     <li class="me" data-at="0.42"><p data-i18n="a_t3">What about recipes, budgets, travel?</p></li>
                     <li class="it" data-at="0.46"><p data-i18n="a_t3b">Done! Done! Done! 🚀🚀🚀</p></li>
-                    <li class="me" data-at="0.74"><p data-i18n="a_t3c">They all look the same.</p></li>
+                    <li class="me" data-at="0.74"><p data-i18n="a_t3c">But these are all the same app.</p></li>
                     <li class="tool" data-at="0.8"><p><b>figma-app-design-builder</b> <span data-i18n="a_t4">loaded instead</span></p></li>
                 </ol>
             </div>
@@ -153,12 +155,12 @@
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_ask_t">So mine asks a few questions first</h2>
+                    <h2 data-i18n="a_ask_t">Before drawing, it asks who this is for</h2>
                 </div>
                 <ol class="talk">
-                    <li class="it" data-at="0.03"><p data-i18n="a_t5">Before I draw anything: who is this app for, what do they struggle with, and how should it feel?</p></li>
-                    <li class="me" data-at="0.4"><p data-i18n="a_t6">People who train about three times a week. They keep forgetting what they lifted last time. Calm and focused.</p></li>
-                    <li class="it" data-at="0.48"><p data-i18n="a_t7">Got it. I’ll list the screens it needs first.</p></li>
+                    <li class="it" data-at="0.03"><p data-i18n="a_t5">I won’t draw yet. Who is this app for, where do they get stuck, and how should it feel?</p></li>
+                    <li class="me" data-at="0.4"><p data-i18n="a_t6">People who go to the gym about three times a week. They forget what they lifted last time and have to guess. Calm and focused, nothing neon.</p></li>
+                    <li class="it" data-at="0.48"><p data-i18n="a_t7">Then that comes first. I’ll list the screens, and you check them before I go on.</p></li>
                 </ol>
             </div>
         </section>
@@ -167,8 +169,8 @@
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_pick_t">Then it goes looking for good apps</h2>
-                    <p data-i18n="a_pick_p">For this fitness app it found 32 works on Behance and dropped 5 that didn’t fit. The eight most popular came in only two styles, which isn’t much of a choice, so it kept looking until number 16 and picked three that clearly differ.</p>
+                    <h2 data-i18n="a_pick_t">The most popular ones all look alike</h2>
+                    <p data-i18n="a_pick_p">It found 32 fitness apps on Behance and dropped 5 that couldn’t be measured or weren’t really apps. The eight most popular came in only two styles, and picking three from those is no choice at all. So it looked on until number 16 and kept three that are really different.</p>
                 </div>
             </div>
         </section>
@@ -177,8 +179,9 @@
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_mea_t">Good design can be measured</h2>
-                    <p data-i18n="a_mea_p">Every screenshot goes under a grid where one cell is one pixel. Margins, type sizes, corners and colours are measured and written into a design spec, and each number says which app it came from.</p>
+                    <h2 data-i18n="a_mea_t">“Looks good” is not something you can draw</h2>
+                    <p data-i18n="a_mea_p">So it puts the screenshots under a grid, one cell for one pixel, and turns margins, type sizes and corners into numbers. Every number says which app it came from. What it can’t read stays marked as not read, because an AI is quick to make numbers up.</p>
+                    <i class="film measure" aria-hidden="true"></i>
                 </div>
             </div>
         </section>
@@ -187,14 +190,14 @@
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_cho_t">You choose the style</h2>
+                    <h2 data-i18n="a_cho_t">You choose the style, and it warns you</h2>
                 </div>
                 <ol class="talk">
                     <li class="it" data-at="0.02"><p data-i18n="a_t13">I found three directions. Which one should the app follow?</p><ul class="options"><li><b>A</b><span data-i18n="a_o1">Light, lime</span><small>Femotion</small></li><li><b>B</b><span data-i18n="a_o2">Dark, blue</span><small>LGrow</small></li><li><b>C</b><span data-i18n="a_o3">Black and white</span><small>NutriPal</small></li></ul></li>
                     <li class="me" data-at="0.17"><p data-i18n="a_t14">C</p></li>
-                    <li class="me" data-at="0.42"><p data-i18n="a_t15">Pure black doesn’t look good. Something more vivid, maybe cyan.</p></li>
-                    <li class="it" data-at="0.46"><p data-i18n="a_t16">Changed to cyan. White text on it only has a contrast of 1.81:1 though, so it’s hard to read.</p></li>
-                    <li class="it" data-at="0.62"><p data-i18n="a_t17">I made the text almost black. Now it’s 10.31:1.</p></li>
+                    <li class="me" data-at="0.42"><p data-i18n="a_t15">Pure black is a bit dull. Something more vivid, maybe cyan.</p></li>
+                    <li class="it" data-at="0.46"><p data-i18n="a_t16">Changed to cyan. But white text on it only reaches a contrast of 1.81:1, and that’s hard to read.</p></li>
+                    <li class="it" data-at="0.62"><p data-i18n="a_t17">So I made the text almost black. Now it’s 10.31:1.</p></li>
                     <li class="it" data-at="0.74"><p data-i18n="a_t18">You can try it too:</p><div class="picks"><div role="group" aria-label="Accent"><button type="button" data-accent="lime" aria-pressed="false" data-en="Lime" data-zh="柠檬绿" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Lime"></button><button type="button" data-accent="blue" aria-pressed="false" data-en="Blue" data-zh="蓝色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Blue"></button><button type="button" data-accent="ink" aria-pressed="false" data-en="Black and white" data-zh="黑白" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Black and white"></button><button type="button" data-accent="cyan" aria-pressed="true" data-en="Cyan" data-zh="青色" data-from-en="my own choice" data-from-zh="我自己选的" aria-label="Cyan"></button><span></span></div><div role="group" aria-label="Corners"><button type="button" data-corner="12" aria-pressed="false" data-en="Corners 12" data-zh="圆角 12" data-from-en="Femotion" data-from-zh="Femotion" aria-label="Corners 12"></button><button type="button" data-corner="20" aria-pressed="true" data-en="Corners 20" data-zh="圆角 20" data-from-en="NutriPal" data-from-zh="NutriPal" aria-label="Corners 20"></button><span></span></div><div role="group" aria-label="Appearance"><button type="button" data-mode="light" aria-pressed="true" data-en="Light" data-zh="浅色" data-from-en="Femotion, NutriPal" data-from-zh="Femotion、NutriPal" aria-label="Light"></button><button type="button" data-mode="dark" aria-pressed="false" data-en="Dark" data-zh="深色" data-from-en="LGrow" data-from-zh="LGrow" aria-label="Dark"></button><span></span></div></div></li>
                 </ol>
             </div>
@@ -204,8 +207,9 @@
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_pag_t">After that, it draws every screen</h2>
-                    <p data-i18n="a_pag_p">The example has 18 screens. They share one set of variables, so changing a colour once changes it everywhere. And for people who forget what they lifted, last time’s weight is shown before the workout starts.</p>
+                    <h2 data-i18n="a_pag_t">No more guessing last time’s weight</h2>
+                    <p data-i18n="a_pag_p">That was the problem at the start, so last time’s weight is there before a workout begins and next to every set. All 18 screens share one set of variables, and the numbers agree as well: 12,450 kg on the first screen plus today’s 4,943 kg make 17,393 kg under Progress.</p>
+                    <i class="film carry" aria-hidden="true"></i>
                 </div>
             </div>
         </section>
@@ -214,9 +218,10 @@
             <div class="stage">
                 <div class="field"></div>
                 <div class="words">
-                    <h2 data-i18n="a_aud_t">Then it uses the app itself, once through</h2>
-                    <p data-i18n="a_aud_p">It goes through the main tasks from the first tap to the last and fixes what feels off. The biggest problem this time was too many words, so “use fewer words” is now a rule in the skill and applies to the next app as well.</p>
+                    <h2 data-i18n="a_aud_t">Every screen looks fine until you use them in a row</h2>
+                    <p data-i18n="a_aud_p">So at the end it goes through the main tasks like a new user, from the first tap to the last. Eight things were changed this time, most of all the wordiness. “Use fewer words” then went into the skill itself, so the next app starts with it.</p>
                     <ul class="states"><li data-i18n="a_aud_1">“Push A” is there twice</li><li data-i18n="a_aud_2">“Sessions” here, “Workouts” there</li><li data-i18n="a_aud_3">“Personal record” right next to “PR”</li></ul>
+                    <i class="film check" aria-hidden="true"></i>
                 </div>
             </div>
         </section>
@@ -225,8 +230,8 @@
             <div class="stage">
                 <div class="field live"></div>
                 <div class="words">
-                    <h2 data-i18n="a_aga_t">The same request, two results</h2>
-                    <p data-i18n="a_aga_p">On the left is the template, on the right is what this skill made. Drag to compare them.</p>
+                    <h2 data-i18n="a_aga_t">Both started from the same sentence</h2>
+                    <p data-i18n="a_aga_p">“Design me a fitness app.” On the left, somebody filled in a template. On the right, somebody first asked who it is for. Drag to compare.</p>
                     <input type="range" class="split" min="0" max="100" value="50" data-en="Compare the two versions" data-zh="对比两个版本" aria-label="Compare the two versions">
                 </div>
             </div>
@@ -235,9 +240,10 @@
         <section class="act" data-scene="end" style="--for: 90">
             <div class="stage">
                 <div class="field"></div>
+                <div class="who" aria-hidden="true"><i class="film type"></i></div>
                 <div class="words">
-                    <h2 data-i18n="a_end_t">If you’d like to try it</h2>
-                    <p data-i18n="a_end_p">Install it in Claude Code with these two lines, then say what app you want to make. You also need the Figma MCP server and a browser that can open Behance.</p>
+                    <h2 data-i18n="a_end_t">What app do you have in mind?</h2>
+                    <p data-i18n="a_end_p">Run these two lines in Claude Code and tell it. It needs a connection to Figma and a browser that can open Behance. What you get is a good start, and a person should still check it before launch.</p>
                     <pre><code>/plugin marketplace add ws0325/AutoFigma-AppDesign
 /plugin install figma-app-design-builder@autofigma-appdesign</code></pre>
                     <button type="button" class="copy" data-done-en="Copied" data-done-zh="已复制" data-i18n="a_copy">Copy both lines</button>

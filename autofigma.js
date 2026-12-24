@@ -30,10 +30,10 @@
     const seeded = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
     const FONT = '"Hanken Grotesk", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
-    const INK = '#17181c';
-    const SOFT = '#565a64';
-    const BLUE = '#0a7cff';
-    const RED = '#e5391b';
+    const INK = '#161412';
+    const SOFT = '#6a6661';
+    const ORANGE = '#ff8552'; // lines and shapes
+    const DEEP = '#b23c0e'; // the orange for text
 
     let W = 0;
     let H = 0;
@@ -50,7 +50,7 @@
     };
     const line = (c, x1, y1, x2, y2, colour, width = 1) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = colour; c.lineWidth = width; c.stroke(); };
     const box = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
-    const cursor = (x, y, colour = BLUE) => {
+    const cursor = (x, y, colour = ORANGE) => {
         const c = over;
         c.save();
         c.translate(x, y);
@@ -78,12 +78,12 @@
         const [w, h] = [BW * now.k * now.w, BH * now.k * now.h];
         c.save();
         c.globalAlpha = alpha;
-        c.strokeStyle = BLUE;
+        c.strokeStyle = ORANGE;
         c.lineWidth = 1.5;
         c.strokeRect(x, y, w, h);
         [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([hx, hy]) => { c.fillStyle = '#fff'; c.fillRect(hx - 4, hy - 4, 8, 8); c.strokeRect(hx - 4, hy - 4, 8, 8); });
-        write(c, name, x, y - 16, 14, { colour: BLUE });
-        write(c, `${Math.round(BW * now.w)} × ${Math.round(BH * now.h)}`, x + w / 2, y + h + 20, 14, { colour: BLUE, align: 'center' });
+        write(c, name, x, y - 16, 14, { colour: DEEP });
+        write(c, `${Math.round(BW * now.w)} × ${Math.round(BH * now.h)}`, x + w / 2, y + h + 20, 14, { colour: DEEP, align: 'center' });
         c.restore();
     };
 
@@ -117,6 +117,16 @@
                 if (scenes[a.name].select) [top, end] = [top + 20, end - 20]; // room for the label and the size
             }
             a.f = { x: f.left, y: top, w: f.width, h: end - top, cx: f.left + f.width / 2, cy: (top + end) / 2 };
+            const who = $('.who', a.el);
+            if (who) { // he stands to the right of the artboard, on the height of its lower edge
+                const { x, y, k } = scenes[a.name].pose(a.f, 0);
+                const right = x + (BW * k) / 2 - s.left;
+                const film = who.firstElementChild.classList.contains('draw') ? { wide: 0.9, over: 0.1 } : { wide: 1, over: -0.04 };
+                const tall = Math.min(BH * k * 0.6, (s.width - right - (small ? 4 : 24)) / (film.wide - film.over));
+                who.style.setProperty('--right', Math.round(right - film.over * tall));
+                who.style.setProperty('--foot', Math.round(y + (BH * k) / 2));
+                who.style.setProperty('--tall', Math.round(tall));
+            }
         });
         settled();
     };
@@ -256,10 +266,10 @@
     const TREE = [['Today', 'Preview', 'Workout', 'Summary'], ['Library', 'Exercise'], ['Progress', 'Session'], ['Profile', 'Plan', 'Reminders', 'Account']];
     // Miniatures that stand for the works. The real pictures belong to their authors and are not shown.
     const LOOKS = {
-        grey: { paper: '#d3d6de', block: '#bfc3ce', accent: '#aeb3c0' },
-        x: { paper: '#e3e5ea', block: '#c9cdd6', accent: '#b3b8c4' },
-        L: { paper: '#ffffff', block: '#e4e6ec', accent: '#c4c8d2' },
-        D: { paper: '#17181c', block: '#3a3c45', accent: '#6a6e7b' },
+        grey: { paper: '#dcd7cf', block: '#c8c1b7', accent: '#b8afa3' },
+        x: { paper: '#e8e4dd', block: '#d5cfc6', accent: '#c2bab0' },
+        L: { paper: '#ffffff', block: '#e9e5df', accent: '#cbc4ba' },
+        D: { paper: '#1c1917', block: '#403a35', accent: '#766e65' },
     };
     const miniature = (c, w, h, { paper, block, accent }, n) => {
         const piece = (x, y, pw, ph, colour, round = 0.03) => { box(c, (x - 0.5) * w, y * h - h / 2, pw * w, ph * h, round * h); c.fillStyle = colour; c.fill(); };
@@ -287,11 +297,13 @@
         { from: 0.72, to: 0.84, box: [88, 703, 152, 13], y: 690 },
     ];
 
+    // At the opening and at the end the artboard leaves room for the figure
+    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * (small ? 0.13 : 0.2) }; };
     const scenes = {
         // The frame is drawn once, when the page opens
         open: {
             select: 1,
-            pose: (f) => centred(f, small ? 0.86 : 0.94),
+            pose: (f) => beside(f, small ? 0.86 : 0.94),
             // The finished design comes first: what this is about can be seen at once
             dress() {
                 const t = still.matches ? 9999 : performance.now() - born;
@@ -327,7 +339,7 @@
                         c.translate(x, y + fall * fall * V * 0.8);
                         c.rotate((seeded(n) - 0.5) * 1.3 * fall);
                         const k = 1 + (1 - ease(g)) * 0.35; // stamped from above
-                        c.shadowColor = 'rgba(23,24,40,.16)';
+                        c.shadowColor = 'rgba(60,44,28,.16)';
                         c.shadowBlur = 16 + (k - 1) * 60;
                         c.shadowOffsetY = 6;
                         c.drawImage(template, cut * n, 0, cut, template.naturalHeight, (-w / 2) * k, (-h / 2) * k, w * k, h * k);
@@ -363,15 +375,15 @@
                         const { x, y } = spot(row, n);
                         c.save();
                         c.globalAlpha *= g;
-                        if (n && !small) { const from = spot(row, n - 1).x + w / 2; line(c, from + 8, y, mix(from + 8, x - w / 2 - 8, g), y, '#a9aebb', 2); }
+                        if (n && !small) { const from = spot(row, n - 1).x + w / 2; line(c, from + 8, y, mix(from + 8, x - w / 2 - 8, g), y, '#b3aba0', 2); }
                         if (row || n) {
-                            c.shadowColor = 'rgba(23,24,40,.13)';
+                            c.shadowColor = 'rgba(60,44,28,.13)';
                             c.shadowBlur = 14;
                             c.shadowOffsetY = 5;
                             c.fillStyle = '#fff';
                             c.fillRect(x - (w * g) / 2, y - (h * g) / 2, w * g, h * g);
                             c.shadowColor = 'transparent';
-                            c.strokeStyle = 'rgba(23,24,28,.12)';
+                            c.strokeStyle = 'rgba(22,20,18,.12)';
                             c.strokeRect(x - (w * g) / 2, y - (h * g) / 2, w * g, h * g);
                         }
                         if (!n || !small) write(c, names[n], n ? x : spot(row, 0).x, spot(row, 0).y + h / 2 + (V < 520 ? 11 : 20), V < 520 ? 12 : small ? 14 : 16, { align: 'center', colour: n ? SOFT : INK, weight: n ? 400 : 500 });
@@ -445,7 +457,7 @@
                     c.rotate(t.turn);
                     c.scale(t.k, t.k);
                     const grown = t.pick ? front : 0;
-                    if (t.k > 1.05 || grown) { c.shadowColor = 'rgba(23,24,40,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 10; }
+                    if (t.k > 1.05 || grown) { c.shadowColor = 'rgba(60,44,28,.22)'; c.shadowBlur = 26; c.shadowOffsetY = 10; }
                     miniature(c, mw, mh, LOOKS.grey, t.w.i);
                     c.shadowColor = 'transparent';
                     if (t.lit) {
@@ -455,14 +467,14 @@
                         if (grown) { c.globalAlpha *= grown; miniature(c, mw, mh, { ...LOOKS[t.w.tone], accent: t.pick[0] }, t.w.i); }
                         c.restore();
                     }
-                    const ring = t.out ? RED : t.w === near?.w || t.bump > 0.05 ? BLUE : '';
+                    const ring = t.out ? DEEP : t.w === near?.w || t.bump > 0.05 ? ORANGE : '';
                     if (ring) {
                         c.globalAlpha *= t.out ? part(t.out, 0, 0.2) : t.w === near?.w ? 1 : t.bump;
                         box(c, -mw / 2 - 2, -mh / 2 - 2, mw + 4, mh + 4, mw * 0.17);
                         c.strokeStyle = ring;
                         c.lineWidth = small ? 1.5 : 2.5;
                         c.stroke();
-                        if (t.out) [[-1, 1], [1, 1]].forEach(([a, b]) => line(c, -mw * 0.26 * a, -mw * 0.26 * b, mw * 0.26 * a, mw * 0.26 * b, RED, small ? 2 : 3.5));
+                        if (t.out) [[-1, 1], [1, 1]].forEach(([a, b]) => line(c, -mw * 0.26 * a, -mw * 0.26 * b, mw * 0.26 * a, mw * 0.26 * b, DEEP, small ? 2 : 3.5));
                     }
                     c.restore();
                 });
@@ -500,7 +512,7 @@
                         o.textAlign = 'center';
                         o.textBaseline = 'middle';
                         o.lineJoin = 'round';
-                        o.strokeStyle = 'rgba(236,238,241,.96)';
+                        o.strokeStyle = 'rgba(244,241,236,.96)';
                         o.lineWidth = 9;
                         o.strokeText(t, x, y + n * 21);
                     });
@@ -540,20 +552,20 @@
                 c.beginPath();
                 for (let x = 0; x <= BW; x += 4) { if (x % 40) { c.moveTo(x0 + x * k, 0); c.lineTo(x0 + x * k, H); } }
                 for (let y = 0; y <= BH; y += 4) { const sy = y0 + y * k; if (y % 40 && sy > 0 && sy < H) { c.moveTo(x0, sy); c.lineTo(x0 + BW * k, sy); } }
-                c.strokeStyle = 'rgba(10,124,255,.09)';
+                c.strokeStyle = 'rgba(255,133,82,.16)';
                 c.lineWidth = 1;
                 c.stroke();
                 c.beginPath();
                 for (let x = 0; x <= BW; x += 40) { c.moveTo(x0 + x * k, 0); c.lineTo(x0 + x * k, H); }
                 for (let y = 0; y <= BH; y += 40) { const sy = y0 + y * k; if (sy > 0 && sy < H) { c.moveTo(x0, sy); c.lineTo(x0 + BW * k, sy); } }
-                c.strokeStyle = 'rgba(10,124,255,.26)';
+                c.strokeStyle = 'rgba(255,133,82,.42)';
                 c.stroke();
                 c.restore();
 
                 const note = (m, x, y, align = 'left') => {
                     const size = small ? 25 : 34;
                     c.lineJoin = 'round';
-                    const halo = (text, ty, s, weight) => { c.font = `${weight} ${s}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle'; c.strokeStyle = 'rgba(255,255,255,.94)'; c.lineWidth = 8; c.strokeText(text, x, ty); c.fillStyle = RED; c.fillText(text, x, ty); };
+                    const halo = (text, ty, s, weight) => { c.font = `${weight} ${s}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle'; c.strokeStyle = 'rgba(255,255,255,.94)'; c.lineWidth = 8; c.strokeText(text, x, ty); c.fillStyle = DEEP; c.fillText(text, x, ty); };
                     halo(m.en, y, size, 500);
                     halo(m.source, y + size * 0.86, small ? 14 : 16, 500);
                 };
@@ -567,28 +579,28 @@
                         [[0, 16], [377, 393]].forEach(([a, b]) => {
                             const [ax, ay] = at(a, 146);
                             const [bx, by] = at(b, 234);
-                            c.fillStyle = 'rgba(229,57,27,.2)';
+                            c.fillStyle = 'rgba(255,133,82,.3)';
                             c.fillRect(ax, ay, (bx - ax), (by - ay) * g);
-                            line(c, ax, (ay + by) / 2, mix(ax, bx, g), (ay + by) / 2, RED, 2.5);
+                            line(c, ax, (ay + by) / 2, mix(ax, bx, g), (ay + by) / 2, DEEP, 2.5);
                         });
                         note(m, ...at(30, 190));
                     } else if (i === 1) {
                         const [cx, cy] = at(36, 278);
                         c.beginPath();
                         c.arc(cx, cy, 20 * k, PI2 / 2, PI2 / 2 + (PI2 / 4) * g);
-                        c.strokeStyle = RED;
+                        c.strokeStyle = DEEP;
                         c.lineWidth = 3.5;
                         c.stroke();
                         c.setLineDash([3, 5]);
-                        line(c, cx, cy, cx - 20 * k * Math.SQRT1_2, cy - 20 * k * Math.SQRT1_2, RED, 2);
+                        line(c, cx, cy, cx - 20 * k * Math.SQRT1_2, cy - 20 * k * Math.SQRT1_2, DEEP, 2);
                         c.setLineDash([]);
                         note(m, cx + 14 * k, cy + 3 * k);
                     } else {
                         const [ax, ay] = at(196, 470);
                         const [, by] = at(196, 522);
                         const middle = (ay + by) / 2;
-                        line(c, ax, mix(middle, ay, g), ax, mix(middle, by, g), RED, 2.5);
-                        [ay, by].forEach((y) => line(c, ax - 9, mix(middle, y, g), ax + 9, mix(middle, y, g), RED, 2.5));
+                        line(c, ax, mix(middle, ay, g), ax, mix(middle, by, g), DEEP, 2.5);
+                        [ay, by].forEach((y) => line(c, ax - 9, mix(middle, y, g), ax + 9, mix(middle, y, g), DEEP, 2.5));
                         note(m, ax + 16, middle - (small ? 8 : 12));
                     }
                     c.restore();
@@ -598,8 +610,8 @@
                     const [px, py] = [(pointer.x - x0) / k, (pointer.y - y0) / k];
                     if (px >= 0 && py >= 0 && px <= BW && py <= BH) {
                         c.save();
-                        line(c, x0, pointer.y, x0 + BW * k, pointer.y, BLUE, 1);
-                        line(c, pointer.x, Math.max(0, y0), pointer.x, Math.min(small ? f.y + f.h : H, y0 + BH * k), BLUE, 1);
+                        line(c, x0, pointer.y, x0 + BW * k, pointer.y, ORANGE, 1);
+                        line(c, pointer.x, Math.max(0, y0), pointer.x, Math.min(small ? f.y + f.h : H, y0 + BH * k), ORANGE, 1);
                         const left = px > BW * 0.62;
                         c.font = `500 15px ${FONT}`;
                         c.textAlign = left ? 'right' : 'left';
@@ -610,7 +622,7 @@
                         c.strokeStyle = 'rgba(255,255,255,.94)';
                         c.lineWidth = 7;
                         c.strokeText(text, tx, ty);
-                        c.fillStyle = BLUE;
+                        c.fillStyle = ORANGE;
                         c.fillText(text, tx, ty);
                         c.restore();
                     }
@@ -628,7 +640,7 @@
             },
             draw(f, p) {
                 if (touched) return;
-                [[0.47, 0.59, '1.81:1', RED, say('white text', '白字')], [0.65, 2, '10.31:1', '#0d8a44', say('dark text', '深色字')]].forEach(([from, to, ratio, colour, what]) => {
+                [[0.47, 0.59, '1.81:1', DEEP, say('white text', '白字')], [0.65, 2, '10.31:1', INK, say('dark text', '深色字')]].forEach(([from, to, ratio, colour, what]) => {
                     const g = ease(part(p, from, from + 0.04)) * (1 - ease(part(p, to, to + 0.03)));
                     if (!g) return;
                     const [x, y] = at(0, 496);
@@ -709,14 +721,14 @@
                     const [w, h] = [(target + 10) * now.k, (e.box[3] + 8) * now.k];
                     c.save();
                     c.globalAlpha *= seen;
-                    c.strokeStyle = done === 1 ? '#12a150' : BLUE;
+                    c.strokeStyle = done === 1 ? ORANGE : ORANGE;
                     c.lineWidth = 2;
                     box(c, x, y, w, h, 3);
                     c.stroke();
                     if (done > 0) {
                         c.beginPath();
                         c.arc(x + w + 18, y + h / 2, 11 * ease(done), 0, 7);
-                        c.fillStyle = '#12a150';
+                        c.fillStyle = ORANGE;
                         c.fill();
                         c.beginPath();
                         [[-4.5, 0.2], [-1.2, 3.6], [4.8, -3.4]].forEach(([a, b]) => c.lineTo(x + w + 18 + a * done, y + h / 2 + b * done));
@@ -766,7 +778,7 @@
 
         end: {
             select: 1,
-            pose: (f) => centred(f, small ? 0.9 : 0.94),
+            pose: (f) => beside(f, small ? 0.9 : 0.94),
             dress: () => dress({ look: result() }),
         },
     };
@@ -908,13 +920,13 @@
         let gap = 40 * now.k;
         while (gap < 26) gap *= 2;
         while (gap > 58) gap /= 2;
-        under.fillStyle = 'rgba(23,24,28,.13)';
+        under.fillStyle = 'rgba(22,20,18,.13)';
         const [ox, oy] = [((bx % gap) + gap) % gap, ((by % gap) + gap) % gap];
         for (let dx = ox; dx < W; dx += gap) for (let dy = oy; dy < H; dy += gap) under.fillRect(dx - 0.9, dy - 0.9, 1.8, 1.8);
         if (!tilt) {
             // A soft edge, so that the white artboard stands out from the canvas
             under.save();
-            under.shadowColor = 'rgba(23,24,40,.16)';
+            under.shadowColor = 'rgba(60,44,28,.16)';
             under.shadowBlur = 46;
             under.shadowOffsetY = 18 * Math.min(1, now.k + 0.3);
             under.fillStyle = '#fff';

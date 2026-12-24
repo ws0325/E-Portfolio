@@ -48,6 +48,11 @@ html:lang(zh) .intro p { word-break: keep-all; } /* breaks only between the thre
 .photo.building img { opacity: 0; }
 .photo.built canvas { opacity: 0; }
 
+/* The drawn one stands on the same line. He looks up at the photo, then waves (figures.css). */
+.who { position: absolute; bottom: -4px; right: calc(var(--gutter) + clamp(280px, 34vw, 380px) - 14px); height: 158px; pointer-events: none; }
+.who .film { height: 100%; }
+.who .pixel { left: -20%; bottom: 3.4%; width: 18%; animation: hop-again 0.7s 1.6s both; }
+
 /* --- Kinds of work: one is shown at a time (home.js) --- */
 [hidden] { display: none !important; }
 .kinds, .kind-top { display: none; }
@@ -103,7 +108,9 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .opening { display: block; padding-top: 78px; }
     .opening nav { left: var(--gutter); justify-content: flex-end; }
     .intro { padding-bottom: 0; }
-    .photo { width: 74%; margin: 22px auto 0; }
+    .photo { width: 74%; margin: 22px 0 0 auto; }
+    .who { right: auto; left: calc(var(--gutter) - 4px); height: 118px; }
+    .who .pixel { display: none; }
     .works, .how { grid-template-columns: minmax(0, 1fr); }
 }
 

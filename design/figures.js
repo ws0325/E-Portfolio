@@ -1,0 +1,153 @@
+// Draws the moving figures of the pages: a few drawings each, like a flip book, in one strip next to each other.
+// To draw them again:  node design/figures.js [name]   (needs Playwright; writes images/figures/<name>.webp and figures.css)
+// In the page:  <i class="film look"></i>   The first drawing is the one that stands still with reduced motion.
+const { man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
+
+const say = (x, y, w, h, tail, body) => at(x, y, 1, shape(`M${-w / 2 + 16} ${-h / 2} H${w / 2 - 16} q16 0 16 16 V${h / 2 - 16} q0 16-16 16 ${tail < 0 ? `H${-w / 2 + 44} l-26 24 l4-24` : `h-8 l4 24 l-26-24 H${-w / 2 + 16}`} H${-w / 2 + 16} q-16 0-16-16 V${-h / 2 + 16} q0-16 16-16Z`) + body);
+const ask = (x, y, s, r) => at(x, y, s, line('M-15-16 C-16-42 20-42 18-16 C17 0 1-2 1 16', 9) + dot(1, 33, 5, K, 0), r);
+const word = (x, y, text, size, colour = K) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="${size}" fill="${colour}">${text}</text>`;
+const phone = (x, y, r) => at(x, y, 1, box(-19, -36, 38, 66, 9, K) + flat(-13, -28, 26, 50, 4, W), r);
+
+const films = {
+    // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
+    look: {
+        size: [590, 470], foot: [290, 455],
+        draw: ({ y = -262, blink }) => {
+            const pile = Array.from({ length: 13 }, (_, i) => box(118 + [0, 7, -5, 4, -8, 9, 0, -6, 6, -3, 8, -4, 3][i], -17 - i * 17, 138, 17, 3, i % 5 === 3 ? G : W, 4)).join('');
+            return `${pile}${at(188, -78, 1, box(-42, -30, 84, 58, 4, O) + word(0, 13, '152', 36), -5)}
+                ${man({ l: [-82, -232 + (y + 262) * 0.5, -128, y], r: [82, -214, 50, -176], tilt: -(y + 262) * 0.07, blink })}
+                ${at(0, y + 262, 1, `${line('M-140-262 L-176-262', 15)}<circle cx="-226" cy="-262" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-254-282 q12-18 32-16')}${dot(-134, -262, 14)}`)}`;
+        },
+        drawings: [{}, { blink: true }, { y: -296 }, { y: -330 }, { y: -222 }, { y: -184 }],
+        play: [[0, 1500], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 130], [4, 130], [5, 1300], [4, 130]],
+    },
+    // Nobody knows: he sits on a box with his phone and scratches his head
+    ask: {
+        size: [360, 480], foot: [210, 465],
+        draw: ({ n = 3, scratch, blink }) => `${box(-46, -150, 112, 150, 5, W)}${line('M-46-112 h112', 4)}
+            ${man({ l: [-88, -196, -92, -236], r: scratch ? [104, -270, 60, -356] : [102, -284, 54, -372], legs: [[-104, -164, -112, -2], [-86, -148, -78, -2]], bent: true, tilt: scratch ? -3 : 2, blink, hold: phone(-104, -254, -14) })}
+            ${[[-92, -392, 0.8, -12], [-146, -330, 0.62, -20], [96, -416, 0.72, 14]].slice(0, n).map((q) => ask(...q)).join('')}`,
+        drawings: [{}, { n: 0 }, { n: 1, scratch: true }, { n: 2 }, { n: 3, scratch: true }, { blink: true }],
+        play: [[1, 900], [2, 260], [2, 500], [3, 700], [4, 300], [0, 300], [4, 300], [0, 900], [5, 130], [0, 900]],
+    },
+    // The grey screen
+    worry: {
+        size: [300, 480], foot: [170, 465],
+        draw: ({ tilt = 6, r = -12, lines = true, blink }) => `${man({ l: [-84, -206, -70, -238], r: [100, -286, 52, -368], tilt, mouth: 'open', blink })}${at(-78, -262, 1, box(-17, -34, 34, 62, 8, G) + dot(8, 16, 12), r)}
+            ${lines ? line('M-70-396 l-14-12 M-80-368 l-20-4 M-56-420 l-8-16') : ''}`,
+        drawings: [{}, { tilt: 1, r: 2, lines: false }, { tilt: -4, r: 8 }, { blink: true }],
+        play: [[0, 1300], [3, 130], [0, 500], [1, 130], [2, 170], [1, 130], [0, 170], [1, 130], [2, 170], [1, 130]],
+    },
+    // The community: he and somebody who took the course
+    pair: {
+        size: [560, 590], foot: [0, 575],
+        draw: ({ a = 2, b = 2, talks, blink }) => `${at(170, 0, 1, man({ l: [-84, -214, -52, -168], r: talks === 'a' ? [94, -206, 92, -254] : [92, -206, 64, -168], dx: 12, d: 1, back: 'l', tilt: talks === 'a' ? 3 : 0, mouth: talks === 'a' ? 'open' : '', blink }))}
+            ${at(392, 0, 1, man({ l: talks === 'b' ? [-94, -206, -92, -254] : [-92, -206, -64, -168], r: [84, -214, 52, -168], dx: -12, d: -1, back: 'r', tilt: talks === 'b' ? -3 : 0, mouth: talks === 'b' ? 'open' : '', friend: true, blink }))}
+            ${a ? say(150, -506, 170, 74, -1, bars(-60, -8, 110, a)) : ''}${b ? say(408, -494, 176, 74, 1, bars(-62, -8, 116, b)) : ''}`,
+        drawings: [{}, { a: 1, b: 0, talks: 'a' }, { a: 2, b: 0 }, { a: 2, b: 1, talks: 'b' }, { talks: 'b' }, { blink: true }],
+        play: [[1, 420], [2, 260], [1, 260], [2, 900], [3, 420], [0, 260], [4, 260], [0, 1500], [5, 130], [0, 900]],
+    },
+    // Goodbye
+    wave: {
+        size: [380, 470], foot: [240, 455],
+        draw: ({ hand = [-96, -236, -104, -322], tilt = -5, blink }) => man({ l: hand, r: [82, -214, 50, -176], tilt, blink }),
+        drawings: [{}, { hand: [-102, -240, -138, -314], tilt: -7 }, { hand: [-92, -238, -78, -328], tilt: -3 }, { blink: true }, { hand: [-92, -214, -66, -172], tilt: 0 }],
+        play: [[4, 1500], [0, 130], [1, 210], [0, 130], [2, 210], [0, 130], [1, 210], [0, 130], [2, 210], [0, 1100], [3, 130], [0, 500]],
+    },
+    // Opening of AutoFigma: he draws along the edge of the artboard with a very big pencil
+    draw: {
+        size: [430, 480], foot: [260, 465],
+        draw: ({ y = 0, x = 0, blink }) => {
+            const pencil = shape('M0 0 L46-17 V17Z', W) + `<path d="M0 0 L17-6.5 V6.5Z" fill="${K}"/>` + shape('M46-17 H236 V17 H46Z', O) + line('M46 0 H236', 4) + shape('M236-17 H254 V17 H236Z', G) + shape('M254-17 h16 q14 0 14 17 t-14 17 h-16Z', W);
+            const [tx, ty] = [-196 + x, -160 + y];
+            return man({ l: [-94, -226 + y * 0.6, tx + 108, ty - 24], r: [106, -214 + y * 0.4, tx + 224, ty - 50], tilt: -y * 0.09, blink, both: true, hold: at(tx, ty, 1, pencil, -13) });
+        },
+        drawings: [{}, { y: -22 }, { y: -44 }, { y: -64, x: 3 }, { blink: true }],
+        play: [[3, 700], [2, 150], [1, 150], [0, 900], [4, 130], [0, 600], [1, 150], [2, 150], [3, 150], [2, 150], [1, 150], [0, 500], [1, 150], [2, 150]],
+    },
+    // One cell of the grid is one pixel, so everything gets a number
+    measure: {
+        size: [440, 470], foot: [280, 455],
+        draw: ({ x = -176, n = true, blink }) => man({ l: [(-40 + x) / 2 - 10, -246, x, -186], r: [108, -222, 74, -184], tilt: n ? -4 : 0, blink, both: true,
+            hold: `${box(x, -196, 40 - x, 28, 0, W, 4)}${Array.from({ length: Math.floor((30 - x) / 18) }, (_, i) => line(`M${22 - i * 18}-194 v${i % 3 ? 9 : 16}`, 3)).join('')}${box(22, -222, 62, 62, 12, O)}${dot(50, -191, 11)}` })
+            + (n ? say(-160, -300, 92, 58, 1, word(0, 13, '16', 38)) : ''),
+        drawings: [{}, { x: -76, n: false }, { x: -112, n: false }, { x: -148, n: false }, { x: -176, n: false }, { blink: true }],
+        play: [[1, 900], [2, 150], [3, 150], [4, 350], [0, 1500], [5, 130], [0, 1100], [4, 150], [3, 110], [2, 110]],
+    },
+    // A whole stack of screens
+    carry: {
+        size: [280, 480], foot: [140, 465],
+        draw: ({ sway = 0, blink }) => man({ l: [-104, -206, -62, -178], r: [104, -206, 62, -178], tilt: sway * 1.4, blink, both: true })
+            + Array.from({ length: 5 }, (_, i) => at(sway * i * 1.7, -190 - i * 24, 1, box(-76, -12, 152, 24, 8, [W, G, W, O, W][i], 4) + (i % 2 ? '' : line('M-54 0 h34', 4)) + dot(56, 0, 3.5, K, 0), sway * 0.5)).join('')
+            + dot(-64, -178, 13) + dot(64, -178, 13),
+        drawings: [{}, { sway: 2 }, { sway: 4 }, { sway: -2 }, { sway: -4 }, { blink: true }],
+        play: [[0, 500], [1, 190], [2, 420], [1, 190], [0, 170], [3, 190], [4, 420], [3, 190], [0, 900], [5, 130], [0, 400]],
+    },
+    // The walk-through: one tick after the other
+    check: {
+        size: [440, 470], foot: [320, 455],
+        draw: ({ n = 3, row = 3, blink }) => {
+            const y = [-268, -268, -222, -176][row];
+            const list = `${line('M-262-96 L-280 0 M-176-96 L-158 0', 8)}${box(-292, -330, 146, 236, 10, W)}${box(-246, -342, 54, 26, 7, K)}${[0, 1, 2].map((i) => (i < n ? line(`M-272 ${-266 + i * 46} l9 10 l17-20`, 7, O) : box(-272, -276 + i * 46, 22, 22, 5, W, 4)) + line(`M-232 ${-265 + i * 46} h64`, 5)).join('')}`;
+            return list + man({ l: [-98, -206 + (y + 222) * 0.4, -168, y + 12], r: [82, -214, 50, -176], tilt: -(y + 222) * 0.09, blink }) + at(-168, y + 12, 1, line('M6 6 L-32-12', 10, K) + line('M-24-8 L-32-12', 5, O)) + dot(-168, y + 12, 13);
+        },
+        drawings: [{}, { n: 0, row: 1 }, { n: 1, row: 1 }, { n: 1, row: 2 }, { n: 2, row: 2 }, { n: 2, row: 3 }, { blink: true }],
+        play: [[1, 900], [2, 700], [3, 300], [4, 700], [5, 300], [0, 1500], [6, 130], [0, 900]],
+    },
+    // Say what you want to make, and the screens come out
+    type: {
+        size: [480, 480], foot: [0, 465],
+        draw: ({ n = 3, tilt = 2, blink }) => `${at(300, 0, 1, man({ l: [-92, -190, -46, -150], r: [92, -190, 46, -150], tilt, blink }))}
+            ${box(84, -140, 356, 139, 0, W)}${box(60, -156, 404, 20, 6, W)}
+            ${at(300, -154, 1, `${box(-84, -108, 168, 104, 12, W)}${box(-15, -72, 30, 30, 2, O, 4)}${line('M-98 0 H98', 9)}`)}
+            ${[[112, -238, -8], [48, -336, 6], [150, -384, -4]].slice(0, n).map(([x, y, r], i) => at(x, y, 1, box(-34, -58, 68, 116, 12, i === 1 ? O : W) + [bars(-18, -34, 36) + flat(-20, 4, 40, 32, 5, G), dot(0, -14, 15) + bars(-18, 22, 36), flat(-20, -40, 40, 30, 5, K) + bars(-18, 10, 36)][i], r)).join('')}`,
+        drawings: [{}, { n: 0 }, { n: 0, tilt: -1 }, { n: 1 }, { n: 2, tilt: -1 }, { blink: true }],
+        play: [[1, 220], [2, 220], [1, 220], [2, 220], [1, 300], [3, 500], [4, 500], [0, 1700], [5, 130], [0, 900]],
+    },
+    // Home page: he looks up at the photo, then waves at whoever is there
+    hello: {
+        size: [290, 470], foot: [130, 455],
+        draw: ({ dx = 12, tilt = -7, hand = [90, -214, 60, -172], blink }) => man({ l: [-84, -214, -52, -174], r: hand, dx, d: 1, back: 'l', tilt, blink }),
+        drawings: [{ dx: -10, tilt: 3, hand: [94, -236, 98, -322] }, {}, { blink: true }, { dx: 2, tilt: -2 }, { dx: -10, tilt: 5, hand: [98, -238, 122, -312] }, { dx: -10, tilt: 1, hand: [90, -238, 78, -326] }, { dx: -10, tilt: 3, hand: [94, -236, 98, -322], blink: true }],
+        play: [[1, 1700], [2, 130], [1, 900], [3, 170], [0, 150], [4, 210], [0, 130], [5, 210], [0, 130], [4, 210], [0, 1500], [6, 130], [0, 600], [3, 170]],
+    },
+};
+const sheet = (name) => {
+    const { size: [w, h], foot, draw, drawings } = films[name];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w * drawings.length} ${h}" width="${w * drawings.length}" height="${h}">${drawings.map((d, i) => `<svg x="${i * w}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${HAND}</defs><g filter="url(#hand)">${at(...foot, 1, draw(d))}</g></svg>`).join('')}</svg>`;
+};
+const css = () => `/* The moving figures. Written by design/figures.js, which also draws them: change them there. */
+.film { display: block; background-position: 0 0; background-repeat: no-repeat; }
+${Object.entries(films).map(([name, { size: [w, h], drawings, play }]) => {
+        const last = drawings.length - 1, whole = play.reduce((sum, [, ms]) => sum + ms, 0);
+        let t = 0;
+        const steps = play.map(([n, ms]) => { const step = `${+((t / whole) * 100).toFixed(2)}% { background-position-x: ${+((n / last) * 100).toFixed(3)}%; }`; t += ms; return step; });
+        return `.film.${name} { aspect-ratio: ${w} / ${h}; background-image: url('images/figures/${name}.webp'); background-size: ${drawings.length * 100}% 100%; animation: film-${name} ${whole}ms step-end infinite; }\n@keyframes film-${name} { ${steps.join(' ')} }`;
+    }).join('\n')}
+@media (prefers-reduced-motion: reduce) { .film { animation: none !important; } }
+`;
+module.exports = { films, sheet };
+
+if (require.main === module) (async () => {
+    const fs = require('fs'), dir = `${__dirname}/../images/figures`;
+    const { chromium } = require('playwright');
+    const browser = await chromium.launch();
+    const page = await browser.newPage({ deviceScaleFactor: 1.75 });
+    fs.mkdirSync(dir, { recursive: true });
+    const font = fs.readFileSync(`${__dirname}/../fonts/hanken-grotesk.woff2`).toString('base64');
+    for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(films)) {
+        const { size: [w, h], drawings } = films[name];
+        await page.setViewportSize({ width: w * drawings.length, height: h });
+        await page.setContent(`<style>@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(data:font/woff2;base64,${font}); }</style><body style="margin:0">${sheet(name)}`);
+        await page.evaluate(() => document.fonts.ready);
+        const webp = await page.evaluate(async (png) => {
+            const img = await createImageBitmap(await (await fetch(png)).blob());
+            const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+            c.getContext('2d').drawImage(img, 0, 0);
+            return c.toDataURL('image/webp', 0.72);
+        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: true })).toString('base64')}`);
+        fs.writeFileSync(`${dir}/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
+    }
+    fs.writeFileSync(`${__dirname}/../figures.css`, css());
+    await browser.close();
+})();
