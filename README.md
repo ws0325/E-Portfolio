@@ -6,9 +6,9 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): a real photo opens it, then the works come first, each with a cover, a name, one line, its field and, for the larger ones, three true numbers. After them: how I work, other things, contact. There are only two small movements: the photo puts itself together from pixels once, and what lies on a cover drifts while you scroll. The bigger animations are on the project pages.
-- **Story mode** (`story.html`): a second, playful way through the same work, opened from “Off the clock” on the home page. See [Story mode](#story-mode) below.
-- **All the Way Down** (`fall.html`): a one-minute 3D game, opened from “Off the clock” on the home page. See [The game](#the-game) below.
+- **Home page** (`index.html`): a real photo on a line, and under the line the kinds of work: Selected, Products, AI tools, Games, Media and About. One kind is shown at a time, so the page stays short however many works there are. The address remembers the kind (`index.html#games`), and a link to one work (`index.html#moon`) opens the right kind. There are only a few small movements: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and the works of a kind slide in when it is opened. The bigger animations are on the project pages.
+- **Story mode** (`story.html`): a second, playful way through the same work, opened from “Games” on the home page. See [Story mode](#story-mode) below.
+- **All the Way Down** (`fall.html`): a one-minute 3D game, opened from “Games” on the home page. See [The game](#the-game) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`) and tells one idea: a fixed template makes every app look the same, while this skill has none and learns from real work each time. An artboard changes from scene to scene; the window with the conversation only comes in for the three scenes where a person and the AI really talk (`data-chat` in the markup). The conversation is condensed from the example run in the skill's repository, where all its numbers come from; only the “template skill” at the start is made up. Its eight screens are in `images/autofigma-template.webp`.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
@@ -80,12 +80,13 @@ Folder and file names are lowercase, with hyphens and no spaces. Windows treats 
 
 ## Changing the home page
 
-- **Add a work**: copy an `<article>` in `index.html`. `class="wide"` takes the whole row, two without it share a row. The Chinese texts are in `app.js`.
+- **Add a work**: copy an `<article>` in `index.html` and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. `class="wide"` takes the whole row, two without it share a row. The Chinese texts are in `app.js`.
+- **Add a kind**: a link in `.kinds` with its name as the address (`href="#films"`), and that name in `data-kind`.
 - **Covers** are in `images/covers/`. A single picture gets `class="full"`; the other covers are built from several pictures with a transparent background, placed in `home.css`.
-- **Many works**: keep the best six or seven with a cover and put the older ones in a compact list right after the `works` section:
+- **Many works**: when one kind grows past six or seven, put its older works in a compact list right after the `works` section:
 
   ```html
-  <ul class="list">
+  <ul class="list" data-kind="games">
       <li><a href="project.html"><strong>Name</strong><span>One line about it</span><span>Field</span></a></li>
   </ul>
   ```

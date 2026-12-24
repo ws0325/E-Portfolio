@@ -46,6 +46,48 @@
     };
     if (!calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {});
 
+    // ---- One kind of work at a time. The address says which one (#games), so that it can be shared and "back" works
+    const kinds = document.querySelector('.kinds');
+    const links = [...kinds.querySelectorAll('a')];
+    const things = [...document.querySelectorAll('[data-kind]')];
+    const names = links.map((a) => a.hash.slice(1));
+    let kind = '';
+    const show = (name) => {
+        if (name === kind) return;
+        kind = name;
+        let n = 0;
+        things.forEach((el) => {
+            el.hidden = !el.dataset.kind.split(' ').includes(name);
+            if (!el.hidden) el.style.setProperty('--n', n++);
+        });
+        const works = document.querySelector('.works');
+        works.hidden = !works.querySelector('article:not([hidden])');
+        links.forEach((a) => {
+            const on = a.hash === `#${name}`;
+            if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+            if (on && kinds.scrollWidth > kinds.clientWidth) kinds.scrollTo({ left: a.offsetLeft - kinds.clientWidth / 2 + a.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+        });
+    };
+    const go = (first) => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const work = id && document.getElementById(id)?.closest('[data-kind]');
+        if (names.includes(id)) show(id);
+        else if (work) { // a link to one work, as the back links of the project pages are
+            show(work.dataset.kind.split(' ')[0]);
+            // offsetTop, because the work is still sliding in
+            scrollTo({ top: work.offsetTop - kinds.offsetHeight - 14, behavior: 'instant' });
+            return;
+        } else if (first || !id) show(names[0]);
+        else return;
+        // Start at the top of the new kind, but stay where the photo is seen if nobody has scrolled past it
+        const top = document.querySelector('.kind-top').getBoundingClientRect().top + scrollY;
+        if (scrollY > top || (first && names.includes(id))) scrollTo({ top, behavior: 'instant' });
+    };
+    document.documentElement.classList.add('sorted');
+    kinds.insertAdjacentHTML('beforebegin', '<i class="kind-top" aria-hidden="true"></i>'); // the row itself sticks to the top
+    go(true);
+    addEventListener('hashchange', () => go(false));
+
     // ---- The covers
     const seen = new Set();
     let asked = false;

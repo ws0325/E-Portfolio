@@ -18,7 +18,7 @@
     <header class="opening">
         <nav>
             <a href="#projects" data-i18n="h_nav_work">Work</a>
-            <a href="#how" data-i18n="h_nav_how">How I work</a>
+            <a href="#about" data-i18n="h_c_about">About</a>
             <a href="#contact" data-i18n="h_nav_contact">Contact</a>
             <button type="button" id="langToggle">EN / 中文</button>
         </nav>
@@ -31,11 +31,21 @@
     </header>
 
     <main>
-        <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field. "wide" takes the whole row and can
-             have three facts; two others share a row. From about seven works on, move older ones to the list described in
-             the README. -->
-        <section class="works" id="projects">
-            <article class="wide" id="guider">
+        <!-- home.js shows one kind at a time. Without it everything below simply stands one after the other. -->
+        <nav class="kinds" id="projects" aria-label="Kinds of work">
+            <a href="#best" data-i18n="h_c_best">Selected</a>
+            <a href="#products" data-i18n="h_c_products">Products</a>
+            <a href="#tools" data-i18n="h_c_tools">AI tools</a>
+            <a href="#games" data-i18n="h_c_games">Games</a>
+            <a href="#media" data-i18n="h_c_media">Media</a>
+            <a href="#about" data-i18n="h_c_about">About</a>
+        </nav>
+
+        <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field, and say in data-kind where it
+             belongs (several kinds are fine; "best" is what is seen first, so keep it to two or three). "wide" takes the
+             whole row and can have three facts; two others share a row. -->
+        <section class="works">
+            <article class="wide" id="guider" data-kind="best products">
                 <a class="cover" href="elective-guider.html" tabindex="-1" aria-hidden="true">
                     <img class="mac" src="images/covers/guider-mac.webp" alt="" width="1700" height="1003">
                     <img class="phone" src="images/covers/guider-phone.webp" alt="" width="593" height="1225">
@@ -52,7 +62,7 @@
                 </ul>
             </article>
 
-            <article class="wide" id="figma">
+            <article class="wide" id="figma" data-kind="best tools">
                 <a class="cover" href="autofigma-appdesign.html" tabindex="-1" aria-hidden="true">
                     <img src="images/covers/autofigma-blue.webp" alt="" width="707" height="1534" loading="lazy">
                     <img src="images/covers/autofigma-light.webp" alt="" width="707" height="1534" loading="lazy">
@@ -70,7 +80,29 @@
                 </ul>
             </article>
 
-            <article id="moon">
+            <article class="wide" id="room" data-kind="products">
+                <a class="cover" href="projects/choranomad-3d/index.html" tabindex="-1" aria-hidden="true">
+                    <img class="full" src="images/covers/choranomad.webp" alt="" width="1920" height="1080" loading="lazy">
+                </a>
+                <div class="what">
+                    <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
+                    <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
+                    <p class="field" data-i18n="h_c_k">3D prototype</p>
+                </div>
+            </article>
+
+            <article class="wide" id="fall" data-kind="games">
+                <a class="cover" href="fall.html" tabindex="-1" aria-hidden="true">
+                    <img class="full" src="images/covers/fall.webp" alt="" width="1900" height="1068" loading="lazy">
+                </a>
+                <div class="what">
+                    <h2><a href="fall.html" data-i18n="d_title_plain">All the Way Down</a></h2>
+                    <p data-i18n="h_d_p">I jump off my own name and fall through four of my works. One minute, mouse or finger.</p>
+                    <p class="field" data-i18n="h_d_k">3D game</p>
+                </div>
+            </article>
+
+            <article id="moon" data-kind="games">
                 <a class="cover" href="lighting-design.html" tabindex="-1" aria-hidden="true">
                     <img class="full" src="images/covers/moon.webp" alt="" width="1280" height="960" loading="lazy">
                 </a>
@@ -81,36 +113,31 @@
                 </div>
             </article>
 
-            <article id="room">
-                <a class="cover" href="projects/choranomad-3d/index.html" tabindex="-1" aria-hidden="true">
-                    <img class="full" src="images/covers/choranomad.webp" alt="" width="1920" height="1080" loading="lazy">
+            <article id="story" data-kind="games">
+                <a class="cover" href="story.html" tabindex="-1" aria-hidden="true">
+                    <img class="full" src="images/covers/story.webp" alt="" width="1352" height="1014" loading="lazy">
                 </a>
                 <div class="what">
-                    <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
-                    <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
-                    <p class="field" data-i18n="h_c_k">3D prototype</p>
+                    <h2><a href="story.html" data-i18n="h_s_t">One Pixel</a></h2>
+                    <p data-i18n="h_s_p">This portfolio once more, as a story of one pixel. Every chapter asks you to do something.</p>
+                    <p class="field" data-i18n="h_s_k">Interactive story</p>
                 </div>
             </article>
         </section>
 
-        <section class="how" id="how">
+        <ul class="list" id="media-list" data-kind="media">
+            <li><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener"><strong data-i18n="h_b_pod">Random Bubbles</strong> <span data-i18n="h_b_pod_k">Podcast</span> <span>Apple Podcasts</span></a></li>
+            <li><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener"><strong data-i18n="h_b_dy">Douyin</strong> <span data-i18n="h_b_dy_k">Videos</span> <span data-i18n="h_b_dy_w">Douyin</span></a></li>
+            <li><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener"><strong data-i18n="h_b_blog">Learning blog</strong> <span data-i18n="h_b_blog_k">Articles</span> <span>Blogger</span></a></li>
+        </ul>
+
+        <section class="how" id="how" data-kind="about">
             <h2 data-i18n="h_w_t">From a real question to something that works</h2>
             <ol>
                 <li><h3 data-i18n="h_w_1">Ask first</h3><p data-i18n="h_w_1p">Before the elective guide, everyone asked the same thing: does this course have a final exam? So the answer is the first thing you see on the site.</p></li>
                 <li><h3 data-i18n="h_w_2">Study, compare, choose</h3><p data-i18n="h_w_2p">For the AutoFigma example, 32 real works were studied and only three kept. The style is always decided by a person.</p></li>
                 <li><h3 data-i18n="h_w_3">Then build it</h3><p data-i18n="h_w_3p">Layout, motion and 3D end up as code that really runs, with Claude Code as my partner. This site too.</p></li>
             </ol>
-        </section>
-
-        <section class="beyond" id="beyond">
-            <h2 data-i18n="h_b_t">Off the clock</h2>
-            <ul>
-                <li><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" data-i18n="h_b_pod">Random Bubbles, a podcast</a></li>
-                <li><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" data-i18n="h_b_dy">Videos on Douyin</a></li>
-                <li><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" data-i18n="h_b_blog">Learning blog</a></li>
-                <li><a href="fall.html" data-i18n="h_b_fall">All the Way Down, a one-minute 3D game</a></li>
-                <li><a href="story.html" data-i18n="h_b_story">This portfolio as a little game</a></li>
-            </ul>
         </section>
     </main>
 
