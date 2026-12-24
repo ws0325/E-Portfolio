@@ -30,10 +30,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .top a:hover, .top button:hover { color: var(--ink); }
 
 h1, h2 { font-weight: 500; text-wrap: balance; }
-h1 { font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 1; letter-spacing: -0.045em; }
 h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.1; letter-spacing: -0.035em; }
-html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-all; }
 html:lang(zh) h2 { line-height: 1.24; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.3rem, 4vw, 3.9rem); line-height: 1.04; letter-spacing: -0.045em; }
+.walk .first h2 { font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 1; letter-spacing: -0.045em; }
+html:lang(zh) :is(h1, .walk .first h2) { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-all; }
 .words p { max-width: 32em; margin-top: 18px; font-size: clamp(1.05rem, 1.25vw, 1.18rem); line-height: 1.7; color: var(--soft); text-wrap: pretty; }
 
 /* --- Only with the script: without it the texts simply follow each other --- */
@@ -66,9 +67,10 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 860px) and (orientation: portrait) {
     :root { --gutter: 18px; }
     .top { padding: 10px var(--gutter); }
-    h1, html:lang(zh) h1 { font-size: 2.8rem; }
     h2 { font-size: 1.8rem; line-height: 1.16; }
     html:lang(zh) h2 { font-size: 1.7rem; }
+    .walk .first h2, html:lang(zh) .walk .first h2 { font-size: 2.8rem; }
+    h1 { font-size: 2.2rem; }
     .moving .walk .first, .moving .walk .words:not(.first) { top: 68px; right: var(--gutter); width: auto; translate: none; display: block; }
     .words p, .moving .walk .words:not(.first) p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.52; }
     .moving .walk { height: 400vh; height: 400svh; }
@@ -82,8 +84,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Phones held sideways */
 @media (max-height: 520px) and (orientation: landscape) {
-    h1, html:lang(zh) h1 { font-size: 1.95rem; }
     h2, html:lang(zh) h2 { font-size: 1.4rem; }
+    h1, .walk .first h2, html:lang(zh) .walk .first h2 { font-size: 1.95rem; }
     .top { padding-top: 2px; padding-bottom: 0; }
     .words p { margin-top: 6px; font-size: 0.94rem; line-height: 1.42; }
     .moving .walk .words:not(.first) { top: 48px; }
@@ -132,12 +134,23 @@ html:not(.told) .scene img { max-width: min(100%, 420px); height: auto; }
 .told .scene .pop.here { opacity: 1; scale: 1; }
 
 /* What it is: three screens on the line */
-.told .brief .words p + p { margin-top: 14px; }
+.told .brief .hold { padding-top: 84px; }
+.brief dl { display: grid; grid-template-columns: 1fr 1fr; gap: 22px clamp(20px, 2.6vw, 44px); margin-top: clamp(26px, 5vh, 46px); }
+.brief dt { font-size: 1rem; color: var(--soft); }
+.brief dd { font-weight: 500; font-size: clamp(1.02rem, 1.2vw, 1.12rem); line-height: 1.4; text-wrap: balance; }
 .told .brief .picture p { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; max-width: none; margin: 0; }
 .brief .phone:nth-child(2) { z-index: 1; margin: 0 calc(var(--cell) * -0.19); }
 .told .brief .phone.in { transform: translateY(46px) scale(var(--k, 0.84)); }
 .told .brief .phone.in.here { transform: scale(var(--k, 0.84)); }
 .brief .phone:nth-child(2) { --k: 1; }
+
+/* Which step this is */
+html:not(.told) .where { display: none; }
+.where { position: fixed; z-index: 4; top: clamp(8px, 2.2vh, 24px); right: var(--gutter); display: flex; gap: clamp(18px, 2vw, 32px); font-size: 0.98rem; line-height: 1.3; color: var(--soft); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
+.where.here { opacity: 1; visibility: visible; transition-delay: 0s; }
+.where a { display: flex; align-items: center; gap: 0.4em; min-height: 32px; text-decoration: none; background: linear-gradient(var(--orange) 0 0) 0 100% / 0 3px no-repeat; transition: color 0.3s, background-size 0.45s; }
+.where a:hover { color: var(--ink); }
+.where [aria-current] { font-weight: 600; color: var(--ink); background-size: 100% 3px; }
 
 /* The five steps */
 .told .process li { position: absolute; left: var(--x); top: var(--y); width: var(--room); translate: -50% 0; text-align: center; }
@@ -328,7 +341,13 @@ figcaption { color: var(--soft); }
     .part { display: block; padding-block: 80px 50px; }
     .part p { margin-top: 12px; }
     .part ul { grid-template-columns: 1fr; gap: 14px; margin: 30px 0; }
-    .told .brief .words p + p { margin-top: 6px; }
+    .told .brief .hold { padding-top: 60px; }
+    .brief dl { gap: 10px 18px; margin-top: 14px; }
+    .brief :is(dt, dd) { font-size: 1rem; line-height: 1.32; }
+    .where { top: 21px; gap: 2px; font-size: 1rem; }
+    .where a { min-width: 24px; min-height: 32px; justify-content: center; }
+    .where a:not([aria-current]) span { display: none; }
+    .where [aria-current] { margin-inline: 5px; }
     .told .process li { width: 100%; translate: 0 -50%; text-align: left; }
     .process a { grid-template-columns: auto 1fr; column-gap: 16px; justify-items: start; align-items: center; }
     .process li .film { grid-row: 1 / 3; }
@@ -362,7 +381,7 @@ figcaption { color: var(--soft); }
     .told .changes li { position: absolute; inset: 0; opacity: 0; transform: translateX(30px); transition: opacity 0.35s, transform 0.5s; }
     .told .changes li.here { opacity: 1; transform: none; }
     .changes b { max-width: none; min-height: 0; }
-    .told .scene small, .told .scene:not(.side) .words small { margin-bottom: 4px; font-size: 1rem; }
+    .told .scene small, .told .scene:not(.side) .words small { margin-bottom: 8px; font-size: 1rem; }
     .told .trouble .picture { grid-template: repeat(3, minmax(0, 1fr)) / none; gap: 14px; }
     .told .trouble li { grid-row: auto; grid-template: 1fr auto auto 1fr / 40% minmax(0, 1fr); column-gap: 20px; justify-items: start; text-align: left; }
     .trouble .film { grid-area: 1 / 1 / -1 / 2; height: 100%; justify-self: center; align-self: center; }
@@ -407,6 +426,9 @@ figcaption { color: var(--soft); }
     .told .hold, .told .side .hold { padding-top: 18px; padding-bottom: 12px; }
     .told .picture, .told .side .picture { margin-top: 10px; }
     .told .journey span, .process span { display: none; }
+    .where { top: 12px; }
+    .told .brief .hold { padding-top: 50px; }
+    .brief h1 { font-size: 1.85rem; }
     .told .journey b { top: calc(var(--y) - 1.35em); }
     .told .journey q { top: calc(var(--y) + 0.02em); }
     .told .note p { font-size: 0.95rem; line-height: 1.24; }
@@ -415,7 +437,14 @@ figcaption { color: var(--soft); }
     .told .hold { padding: 14px var(--gutter) 10px; }
     .told .picture { margin-top: 8px; }
     .told .side .hold { grid-template-columns: 44vw minmax(0, 1fr); gap: 3vw; }
-    .told .brief .words p + p { margin-top: 6px; }
+    .told .brief .hold { padding-top: 48px; }
+    .brief dl { gap: 6px 18px; margin-top: 10px; }
+    .brief :is(dt, dd) { font-size: 0.88rem; line-height: 1.3; }
+    .where { top: 7px; gap: 4px; font-size: 0.92rem; }
+    .where.left { right: auto; left: calc(var(--gutter) - 6px); }
+    .where a { min-width: 24px; min-height: 28px; justify-content: center; }
+    .where a:not([aria-current]) span { display: none; }
+    .where [aria-current] { margin-inline: 5px; }
     .asked q, .told .journey :is(q, b, span, em), .told .flow li, .changes b, .note h3, .asked :is(b, span) { font-size: 0.95rem; line-height: 1.25; }
     .told .note p { margin-top: 2px; font-size: 0.92rem; line-height: 1.4; }
     .asked .film { margin-top: 4px; }

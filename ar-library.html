@@ -28,12 +28,32 @@
     </nav>
 
     <main>
+        <!-- What it is, before anything else. All scenes (.scene) are played by ar-case.js; without the script everything here is plain text. -->
+        <section class="scene side brief" data-scene="brief">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="l_p_brief">Overview</small>
+                        <h1 data-i18n="l_bri_t">ARchive walks you to the book</h1>
+                        <p data-i18n="l_bri_p">A library app: look up a book, open the camera, and follow the line on the floor to the right shelf.</p>
+                        <dl>
+                            <div><dt data-i18n="l_bri_r">Role</dt><dd data-i18n="l_bri_rd">UX design, together with three teammates</dd></div>
+                            <div><dt data-i18n="l_bri_g">Team</dt><dd data-i18n="l_bri_gd">Four students, HCI course at Taylor’s University</dd></div>
+                            <div><dt data-i18n="l_bri_w">Time</dt><dd data-i18n="l_bri_wd">April to July 2026</dd></div>
+                            <div><dt data-i18n="l_bri_u">Tools</dt><dd data-i18n="l_bri_ud">Pen and paper, Figma</dd></div>
+                        </dl>
+                    </div>
+                </div>
+                <div class="picture"><p data-screens="home near found"></p></div>
+            </div>
+        </section>
+
         <!-- One picture (the canvas) that goes on from beat to beat: ar-library.js draws it. data-from and data-to say when the words are there. -->
         <section class="walk">
             <div class="stage">
                 <canvas aria-hidden="true"></canvas>
                 <div class="words first" data-from="-1" data-to="0.3">
-                    <h1 data-i18n="l_1_t">Found online, lost in the library</h1>
+                    <h2 data-i18n="l_1_t">Found online, lost in the library</h2>
                     <p data-i18n="l_1_p">Looking up a book takes a few seconds. The hard part starts when you walk in: floor after floor of shelves, and they all look the same.</p>
                 </div>
                 <div class="words" data-from="1.2" data-to="2.25">
@@ -58,19 +78,6 @@
         </section>
 
         <!-- The case itself: a scene stays in place while its picture is played (ar-case.js). Without the script everything here is plain text. -->
-        <section class="scene side brief" data-scene="brief">
-            <div class="hold">
-                <div class="texts">
-                    <div class="words">
-                        <small data-i18n="l_p_brief">Overview</small>
-                        <h2 data-i18n="l_bri_t">ARchive walks you to the book</h2>
-                        <p data-i18n="l_bri_p">It is a library app. You look up a book, open the camera, and a line on the floor leads you to the right shelf.</p>
-                        <p data-i18n="l_bri_p2">The four of us made it for the course Human Computer Interaction at Taylor’s University, from April to July 2026. It began with interviews and paper, and ended as a prototype in Figma that you can click through.</p>
-                    </div>
-                </div>
-                <div class="picture"><p data-screens="home near found"></p></div>
-            </div>
-        </section>
         <section class="scene process" data-scene="process">
             <div class="hold">
                 <div class="texts">
@@ -84,16 +91,16 @@
                     <ol>
                         <li><a href="#asked"><i class="film steps"></i><b data-i18n="l_pro_1">Understand</b><span data-i18n="l_pro_1p">Interviews, persona, journey map</span></a></li>
                         <li><a href="#ideas"><i class="film steps"></i><b data-i18n="l_pro_2">Find ideas</b><span data-i18n="l_pro_2p">32 ideas, user flow, storyboards</span></a></li>
-                        <li><a href="#paper"><i class="film steps"></i><b data-i18n="l_pro_3">Paper prototype</b><span data-i18n="l_pro_3p">Checked by another group</span></a></li>
+                        <li><a href="#paper"><i class="film steps"></i><b data-i18n="l_pro_3">On paper</b><span data-i18n="l_pro_3p">Checked by another group</span></a></li>
                         <li><a href="#grey"><i class="film steps"></i><b data-i18n="l_pro_4">Wireframes</b><span data-i18n="l_pro_4p">Tried by three students</span></a></li>
-                        <li><a href="#app"><i class="film steps"></i><b data-i18n="l_pro_5">Final design</b><span data-i18n="l_pro_5p">A clickable app, tried by ten</span></a></li>
+                        <li><a href="#colour"><i class="film steps"></i><b data-i18n="l_pro_5">Final design</b><span data-i18n="l_pro_5p">A clickable app, tried by ten</span></a></li>
                     </ol>
                     <em class="again" data-i18n="l_pro_x">changes</em>
                     <em class="again" data-i18n="l_pro_x">changes</em>
                 </div>
             </div>
         </section>
-        <section class="scene asked" id="asked" data-scene="asked">
+        <section class="scene asked" id="asked" data-scene="asked" data-step="1">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_ask">Interviews</small>
@@ -109,7 +116,7 @@
             </div>
         </section>
 
-        <section class="scene trouble" data-scene="trouble">
+        <section class="scene trouble" data-scene="trouble" data-step="1">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -126,7 +133,7 @@
             </div>
         </section>
 
-        <section class="scene persona" data-scene="persona">
+        <section class="scene persona" data-scene="persona" data-step="1">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_emma">User persona</small>
@@ -142,7 +149,7 @@
             </div>
         </section>
 
-        <section class="scene journey" data-scene="journey" data-beats="2">
+        <section class="scene journey" data-scene="journey" data-step="1" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -166,7 +173,7 @@
             </div>
         </section>
 
-        <section class="scene ideas" id="ideas" data-scene="ideas" data-beats="2">
+        <section class="scene ideas" id="ideas" data-scene="ideas" data-step="2" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -184,7 +191,7 @@
             </div>
         </section>
 
-        <section class="scene concepts" data-scene="concepts" data-tall="3">
+        <section class="scene concepts" data-scene="concepts" data-step="2" data-tall="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -201,7 +208,7 @@
             </div>
         </section>
 
-        <section class="scene flow" data-scene="flow">
+        <section class="scene flow" data-scene="flow" data-step="2">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_flow">User flow</small>
@@ -220,7 +227,7 @@
             </div>
         </section>
 
-        <section class="scene boards" data-scene="boards" data-beats="2">
+        <section class="scene boards" data-scene="boards" data-step="2" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -242,7 +249,7 @@
             </div>
         </section>
 
-        <section class="scene side paper" id="paper" data-scene="paper">
+        <section class="scene side paper" id="paper" data-scene="paper" data-step="3">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_pad">Paper prototype</small>
@@ -258,7 +265,7 @@
             </div>
         </section>
 
-        <section class="scene checked" data-scene="checked" data-tall="4">
+        <section class="scene checked" data-scene="checked" data-step="3" data-tall="4">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -276,7 +283,7 @@
             </div>
         </section>
 
-        <section class="scene changes" data-scene="changes" data-tall="3">
+        <section class="scene changes" data-scene="changes" data-step="3" data-tall="3">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_chg">Changes on paper</small>
@@ -291,7 +298,7 @@
             </div>
         </section>
 
-        <section class="scene grey" id="grey" data-scene="grey" data-tall="3">
+        <section class="scene grey" id="grey" data-scene="grey" data-step="4" data-tall="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -310,7 +317,7 @@
             </div>
         </section>
 
-        <section class="scene side tests" data-scene="tests" data-beats="3">
+        <section class="scene side tests" data-scene="tests" data-step="4" data-beats="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -337,7 +344,7 @@
             </div>
         </section>
 
-        <section class="scene colour" data-scene="colour">
+        <section class="scene colour" id="colour" data-scene="colour" data-step="5">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -350,7 +357,7 @@
             </div>
         </section>
 
-        <section class="scene app" id="app" data-scene="app" data-beats="5">
+        <section class="scene app" data-scene="app" data-step="5" data-beats="5">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -389,7 +396,7 @@
             </div>
         </section>
 
-        <section class="scene side screens" data-scene="screens">
+        <section class="scene side screens" data-scene="screens" data-step="5">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -407,7 +414,7 @@
             </div>
         </section>
 
-        <section class="scene result" data-scene="result" data-beats="2">
+        <section class="scene result" data-scene="result" data-step="5" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -457,6 +464,15 @@
             </div>
         </section>
     </main>
+
+    <!-- Which of the five steps this is, at the top while the steps go by -->
+    <nav class="where" aria-label="Steps">
+        <a href="#asked">1 <span data-i18n="l_pro_1">Understand</span></a>
+        <a href="#ideas">2 <span data-i18n="l_pro_2">Find ideas</span></a>
+        <a href="#paper">3 <span data-i18n="l_pro_3">On paper</span></a>
+        <a href="#grey">4 <span data-i18n="l_pro_4">Wireframes</span></a>
+        <a href="#colour">5 <span data-i18n="l_pro_5">Final design</span></a>
+    </nav>
 
     <footer class="part">
         <h2 data-i18n="l_part_t">What I took part in</h2>

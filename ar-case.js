@@ -1,4 +1,4 @@
-// The case below the opening of the library page, told from the start to the looking back: what it is, the process, interviews, persona, journey, ideas, drafts,
+// The case of the library page: what it is, then (below the opening, ar-library.js) all of it, told from the start to the looking back: what it is, the process, interviews, persona, journey, ideas, drafts,
 // tests, the finished app, the result.
 // Every scene stays in place for a while (.hold is sticky). As soon as it is there its picture plays by itself to the end, so nothing
 // ever stops halfway; a scene with several beats (data-beats) goes on to the next one with the scrolling. The texts are in ar-library.html,
@@ -85,7 +85,7 @@
     // Each scene: make (once), lay (whenever the size or the language changes), play (when a beat begins)
     const plan = {
         brief: {
-            make(s) { const p = one('p', s.picture); s.phones = p.dataset.screens.split(' ').map((n) => phone(shot(n))); s.phones.forEach((el) => el.classList.add('in')); p.append(...s.phones); },
+            make(s) { const p = one('p', s.picture); s.phones = p.dataset.screens.split(' ').map((n) => { const img = shot(n); img.loading = 'eager'; return phone(img); }); s.phones.forEach((el) => el.classList.add('in')); p.append(...s.phones); },
             lay(s) {
                 const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, from = s.picture.getBoundingClientRect().left - s.el.getBoundingClientRect().left, y = h * 0.66;
                 put(s.picture, { cell: Math.min(w / 2.62, h * 0.9 * TALL, 310) });
@@ -568,8 +568,11 @@ const tall = upright.matches;
         }
         look();
     };
+    const where = one('.where'), ways = all('a', where);
     const look = () => {
-        const vh = innerHeight;
+        const vh = innerHeight, mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
+        where.classList.toggle('here', !!step); where.classList.toggle('left', !!mid?.el.classList.contains('side'));
+        if (step) ways.forEach((a, i) => { if (i + 1 === +step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
         for (const s of scenes) {
             const b = s.el.getBoundingClientRect(), n = beats(s);
             if (b.bottom < 0 || b.top > vh) { // gone: next time it plays again
