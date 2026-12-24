@@ -328,6 +328,29 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ i })),
     },
+    // The five steps of the project: talking, slips of paper, the paper phone, the grey one, the finished one
+    steps: {
+        size: [170, 170], foot: [85, 85], still: true,
+        draw: ({ i }) => { const phone = (fill, inside) => box(-40, -70, 80, 140, 15, fill, 6) + inside; return [
+            () => box(-70, -58, 92, 62, 18, W, 6) + shape('M-48 3 L-54 24 L-26 4', W) + line('M-50-36 H2 M-50-18 H-16', 5) + box(-6, 0, 76, 52, 16, K, 5) + shape('M44 50 L54 70 L24 51', K) + dot(14, 26, 4, W, 0) + dot(32, 26, 4, W, 0) + dot(50, 26, 4, W, 0),
+            () => at(-36, 12, 1, box(-34, -27, 68, 54, 4, G, 5), -15) + at(36, 14, 1, box(-34, -27, 68, 54, 4, W, 5) + line('M-18-8 H18 M-18 8 H6', 5), 13) + at(0, -10, 1, box(-42, -33, 84, 66, 4, W, 6) + line('M-24 18 V-2 L10-2 M0-13 L12-2 L0 9', 5) + dot(26, -2, 5, K, 0), -2),
+            () => phone(K, box(-30, -56, 60, 112, 2, W, 3) + line('M-20-44 L20-12 M20-44 L-20-12 M-20-44 H20 V-12 H-20Z M-20 6 H18 M-20 20 H8 M-20 38 H20', 4)) + at(48, 26, 1, box(-6, -44, 12, 66, 2, W, 5) + shape('M-6 22 L0 38 L6 22', K), 24),
+            () => phone(W, flat(-28, -52, 56, 40, 4, G) + flat(-28, -4, 25, 34, 4, G) + flat(3, -4, 25, 34, 4, G) + line('M-26 46 H26', 6)),
+            () => phone(K, flat(-30, -58, 60, 116, 8, W) + line('M0 42 V20 L16 2 V-14', 9, O)) + `<g transform="translate(40 -52)">${dot(0, 0, 21, W, 6)}${line('M-9 0 L-2 8 L10-7', 6)}</g>`,
+        ][i](); },
+        drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
+    },
+    // The four of the group on their way together, then standing
+    'team-walk': {
+        size: [740, 480], foot: [345, 460], still: true,
+        draw: ({ step, blink }) => [{ hair: 'bob', wear: W, friend: true }, {}, { hair: 'curls', wear: G, friend: true }, { hair: 'side', wear: W, friend: true }].map((p, i) => {
+            const n = step === undefined ? -1 : (step + i) % 4, sheet = i === 3 ? { r: [98, -196, 92, -236], hold: at(98, -262, 1, box(-26, -34, 52, 68, 3, W, 5) + line('M-13-18 H13 M-13-4 H13 M-13 10 H3', 4), 8) } : {};
+            return at(-222 + i * 148, 0, 0.97, man({ ...p, ...sheet, blink: blink === i, ...(n < 0 ? { dx: i < 2 ? 6 : -6, d: i < 2 ? 1 : -1 } : { dx: 12, d: 1, back: 'l', tilt: n % 2 ? 3 : 1, up: n % 2 ? 5 : 0, hips: 10,
+                legs: [[[20, -90, -46, -28], [40, -90, 50, -17]], [[60, -100, -20, -50], [20, -80, 6, -14]], [[40, -90, 50, -17], [20, -90, -46, -28]], [[20, -80, 6, -14], [60, -100, -20, -50]]][n],
+                shoes: [[32, -14], [46, 0], [-14, 32], [0, 46]][n], l: [[-90, -212, -58, -160], undefined, [-96, -216, -84, -162], undefined][n] }) }));
+        }).join(''),
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { blink: 1 }, { blink: 2 }],
+    },
     // Where it goes wrong: a number nobody can read, shelves that look alike, a full shelf without the book
     trouble: {
         size: [460, 540], foot: [230, 522], still: true,

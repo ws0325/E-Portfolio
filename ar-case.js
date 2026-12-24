@@ -1,4 +1,4 @@
-// The case below the opening of the library page, told from the problem to the looking back: interviews, persona, journey, ideas, drafts,
+// The case below the opening of the library page, told from the start to the looking back: what it is, the process, interviews, persona, journey, ideas, drafts,
 // tests, the finished app, the result.
 // Every scene stays in place for a while (.hold is sticky). As soon as it is there its picture plays by itself to the end, so nothing
 // ever stops halfway; a scene with several beats (data-beats) goes on to the next one with the scrolling. The texts are in ar-library.html,
@@ -84,6 +84,77 @@
 
     // Each scene: make (once), lay (whenever the size or the language changes), play (when a beat begins)
     const plan = {
+        brief: {
+            make(s) { const p = one('p', s.picture); s.phones = p.dataset.screens.split(' ').map((n) => phone(shot(n))); s.phones.forEach((el) => el.classList.add('in')); p.append(...s.phones); },
+            lay(s) {
+                const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, from = s.picture.getBoundingClientRect().left - s.el.getBoundingClientRect().left, y = h * 0.66;
+                put(s.picture, { cell: Math.min(w / 2.62, h * 0.9 * TALL, 310) });
+                s.line = way(s.svg, [[upright.matches ? -gutter - 10 : -s.el.clientWidth * 0.02, y], [s.el.clientWidth - from + 10, y]]);
+                s.line.forEach((l) => put(l, { for: '1.6s' }));
+            },
+            play(s) { s.line.forEach((l) => l.classList.add('grown')); row(s, [s.phones[1], s.phones[0], s.phones[2]], 250, 260); },
+        },
+        process: { // the four walk past the five steps; after the paper and after the grey version the line goes round once
+            make(s) {
+                s.stops = all('li', s.picture); s.again = all('.again', s.picture); s.icons = s.stops.map((li) => one('.film', li));
+                s.icons.forEach((el, i) => el.style.setProperty('--n', i)); [...s.stops, ...s.again].forEach((el) => el.classList.add('in'));
+                s.team = film(s, 'team-walk', 4);
+            },
+            lay(s) {
+                const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, tall = upright.matches, k = 740 / 480;
+                const ring = (x, y, r, turn) => Array.from({ length: 49 }, (_, i) => { const a = turn + (i / 48) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
+                if (tall) {
+                    s.high = Math.min(h * 0.24, 190);
+                    const ground = s.high * 0.96, unit = (h - ground - 14) / 5, icon = Math.min(unit * 0.76, 84), lane = icon / 2 + 2, y = s.stops.map((_, i) => ground + 14 + unit * (i + 0.5)), r = Math.min(unit * 0.15, 16);
+                    put(s.picture, { icon });
+                    s.stops.forEach((li, i) => put(li, { x: 0, y: y[i] }));
+                    s.loops = [2, 3].map((i) => way(s.svg, ring(lane + r, (y[i] + y[i + 1]) / 2, r, Math.PI)));
+                    s.again.forEach((el, i) => put(el, { x: Math.max(icon + 16, lane + 2 * r + 12), y: (y[i + 2] + y[i + 3]) / 2 }));
+                    s.main = way(s.svg, corners([[w + gutter + 10, ground], [lane, ground], [lane, y[4]]], 24));
+                    Object.assign(s.team.style, { height: `${s.high}px`, left: `${w - s.high * k}px`, top: '0px', translate: 'none' });
+                } else {
+                    const unit = w / 5, icon = clamp(h * 0.2, 54, Math.min(142, unit * 0.52)), text = s.stops[0].offsetHeight - s.icons[0].offsetHeight;
+                    s.high = Math.min(h - icon - text - 34, h * 0.5, 330);
+                    const line = s.high + Math.max(0, (h - s.high - icon - text - 34) / 2), x = s.stops.map((_, i) => unit * (i + 0.5)), r = Math.min(unit * 0.17, icon * 0.32);
+                    put(s.picture, { icon });
+                    s.stops.forEach((li, i) => put(li, { x: x[i], y: line + 24, room: unit - 12 }));
+                    s.loops = [2, 3].map((i) => way(s.svg, ring((x[i] + x[i + 1]) / 2, line + r, r, -Math.PI / 2)));
+                    s.again.forEach((el, i) => put(el, { x: (x[i + 2] + x[i + 3]) / 2, y: line + 2 * r + 12 }));
+                    const half = (s.high * k) / 2, a = -gutter - 10, b = w + gutter + 10;
+                    s.main = way(s.svg, [[a, line], [b, line]]);
+                    // Where the four are: [at which time, how far], they wait where the line goes round
+                    const from = a - half, to = w - half + gutter * 0.3, turn = [2, 3].map((i) => Math.min((x[i] + x[i + 1]) / 2, to));
+                    const go = [turn[0] - from, turn[1] - turn[0], to - turn[1]].map((d) => (d / (to - from)) * 4400);
+                    s.time = go[0] + go[1] + go[2] + 1800;
+                    s.path = [[0, from], [go[0], turn[0]], [go[0] + 900, turn[0]], [go[0] + go[1] + 900, turn[1]], [go[0] + go[1] + 1800, turn[1]], [s.time, to]];
+                    s.front = (at) => clamp((at + half * 0.86 - a) / (b - a)); s.seen = x.map((v) => (v - a) / (b - a)); s.whole = b - a;
+                    Object.assign(s.team.style, { height: `${s.high}px`, left: '0px', top: `${line - s.high * 0.958}px`, translate: '-50% 0' });
+                }
+                s.loops.flat().forEach((l) => put(l, { for: '0.9s' }));
+                s.main.forEach((l) => { l.style.transition = tall ? '' : 'none'; put(l, { for: '2.6s' }); });
+            },
+            play(s) {
+                const rest = [[4, 1700], [5, 130], [4, 1100], [6, 130]], loop = (i) => { s.loops[i].forEach((l) => l.classList.add('grown')); after(s, 450, () => show(s.again[i])); };
+                if (upright.matches) {
+                    live(s, s.team, rest);
+                    after(s, 250, () => s.main.forEach((l) => l.classList.add('grown')));
+                    row(s, s.stops, 900, 330);
+                    after(s, 2500, () => loop(0)); after(s, 3100, () => loop(1));
+                    return;
+                }
+                hide(s.stops, s.again);
+                const done = [];
+                after(s, 200, () => during(s, s.time, (t) => {
+                    const ms = t * s.time, i = Math.max(1, s.path.findIndex(([end]) => end >= ms - 0.01)), [t0, x0] = s.path[i - 1], [t1, x1] = s.path[i], at = mix(x0, x1, clamp((ms - t0) / (t1 - t0 || 1)));
+                    s.team.style.left = `${at}px`;
+                    s.team.style.setProperty('--n', x1 - x0 < 1 ? 4 : Math.floor((at - s.path[0][1]) / (s.high * 0.13)) % 4);
+                    const front = t === 1 ? 1 : s.front(at);
+                    s.main.forEach((l) => l.style.setProperty('stroke-dashoffset', 1 - front));
+                    s.stops.forEach((li, k) => { if (front >= s.seen[k]) show(li); });
+                    [1, 3].forEach((k, n) => { if (ms >= s.path[k][0] && !done[n]) { done[n] = true; loop(n); } });
+                }, () => live(s, s.team, rest)));
+            },
+        },
         asked: {
             make(s) { s.people = all('.film', s.picture); s.said = all('li > :not(.film)', s.picture); [...s.people, ...s.said].forEach((el) => el.classList.add('in')); },
             lay(s) {

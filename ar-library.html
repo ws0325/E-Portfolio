@@ -58,7 +58,42 @@
         </section>
 
         <!-- The case itself: a scene stays in place while its picture is played (ar-case.js). Without the script everything here is plain text. -->
-        <section class="scene asked" data-scene="asked">
+        <section class="scene side brief" data-scene="brief">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="l_p_brief">Overview</small>
+                        <h2 data-i18n="l_bri_t">ARchive walks you to the book</h2>
+                        <p data-i18n="l_bri_p">It is a library app. You look up a book, open the camera, and a line on the floor leads you to the right shelf.</p>
+                        <p data-i18n="l_bri_p2">The four of us made it for the course Human Computer Interaction at Taylor’s University, from April to July 2026. It began with interviews and paper, and ended as a prototype in Figma that you can click through.</p>
+                    </div>
+                </div>
+                <div class="picture"><p data-screens="home near found"></p></div>
+            </div>
+        </section>
+        <section class="scene process" data-scene="process">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="l_p_pro">Design process</small>
+                        <h2 data-i18n="l_pro_t">Five steps, with changes along the way</h2>
+                        <p data-i18n="l_pro_p">Every version went to somebody else first. What did not work was changed before we went on. Pick a step to jump to it.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <ol>
+                        <li><a href="#asked"><i class="film steps"></i><b data-i18n="l_pro_1">Understand</b><span data-i18n="l_pro_1p">Interviews, persona, journey map</span></a></li>
+                        <li><a href="#ideas"><i class="film steps"></i><b data-i18n="l_pro_2">Find ideas</b><span data-i18n="l_pro_2p">32 ideas, user flow, storyboards</span></a></li>
+                        <li><a href="#paper"><i class="film steps"></i><b data-i18n="l_pro_3">Paper prototype</b><span data-i18n="l_pro_3p">Checked by another group</span></a></li>
+                        <li><a href="#grey"><i class="film steps"></i><b data-i18n="l_pro_4">Wireframes</b><span data-i18n="l_pro_4p">Tried by three students</span></a></li>
+                        <li><a href="#app"><i class="film steps"></i><b data-i18n="l_pro_5">Final design</b><span data-i18n="l_pro_5p">A clickable app, tried by ten</span></a></li>
+                    </ol>
+                    <em class="again" data-i18n="l_pro_x">changes</em>
+                    <em class="again" data-i18n="l_pro_x">changes</em>
+                </div>
+            </div>
+        </section>
+        <section class="scene asked" id="asked" data-scene="asked">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_ask">Interviews</small>
@@ -131,7 +166,7 @@
             </div>
         </section>
 
-        <section class="scene ideas" data-scene="ideas" data-beats="2">
+        <section class="scene ideas" id="ideas" data-scene="ideas" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -207,7 +242,7 @@
             </div>
         </section>
 
-        <section class="scene side paper" data-scene="paper">
+        <section class="scene side paper" id="paper" data-scene="paper">
             <div class="hold">
                 <div class="texts"><div class="words">
                     <small data-i18n="l_p_pad">Paper prototype</small>
@@ -256,7 +291,7 @@
             </div>
         </section>
 
-        <section class="scene grey" data-scene="grey" data-tall="3">
+        <section class="scene grey" id="grey" data-scene="grey" data-tall="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -315,7 +350,7 @@
             </div>
         </section>
 
-        <section class="scene app" data-scene="app" data-beats="5">
+        <section class="scene app" id="app" data-scene="app" data-beats="5">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
@@ -423,8 +458,20 @@
         </section>
     </main>
 
-    <footer>
-        <p data-i18n="l_note">ARchive is a prototype that our group of four made for the course Human Computer Interaction at Taylor’s University in 2026. We worked on it together. The interviews, the journey map and the final look are mainly the work of my teammates; I was mainly busy with the user flow, the sketches, the paper prototype and the first round of changes. The line drawings on this page were made for the portfolio.</p>
+    <footer class="part">
+        <h2 data-i18n="l_part_t">What I took part in</h2>
+        <p data-i18n="l_part_p">The four of us made this project together. These are the steps I took part in, and in each of them I worked side by side with my teammates.</p>
+        <ul>
+            <li data-i18n="l_part_1">Discussing ideas</li>
+            <li data-i18n="l_part_2">Defining the problem</li>
+            <li data-i18n="l_part_3">Analysing the research</li>
+            <li data-i18n="l_part_4">Persona</li>
+            <li data-i18n="l_part_5">Information architecture and user flow</li>
+            <li data-i18n="l_part_6">Sketches and paper prototype</li>
+            <li data-i18n="l_part_7">Wireframes</li>
+            <li data-i18n="l_part_8">Changes after the evaluation and the tests</li>
+        </ul>
+        <p class="note-end" data-i18n="l_note">The interviews, the journey map and the final high-fidelity screens were mainly done by my teammates. The line drawings on this page were made for the portfolio.</p>
     </footer>
 
     <script src="app.js"></script>
