@@ -6,7 +6,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): a real photo on a line, and under the line the kinds of work: Selected, Products, AI tools, Games, Media and About. One kind is shown at a time, so the page stays short however many works there are. The address remembers the kind (`index.html#games`), and a link to one work (`index.html#moon`) opens the right kind. There are only a few small movements: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and the works of a kind slide in when it is opened. The bigger animations are on the project pages.
+- **Home page** (`index.html`): a real photo on a line, and under the line the kinds of work: Selected, Products, AI tools, Games, Media and About. One kind is shown at a time, so the page stays short however many works there are. The address remembers the kind (`index.html#games`), and a link to one work (`index.html#moon`) opens the right kind. All covers are drawn in one style: the same figure in black and white with one orange, and an orange pixel that hops. The bigger animations are on the project pages.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from “Games” on the home page. See [Story mode](#story-mode) below.
 - **All the Way Down** (`fall.html`): a one-minute 3D game, opened from “Games” on the home page. See [The game](#the-game) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
@@ -80,16 +80,10 @@ Folder and file names are lowercase, with hyphens and no spaces. Windows treats 
 
 ## Changing the home page
 
-- **Add a work**: copy an `<article>` in `index.html` and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. `class="wide"` takes the whole row, two without it share a row. The Chinese texts are in `app.js`.
+- **Add a work**: copy an `<article>` in `index.html` and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. The Chinese texts are in `app.js`.
 - **Add a kind**: a link in `.kinds` with its name as the address (`href="#films"`), and that name in `data-kind`.
 - **Covers** are in `images/covers/`. A single picture gets `class="full"`; the other covers are built from several pictures with a transparent background, placed in `home.css`.
-- **Many works**: when one kind grows past six or seven, put its older works in a compact list right after the `works` section:
-
-  ```html
-  <ul class="list" data-kind="games">
-      <li><a href="project.html"><strong>Name</strong><span>One line about it</span><span>Field</span></a></li>
-  </ul>
-  ```
+- **Covers**: `design/covers.js` draws all of them (800 × 600, the figure is the function `man`). Add a scene there and run `node design/covers.js name`; it writes `images/covers/name.webp`. The orange pixel is placed in `index.html`, not in the picture.
 - **The photo** is `images/me/hello.webp` (transparent background).
 
 ## Story mode

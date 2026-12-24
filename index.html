@@ -42,94 +42,99 @@
         </nav>
 
         <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field, and say in data-kind where it
-             belongs (several kinds are fine; "best" is what is seen first, so keep it to two or three). "wide" takes the
-             whole row and can have three facts; two others share a row. -->
+             belongs (several kinds are fine; "best" is what is seen first, so keep it to a few). All covers are drawn in
+             the same style by design/covers.js; the orange pixel stands on them where its style says. -->
         <section class="works">
-            <article class="wide" id="guider" data-kind="best products">
+            <article id="guider" data-kind="best products">
                 <a class="cover" href="elective-guider.html" tabindex="-1" aria-hidden="true">
-                    <img class="mac" src="images/covers/guider-mac.webp" alt="" width="1700" height="1003">
-                    <img class="phone" src="images/covers/guider-phone.webp" alt="" width="593" height="1225">
+                    <img src="images/covers/guider.webp" alt="" width="1600" height="1200">
+                    <i class="pixel" style="left: 82%; bottom: 10%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
-                    <p data-i18n="h_g_p">152 free electives: which ones have no final exam? Now you can simply look it up.</p>
-                    <p class="field" data-i18n="h_g_k">UX design, front end</p>
-                </div>
-                <ul class="facts">
-                    <li><b>2,464</b> <span data-i18n="h_g_1">page views</span></li>
-                    <li><b>152</b> <span data-i18n="h_g_2">free electives</span></li>
-                    <li><b>87%</b> <span data-i18n="h_g_3">read on a phone</span></li>
-                </ul>
+                <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
+                <p><span data-i18n="h_g_p">152 free electives: which ones have no final exam? Now you can simply look it up.</span></p>
+                <p class="field"><span data-i18n="h_g_k">UX design, front end, 2,464 page views</span></p>
             </article>
 
-            <article class="wide" id="figma" data-kind="best tools">
+            <article id="figma" data-kind="best tools">
                 <a class="cover" href="autofigma-appdesign.html" tabindex="-1" aria-hidden="true">
-                    <img src="images/covers/autofigma-blue.webp" alt="" width="707" height="1534" loading="lazy">
-                    <img src="images/covers/autofigma-light.webp" alt="" width="707" height="1534" loading="lazy">
-                    <img src="images/covers/autofigma-dark.webp" alt="" width="707" height="1534" loading="lazy">
+                    <img src="images/covers/autofigma.webp" alt="" width="1600" height="1200">
+                    <i class="pixel" style="left: 83%; bottom: 10%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
-                    <p data-i18n="h_f_p">A design skill with no fixed template: it learns from real, well-made apps, then designs one for yours.</p>
-                    <p class="field" data-i18n="h_f_k">AI design tool, open source</p>
-                </div>
-                <ul class="facts">
-                    <li><b>32</b> <span data-i18n="h_f_1">real works studied</span></li>
-                    <li><b>3</b> <span data-i18n="h_f_2">kept to learn from</span></li>
-                    <li><b>18</b> <span data-i18n="h_f_3">screens designed</span></li>
-                </ul>
+                <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
+                <p><span data-i18n="h_f_p">A design skill with no fixed template: it learns from real, well-made apps, then designs one for yours.</span></p>
+                <p class="field"><span data-i18n="h_f_k">AI design tool, open source</span></p>
             </article>
 
-            <article class="wide" id="room" data-kind="products">
+            <article id="room" data-kind="products">
                 <a class="cover" href="projects/choranomad-3d/index.html" tabindex="-1" aria-hidden="true">
-                    <img class="full" src="images/covers/choranomad.webp" alt="" width="1920" height="1080" loading="lazy">
+                    <img src="images/covers/choranomad.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
-                    <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
-                    <p class="field" data-i18n="h_c_k">3D prototype</p>
-                </div>
+                <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
+                <p><span data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</span></p>
+                <p class="field"><span data-i18n="h_c_k">3D prototype</span></p>
             </article>
 
-            <article class="wide" id="fall" data-kind="games">
+            <article id="fall" data-kind="games">
                 <a class="cover" href="fall.html" tabindex="-1" aria-hidden="true">
-                    <img class="full" src="images/covers/fall.webp" alt="" width="1900" height="1068" loading="lazy">
+                    <img src="images/covers/fall.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 43%; bottom: 46%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="fall.html" data-i18n="d_title_plain">All the Way Down</a></h2>
-                    <p data-i18n="h_d_p">I jump off my own name and fall through four of my works. One minute, mouse or finger.</p>
-                    <p class="field" data-i18n="h_d_k">3D game</p>
-                </div>
+                <h2><a href="fall.html" data-i18n="d_title_plain">All the Way Down</a></h2>
+                <p><span data-i18n="h_d_p">I jump off my own name and fall through four of my works. One minute, mouse or finger.</span></p>
+                <p class="field"><span data-i18n="h_d_k">3D game</span></p>
             </article>
 
             <article id="moon" data-kind="games">
                 <a class="cover" href="lighting-design.html" tabindex="-1" aria-hidden="true">
-                    <img class="full" src="images/covers/moon.webp" alt="" width="1280" height="960" loading="lazy">
+                    <img src="images/covers/moon.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 84%; bottom: 10%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
-                    <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
-                    <p class="field" data-i18n="h_m_k">Game, team project</p>
-                </div>
+                <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
+                <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
+                <p class="field"><span data-i18n="h_m_k">Game, team project</span></p>
             </article>
 
             <article id="story" data-kind="games">
                 <a class="cover" href="story.html" tabindex="-1" aria-hidden="true">
-                    <img class="full" src="images/covers/story.webp" alt="" width="1352" height="1014" loading="lazy">
+                    <img src="images/covers/story.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel big" style="left: 16%; bottom: 10%"></i>
                 </a>
-                <div class="what">
-                    <h2><a href="story.html" data-i18n="h_s_t">One Pixel</a></h2>
-                    <p data-i18n="h_s_p">This portfolio once more, as a story of one pixel. Every chapter asks you to do something.</p>
-                    <p class="field" data-i18n="h_s_k">Interactive story</p>
-                </div>
+                <h2><a href="story.html" data-i18n="h_s_t">One Pixel</a></h2>
+                <p><span data-i18n="h_s_p">This portfolio once more, as a story of one pixel. Every chapter asks you to do something.</span></p>
+                <p class="field"><span data-i18n="h_s_k">Interactive story</span></p>
+            </article>
+
+            <article id="podcast" data-kind="media">
+                <a class="cover" href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    <img src="images/covers/podcast.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 68%; bottom: 31.4%"></i>
+                </a>
+                <h2><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" data-i18n="h_b_pod">Random Bubbles</a></h2>
+                <p><span data-i18n="h_b_pod_k">Podcast</span></p>
+                <p class="field">Apple Podcasts</p>
+            </article>
+
+            <article id="video" data-kind="media">
+                <a class="cover" href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    <img src="images/covers/video.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 21%; bottom: 28.2%"></i>
+                </a>
+                <h2><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" data-i18n="h_b_dy">Douyin</a></h2>
+                <p><span data-i18n="h_b_dy_k">Videos</span></p>
+                <p class="field"><span data-i18n="h_b_dy_w">Douyin</span></p>
+            </article>
+
+            <article id="blog" data-kind="media">
+                <a class="cover" href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    <img src="images/covers/blog.webp" alt="" width="1600" height="1200" loading="lazy">
+                    <i class="pixel" style="left: 22%; bottom: 10%"></i>
+                </a>
+                <h2><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" data-i18n="h_b_blog">Learning blog</a></h2>
+                <p><span data-i18n="h_b_blog_k">Articles</span></p>
+                <p class="field">Blogger</p>
             </article>
         </section>
-
-        <ul class="list" id="media-list" data-kind="media">
-            <li><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener"><strong data-i18n="h_b_pod">Random Bubbles</strong> <span data-i18n="h_b_pod_k">Podcast</span> <span>Apple Podcasts</span></a></li>
-            <li><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener"><strong data-i18n="h_b_dy">Douyin</strong> <span data-i18n="h_b_dy_k">Videos</span> <span data-i18n="h_b_dy_w">Douyin</span></a></li>
-            <li><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener"><strong data-i18n="h_b_blog">Learning blog</strong> <span data-i18n="h_b_blog_k">Articles</span> <span>Blogger</span></a></li>
-        </ul>
 
         <section class="how" id="how" data-kind="about">
             <h2 data-i18n="h_w_t">From a real question to something that works</h2>

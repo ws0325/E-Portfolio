@@ -1,5 +1,5 @@
-// Home page: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and the
-// address can be copied. Without this script the page is complete and simply stands still.
+// Home page: the photo puts itself together from pixels once, one kind of work is shown at a time, and the mail address
+// can be copied. Without this script the page is complete and simply stands still.
 (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -92,26 +92,6 @@
     addEventListener('resize', bar);
     go(true);
     addEventListener('hashchange', () => go(false));
-
-    // ---- The covers
-    const seen = new Set();
-    let asked = false;
-    const drift = () => {
-        asked = false;
-        for (const cover of seen) {
-            const r = cover.getBoundingClientRect();
-            const p = (r.top + r.height / 2 - innerHeight / 2) / ((innerHeight + r.height) / 2);
-            cover.style.setProperty('--p', Math.max(-1, Math.min(1, -p)).toFixed(4));
-        }
-    };
-    const ask = () => { if (!asked && !calm.matches) { asked = true; requestAnimationFrame(drift); } };
-    const watch = new IntersectionObserver((entries) => {
-        entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-        ask();
-    });
-    document.querySelectorAll('.cover').forEach((c) => watch.observe(c));
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
 
     // ---- The address
     const copy = document.getElementById('copyMail');
