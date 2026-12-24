@@ -1,5 +1,5 @@
 // Draws the covers of the home page: one figure (black hair, black T-shirt), black, white and one orange, on a line.
-// To draw them again, or a new one:  node design/covers.js [name]   (needs Playwright; writes images/covers/<name>.webp)
+// To draw them again, or a new one:  node design/covers.js [name]   (needs Playwright; writes images/covers/<name>.webp and images/figures/<name>.webp)
 // The small orange pixel is not in the pictures. It stands on them in index.html (.pixel), because it can hop.
 const K = '#161412', O = '#ff8552', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', LW = 5;
 
@@ -97,24 +97,35 @@ const scenes = {
         ${dot(346, 305, 14)}${dot(470, 304, 14)}
         ${box(70, 84, 214, 164, 12, W)}${line('M70 116 h214', 4)}${dot(90, 100, 4, K, 0)}${dot(105, 100, 4, K, 0)}${dot(120, 100, 4, K, 0)}${flat(88, 132, 78, 58, 6, O)}${bars(184, 142, 78, 3)}${line('M90 212 h170 M90 230 h110', 4)}`,
 };
-const draw = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs><filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
+// The same figure on its own, for the project pages: 440 x 470, he stands at 300, 455
+const figures = {
+    look: man({ l: [-80, -232, -128, -262], r: [82, -214, 50, -176] }) + `${line('M-140-262 L-176-262', 15)}<circle cx="-226" cy="-262" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-254-282 q12-18 32-16')}${dot(-134, -262, 14)}`,
+    hang: man({ l: [-72, -208, -112, -206], r: [86, -262, 74, -330], tilt: -4 }),
+    worry: man({ l: [-84, -206, -70, -238], r: [100, -286, 52, -368], tilt: 6, mouth: 'open' }) + `${at(-78, -262, 1, box(-17, -34, 34, 62, 8, G) + dot(8, 16, 12), -12)}${line('M-70-396 l-14-12 M-80-368 l-20-4 M-56-420 l-8-16')}`,
+    wave: man({ l: [-96, -236, -104, -322], r: [82, -214, 50, -176], tilt: -5 }) + line('M-128-352 l-12-10 M-134-326 l-16 0'),
+};
+const HAND = `<filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
+const drawFigure = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 470" width="440" height="470"><defs>${HAND}</defs><g filter="url(#hand)">${at(300, 455, 1, figures[name])}</g></svg>`;
+const draw = (name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
     <rect width="800" height="600" fill="${P}"/><g filter="url(#hand)">${scenes[name]}</g></svg>`;
-module.exports = { scenes, draw };
+module.exports = { scenes, draw, figures, drawFigure };
 
 if (require.main === module) (async () => {
-    const names = process.argv[2] ? [process.argv[2]] : Object.keys(scenes);
+    const names = process.argv[2] ? [process.argv[2]] : [...Object.keys(scenes), ...Object.keys(figures)];
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ deviceScaleFactor: 2 });
     for (const name of names) {
-        await page.setContent(`<body style="margin:0">${draw(name)}`);
+        const alone = name in figures;
+        await page.setViewportSize(alone ? { width: 440, height: 470 } : { width: 800, height: 600 });
+        await page.setContent(`<body style="margin:0">${alone ? drawFigure(name) : draw(name)}`);
         const webp = await page.evaluate(async (png) => { // the browser is also the webp encoder
             const img = await createImageBitmap(await (await fetch(png)).blob());
             const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
             c.getContext('2d').drawImage(img, 0, 0);
             return c.toDataURL('image/webp', 0.9);
-        }, `data:image/png;base64,${(await page.screenshot()).toString('base64')}`);
-        require('fs').writeFileSync(`${__dirname}/../images/covers/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
+        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: true })).toString('base64')}`);
+        require('fs').writeFileSync(`${__dirname}/../images/${alone ? 'figures' : 'covers'}/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
     }
     await browser.close();
 })();

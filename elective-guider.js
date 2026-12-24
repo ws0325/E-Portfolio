@@ -1,8 +1,8 @@
 // Case study page for Taylor's Free Elective Guider.
 //
-//   sky        a small WebGL picture: a gradient that goes from launch night to morning
-//   lights     152 dots, one per course. They are stars at night, gather into a chart of all courses, and
-//              become the rising sun on registration morning
+//   sky        a small WebGL picture: the paper of the page, which warms up on registration morning
+//   lights     152 small squares, one per course. They float over the paper, gather into a chart of all courses,
+//              and become one big pixel with a face on registration morning
 //   pictures   one drawing for each number from the site's statistics, each in the form that explains it
 //   demo       a small working copy of the guide, using the real course data
 //   traveller  the one iPhone on the page. It moves from .dock to .dock and changes its screen on the way
@@ -38,13 +38,12 @@
     let H = 0;
 
     // ------------------------------------------------------------------ sky
-    // t: 0 launch night ... 0.3 the last dark hour ... 1 morning. Text sits on it only at 0-0.3 and 0.85-1.
+    // t: 0 launch day ... 0.3 the evening before ... 1 registration morning
     const HOURS = [
-        [0, [6, 10, 20], [14, 23, 46]],
-        [0.3, [11, 19, 38], [35, 51, 86]],
-        [0.5, [40, 58, 94], [150, 124, 134]],
-        [0.72, [126, 156, 194], [246, 203, 164]],
-        [1, [228, 235, 241], [248, 244, 236]],
+        [0, [244, 241, 236], [244, 241, 236]],
+        [0.3, [244, 241, 236], [244, 241, 236]],
+        [0.62, [250, 232, 218], [255, 196, 166]],
+        [1, [244, 241, 236], [244, 241, 236]],
     ];
     const sky = (() => {
         const canvas = $('#sky');
@@ -69,8 +68,8 @@
             void main(){
                 float y = gl_FragCoord.y / size.y;
                 vec3 c = mix(low, high, smoothstep(-.05, .9, y));
-                // A little grain hides the steps between so many dark blues
-                gl_FragColor = vec4(c + (grain(gl_FragCoord.xy) - .5) / 90., 1.);
+                // A little grain hides the steps between so many light tones
+                gl_FragColor = vec4(c + (grain(gl_FragCoord.xy) - .5) / 160., 1.);
             }`));
         gl.linkProgram(program);
         gl.useProgram(program);
@@ -103,8 +102,8 @@
 
     // ------------------------------------------------------------------ shapes
     // Each returns a place { x, y, s, c } for every dot inside a w x h box.
-    const PALE = [233, 238, 246];
-    const TYPE = { A: [255, 154, 92], B: [222, 214, 200], C: [98, 117, 155], pending: [233, 238, 246] };
+    const PALE = [150, 142, 131];
+    const TYPE = { A: [255, 133, 82], B: [184, 175, 163], C: [22, 20, 18], pending: [22, 20, 18] };
 
     const FIELDS = [
         ['Arts, Humanities and Social Sciences', 'Arts and social sciences', '人文社科'],
@@ -164,15 +163,15 @@
         return dots.map((d) => ({ x: d.x, y: d.y, s: d.r * 2, c: d.c, ring: d.ring }));
     };
 
-    // The seeds of a sunflower: each dot a golden angle further than the one before
-    const sun = (w, h) => {
-        const r = Math.min(w, h) / 2;
-        return courses.map((c, i) => {
-            const k = (i + 0.5) / courses.length;
-            return { x: w / 2, y: h / 2, far: r * Math.sqrt(k), turn: i * 2.399963, s: r * mix(0.09, 0.128, k), c: [255, mix(196, 112, k), mix(110, 48, k)] };
-        });
+    // 13 x 12 squares are 156. Four stay empty: two eyes, and 152 courses are left
+    const EYES = [[1, 4], [1, 5], [11, 4], [11, 5]];
+    const pixel = (w, h) => {
+        const side = Math.min(w / 13, h / 12);
+        const cells = [];
+        for (let row = 0; row < 12; row++) for (let col = 0; col < 13; col++) if (!EYES.some(([c, r]) => c === col && r === row)) cells.push([col, row]);
+        return cells.map(([col, row]) => ({ x: w / 2 + (col - 6) * side, y: h / 2 + (row - 5.5) * side, s: side * 1.03, full: true, c: [255, 133, 82] }));
     };
-    const SHAPES = { chart, sun };
+    const SHAPES = { chart, pixel };
 
     // ------------------------------------------------------------------ lights
     const canvas = $('#lights');
@@ -235,7 +234,7 @@
         const quiet = still.matches;
         const y = window.scrollY;
 
-        // The hour: the night passes slowly until the dawn scene, where the sun comes up
+        // The hour: nothing happens until registration day, when the paper warms up and the pixel comes up
         const dawnTop = dawn.getBoundingClientRect().top + y;
         const up = progressOf(dawn);
         morning = y < dawnTop ? 0.3 * clamp(y / dawnTop) : 0.3 + 0.7 * clamp(up / 0.62);
@@ -247,8 +246,8 @@
         const box = active && active.el.getBoundingClientRect();
         let shift = 0;
         if (active) {
-            // The sun climbs into place
-            const lift = active.shape === sun ? (1 - clamp(up / 0.6)) ** 2 * H * 0.7 : 0;
+            // The pixel climbs into place
+            const lift = active.shape === pixel ? (1 - clamp(up / 0.6)) ** 2 * H * 0.7 : 0;
             const top = box.top + lift;
             shift = active === frame.last ? top - active.top : 0;
             active.top = top;
@@ -258,15 +257,6 @@
         frame.since = since;
 
         ctx.clearRect(0, 0, W, H);
-        if (active && active.shape === sun) {
-            const [cx, cy, r] = [box.left + box.width / 2, active.top + box.height / 2, box.height * 1.5];
-            const glow = ctx.createRadialGradient(cx, cy, box.height * 0.2, cx, cy, r);
-            const a = quiet ? 1 : clamp(since / 1.4);
-            glow.addColorStop(0, `rgba(255,190,120,${0.6 * a})`);
-            glow.addColorStop(1, 'rgba(255,190,120,0)');
-            ctx.fillStyle = glow;
-            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        }
         lights.forEach((q, i) => {
             const place = active && active.places[i];
             const joined = place && (quiet || since > q.order * 0.45);
@@ -274,16 +264,11 @@
             if (joined) {
                 tx = box.left + place.x;
                 ty = active.top + place.y;
-                if (place.far) {
-                    const a = place.turn + (quiet ? 0 : now * 0.00007);
-                    tx += Math.cos(a) * place.far;
-                    ty += Math.sin(a) * place.far;
-                }
                 ts = place.s;
                 ta = 1;
                 tc = place.c;
                 q.y += shift;
-                if (i === picked && active.shape === chart) { ts = ts * 1.12 + 3; tc = [255, 255, 255]; }
+                if (i === picked && active.shape === chart) { ts = ts * 1.12 + 3; tc = [201, 82, 34]; }
             } else {
                 tx = ((q.sx * W + (quiet ? 0 : now * 0.0016 * (0.4 + q.order))) % (W + 20)) - 10;
                 ty = q.sy * H;
@@ -303,17 +288,30 @@
             for (let n = 0; n < 3; n++) q.c[n] += (tc[n] - q.c[n]) * k;
             if (q.a < 0.01 || q.y < -40 || q.y > H + 40) return;
             const colour = `rgba(${q.c[0] | 0},${q.c[1] | 0},${q.c[2] | 0},${q.a.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(q.x, q.y, Math.max(0.4, q.s / 2 - (joined && place.ring ? 0.75 : 0)), 0, 7);
+            // Squares, a little smaller than the circles that keep them apart
+            const side = Math.max(0.8, q.s * (joined && place.full ? 1 : 0.88));
             if (joined && place.ring) {
                 ctx.strokeStyle = colour;
                 ctx.lineWidth = 1.5;
-                ctx.stroke();
+                ctx.strokeRect(q.x - side / 2, q.y - side / 2, side, side);
             } else {
                 ctx.fillStyle = colour;
-                ctx.fill();
+                ctx.fillRect(q.x - side / 2, q.y - side / 2, side, side);
             }
         });
+        // Once the squares are together, the pixel opens its eyes
+        const awake = active && active.shape === pixel ? clamp((quiet ? 1 : (since - 1.1) / 0.5)) : 0;
+        if (awake) {
+            const side = Math.min(box.width / 13, box.height / 12);
+            const [left, top] = [box.left + box.width / 2 - 6.5 * side, active.top + box.height / 2 - 6 * side];
+            ctx.globalAlpha = awake;
+            ctx.fillStyle = ctx.strokeStyle = '#161412';
+            ctx.lineWidth = Math.max(3, side * 0.22);
+            ctx.lineJoin = 'round';
+            EYES.forEach(([col, row]) => ctx.fillRect(left + col * side - 0.5, top + row * side - 0.5, side + 1, side + 1));
+            ctx.strokeRect(left, top, side * 13, side * 12);
+            ctx.globalAlpha = 1;
+        }
         travel(y, dt);
         pictures.forEach((p) => {
             const host = p.step || p.layer;
@@ -326,7 +324,7 @@
     // Sorting the courses, and naming the one under the pointer
     const courseBox = $('.courses');
     const reading = $('.course-name');
-    const hint = () => (touch.matches ? say('Tap a circle to open the course on the phone.', '点一个圆，手机会打开它。') : say('Click a circle to open the course on the phone.', '点一个圆，手机会打开它。'));
+    const hint = () => (touch.matches ? say('Tap a square to open that course on the phone.', '点一个方块，手机会打开那门课。') : say('Click a square to open that course on the phone.', '点一个方块，手机会打开那门课。'));
     const pick = (e) => {
         const box = courseBox.getBoundingClientRect();
         const { places } = forms.find((f) => f.el === courseBox);
@@ -357,11 +355,11 @@
     // Every number gets the picture that explains it, drawn on its own canvas. draw(x, w, h, t) gets the seconds
     // since the picture came into view; with "reduce motion" on, t is always late enough to show the end state.
     const FONT = '"Hanken Grotesk", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
-    const INK = '#edf1f7';
-    const SOFT = '#a3afc2';
-    const AMBER = '#ff9a5c';
-    const SLATE = '#62759b';
-    const CREAM = '#ded6c8';
+    const INK = '#161412';
+    const SOFT = '#6a6661';
+    const AMBER = '#ff8552';
+    const SLATE = '#a69e93';
+    const CREAM = '#cfc8bd';
     const out = (t) => 1 - (1 - clamp(t)) ** 3;
     const inOut = (t) => { const k = clamp(t); return k * k * (3 - 2 * k); };
     const spring = (t) => (t <= 0 ? 0 : t >= 1.4 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(9 * t));
@@ -434,8 +432,8 @@
                 for (let i = 0; i <= n; i++) x.lineTo(right * grown * (i / n), bend(l.y0, l.y1, (i / n) * grown));
                 for (let i = n; i >= 0; i--) x.lineTo(right * grown * (i / n), bend(l.y0, l.y1, (i / n) * grown) + l.size - 1.5);
                 const paint = x.createLinearGradient(0, 0, right, 0);
-                paint.addColorStop(0, l.main ? 'rgba(255,154,92,.3)' : 'rgba(98,117,155,.22)');
-                paint.addColorStop(1, l.main ? 'rgba(255,154,92,.95)' : 'rgba(98,117,155,.8)');
+                paint.addColorStop(0, l.main ? 'rgba(255,133,82,.35)' : 'rgba(166,158,147,.25)');
+                paint.addColorStop(1, l.main ? '#ff8552' : 'rgba(166,158,147,.8)');
                 x.globalAlpha = over && over !== l ? 0.4 : 1;
                 x.fillStyle = paint;
                 x.fill();
@@ -447,7 +445,7 @@
                 const k = (d.off + t * d.speed) % 1;
                 if (k > grown || still.matches) return;
                 x.globalAlpha = Math.sin(Math.PI * k) * (over && over !== l ? 0.2 : 0.85);
-                x.fillStyle = l.main ? '#fff1e6' : '#c9d4ea';
+                x.fillStyle = '#fff';
                 x.beginPath();
                 x.arc(right * k, bend(l.y0, l.y1, k) + 3 + d.lane * Math.max(0, l.size - 7), small ? 1.1 : 1.6, 0, 7);
                 x.fill();
@@ -457,7 +455,7 @@
                 const mid = l.y1 + l.size / 2;
                 const value = over === l ? count(l.n) : `${Math.round((100 * l.n) / total)}%`;
                 if (l.main) {
-                    write(x, value, right + 14, mid + 6, small ? 34 : 52, INK, { weight: 300 });
+                    write(x, value, right + 14, mid + 6, small ? 34 : 52, INK, { weight: 500 });
                     write(x, typeName(l.type), right + 15, mid + (small ? 24 : 32), small ? 13 : 16, SOFT);
                 } else {
                     write(x, value, right + 14, mid, small ? 14 : 18, INK, { weight: 500, base: 'middle' });
@@ -473,7 +471,7 @@
             const members = courses.filter((c) => c.type === type);
             return { type, a: members.length / courses.length, b: members.reduce((sum, c) => sum + c.opens, 0) / stats.opens };
         });
-        const PAINT = { A: AMBER, B: CREAM, C: SLATE, pending: '#8f9bb3' };
+        const PAINT = { A: AMBER, B: CREAM, C: SLATE, pending: '#8d867c' };
         return (x, w, h, t) => {
             const small = w < 420;
             const top = small ? 26 : 34;
@@ -503,10 +501,10 @@
                     x.globalAlpha = shown;
                     const main = g.type === 'A';
                     const size = main ? (small ? 24 : 34) : (small ? 13 : 17);
-                    write(x, `${Math.round(100 * g.a)}%`, left - 12, y0 + s0 / 2, main ? (small ? 20 : 26) : size, INK, { align: 'right', base: 'middle', weight: main ? 300 : 400 });
-                    write(x, `${Math.round(100 * mix(g.a, g.b, open))}%${g.type === 'B' ? `  ${typeName('B')}` : ''}`, right + 12, y1 + s1 / 2, main ? (small ? 32 : 50) : size, INK, { base: 'middle', weight: main ? 300 : 400 });
+                    write(x, `${Math.round(100 * g.a)}%`, left - 12, y0 + s0 / 2, main ? (small ? 20 : 26) : size, INK, { align: 'right', base: 'middle', weight: main ? 500 : 400 });
+                    write(x, `${Math.round(100 * mix(g.a, g.b, open))}%${g.type === 'B' ? `  ${typeName('B')}` : ''}`, right + 12, y1 + s1 / 2, main ? (small ? 32 : 50) : size, INK, { base: 'middle', weight: main ? 500 : 400 });
                     const inside = mix(y0, y1, 0.5) + mix(s0, s1, 0.5) / 2;
-                    if (g.type !== 'B') write(x, typeName(g.type), mid, inside, small ? 12 : 16, main ? '#3a1a06' : INK, { align: 'center', base: 'middle', weight: 500 });
+                    if (g.type !== 'B') write(x, typeName(g.type), mid, inside, small ? 12 : 16, INK, { align: 'center', base: 'middle', weight: 500 });
                 }
                 y0 += s0;
                 y1 += s1;
@@ -554,7 +552,7 @@
                 const px = b.x + Math.sin(t * 0.7 + i * 2) * 2.4 * drift;
                 const py = b.y + Math.cos(t * 0.6 + i * 1.7) * 2.8 * drift;
                 const side = b.x < w / 2 ? -1 : 1;
-                x.fillStyle = b.key === 'exam' ? AMBER : over === b ? '#53678f' : '#3f5278';
+                x.fillStyle = b.key === 'exam' ? AMBER : over === b ? '#cfc8bd' : '#dfd9d0';
                 x.beginPath();
                 x.arc(px, py, r, 0, 7);
                 x.fill();
@@ -564,13 +562,13 @@
                 x.quadraticCurveTo(px + side * r * 0.76, py + r * 0.85, px + side * r * 0.8, py + r * 0.5);
                 x.fill();
                 x.globalAlpha = clamp(pop);
-                const ink = b.key === 'exam' ? '#2c1405' : INK;
+                const ink = INK;
                 const label = say(...TOPICS[b.key]);
                 const big = Math.min(38, r * 0.56);
                 x.font = `400 ${15}px ${FONT}`;
                 const fits = Math.min(15, (15 * r * 1.6) / x.measureText(label).width);
                 if (fits >= 9.5) {
-                    write(x, b.n, px, py + big * 0.12, big, ink, { align: 'center', weight: 300 });
+                    write(x, b.n, px, py + big * 0.12, big, ink, { align: 'center', weight: 500 });
                     write(x, label, px, py + big * 0.12 + fits * 1.35, fits, ink, { align: 'center' });
                 } else write(x, b.n, px, py, Math.max(11, big), ink, { align: 'center', base: 'middle' });
                 x.globalAlpha = 1;
@@ -598,8 +596,8 @@
                 const target = home ? 999 : 12;
                 const last = i === 2 || i === 4;
                 x.globalAlpha = out((t - i * 0.1) / 0.6) * (last ? 1 : 1 - inOut((t - 2.4) / 0.5));
-                x.lineWidth = 1.6;
-                x.strokeStyle = last && join > 0 ? `rgb(${[0, 1, 2].map((n) => Math.round(mix([163, 175, 194][n], [255, 154, 92][n], join))).join()})` : SOFT;
+                x.lineWidth = 2.4;
+                x.strokeStyle = last && join > 0 ? `rgb(${[0, 1, 2].map((n) => Math.round(mix([106, 102, 97][n], [255, 133, 82][n], join))).join()})` : SOFT;
                 const scale = mix(1, 1.25, join);
                 box(x, place(i, 5, home, 2), h * 0.26, bw * scale, bh * scale, mix(Math.min(r, bh / 2) * (bw / 110), Math.min(target, bh / 2) * scale, join));
             });
@@ -642,10 +640,10 @@
         const fill = vessel(me);
         const share = stats.devices.phone / allViews;
         return (x, w, h, t) => {
-            fill(x, 0, 0, w, h, share, ['rgba(255,154,92,.5)', '#f58b4a'], t, 5);
+            fill(x, 0, 0, w, h, share, ['rgba(255,133,82,.45)', '#ff8552'], t, 5);
             const shown = share * out((t - 0.2) / 2.6);
-            const ink = shown > 0.62 ? '#2c1405' : INK;
-            write(x, `${Math.round(100 * shown)}%`, w / 2, h * 0.53, w * 0.37, ink, { align: 'center', weight: 300 });
+            const ink = INK;
+            write(x, `${Math.round(100 * shown)}%`, w / 2, h * 0.53, w * 0.37, ink, { align: 'center', weight: 500 });
             write(x, say('on a phone', '来自手机'), w / 2, h * 0.53 + w * 0.13, w * 0.062, ink, { align: 'center' });
         };
     });
@@ -657,8 +655,8 @@
             const lh = lw * 0.64;
             const beside = slim.matches; // on an upright phone the laptop is small, so its number stands next to it
             const lx = !beside ? lw * 0.1 + 2 : w / 2 - lw * 0.95;
-            x.lineWidth = 2;
-            x.strokeStyle = 'rgba(237,241,247,.5)';
+            x.lineWidth = 3;
+            x.strokeStyle = INK;
             x.beginPath();
             x.roundRect(lx, 2, lw, lh, 12);
             x.stroke();
@@ -666,7 +664,7 @@
             x.beginPath();
             x.roundRect(lx + 7, 9, lw - 14, lh - 14, 6);
             x.clip();
-            fill(x, lx + 7, 9, lw - 14, lh - 14, share, ['rgba(98,117,155,.5)', '#5f77a8'], t, 1.6);
+            fill(x, lx + 7, 9, lw - 14, lh - 14, share, ['rgba(207,200,189,.6)', '#cfc8bd'], t, 1.6);
             x.restore();
             x.beginPath();
             x.lineCap = 'round';
@@ -675,11 +673,11 @@
             x.lineTo(lx + lw * 1.09, lh + 14);
             x.stroke();
             if (beside) {
-                write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, w / 2 + lw * 0.32, lh * 0.62, 34, INK, { weight: 300 });
+                write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, w / 2 + lw * 0.32, lh * 0.62, 34, INK, { weight: 500 });
                 write(x, say('on a computer', '来自电脑'), w / 2 + lw * 0.32 + 1, lh * 0.62 + 21, 14, SOFT);
                 return;
             }
-            write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, lx + lw / 2, lh * 0.5, lw * 0.15, INK, { align: 'center', weight: 300 });
+            write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, lx + lw / 2, lh * 0.5, lw * 0.15, INK, { align: 'center', weight: 500 });
             write(x, say('on a computer', '来自电脑'), lx + lw / 2, lh * 0.5 + lw * 0.075, Math.max(13, lw * 0.045), SOFT, { align: 'center' });
         };
     });
@@ -715,7 +713,7 @@
                 reach[i] += (goal - reach[i]) * (still.matches ? 1 : 0.16);
                 const flash = sweep < 1 ? Math.max(0, 1 - (sweep - k) * 14) : 0;
                 x.globalAlpha = over && over !== l.day ? 0.35 : 1;
-                x.strokeStyle = l.post ? AMBER : over === l.day || flash > 0.4 ? INK : '#7587ab';
+                x.strokeStyle = l.post ? AMBER : over === l.day || flash > 0.4 ? INK : '#8d867c';
                 x.lineWidth = l.post ? 3 : Math.max(1, Math.min(1.7, (r * 6.28) / lines.length * 0.5));
                 x.beginPath();
                 x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
@@ -728,17 +726,17 @@
             const line = small ? 14 : 18;
             if (over) {
                 const { opens, posts: n } = days.get(over);
-                write(x, opens, cx, cy + size * 0.16, size, INK, { align: 'center', weight: 300 });
+                write(x, opens, cx, cy + size * 0.16, size, INK, { align: 'center', weight: 500 });
                 write(x, dateName(over), cx, cy - size * 0.72, line, SOFT, { align: 'center' });
                 write(x, n ? say(`opens, ${n} ${n === 1 ? 'post' : 'posts'}`, `次打开，${n} 条帖子`) : say(opens === 1 ? 'open' : 'opens', '次打开'), cx, cy + size * 0.16 + line * 1.8, line, SOFT, { align: 'center' });
             } else {
-                write(x, count(lines.length * sweep), cx, cy + size * 0.16, size, INK, { align: 'center', weight: 300 });
+                write(x, count(lines.length * sweep), cx, cy + size * 0.16, size, INK, { align: 'center', weight: 500 });
                 write(x, say(`opens, ${posts} posts`, `次打开，${posts} 条帖子`), cx, cy + size * 0.16 + line * 1.8, line, SOFT, { align: 'center' });
             }
         };
     });
 
-    // Page views for every day. The line is drawn by a small sun, which then follows the pointer.
+    // Page views for every day. The line is drawn by the pixel, which then follows the pointer.
     const EVENTS = {
         '2026-11-10': ['launch night', '上线当晚'],
         '2026-11-11': ['the redesign', '界面改版'],
@@ -778,23 +776,23 @@
             };
             x.lineWidth = 1;
             [0, 200, 400, 600].forEach((v) => {
-                x.strokeStyle = v ? 'rgba(21,27,40,.09)' : 'rgba(21,27,40,.3)';
+                x.strokeStyle = v ? 'rgba(22,20,18,.09)' : 'rgba(22,20,18,.5)';
                 x.beginPath();
                 x.moveTo(L, Math.round(py(v)) + 0.5);
                 x.lineTo(w - R, Math.round(py(v)) + 0.5);
                 x.stroke();
-                write(x, v, L - 10, py(v), big ? 19 : small ? 12 : 14, '#5b6679', { align: 'right', base: 'middle' });
+                write(x, v, L - 10, py(v), big ? 19 : small ? 12 : 14, SOFT, { align: 'right', base: 'middle' });
             });
             views.forEach(([day], i) => {
                 if (i && i < n - 1 && new Date(`${day}T00:00:00`).getDay() !== 1) return;
                 if ((small || big) && i === n - 1) return;
-                write(x, dateName(day), px(i), h - B + (big ? 32 : 24), big ? 19 : small ? 12 : 14, '#5b6679', { align: i === n - 1 ? 'right' : i ? 'center' : 'left' });
+                write(x, dateName(day), px(i), h - B + (big ? 32 : 24), big ? 19 : small ? 12 : 14, SOFT, { align: i === n - 1 ? 'right' : i ? 'center' : 'left' });
             });
             const reached = (slim.matches && !still.matches ? lineAt() : inOut(t / 3.4)) * (n - 1);
             const trace = () => { for (let f = 0; f <= reached; f += 0.08) x.lineTo(...at(f)); x.lineTo(...at(reached)); };
             const wash = x.createLinearGradient(0, T, 0, h - B);
-            wash.addColorStop(0, 'rgba(223,100,32,.34)');
-            wash.addColorStop(1, 'rgba(223,100,32,.02)');
+            wash.addColorStop(0, 'rgba(255,133,82,.4)');
+            wash.addColorStop(1, 'rgba(255,133,82,.04)');
             x.beginPath();
             x.moveTo(px(0), py(0));
             trace();
@@ -805,7 +803,7 @@
             trace();
             x.lineWidth = 2.4;
             x.lineJoin = 'round';
-            x.strokeStyle = '#d95f1e';
+            x.strokeStyle = INK;
             x.stroke();
             const chosen = me.at ? clamp(Math.round(((me.at.x - L) / (w - L - R)) * (n - 1)), 0, n - 1) : me.key;
             const label = (i, value, text, a, lead) => {
@@ -814,9 +812,9 @@
                 const tx = align === 'left' ? Math.max(L, cx - 6) : cx;
                 x.globalAlpha = a;
                 const y = lead ? T - (small ? 74 : 54) : cy - (big ? 44 : small ? 32 : 40);
-                write(x, count(value), tx, y, big ? 50 : small ? 26 : 36, '#151b28', { align, weight: 300 });
-                write(x, text, tx, y + (big ? 27 : small ? 17 : 22), big ? 20 : small ? 12 : 15, '#4b566a', { align });
-                if (lead) { x.strokeStyle = 'rgba(21,27,40,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 34); x.lineTo(cx, py(0)); x.stroke(); }
+                write(x, count(value), tx, y, big ? 50 : small ? 26 : 36, INK, { align, weight: 500 });
+                write(x, text, tx, y + (big ? 27 : small ? 17 : 22), big ? 20 : small ? 12 : 15, SOFT, { align });
+                if (lead) { x.strokeStyle = 'rgba(22,20,18,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 34); x.lineTo(cx, py(0)); x.stroke(); }
                 x.globalAlpha = 1;
             };
             let sunAt;
@@ -833,18 +831,16 @@
             if (last.x === null || still.matches || reached < n - 1) [last.x, last.y] = sunAt;
             last.x += (sunAt[0] - last.x) * 0.2;
             last.y += (sunAt[1] - last.y) * 0.2;
-            const glow = x.createRadialGradient(last.x, last.y, 2, last.x, last.y, 26);
-            glow.addColorStop(0, 'rgba(255,140,60,.55)');
-            glow.addColorStop(1, 'rgba(255,140,60,0)');
-            x.fillStyle = glow;
-            x.fillRect(last.x - 26, last.y - 26, 52, 52);
-            x.fillStyle = '#f07a33';
-            x.beginPath();
-            x.arc(last.x, last.y, 6.5, 0, 7);
-            x.fill();
+            // The pixel stands on the line
+            const s = big ? 26 : 20;
+            const [sx, sy] = [last.x - s / 2, last.y - s - 1];
+            x.fillStyle = AMBER;
+            x.strokeStyle = INK;
             x.lineWidth = 2;
-            x.strokeStyle = '#f7f4ee';
-            x.stroke();
+            x.fillRect(sx, sy, s, s);
+            x.strokeRect(sx, sy, s, s);
+            x.fillStyle = INK;
+            [0.32, 0.7].forEach((k) => { x.beginPath(); x.arc(sx + s * k, sy + s * 0.42, s * 0.065, 0, 7); x.fill(); });
         };
     });
 
@@ -956,7 +952,7 @@
     // The group chat before the guide: the same question, again and again
     const chat = (() => {
         const el = $('.chat');
-        const COLOURS = ['#f0a97c', '#8fa6d6', '#9cc7b4', '#d8b4cf', '#cfc39a'];
+        const COLOURS = ['#ff8552', '#161412', '#b8afa3', '#ffc2a6', '#8d867c'];
         let timer = 0;
         let sent = 0;
         const send = () => {
