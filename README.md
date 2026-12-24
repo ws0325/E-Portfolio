@@ -6,7 +6,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 ## What is on the site
 
-- **Home page** (`index.html`): a real photo opens it, then the works come first, each with a cover, a name, one line, its field and, for the larger ones, three true numbers. After them: how I work, other things, contact. The movements are small: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and a [3D figure](#the-3d-figure) walks up to look at the works. The bigger animations are on the project pages.
+- **Home page** (`index.html`): a real photo opens it, then the works come first, each with a cover, a name, one line, its field and, for the larger ones, three true numbers. After them: how I work, other things, contact. The movements are small: the photo puts itself together from pixels once, what lies on a cover drifts while you scroll, and a [3D figure](#the-3d-figure) travels along and does something of its own at every work. The bigger animations are on the project pages.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from “Off the clock” on the home page. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`) and tells one idea: a fixed template makes every app look the same, while this skill has none and learns from real work each time. An artboard changes from scene to scene; the window with the conversation only comes in for the three scenes where a person and the AI really talk (`data-chat` in the markup). The conversation is condensed from the example run in the skill's repository, where all its numbers come from; only the “template skill” at the start is made up. Its eight screens are in `images/autofigma-template.webp`.
@@ -45,9 +45,12 @@ The page is `elective-guider.html` with `elective-guider.css` and `elective-guid
 
 ## The 3D figure
 
-`me.js` draws a small figure that stands in front of the works with its back to the visitor, like someone in a gallery. It walks in when a work arrives and waves at the end of the page. It shows wherever an element with the class `stand` is: the bottom centre of that element is where the feet are, and its height is the height of the figure.
+`me.js` draws a small figure that travels down the home page with the visitor and does something else at every work: it sits on the first cover, reads its phone next to the elective guide, pushes a screen of AutoFigma into place while you scroll, floats over the moon game, stands under an umbrella in ChoraNomad's rainy street, thinks, compares and builds beside “How I work”, and waves at the end. It looks at the pointer. Click or tap it and it reacts, drag it and it can be thrown (on a phone: sideways first, because up and down scrolls the page).
 
-The face is never shown on purpose: the figure turns no further than its cheek (`CHEEK` in `me.js`), and the colours of the facial features are removed from the model. `models/me.glb` (about 420 KB) was reduced from a much larger scan-like model, given a new texture and a simple skeleton, and is compressed with meshopt. `lib/three.min.js` holds only the parts of [three.js](https://threejs.org) r188 (MIT licence) that the figure needs, bundled with esbuild.
+- **Places**: every element with the class `stand` is one stop. Its bottom centre is the ground, its height is the height of the figure, and `data-do` names what it does there (the functions in `act` in `me.js`).
+- **Poses**: hands are given as places and the elbow is worked out, so a new pose is a few numbers. The shown pose always glides towards the wanted one.
+- **Model**: `models/me.glb` (about 450 KB) was reduced from a much larger model without a skeleton, given a new texture and simple bones, and compressed with meshopt. The eyes and everything it holds are made in `me.js`.
+- **Library**: `lib/three.min.js` holds only the parts of [three.js](https://threejs.org) r188 (MIT licence) that are needed, bundled with esbuild.
 
 ## Folder structure
 

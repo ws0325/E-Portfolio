@@ -28,11 +28,12 @@
             <p class="quiet" data-i18n="h_open">Available for work</p>
         </div>
         <div class="photo"><img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high"></div>
+        <i class="stand" aria-hidden="true" data-do="sit"></i>
     </header>
 
     <main>
         <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field. "wide" takes the whole row and can
-             have three facts and a place for the 3D figure (.stand); two without it share a row. From about seven works on,
+             have three facts; two others share a row. A .stand is a place where the 3D figure stops (see me.js). From about seven works on,
              move older ones to the list described in the README. -->
         <section class="works" id="projects">
             <article class="wide" id="guider">
@@ -50,7 +51,7 @@
                     <li><b>152</b> <span data-i18n="h_g_2">free electives</span></li>
                     <li><b>87%</b> <span data-i18n="h_g_3">read on a phone</span></li>
                 </ul>
-                <i class="stand" aria-hidden="true"></i>
+                <i class="stand" aria-hidden="true" data-do="read"></i>
             </article>
 
             <article class="wide" id="figma">
@@ -69,7 +70,7 @@
                     <li><b>3</b> <span data-i18n="h_f_2">kept to learn from</span></li>
                     <li><b>18</b> <span data-i18n="h_f_3">screens designed</span></li>
                 </ul>
-                <i class="stand" aria-hidden="true"></i>
+                <i class="stand" aria-hidden="true" data-do="push"></i>
             </article>
 
             <article id="moon">
@@ -81,6 +82,7 @@
                     <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
                     <p class="field" data-i18n="h_m_k">Game, team project</p>
                 </div>
+                <i class="stand" aria-hidden="true" data-do="float"></i>
             </article>
 
             <article id="room">
@@ -92,6 +94,7 @@
                     <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
                     <p class="field" data-i18n="h_c_k">3D prototype</p>
                 </div>
+                <i class="stand" aria-hidden="true" data-do="rain"></i>
             </article>
         </section>
 
@@ -104,7 +107,7 @@
                     <li><h3 data-i18n="h_w_3">Then build it</h3><p data-i18n="h_w_3p">Layout, motion and 3D end up as code that really runs, with Claude Code as my partner. This site too.</p></li>
                 </ol>
             </div>
-            <i class="stand" aria-hidden="true"></i>
+            <i class="stand" aria-hidden="true" data-do="how"></i>
         </section>
 
         <section class="beyond" id="beyond">
@@ -119,7 +122,7 @@
     </main>
 
     <footer id="contact">
-        <i class="stand" aria-hidden="true" data-do="wave"></i>
+        <i class="stand" aria-hidden="true" data-do="hello"></i>
         <h2 data-i18n="h_e_t">Shall we make something?</h2>
         <p class="mail"><a href="mailto:wangsai0325@gmail.com">wangsai0325@gmail.com</a> <button type="button" id="copyMail" data-done-en="Copied" data-done-zh="已复制" data-i18n="h_e_copy">Copy</button></p>
         <p class="end"><span>© <span id="year">2026</span> <span data-i18n="h_e_by">Wang Sai</span></span> <a href="https://github.com/ws0325?tab=repositories" target="_blank" rel="noopener">GitHub</a></p>
