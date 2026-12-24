@@ -1,13 +1,13 @@
-// The case below the opening of the library page: who it is for, where it goes wrong, the drafts, the tests, the result.
+// The case below the opening of the library page, told from the problem to the looking back: interviews, persona, journey, ideas, drafts,
+// tests, the finished app, the result.
 // Every scene stays in place for a while (.hold is sticky). As soon as it is there its picture plays by itself to the end, so nothing
 // ever stops halfway; a scene with several beats (data-beats) goes on to the next one with the scrolling. The texts are in ar-library.html,
-// the figures come from design/figures.js (--n says which drawing), the sheets of the paper prototype are photos of the real ones.
+// the figures come from design/figures.js (--n says which drawing), the sketches, the paper sheets and all the screens are the group's own (images/ar-library).
 (() => {
     const root = document.documentElement;
     const all = (what, el = document) => [...el.querySelectorAll(what)], one = (what, el = document) => el.querySelector(what);
     const calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-width: 860px) and (orientation: portrait)');
-    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (t) => t * t * (3 - 2 * t);
-    const K = '#161412', O = '#ff8552', W = '#ffffff', G = '#dcd7cf', SHADE = '#ebe6de';
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
     root.classList.add('told');
 
     // ---- Lines by hand: the same wobble as everywhere on the page
@@ -75,6 +75,11 @@
         while (at && at !== s.picture) { x += at.offsetLeft; y += at.offsetTop; at = at.offsetParent; }
         return { x, y, w: el.offsetWidth, h: el.offsetHeight };
     };
+    const top = (s) => { const svg = s.svg.cloneNode(false); s.picture.append(svg); return svg; }; // lines that lie on the pictures
+    const loop = (x, y, w, h) => Array.from({ length: 47 }, (_, i) => { const a = -2.2 + (i / 44) * Math.PI * 2, r = 1 + (i / 46) * 0.05; return [x + Math.cos(a) * w * 0.5 * r, y + Math.sin(a) * h * 0.5 * r]; });
+    const shot = (name, from = 'app') => { const img = new Image(402, 874); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = `images/ar-library/${from}/${name}.webp`; return img; };
+    const phone = (...pictures) => { const el = document.createElement('span'); el.className = 'phone'; el.append(...pictures); return el; };
+    const TALL = 402 / 874; // the shape of the screens
     const EMMA = { calm: [[0, 1700], [1, 130], [0, 900], [2, 900], [1, 130]], lost: [[0, 1100], [1, 130], [2, 800], [3, 210], [4, 210], [3, 210], [4, 210], [2, 600]], glad: [[5, 420], [6, 420], [5, 420], [6, 420], [5, 1300], [7, 130]] };
 
     // Each scene: make (once), lay (whenever the size or the language changes), play (when a beat begins)
@@ -90,6 +95,17 @@
                 s.lines.forEach((l) => l.classList.add('grown'));
                 s.people.forEach((el, i) => { after(s, 250 + i * 420, () => show(el)); live(s, el, [[i * 2, 1500 + i * 260], [i * 2 + 1, 1000]]); });
                 all('li', s.picture).forEach((li, i) => after(s, 480 + i * 420, () => show(all('.in', li))));
+            },
+        },
+        trouble: {
+            make(s) { s.people = all('.film', s.picture); s.said = all('li', s.picture).map((li) => all('b, span', li)); [...s.people, ...s.said.flat()].forEach((el) => el.classList.add('in')); },
+            lay(s) {
+                const [w] = size(s), gutter = (s.el.clientWidth - w) / 2, foot = s.people.map((el) => { const b = box(s, el); return { ...b, y: Math.round(b.y + b.h * 0.965) }; });
+                s.lines = upright.matches ? foot.map((b) => wire(s.svg, [[0, b.y], [b.x + b.w + 8, b.y]])) : [wire(s.svg, [[-gutter, foot[0].y], [w + gutter, foot[0].y]])];
+            },
+            play(s) {
+                s.lines.forEach((l, i) => after(s, i * 700, () => l.classList.add('grown')));
+                s.people.forEach((el, i) => { after(s, 250 + i * 700, () => show(el)); after(s, 520 + i * 700, () => show(s.said[i])); live(s, el, [[i * 2, 1500 + i * 230], [i * 2 + 1, 950]]); });
             },
         },
         persona: {
@@ -153,6 +169,27 @@
                 }
             },
         },
+        ideas: {
+            make(s) { s.slips = Array.from({ length: 32 }, (_, i) => { const el = document.createElement('i'); el.className = `slip${[0, 1, 8, 9, 10, 23, 27].includes(i) ? ' kept' : ''}`; el.style.backgroundPosition = `${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 3) * 100}%`; s.picture.append(el); return el; }); },
+            lay(s) {
+                const [w, h] = size(s), cols = upright.matches ? 4 : 8, rows = 32 / cols, gap = upright.matches ? 5 : 12, k = 300 / 212;
+                const wide = Math.min((w - gap * (cols - 1)) / cols, ((h - gap * (rows - 1)) / rows) * k), high = wide / k, x0 = (w - wide * cols - gap * (cols - 1)) / 2, y0 = (h - high * rows - gap * (rows - 1)) / 2;
+                s.slips.forEach((el, i) => { const x = x0 + (i % cols) * (wide + gap), y = y0 + Math.floor(i / cols) * (high + gap); put(el, { x, y, w: wide, dx: w / 2 - x - wide / 2, dy: h - y + 60, r: `${((i * 37) % 50) - 25}deg` }); });
+            },
+            play(s, beat) {
+                s.el.classList.toggle('sorted', beat === 1);
+                row(s, s.slips, beat ? 0 : 150, beat ? 0 : 55);
+            },
+        },
+        concepts: {
+            make(s) { s.items = all('li', s.picture); s.items.forEach((li) => li.classList.add('in')); },
+            play(s, beat) {
+                s.el.classList.remove('picked');
+                if (upright.matches) { s.items.forEach((li, i) => li.classList.toggle('here', i === beat)); return; }
+                row(s, s.items, 200, 420);
+                after(s, 2900, () => s.el.classList.add('picked'));
+            },
+        },
         flow: {
             make(s) {
                 const li = all('li', s.picture);
@@ -208,6 +245,31 @@
                 }));
             },
         },
+        boards: {
+            make(s) {
+                s.count = one('.count', s.picture);
+                s.lists = all('ol', s.picture).map((ol, b) => Array.from({ length: +ol.dataset.panels }, (_, i) => { const li = document.createElement('li'), img = new Image(560, 800); img.loading = 'lazy'; img.alt = ''; img.src = `images/ar-library/story-${b + 1}-${i + 1}.webp`; li.append(img); ol.append(li); li.addEventListener('click', () => { stop(s); s.look(i, !li.classList.contains('big')); }); return li; }));
+                s.look = (i, big) => { // on phones one panel at a time, else the one that is being read is larger
+                    const list = s.lists[s.beat];
+                    list.forEach((li, k) => { li.classList.toggle('big', k === i && big); li.classList.toggle('only', k === i); if (k <= i) show(li); });
+                    all('button', s.count).forEach((b, k) => b.classList.toggle('here', k === i));
+                };
+            },
+            lay(s) {
+                const [w, h] = size(s);
+                s.lists.forEach((list) => {
+                    const n = list.length, k = n === 6 ? 0.69 : 0.72, high = upright.matches ? Math.min(h - 56, w / k) : Math.min(h, (w - 14 * (n - 1)) / n / k);
+                    put(list[0].parentNode, { high, big: String(Math.min(1.55, Math.max(1, h / high))) });
+                    list.forEach((li, i) => { li.style.transformOrigin = `${(i / (n - 1)) * 100}% 50%`; });
+                });
+            },
+            play(s, beat) {
+                s.lists.forEach((list, b) => { list[0].parentNode.classList.toggle('now', b === beat); hide(list); });
+                s.count.replaceChildren(...s.lists[beat].map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.addEventListener('click', () => { stop(s); s.look(i, false); }); return b; }));
+                s.lists[beat].forEach((_, i) => after(s, 250 + i * 1500, () => s.look(i, true)));
+                after(s, 250 + s.lists[beat].length * 1500, () => s.look(s.lists[beat].length - 1, false));
+            },
+        },
         paper: {
             make(s) {
                 s.hints = all('.hint span', s.picture);
@@ -216,6 +278,19 @@
                 s.pad.el.addEventListener('click', () => { stop(s); s.pad.turn(); });
             },
             play(s) { const on = () => { s.pad.turn(); after(s, s.pad.last() ? 3200 : 2100, on); }; s.pad.reset(); if (!calm.matches) after(s, 2300, on); },
+        },
+        checked: {
+            make(s) { s.items = all('li', s.picture); s.sheets = all('.sheet', s.picture); s.items.forEach((li) => li.classList.add('in')); s.marks = top(s); },
+            lay(s) { // around what is wrong: middle, width, height in percent of the sheet
+                s.marks.replaceChildren();
+                s.rings = [[50, 45, 84, 46], [44, 62, 94, 54], [60, 68, 62, 42], [50, 48, 112, 88]].map(([x, y, w, h], i) => { const b = box(s, s.sheets[i]); return wire(s.marks, loop(b.x + (b.w * x) / 100, b.y + (b.h * y) / 100, (b.w * w) / 100, (b.h * h) / 100), 'way ring'); });
+            },
+            play(s, beat) {
+                s.rings.forEach((l) => l.classList.remove('grown'));
+                if (upright.matches) { s.items.forEach((li, i) => li.classList.toggle('here', i === beat)); after(s, 750, () => s.rings[beat].classList.add('grown')); return; }
+                row(s, s.items, 200, 260);
+                s.rings.forEach((l, i) => after(s, 1500 + i * 620, () => l.classList.add('grown')));
+            },
         },
         changes: {
             make(s) { s.items = all('li', s.picture); s.pads = s.items.map((li) => pad(one('.pad', li))); s.pads.forEach((p) => p.el.addEventListener('click', () => { stop(s); p.turn(); })); },
@@ -229,29 +304,69 @@
                 });
             },
         },
+        grey: {
+            make(s) { s.groups = all('.group', s.picture); s.phones = s.groups.map((g) => { const p = one('p', g), list = p.dataset.screens.split(' ').map((n) => phone(shot(n, 'grey'))); list.forEach((el) => el.classList.add('in')); p.append(...list); return list; }); s.names = s.groups.map((g) => one('b', g)); s.names.forEach((b) => b.classList.add('in')); },
+            lay(s) {
+                const [w, h] = size(s), t = s.names[0].offsetHeight + 10;
+const tall = upright.matches;
+                put(s.picture, { cell: tall ? Math.min((w - 20) / 3, ((h - 2 * t - 14) / 2) * TALL, 190) : Math.min((w - 6 * 12 - 60) / 8, ((h - 2 * t - 24) / 2) * TALL), large: Math.min((w - 10) / 2, ((h - t - 12) / 2) * TALL) });
+            },
+            play(s, beat) {
+                const on = upright.matches ? [[0], [1], [2, 3, 4]][beat] : [0, 1, 2, 3, 4];
+                s.groups.forEach((g, i) => { g.classList.toggle('now', on.includes(i)); if (!on.includes(i)) hide(s.names[i], s.phones[i]); });
+                let t = 200;
+                for (const i of on) { after(s, t, () => show(s.names[i])); s.phones[i].forEach((el) => { after(s, t + 120, () => show(el)); t += 130; }); t += 160; }
+            },
+        },
         tests: {
             make(s) {
-                const d = one('.device', s.picture), q = (what) => one(what, d);
-                Object.assign(s, { who: one('.film', s.picture), view: aisle(q('canvas')), card: q('.card'), turn: q('.turn'), guide: q('.guide'), steps: all('.guide p', d), far: q('.far'), done: q('.done'), buttons: all('.switch button', s.picture) });
+                s.who = one('.film', s.picture); s.phone = one('.phone', s.picture); s.buttons = all('.switch button', s.picture);
+                // Before and after, and where to look: left, top, width, height in percent
+                s.steps = [[[['first-turn']], [['turn', 4, 8.4, 92, 12.4]]], [[['first-turn']], [['guide-1', 18, 70.6, 64, 7], ['guide-2', 18, 70.6, 64, 7], ['guide-3', 12, 70.6, 76, 24]]], [[['first-there']], [['route', 24, 40, 52, 28], ['near', 17, 86.6, 66, 10.4], ['there', 17, 86.6, 66, 10.4], ['found', 4, 8, 92, 83]]]];
+                s.pages = Object.fromEntries([...new Set(s.steps.flat(2).map(([n]) => n))].map((n) => { const img = shot(n, 'grey'); s.phone.append(img); return [n, img]; }));
+                s.mark = document.createElement('i'); s.mark.className = 'mark'; s.phone.append(s.mark);
                 s.buttons.forEach((b, i) => b.addEventListener('click', () => { stop(s); s.state(i); }));
                 s.state = (now) => {
-                    const { beat } = s, person = [3, 6, 8][beat] * 3;
+                    const person = [3, 6, 8][s.beat] * 3, list = s.steps[s.beat][now];
                     s.buttons.forEach((b, i) => { b.classList.toggle('here', i === now); b.setAttribute('aria-pressed', i === now); });
-                    s.who.style.setProperty('--n', now ? person + 2 : person + 1);
-                    hide(s.card, s.turn, s.guide, s.steps, s.far, s.done);
-                    s.turn.classList.toggle('up', beat === 0 && !now);
-                    if (beat || now) show(s.card);
-                    if (beat !== 1 && !(beat === 2 && now)) show(s.turn);
-                    s.view.draw({ line: beat === 1 ? 0 : 1 });
-                    if (beat === 1 && now) { show(s.guide); row(s, s.steps, 250, 650); }
-                    if (beat === 2 && now) {
-                        show(s.far);
-                        during(s, 4200, (t) => { s.view.draw({ line: 1, walk: soft(t) }); one('b', s.far).textContent = Math.round(12 * (1 - soft(t))); }, () => { hide(s.far); show(s.done); s.who.style.setProperty('--n', person); });
-                    }
+                    s.who.style.setProperty('--n', person + (now ? 2 : 1));
+                    list.forEach(([name, ...at], i) => after(s, i * 1900, () => {
+                        for (const [n, img] of Object.entries(s.pages)) img.classList.toggle('here', n === name);
+                        hide(s.mark);
+                        if (at.length) after(s, 380, () => { ['left', 'top', 'width', 'height'].forEach((k, j) => { s.mark.style[k] = `${at[j]}%`; }); show(s.mark); });
+                        if (now && s.beat === 2 && i === list.length - 1) s.who.style.setProperty('--n', person);
+                    }));
                 };
             },
-            lay(s) { s.view.size(); if (s.beat >= 0) s.view.draw({ line: s.beat === 1 ? 0 : 1 }); },
+            lay(s) { const [w, h] = size(s); put(s.phone, { cell: upright.matches ? Math.min(w * 0.6, (h - 60) * TALL, 330) : Math.min(w * 0.6, (h - 60) * TALL, 360) }); },
             play(s) { s.state(0); after(s, 2000, () => s.state(1)); },
+        },
+        colour: {
+            make(s) {
+                const main = ['home', 'search', 'results', 'book', 'map', 'found'];
+                s.cells = ['login', 'hello-1', 'hello-2', 'hello-3', 'home', 'search', 'results', 'book', 'map', 'guide-1', 'guide-2', 'guide-3', 'route', 'turn', 'near', 'there', 'found', 'study'].map((n) => { const el = phone(shot(n, 'grey'), shot(n)); el.classList.add('in'); if (main.includes(n)) el.classList.add('main'); s.picture.append(el); return el; });
+            },
+            lay(s) { const [w, h] = size(s); put(s.picture, { cell: upright.matches ? Math.min((w - 20) / 3, ((h - 14) / 2) * TALL, 230) : Math.min((w - 8 * 14) / 9, ((h - 16) / 2) * TALL) }); },
+            play(s) {
+                const list = upright.matches ? s.cells.filter((el) => el.classList.contains('main')) : s.cells, cols = upright.matches ? 3 : 9;
+                s.cells.forEach((el) => el.classList.remove('done'));
+                row(s, list, 100, upright.matches ? 90 : 35);
+                list.forEach((el, i) => after(s, 1500 + (i % cols) * (upright.matches ? 260 : 170) + Math.floor(i / cols) * 330, () => el.classList.add('done')));
+            },
+        },
+        app: {
+            make(s) { s.sets = all('[data-screens]', s.picture).map((p) => { const list = p.dataset.screens.split(' ').map((n) => phone(shot(n))); list.forEach((el) => el.classList.add('in')); p.classList.toggle('four', list.length === 4); p.append(...list); return { p, list }; }); },
+            lay(s) {
+                const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, tall = upright.matches;
+                s.sets.forEach(({ p, list: { length: n } }) => put(p, { cell: tall ? (n === 2 ? Math.min((w - 12) / 2, h * TALL) : Math.min((w - (n === 4 ? 10 : 20)) / (n === 4 ? 2 : 3), ((h - 12) / 2) * TALL)) : Math.min((w - 4 * 26) / 5, h * TALL, 330) }));
+                s.lines = (tall ? [0.27, 0.76] : [0.6]).flatMap((k) => way(s.svg, [[-gutter - 10, h * k], [w + gutter + 10, h * k]]));
+                s.lines.forEach((l) => put(l, { for: '1.6s' }));
+            },
+            play(s, beat) {
+                s.lines.forEach((l) => l.classList.add('grown'));
+                s.sets.forEach(({ p, list }, i) => { p.classList.toggle('now', i === beat); hide(list); });
+                row(s, s.sets[beat].list, 260, 170);
+            },
         },
         result: {
             make(s) {
@@ -306,76 +421,54 @@
                 }
             },
         },
-        screens: {
+        screens: { // the app to tap through. Every page: where it can be tapped (left, top, width, height on a screen of 402 x 874) and where that goes; the first one is the way to the book
             make(s) {
-                s.pages = Object.fromEntries(all('.screen', s.picture).map((el) => [el.dataset.name, el]));
-                s.ar = aisle(one('canvas', s.pages.ar)); s.found = aisle(one('canvas', s.pages.found));
-                s.book = '1';
-                // What to tap first on every page: a ring shows it
-                for (const [page, what] of [['home', '.search'], ['list', '.out i'], ['loan', '.book[data-to]'], ['book', '.go'], ['map', '.go'], ['ar', '.go'], ['found', '.go']]) (one(what, s.pages[page]).closest('button') || one(what, s.pages[page])).classList.add('next');
+                s.phone = one('.phone', s.picture); s.hints = all('.hint span', s.picture);
+                const bar = [[16, 812, 84, 60, 'home'], [112, 812, 84, 60, 'search']], button = [85, 775, 238, 54];
+                s.map = {
+                    home: [[25, 311, 164, 188, 'search'], [214, 311, 163, 188, 'study'], [25, 193, 290, 44, 'search'], [25, 573, 164, 236, 'away'], ...bar],
+                    search: [[25, 246, 164, 293, 'results'], [25, 131, 290, 44, 'results'], ...bar],
+                    results: [[25, 246, 352, 237, 'book'], ...bar],
+                    book: [[25, 736, 348, 49, 'map'], [6, 106, 58, 54, 'results'], ...bar],
+                    map: [[85, 752, 238, 54, 'guide-1'], [8, 134, 56, 54, 'book']],
+                    'guide-1': [[28, 228, 349, 440, 'guide-2']], 'guide-2': [[28, 228, 349, 440, 'guide-3']], 'guide-3': [[83, 710, 238, 54, 'route']],
+                    route: [], turn: [[...button, 'near']], near: [[...button, 'there']], there: [[...button, 'found']],
+                    found: [[208, 304, 152, 37, 'home'], [318, 96, 52, 52, 'home'], ...bar], study: [[8, 134, 56, 54, 'home'], ...bar], away: [...bar],
+                };
+                s.pages = Object.fromEntries(Object.entries(s.map).map(([name, spots]) => {
+                    const el = document.createElement('span'); el.className = 'page'; el.append(shot(name));
+                    spots.forEach(([x, y, w, h, to], i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', to); b.className = i ? '' : 'next'; Object.assign(b.style, { left: `${x / 4.02}%`, top: `${y / 8.74}%`, width: `${w / 4.02}%`, height: `${h / 8.74}%` }); b.addEventListener('click', () => { s.own = true; s.go(to); }); el.append(b); });
+                    s.phone.append(el);
+                    return [name, el];
+                }));
                 s.go = (name) => {
                     stop(s);
                     s.page = name;
                     for (const [n, el] of Object.entries(s.pages)) { el.classList.toggle('here', n === name); el.inert = n !== name; }
-                    if (name === 'ar') {
-                        const far = one('.far', s.pages.ar), done = one('.done', s.pages.ar), steps = all('.step span', s.pages.ar);
-                        hide(far, done, steps); one('b', far).textContent = 18;
-                        s.ar.draw({ line: 0 });
-                        after(s, 250, () => show(steps[0]));
-                        during(s, 1500, (t) => s.ar.draw({ line: 0, yaw: Math.sin(t * Math.PI * 2) * 0.3 }), () => {
-                            hide(steps[0]); show(steps[1]);
-                            during(s, 800, (t) => s.ar.draw({ line: soft(t) }), () => after(s, 500, () => {
-                                hide(steps[1]); show(far);
-                                during(s, 4600, (t) => { s.ar.draw({ line: 1, walk: soft(t) }); one('b', far).textContent = Math.round(18 * (1 - soft(t))); }, () => { hide(far); show(done); });
-                            }));
-                        });
-                    }
-                    if (name === 'found') s.found.draw({ line: 1, walk: 1.12 });
+                    s.hints.forEach((el) => el.classList.toggle('here', el.dataset.page === name));
+                    if (name === 'route') after(s, 1900, () => s.go('turn'));
+                    else if (!s.own && !calm.matches) after(s, 2700, () => s.go(s.map[name][0][4])); // nobody taps: it goes on by itself
                 };
-                s.picture.addEventListener('click', (e) => {
-                    const b = e.target.closest('[data-to]');
-                    if (!b) return;
-                    if (b.dataset.book) { s.book = b.dataset.book; s.entitle(); }
-                    s.go(b.dataset.to);
-                });
-                s.entitle = () => { const from = one(`.book[data-book="${s.book}"] b`, s.picture); all('.title', s.picture).forEach((el) => { el.innerHTML = from.innerHTML; }); };
             },
-            lay(s) {
-                s.entitle(); s.ar.size(); s.found.size();
-                // The map of floor 3: shelves, the lift, the line to the book
-                const map = one('.plan', s.picture), w = map.clientWidth, h = map.clientHeight;
-                map.replaceChildren();
-                map.setAttribute('viewBox', `0 0 ${w} ${h}`);
-                map.classList.add('wires'); map.style.position = 'static';
-                const shelf = (x, y, a, b) => wire(map, [[x, y], [x + a, y], [x + a, y + b], [x, y + b], [x, y]], '', false);
-                shelf(3, 3, w - 6, h - 6);
-                const u = w / 10, v = h / 10;
-                for (const [x, y] of [[1, 1.1], [1, 3], [1, 4.9], [5.9, 1.1], [5.9, 3], [5.9, 4.9]]) shelf(x * u, y * v, 3 * u, 1.05 * v);
-                shelf(1 * u, 7.3 * v, 1.9 * u, 1.7 * v); wire(map, [[1.95 * u, 7.3 * v], [1.95 * u, 9 * v]], '', false);
-                const line = corners([[2.9 * u, 8.2 * v], [5 * u, 8.2 * v], [5 * u, 3.52 * v], [5.9 * u, 3.52 * v]], 10);
-                wire(map, line, 'edge', false); wire(map, line, 'way', false);
-                const book = shelf(5.9 * u, 3.15 * v, 0.55 * u, 0.75 * v); book.style.fill = O;
-                if (s.page === 'found') s.found.draw({ line: 1, walk: 1.12 });
-                else if (s.page === 'ar') s.ar.draw({ line: 1, walk: one('.done.here', s.pages.ar) ? 1 : 0 });
-            },
+            lay(s) { const [w, h] = size(s); put(s.phone, { cell: Math.min(w * 0.86, (h - 56) * TALL, 350) }); },
             play(s) { s.go(s.page || 'home'); },
         },
-        last: {
-            make(s) { s.walker = one('.film', s.picture); s.emma = film(s, 'emma', 5); },
+        ahead: {
+            make(s) { s.poster = one('figure', s.picture); s.items = all('.next-steps li', s.el); [s.poster, ...s.items].forEach((el) => el.classList.add('in')); },
+            play(s) { after(s, 200, () => show(s.poster)); hide(s.items); row(s, s.items, 700, 420); },
+        },
+        think: {
+            make(s) { s.team = one('.film', s.picture); s.team.classList.add('in'); },
             lay(s) {
-                const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, y = h - parseFloat(getComputedStyle(s.walker).bottom) - 2;
+                const [w, h] = size(s), gutter = (s.el.clientWidth - w) / 2, wide = Math.min(w * (upright.matches ? 1.06 : 0.8), (h - 40) * 1.96, 980), y = Math.min(h - 26, h * (upright.matches ? 0.8 : 1));
+                Object.assign(s.team.style, { width: `${wide}px`, left: `${(w - wide) / 2}px`, top: `${y - (wide / 1.96) * 0.962}px` });
                 s.line = way(s.svg, [[-gutter - 10, y], [w + gutter + 10, y]]);
-                s.line.forEach((l) => put(l, { for: '2.2s' }));
-                s.from = -gutter - s.walker.offsetWidth; s.to = w * (upright.matches ? 0.5 : 0.72) - s.walker.offsetWidth / 2; s.high = s.walker.offsetHeight;
-                for (const el of [s.walker, s.emma]) el.style.marginBottom = `${-0.035 * s.high}px`;
-                put(s.emma, { x: s.to });
+                s.line.forEach((l) => put(l, { for: '1.8s' }));
             },
             play(s) {
                 s.line.forEach((l) => l.classList.add('grown'));
-                s.emma.style.opacity = 0; s.walker.style.opacity = 1;
-                during(s, 900 + (s.to - s.from) * 3.4, (t) => {
-                    put(s.walker, { x: mix(s.from, s.to, t), n: String(Math.floor((t * (s.to - s.from)) / (s.high * 0.13)) % 4) });
-                }, () => { s.walker.style.opacity = 0; s.emma.style.opacity = 1; live(s, s.emma, EMMA.glad); });
+                after(s, 300, () => show(s.team));
+                live(s, s.team, [[0, 1300], [3, 1300], [0, 350], [2, 1200], [0, 250], [5, 1200], [1, 130], [0, 500], [4, 1300], [0, 300]]);
             },
         },
     };
@@ -389,64 +482,6 @@
         const set = () => { sheets.forEach((img, k) => img.classList.toggle('over', k < i)); rings.forEach((r, k) => r.classList.toggle('here', k === i)); changed(i); };
         set();
         return { el, count: names.length, last: () => i === names.length - 1, turn: () => { i = (i + 1) % names.length; set(); }, reset: () => { i = 0; set(); } };
-    };
-
-    // ---- What the camera sees: an aisle between two rows of shelves, the line on the floor and the book it leads to.
-    // Everything lies in a room: x to the right, y down, z ahead; the eye is at 0 0 0. walk: how far she has gone (1 is there)
-    const aisle = (canvas) => {
-        const ctx = canvas.getContext('2d');
-        let seed = 11;
-        const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-        const LONG = 1.5, GAP = 0.6, TOP = -1.02, FLOOR = 0.98, ROWS = 5, GOAL = 3, names = ['LB', 'NA', 'PN', 'QA 76', 'QH', 'TK'];
-        const start = (i) => 0.25 + i * (LONG + GAP), target = start(GOAL) + LONG * 0.5, tall = (FLOOR - TOP) / ROWS;
-        const books = Array.from({ length: 12 }, () => Array.from({ length: ROWS }, () => { const list = []; for (let z = 0.05; z < LONG - 0.12;) { const d = 0.055 + random() * 0.06; list.push([z, z + d, tall * (0.58 + random() * 0.28), random()]); z += d + (random() > 0.93 ? 0.09 : 0.004); } return list; }));
-        let w = 0, h = 0;
-        const size = () => { const k = Math.min(devicePixelRatio || 1, 2); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); ctx.setTransform(k, 0, 0, k, 0, 0); };
-        const draw = ({ line = 1, walk = 0, yaw = 0 }) => {
-            if (!w) size();
-            if (!w) return;
-            const turn = yaw + soft(clamp((walk - 0.62) / 0.38)) * 0.72, at = (target - 1.15) * Math.min(1, walk) + Math.max(0, walk - 1) * 1.6, [cos, sin] = [Math.cos(turn), Math.sin(turn)], f = Math.max(w * 0.98, h * 0.5), eye = h * 0.45;
-            const near = (x, z) => Math.max(z, at + (0.32 - x * sin) / cos); // not behind the eye
-            const p = (x, y, z) => { const a = z - at, d = x * sin + a * cos; return [w / 2 + (f * (x * cos - a * sin)) / d, eye + (f * y) / d]; };
-            const quad = (points, fill, width) => { ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (width) { ctx.lineWidth = width; ctx.stroke(); } };
-            ctx.clearRect(0, 0, w, h);
-            ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = K;
-            const back = start(6) + 0.3;
-            quad([p(-3, -1.7, back), p(3, -1.7, back), p(3, FLOOR, back), p(-3, FLOOR, back)], '#f4f1ec', 1.6);
-            // The line lies on the floor, so the shelves come after it
-            if (line > 0) {
-                const from = near(0, at), to = mix(from, target, clamp(line * 1.25)), side = mix(0.075, 1, clamp(line * 5 - 4)), t = 0.075;
-                const strip = side > 0.08 ? [[-t, from], [-t, to + t], [side, to + t], [side, to - t], [t, to - t], [t, from]] : [[-t, from], [-t, to], [t, to], [t, from]];
-                if (to > from) quad(strip.map(([x, z]) => p(x, FLOOR, z)), O, 3);
-            }
-            for (let i = 5; i >= 0; i--) for (const side of [-1, 1]) {
-                const z0 = near(side, start(i)), z1 = start(i) + LONG;
-                if (z1 - z0 < 0.05) continue;
-                const thin = clamp(1.9 / Math.max(0.6, z0 - at), 0.5, 1.8);
-                quad([p(side, TOP, z0), p(side, TOP, z1), p(side, FLOOR, z1), p(side, FLOOR, z0)], SHADE, thin * 1.2);
-                for (let r = 0; r < ROWS; r++) {
-                    const y = TOP + tall * (r + 1) - 0.03;
-                    for (const [a, b, high, kind] of books[i * 2 + (side > 0 ? 1 : 0)][r]) {
-                        const za = start(i) + a, zb = start(i) + b;
-                        if (za < z0) continue;
-                        const goal = side > 0 && i === GOAL && r === 2 && za <= target && zb + 0.004 > target;
-                        quad([p(side, y - high, za), p(side, y - high, zb), p(side, y, zb), p(side, y, za)], goal ? O : kind < 0.1 ? K : kind < 0.3 ? G : W, thin * 0.7);
-                    }
-                    quad([p(side, y, z0), p(side, y, z1)], null, thin);
-                }
-                if (start(i) >= z0) {
-                    quad([p(side, TOP, z0), p(side * 1.8, TOP, z0), p(side * 1.8, FLOOR, z0), p(side, FLOOR, z0)], W, thin * 1.3);
-                    const [x, y] = p(side * 1.4, -0.5, z0), s = f / (z0 - at);
-                    if (s < f * 0.9) { ctx.fillStyle = K; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${s * 0.17}px "Hanken Grotesk", sans-serif`; ctx.fillText(names[i], x, y); }
-                }
-            }
-            // The ring around the book, as soon as she is near
-            if (walk > 0.75) {
-                const y = TOP + tall * 3 - 0.03, list = books[GOAL * 2 + 1][2], [a, b, high] = list.find(([a, b]) => a <= LONG / 2 && b + 0.004 > LONG / 2), m = 0.055, z = start(GOAL);
-                ctx.strokeStyle = O; quad([p(1, y - high - m, z + a - m), p(1, y - high - m, z + b + m), p(1, y + m * 0.6, z + b + m), p(1, y + m * 0.6, z + a - m)], null, 5); ctx.strokeStyle = K;
-            }
-        };
-        return { size, draw };
     };
 
     // ---- From scrolling to scenes and beats

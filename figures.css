@@ -65,6 +65,8 @@
 .film.emma-walk { aspect-ratio: 320 / 480; background-image: url('images/figures/emma-walk.webp'); background-size: 400% 100%; background-position-x: calc(var(--n, 0) * 33.3333%); }
 .film.moods { aspect-ratio: 150 / 160; background-image: url('images/figures/moods.webp'); background-size: 500% 100%; background-position-x: calc(var(--n, 0) * 25%); }
 .film.stops { aspect-ratio: 150 / 150; background-image: url('images/figures/stops.webp'); background-size: 700% 100%; background-position-x: calc(var(--n, 0) * 16.6667%); }
+.film.trouble { aspect-ratio: 460 / 540; background-image: url('images/figures/trouble.webp'); background-size: 600% 100%; background-position-x: calc(var(--n, 0) * 20%); }
+.film.team { aspect-ratio: 980 / 500; background-image: url('images/figures/team.webp'); background-size: 600% 100%; background-position-x: calc(var(--n, 0) * 20%); }
 .film.ten { aspect-ratio: 250 / 500; background-image: url('images/figures/ten.webp'); background-size: 3000% 100%; background-position-x: calc(var(--n, 0) * 3.4483%); }
 .film.cover-guider { aspect-ratio: 800 / 600; background-image: url('images/covers/guider-moving.webp'); background-size: 600% 100%; animation: film-cover-guider 6250ms step-end infinite; }
 @keyframes film-cover-guider { 0% { background-position-x: 0%; } 25.6% { background-position-x: 20%; } 27.68% { background-position-x: 0%; } 38.88% { background-position-x: 40%; } 40.96% { background-position-x: 60%; } 61.76% { background-position-x: 40%; } 63.84% { background-position-x: 0%; } 75.04% { background-position-x: 80%; } 77.12% { background-position-x: 100%; } 97.92% { background-position-x: 80%; } }

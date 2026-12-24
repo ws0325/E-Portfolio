@@ -328,6 +328,32 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ i })),
     },
+    // Where it goes wrong: a number nobody can read, shelves that look alike, a full shelf without the book
+    trouble: {
+        size: [460, 540], foot: [230, 522], still: true,
+        draw: ({ i, moves }) => {
+            const books = (x0, x1, y, k) => { let x = x0, out = '', n = k; while (x < x1 - 9) { const w = [19, 26, 15, 22, 17, 29, 20][n % 7]; out += box(x, y - 44 - ((n * 5) % 4) * 6, Math.min(w, x1 - x), 44 + ((n * 5) % 4) * 6, 2, [W, W, G, W, K, W, W, G, K][n % 9], 3.6); x += w; n++; } return out; };
+            const shelf = (x, w, rows, h) => box(x, -h, w, h, 5, '#f4f1ec', 4.4) + Array.from({ length: rows }, (_, r) => { const y = -h + (h / rows) * (r + 1) - 4; return books(x + 7, x + w - 7, y, r * 4) + line(`M${x} ${y} H${x + w}`, 4.4); }).join('');
+            if (i === 0) return `${at(86, -330, 1, box(-126, -92, 252, 180, 14, W, 6) + word(0, -14, 'QA76.9', 58) + word(0, 50, '.H85', 58), 4)}${ask(-152, -466, 0.95, -12)}
+                ${at(-104, 0, 0.94, man({ friend: true, wear: W, dx: 11, d: 1, back: 'l', tilt: moves ? -2 : 4, mouth: 'doubt', brows: brow(11, 'sad'), r: [104, -300, moves ? 62 : 54, -370] }))}`;
+            if (i === 1) return `${[-214, -68, 78].map((x) => shelf(x, 136, 6, 474)).join('')}${at(0, 8, 0.88, man({ hair: 'curls', wear: K, dx: moves ? 11 : -11, d: moves ? 1 : -1, tilt: moves ? 4 : -4, mouth: 'doubt', brows: brow(moves ? 11 : -11, 'sad') }))}`;
+            return `${shelf(-66, 286, 6, 474)}${ask(-128, -468, 0.95, -8)}${at(-134, 0, 0.94, man({ hair: 'crop', wear: G, dx: 12, d: 1, back: 'l', tilt: moves ? -7 : 2, mouth: 'flat', brows: brow(12, 'sad'), r: moves ? [96, -240, 108, -322] : [96, -200, 114, -246] }))}`;
+        },
+        drawings: [0, 1, 2].flatMap((i) => [{ i }, { i, moves: true }]),
+    },
+    // The group at their table with the sheets and the cardboard phone; one after the other has something to say (who)
+    team: {
+        size: [980, 500], foot: [490, 480], still: true,
+        draw: ({ who, blink }) => {
+            const people = [{ hair: 'bob', wear: W, friend: true }, {}, { hair: 'curls', wear: G, friend: true }, { hair: 'side', wear: W, friend: true }], x = [-330, -112, 112, 330];
+            const one = (p, i) => { const look = who === undefined || who === i ? 0 : Math.sign(who - i) * 11, up = who === i, right = i % 2 === 0; return at(x[i], 62, 0.96, man({ ...p, legs: [], dx: look, d: look < 0 ? -1 : 1, tilt: up ? -5 : look * 0.35, blink: blink === i, both: true, mouth: up ? 'open' : '',
+                l: up && !right ? [-104, -262, -100, -330] : [-92, -206, -48, -164], r: up && right ? [104, -262, 100, -330] : [92, -206, 48, -164] })); };
+            const sheet = (sx, r, k) => at(sx, -72, 1, `<g transform="skewX(-14) scale(1 .42)">${box(-38, -52, 76, 104, 3, W, 5)}${k ? line('M-24-34 H22 M-24-18 H8', 6) + box(-24, 0, 20, 28, 2, G, 5) + box(4, 0, 20, 28, 2, W, 5) : line('M-24-34 L24 34 M24-34 L-24 34', 5)}</g>`, r);
+            return `${people.map(one).join('')}${flat(-430, -44, 860, 36, 0, '#f4f1ec')}${line('M-410-40 V0 M410-40 V0', 9)}${box(-470, -106, 940, 68, 14, W)}
+                ${sheet(-292, -3, 1)}${sheet(-120, 4)}${sheet(120, -4, 1)}${at(304, -72, 1, `<g transform="skewX(-14) scale(1 .42)">${box(-34, -58, 68, 116, 13, K, 5)}${flat(-24, -46, 48, 92, 5, W)}${line('M0 34 V8 L12-6 V-24', 8, O)}</g>`)}`;
+        },
+        drawings: [{}, { blink: 1 }, { who: 0 }, { who: 1 }, { who: 2 }, { who: 3 }],
+    },
     // The ten of the last test, three drawings each: with the book, with a second one (or without a clue), and just standing there
     ten: {
         size: [250, 500], foot: [125, 485], small: true, still: true,
