@@ -62,7 +62,7 @@ window.wsLight = (() => {
     const PARTS = ['ink', 'off', 'on', 'map'], sets = {}, kept = [];
     const decode = async (blob) => {
         try { return await createImageBitmap(blob, { premultiplyAlpha: 'premultiply' }); } catch { // an old browser
-            const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); return img;
+            const img = new Image(), url = URL.createObjectURL(blob); img.src = url; await img.decode(); URL.revokeObjectURL(url); return img;
         }
     };
     const texture = (picture, small) => {
