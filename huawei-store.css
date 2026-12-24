@@ -126,6 +126,7 @@ html:not(.told) :is(.edge, .years span + span) { display: none; }
     .visit figure .wires path { stroke-width: 4.5; }
     .heap b { font-size: 2.3rem; }
     .heap span { margin-top: 2px; font-size: 1rem; line-height: 1.2; white-space: normal; }
+    html:lang(zh) .heap span { word-break: keep-all; overflow-wrap: anywhere; }
     .told .heap { width: var(--room); }
     .fine { font-size: 0.94rem; }
     .told .crowd .fine { top: -0.3em; }
