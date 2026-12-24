@@ -68,6 +68,7 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 .scene b, .scene h3 { font-weight: 600; }
 .scene .film { flex: none; animation: none; }
 html:not(.told) .scene { padding: 90px var(--gutter) 0; }
+html:not(.told) .words + .words { margin-top: 44px; }
 html:not(.told) .scene li { display: block; margin-top: 18px; }
 html:not(.told) .scene li > * { margin-right: 0.6em; }
 html:not(.told) .scene :is(.film, .again) { display: none; }

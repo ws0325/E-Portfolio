@@ -291,7 +291,7 @@ window.wsDraw = (() => {
                     const one = Math.max(2.2 * Z, s.h * 0.42), left = (s.w - 6.2 * Z) / 2;
                     parts = [[way, left + 0.75 * Z, one, 0], [gap, left + 4.4 * Z, one, 1.4], [reach, s.w / 2 - 0.2 * Z, Math.min(s.h - 12, one + 60 + 2.45 * Z), 2.8]];
                 } else {
-                    Z = Math.min(s.w / 10.6, (s.h - 62) / 2.5);
+                    Z = Math.min(s.w / 10.6, (s.w - 78) / 9.9, (s.h - 62) / 2.5);
                     const left = (s.w - 10.6 * Z) / 2, y = Math.min(s.h - 0.24 * Z - 42, s.h * 0.5 + 1.25 * Z);
                     parts = [[way, left + 1.05 * Z, y, 0], [gap, left + 4.95 * Z, y, 1.4], [reach, left + 8.2 * Z, y, 2.8]];
                 }

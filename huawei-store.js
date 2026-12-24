@@ -172,7 +172,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                     return { lists, cols, all: cols.reduce((a, b) => a + b, 0) + gap * (cols.length - 1) + (tall ? 0.4 : 0.6) };
                 });
                 const most = Math.max(...s.spots.map((p) => p.all)), deep = tall ? 5 : 3;
-                const wide = Math.min(w / most / 0.74, (h - foot - head) / (2 * (1 + (deep - 1) * step)), tall ? 74 : 112), pitch = wide * 0.74;
+                const wide = Math.min(w / most / 0.74, (h - foot - head) / (2 * (1 + (deep - 1) * step)), 112), pitch = wide * 0.74;
                 s.spots.forEach((p, beat) => {
                     const names = s.heaps.filter((el) => +el.dataset.beat === beat);
                     let x = (w - p.all * pitch) / 2 + (tall ? 0.1 : 0.3) * pitch;
@@ -221,7 +221,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 // Wide: from left to right, good is up. Upright: from top to bottom, good is to the right
                 s.at = MOODS.map((list) => list.map(([, m], i) => (tall ? [face * 0.5 + m * w * 0.36, (h / 6) * (i + 0.5)] : [(w / 6) * (i + 0.5), mix(h - low - face * 0.55 - text - 6, face * 0.55 + text * 0.4, m)])));
                 s.curves = s.at.map((points, who) => {
-                    const ends = tall ? [[points[0][0], -14], ...points, [points[5][0], h + 14]] : [[-(s.el.clientWidth - w) / 2 - 10, points[0][1]], ...points, [w + (s.el.clientWidth - w) / 2 + 10, points[5][1]]];
+                    const ends = tall ? [[points[0][0], -8], ...points, [points[5][0], h - 2]] : [[-(s.el.clientWidth - w) / 2 - 10, points[0][1]], ...points, [w + (s.el.clientWidth - w) / 2 + 10, points[5][1]]];
                     const line = wire(s.svg, curve(ends), who ? 'two' : ''); put(line, { for: '2.2s' });
                     points.forEach(([x, y], i) => {
                         put(s.faces[who][i], { x, y });
@@ -322,8 +322,8 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                     if (k < 1) { const g = room.grow, tone = (from, to) => Math.round(mix(from, to, g)); ctx.save(); ctx.beginPath(); ctx.rect(x0, y0 , x1 - x0, y1 - y0); ctx.clip(); ctx.globalAlpha = 1 - k; ctx.fillStyle = `rgb(${tone(244, 58)}, ${tone(241, 57)}, ${tone(236, 58)})`; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore(); }
                     draw(ctx, room);
                     if (s.two.length && s.grown > 0) s.two.forEach((i, n) => { // from the phone to the wall
-                        const p = room.spot([PRISMS[i][0], PRISMS[i][1], 0.47 + 1.16]), to = [mix(x0, x1, n ? 0.72 : 0.28), y1 - (y1 - y0) * 0.06], mid = [mix(p.x, to[0], 0.5), Math.min(p.y, to[1]) - (y1 - y0) * 0.1], n2 = 30, last = Math.ceil(n2 * clamp(s.grown / 0.8));
-                        for (const [wide, colour] of [[11, '#161412'], [6.4, '#ff8552']]) {
+                        const p = room.spot([PRISMS[i][0], PRISMS[i][1], 0.47 + 1.16]), to = [mix(x0, x1, n ? 0.72 : 0.28), y1 - (y1 - y0) * 0.06], mid = [mix(p.x, to[0], 0.5), Math.min(p.y, to[1]) - (y1 - y0) * 0.1], n2 = Math.max(6, Math.round(Math.hypot(to[0] - p.x, to[1] - p.y) / 9)), fat = clamp((x1 - x0) / 210, 0.52, 1), last = Math.ceil(n2 * clamp(s.grown / 0.8));
+                        for (const [wide, colour] of [[11 * fat, '#161412'], [6.4 * fat, '#ff8552']]) {
                             ctx.beginPath(); ctx.moveTo(p.x, p.y);
                             for (let q = 1; q <= last; q++) { const t = q / n2, u = 1 - t; ctx.lineTo(u * u * p.x + 2 * u * t * mid[0] + t * t * to[0] + 0.9 * Math.sin(q * 1.7), u * u * p.y + 2 * u * t * mid[1] + t * t * to[1] + 0.9 * Math.cos(q * 1.3)); }
                             ctx.lineWidth = wide; ctx.strokeStyle = colour; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke();
@@ -393,19 +393,22 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                     if (!s.ready) return;
                     const hit = CORDS.map(([x, y], i) => { const a = s.room.spot([x, y, 0.47 + CORDS[i][2]]), b = s.room.spot([x, y, 3.2]); return [py < a.y + 24 && py > b.y - 10 ? Math.abs(mix(b.x, a.x, clamp((py - b.y) / (a.y - b.y))) - px) : 1e9, i]; }).sort((a, b) => a[0] - b[0])[0];
                     if (hit[0] > Math.max(26, s.room.box.w * 0.03)) return;
-                    ring(hit[1]); s.tip.classList.remove('here');
+                    if (hit[1] === s.kept) return; // the one that was touched last stays bright
+                    const old = s.kept; s.kept = hit[1];
+                    ring(s.kept, 1); if (old >= 0) { clearTimeout(s[`off${old}`]); s[`off${old}`] = setTimeout(() => { s.touched[old] = 0.16; if (s.beat >= 0) s.glow(); }, 260); }
+                    s.tip.classList.remove('here');
                 });
             },
             lay,
             play(s) {
-                s.ready = false; s.touched.fill(0); s.he.here = false;
+                s.ready = false; s.touched.fill(0); s.kept = upright.matches ? 4 : 0; s.he.here = false;
                 enter(s, s.room, 1900, () => after(s, 600, () => {
                     const tall = upright.matches;
                     if (tall) { s.he.set(-1.1, 2.75, 'walk'); s.he.path = [[0.1, 3.42]]; } else { s.he.set(-3.1, 4.55, 'walk'); s.he.path = [[-1.32, 5.02]]; }
                     walk(s, s.room, [s.he], () => s.touched, () => {
                         s.he.stand(...(tall ? ['back', 6] : ['front', 7])); s.room.paint();
                         const order = CORDS.map((_, i) => i).sort((a, b) => CORDS[a][0] - CORDS[b][0] || CORDS[a][1] - CORDS[b][1]);
-                        order.forEach((i, n) => after(s, 260 + n * 190, () => s.ringing(i, i === (tall ? 4 : 0) ? 1 : 0.16)));
+                        order.forEach((i, n) => after(s, 260 + n * 190, () => s.ringing(i, i === s.kept ? 1 : 0.16)));
                         after(s, 260 + 12 * 190 + 500, () => { s.ready = true; show(s.tip); });
                     });
                 }));
@@ -459,10 +462,10 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             lay(s) {
                 lay(s);
                 const spot = ([x, y]) => { const q = s.room.spot([x, y, 0.5]); return [q.x, q.y]; };
-                // where they go, and how they feel there: [x, y, drawing of feelings, seconds they stay]. Lin Wei comes three seconds later
+                // where they go, and how they feel there: [x, y, drawing of feelings, seconds they stay]. Lin Wei comes four seconds later, so they never meet
                 s.stops = [
-                    [[-12.9, 2.3, 0, 0], [-9.6, 1.4, 1, 0.3], [-7.2, 2.9, 1, 0.8], [-7.4, 0.3, 1, 0], [-7.7, -2.0, 1, 0.8], [-4.2, 0.4, 1, 0], [-1.2, 4.2, 1, 0.8], [2.6, 3.2, 1, 0], [5.2, 0.4, 1, 0], [6.2, -2.4, 1, 0], [6.9, -3.6, 2, 1]],
-                    [[-12.9, -2.4, 0, 3], [-9.1, -1.6, 0, 0], [-7.0, -3.7, 1, 1.4], [-4.6, -2.4, 1, 0], [-3.2, 0.9, 1, 0], [3.2, 1.7, 1, 0], [6.4, 3.0, 1, 0.8], [7.6, 1.6, 2, 1]],
+                    [[-12.9, 2.6, 0, 0], [-9.6, 1.4, 1, 0.3], [-7.2, 2.9, 1, 0.8], [-7.4, 0.3, 1, 0], [-7.7, -2.0, 1, 0.8], [-4.2, 0.4, 1, 0], [-1.2, 4.2, 1, 0.8], [2.6, 3.2, 1, 0], [5.2, 0.4, 1, 0], [6.2, -2.4, 1, 0], [6.9, -3.6, 2, 1]],
+                    [[-12.9, -3.1, 0, 4], [-9.1, -1.6, 0, 0], [-7.0, -3.7, 1, 1.4], [-4.6, -2.4, 1, 0], [-3.2, 0.9, 1, 0], [3.2, 1.7, 1, 0], [6.4, 3.0, 1, 0.8], [7.6, 1.6, 2, 1]],
                 ];
                 s.lines = s.stops.map((list, i) => {
                     const points = curve(list.map(spot)), lines = i ? [wire(s.svg, points, 'lin')] : way(s.svg, points);
@@ -482,10 +485,15 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                     const [come, , d1, mood] = l.times[k], before = l.times[Math.max(0, k - 1)], d = now >= come || !k ? d1 : mix(before[2], d1, (now - before[1]) / (come - before[1] || 1));
                     let j = l.L.findIndex((v) => v >= d); if (j < 0) j = l.L.length - 1;
                     put(s.who[i], { x: l.points[j][0], y: l.points[j][1] - (upright.matches ? 34 : 40) }); s.faces[i].style.setProperty('--n', i * 5 + (now >= come ? mood : before[3]));
+                    l.spot = l.points[j];
                     l.lines.forEach((p) => p.style.setProperty('stroke-dashoffset', 1 - d / l.whole));
                 };
                 enter(s, s.room, 100, () => { s.room.colour(0, 0); }); s.lines.forEach((l, i) => set(l, i, 0));
-                after(s, 500, () => { show(s.who); during(s, end, (t) => s.lines.forEach((l, i) => set(l, i, (t * end) / 1000))); });
+                const face = parseFloat(s.picture.style.getPropertyValue('--face')), names = () => { // when they come near each other, the lower one has his name under him
+                    const [a, b] = s.lines.map((l) => l.spot), near = Math.abs(a[0] - b[0]) < face * 1.7 && Math.abs(a[1] - b[1]) < face * 2.8;
+                    s.who.forEach((el, i) => el.classList.toggle('under', near && (i ? b[1] > a[1] : a[1] > b[1])));
+                };
+                after(s, 500, () => { show(s.who); during(s, end, (t) => { s.lines.forEach((l, i) => set(l, i, (t * end) / 1000)); names(); }); });
             },
         },
         sight: {

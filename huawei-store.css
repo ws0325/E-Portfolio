@@ -65,6 +65,7 @@ html:not(.told) .heap { margin-top: 12px; }
 .curves .wires .ringed { stroke: var(--orange); stroke-width: 5; }
 
 /* The rule: four distances */
+.note span { text-wrap: balance; }
 .rule .picture { cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .told .rule li { position: absolute; left: var(--x); width: var(--room); bottom: 0; text-align: center; color: var(--soft); transition: color 0.4s; }
 .rule li b { display: block; font-size: clamp(1.12rem, 1.4vw, 1.3rem); line-height: 1.35; }
@@ -83,7 +84,8 @@ html:not(.told) .heap { margin-top: 12px; }
 .told .ways .who { position: absolute; z-index: 2; left: var(--x); top: var(--y); translate: -50% -50%; opacity: 0; transition: opacity 0.3s; }
 .told .ways .who.here { opacity: 1; }
 .ways .who .film { width: var(--face, 62px); }
-.ways .who span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; line-height: 1.3; font-weight: 600; white-space: nowrap; }
+.ways .who span { position: absolute; left: 50%; top: 0; translate: -50% -100%; line-height: 1.3; font-weight: 600; white-space: nowrap; text-shadow: 0 0 4px #f4f1ec, 0 0 4px #f4f1ec, 0 0 5px #f4f1ec; transition: top 0.3s, translate 0.3s; }
+.ways .who.under span { top: 100%; translate: -50% 0; }
 .ways .wires .lin { stroke: var(--ink); stroke-width: 5; stroke-dasharray: none; }
 html:not(.told) .ways .who { display: none; }
 
@@ -103,16 +105,20 @@ html:not(.told) .ways .who { display: none; }
 .more { text-underline-offset: 6px; text-decoration-thickness: 2px; color: var(--ink); }
 
 html:not(.told) .scene :is(.tip, .room) { display: none; }
+html:not(.told) .turn { aspect-ratio: auto; max-width: 420px; margin-top: 30px; cursor: auto; }
+html:not(.told) .turn img { position: static; clip-path: none; }
+html:not(.told) :is(.edge, .years span + span) { display: none; }
 
 /* --- Upright screens: the same, with its own pictures --- */
 @media (max-width: 860px) and (orientation: portrait) {
     .told :is(.stand, .street, .rule, .reach, .open) .picture { width: auto; align-self: stretch; margin-inline: calc(var(--gutter) * -1); }
     .brief .three { gap: 7px; }
     .three [data-view] { height: 100%; }
-    .visit img { height: auto; aspect-ratio: 4 / 3; }
-    .told .visit .picture { grid-template: auto auto / 1fr 1fr; align-content: space-evenly; gap: 0 14px; }
-    .told .visit li { display: block; grid-row: auto; }
-    .visit li > * { display: block; }
+    .told .visit .picture { grid-template: repeat(2, minmax(0, auto)) / 1fr 1fr; align-content: space-evenly; gap: 10px 14px; }
+    .told .visit li { display: flex; flex-direction: column; grid-row: auto; min-height: 0; }
+    .told .visit figure { flex: 0 1 auto; align-self: stretch; min-height: 0; aspect-ratio: 4 / 3; } /* where a screen is too low, the photos give way and not the words */
+    .visit img { height: 100%; }
+    .visit li > :is(b, span) { display: block; flex: none; }
     .visit b { margin-top: 8px; font-size: 1.12rem; }
     .visit span { font-size: 1rem; line-height: 1.35; }
     .visit figure .wires path { stroke-width: 4.5; }
