@@ -1,14 +1,15 @@
 // Case study page for Taylor's Free Elective Guider.
 //
-//   sky       a small WebGL picture: a dithered gradient that goes from launch night to morning
-//   squares   152 squares, one per course. Away from a [data-form] element they are stars; near one they
-//             gather into its shape (a question mark, a sorted chart, a number, the sun, the horizon)
-//   demo      a small working copy of the guide inside the iPhone, using the real course data
-//   visits    one pixel per visitor, for every day since launch
+//   sky        a small WebGL picture: a gradient that goes from launch night to morning
+//   lights     152 dots, one per course. They are stars at night, gather into a chart of all courses, and
+//              become the rising sun on registration morning
+//   pictures   one drawing for each number from the site's statistics, each in the form that explains it
+//   demo       a small working copy of the guide, using the real course data
+//   traveller  the one iPhone on the page. It moves from .dock to .dock and changes its screen on the way
 //
-// The course and visitor data is in elective-guider-data.js.
+// The course list and the statistics are in elective-guider-data.js.
 (() => {
-    const { courses, visitors } = window.GUIDER;
+    const { courses, views, stats } = window.GUIDER;
     const root = document.documentElement;
     const $ = (selector, from = document) => from.querySelector(selector);
     const $$ = (selector, from = document) => Array.from(from.querySelectorAll(selector));
@@ -18,6 +19,7 @@
     const mix = (a, b, t) => a + (b - a) * t;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const touch = window.matchMedia('(hover: none)');
+    const slim = window.matchMedia('(max-width: 860px) and (orientation: portrait)');
     root.classList.add('has-sky');
 
     const examWeight = (c) => Math.round(c.tasks.reduce((sum, [, weight, exam]) => sum + (exam ? weight : 0), 0));
@@ -25,6 +27,10 @@
         A: say('No exams', '没有考试'), B: say('Tests only', '只有小测'), C: say('Final exam', '有期末考'), pending: say('Unverified', '待核实'),
     }[type]);
     const courseName = (c) => (zh() ? c.zh || c.en : c.en);
+
+    const dateName = (day) => new Date(`${day}T00:00:00`).toLocaleDateString(say('en-GB', 'zh-CN'), { day: 'numeric', month: say('short', 'long') });
+    // Repeatable "random" numbers, so the stars are the same on every visit
+    const seeded = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
     let W = 0;
     let H = 0;
@@ -57,13 +63,12 @@
         gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
             precision highp float;
             uniform vec2 size; uniform vec3 high; uniform vec3 low;
-            float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
-            float bayer4(vec2 a){ return bayer2(.5 * a) * .25 + bayer2(a); }
+            float grain(vec2 a){ return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
             void main(){
                 float y = gl_FragCoord.y / size.y;
                 vec3 c = mix(low, high, smoothstep(-.05, .9, y));
-                // Few colour steps, blended by an ordered pixel pattern
-                gl_FragColor = vec4(floor(c * 96. + bayer4(gl_FragCoord.xy)) / 96., 1.);
+                // A little grain hides the steps between so many dark blues
+                gl_FragColor = vec4(c + (grain(gl_FragCoord.xy) - .5) / 90., 1.);
             }`));
         gl.linkProgram(program);
         gl.useProgram(program);
@@ -77,8 +82,8 @@
         let last = -1;
         return {
             size() {
-                canvas.width = Math.ceil(W / 3);
-                canvas.height = Math.ceil(H / 3);
+                canvas.width = W;
+                canvas.height = H;
                 gl.viewport(0, 0, canvas.width, canvas.height);
                 last = -1;
             },
@@ -95,65 +100,9 @@
     })();
 
     // ------------------------------------------------------------------ shapes
-    // Each returns up to 152 places { x, y, s, c } inside a w x h box; squares without a place stay stars.
+    // Each returns a place { x, y, s, c } for every dot inside a w x h box.
     const PALE = [233, 238, 246];
-    const WARM = [255, 160, 102];
     const TYPE = { A: [255, 154, 92], B: [222, 214, 200], C: [98, 117, 155], pending: [233, 238, 246] };
-
-    const DIGITS = {
-        0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111',
-        3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110',
-        6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110',
-        9: '01110100011000101111000010001001100', '%': '11000110010001000100010001001100011',
-    };
-    const number = (w, h, el) => {
-        const text = el.dataset.text;
-        const cells = [];
-        let left = 0;
-        for (const ch of text) {
-            if (ch === ',') { cells.push([left, 6], [left, 7]); left += 2; continue; }
-            const rows = DIGITS[ch];
-            for (let i = 0; i < 35; i++) if (rows[i] === '1') cells.push([left + (i % 5), Math.floor(i / 5)]);
-            left += 6;
-        }
-        const cols = left - 1;
-        const cell = Math.min(w / cols, h / 7);
-        const k = cells.length * 4 <= courses.length ? 2 : 1;
-        const x0 = el.dataset.align === 'left' && W > 760 ? 0 : (w - cols * cell) / 2;
-        const y0 = (h - 7 * cell) / 2;
-        const s = cell / k;
-        const places = [];
-        cells.forEach(([cx, cy]) => {
-            for (let i = 0; i < k * k; i++) places.push({ x: x0 + cx * cell + (i % k) * s + s / 2, y: y0 + cy * cell + Math.floor(i / k) * s + s / 2, s: s * 0.86, c: WARM });
-        });
-        return places;
-    };
-
-    // Any glyph, cut into as close to 152 squares as fits
-    const glyph = (w, h, el) => {
-        const size = 240;
-        const c = document.createElement('canvas');
-        c.width = c.height = size;
-        const x = c.getContext('2d', { willReadFrequently: true });
-        x.font = `600 ${size * 0.95}px "Hanken Grotesk", sans-serif`;
-        x.textAlign = 'center';
-        x.textBaseline = 'middle';
-        x.fillText(el.dataset.text, size / 2, size / 2);
-        const data = x.getImageData(0, 0, size, size).data;
-        const filled = (px, py) => data[(Math.min(size - 1, Math.round(py)) * size + Math.min(size - 1, Math.round(px))) * 4 + 3] > 120;
-        let best = [];
-        let step = 0;
-        for (let s = 20; s > 5; s -= 0.25) {
-            const found = [];
-            for (let py = s / 2; py < size; py += s) for (let px = s / 2; px < size; px += s) if (filled(px, py)) found.push([px, py]);
-            if (found.length <= courses.length && found.length > best.length) { best = found; step = s; }
-        }
-        const xs = best.map((p) => p[0]);
-        const ys = best.map((p) => p[1]);
-        const [x1, x2, y1, y2] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-        const scale = Math.min(w / (x2 - x1 + step), h / (y2 - y1 + step));
-        return best.map(([px, py]) => ({ x: w / 2 + (px - (x1 + x2) / 2) * scale, y: h / 2 + (py - (y1 + y2) / 2) * scale, s: step * scale * 0.86, c: PALE }));
-    };
 
     const FIELDS = [
         ['Arts, Humanities and Social Sciences', 'Arts and social sciences', '人文社科'],
@@ -161,59 +110,76 @@
         ['Science, Technology and Society', 'Science and technology', '科学与技术'],
         [null, 'Not listed', '未注明'],
     ];
-    const SORTS = {
-        type: { across: 8, narrow: 5, gap: 2, groups: () => ['A', 'B', 'C', 'pending'].map((t) => [typeName(t), (c) => c.type === t]) },
-        weight: { across: 3, narrow: 2, gap: 0.7, groups: () => Array.from({ length: 11 }, (_, i) => [`${i * 10}%`, (c) => c.type !== 'pending' && Math.round(examWeight(c) / 10) === i]) },
-        field: { across: 8, narrow: 5, gap: 2, groups: () => FIELDS.map(([key, en, cn]) => [say(en, cn), (c) => c.field === key]) },
+    // Every course is pulled to its place on the axis and pushed away by its neighbours until nothing overlaps
+    const settle = (dots, h) => {
+        for (let n = 0; n < 260; n++) {
+            const pull = 0.09 * (1 - n / 300);
+            dots.forEach((d) => { d.x += (d.tx - d.x) * pull; d.y += (d.ty - d.y) * pull; });
+            for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+                const [a, b] = [dots[i], dots[j]];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const need = a.r + b.r + 1.6;
+                const far = dx * dx + dy * dy;
+                if (far >= need * need || far === 0) continue;
+                const d = Math.sqrt(far);
+                const push = ((need - d) / d) * 0.5;
+                a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+            }
+            dots.forEach((d) => { d.y = clamp(d.y, d.r, h - d.r); });
+        }
     };
-    let sort = 'type';
+    let sort = 'weight';
     const chart = (w, h, el) => {
-        const { across, narrow, gap, groups } = SORTS[sort];
-        const cols = W < 760 ? narrow : across;
-        const list = groups().map(([label, test]) => [label, courses.map((c, i) => i).filter((i) => test(courses[i]))]);
-        const rows = Math.max(...list.map(([, members]) => Math.ceil(members.length / cols)));
-        const units = list.length * cols + (list.length - 1) * gap;
-        const cell = Math.min(w / units, h / rows);
-        const x0 = (w - units * cell) / 2;
-        const places = new Array(courses.length).fill(null);
+        const small = slim.matches;
+        const scale = small ? 0.86 : 1.5;
+        const edge = small ? 48 : 100;
+        const across = (v) => edge + ((w - edge - (small ? 14 : 30)) * v) / 100;
+        const dots = courses.map((c, i) => {
+            const r = Math.max(small ? 1.8 : 2.8, scale * Math.sqrt(c.opens));
+            const group = FIELDS.findIndex(([key]) => key === c.field);
+            const tx = sort === 'field' ? ((group + 0.5) * w) / FIELDS.length : across(examWeight(c));
+            return { r, tx, ty: h / 2, x: tx + (seeded(i) - 0.5) * 60, y: h / 2 + (seeded(i + 77) - 0.5) * 120, c: TYPE[c.type], ring: c.type === 'pending' };
+        });
+        const loose = sort === 'weight' ? dots.filter((d) => d.ring) : [];
+        settle(dots.filter((d) => !loose.includes(d)), h);
+        loose.forEach((d) => { d.x = w - 8; d.y = 12; });
         const labels = $('.labels', el);
         labels.textContent = '';
-        list.forEach(([label, members], g) => {
-            const left = x0 + g * (cols + gap) * cell;
-            const inset = Math.max(0, cols - members.length) / 2;
-            members.forEach((index, n) => {
-                places[index] = { x: left + ((n % cols) + 0.5 + inset) * cell, y: h - (Math.floor(n / cols) + 0.5) * cell, s: cell * 0.84, c: TYPE[courses[index].type], ring: courses[index].type === 'pending' };
-            });
-            if (!members.length) return;
+        const label = (x, text, bold) => {
             const span = document.createElement('span');
-            span.style.left = `${left + (cols * cell) / 2}px`;
-            if (sort === 'weight') span.textContent = label;
-            else { const b = document.createElement('b'); b.textContent = members.length; span.append(b, label); span.style.width = `${(cols + gap * 0.9) * cell}px`; }
+            span.style.left = `${x}px`;
+            if (bold) { const b = document.createElement('b'); b.textContent = bold; span.append(b); }
+            span.append(text);
             labels.append(span);
-        });
-        return places;
+            return span;
+        };
+        if (sort === 'weight') {
+            [0, 20, 40, 60, 80, 100].forEach((v) => label(across(v), `${v}%`));
+            label(w - 24, typeName('pending')).className = 'loose';
+        } else FIELDS.forEach(([key, en, cn], g) => { label(((g + 0.5) * w) / FIELDS.length, say(en, cn), courses.filter((c) => c.field === key).length).style.width = `${w / FIELDS.length - 8}px`; });
+        el.dataset.sort = sort;
+        return dots.map((d) => ({ x: d.x, y: d.y, s: d.r * 2, c: d.c, ring: d.ring }));
     };
 
+    // The seeds of a sunflower: each dot a golden angle further than the one before
     const sun = (w, h) => {
-        const cells = [];
-        for (let y = -7.5; y < 8; y++) for (let x = -7.5; x < 8; x++) if (x * x + y * y < 46) cells.push([x, y]);
-        const cell = Math.min(w, h) / 14.5;
-        return cells.map(([x, y]) => ({ x: w / 2 + x * cell, y: h / 2 + y * cell, s: cell * 0.88, c: [mix(255, 236, clamp((y + 7) / 14)), mix(178, 98, clamp((y + 7) / 14)), mix(104, 44, clamp((y + 7) / 14))] }));
+        const r = Math.min(w, h) / 2;
+        return courses.map((c, i) => {
+            const k = (i + 0.5) / courses.length;
+            return { x: w / 2, y: h / 2, far: r * Math.sqrt(k), turn: i * 2.399963, s: r * mix(0.09, 0.128, k), c: [255, mix(196, 112, k), mix(110, 48, k)] };
+        });
     };
-    const horizon = (w, h) => courses.map((c, i) => ({ x: ((i + 0.5) * w) / courses.length, y: h / 2, s: Math.max(1.6, (w / courses.length) * 0.62), c: c.type === 'A' ? [214, 92, 34] : [138, 148, 164] }));
-    const SHAPES = { number, glyph, chart, sun, horizon };
+    const SHAPES = { chart, sun };
 
-    // ------------------------------------------------------------------ squares
-    const canvas = $('#squares');
+    // ------------------------------------------------------------------ lights
+    const canvas = $('#lights');
     const ctx = canvas.getContext('2d');
-    // Repeatable "random" numbers, so the stars are the same on every visit
-    const seeded = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-    const squares = courses.map((c, i) => ({
+    const lights = courses.map((c, i) => ({
         x: 0, y: 0, s: 2, a: 0, c: PALE.slice(),
         sx: seeded(i), sy: seeded(i + 500), size: 1.6 + seeded(i + 900) * 2.6, glow: 0.25 + seeded(i + 1300) * 0.6, order: seeded(i + 1700), speed: 3.6 + seeded(i + 2100) * 3,
     }));
-    const forms = $$('[data-form]').map((el) => ({ el, shape: SHAPES[el.dataset.form], places: [], top: 0, step: el.closest('.step') }));
-    const steps = $('.steps');
+    const forms = $$('[data-form]').map((el) => ({ el, shape: SHAPES[el.dataset.form], places: [], top: 0 }));
     const dawn = $('.dawn');
     const pointer = { x: -999, y: -999 };
     let picked = -1;
@@ -227,20 +193,14 @@
         canvas.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         sky.size();
+        measure();
         const y = window.scrollY;
-        const stepList = $$('.step');
         forms.forEach((form) => {
             const { el } = form;
             form.places = form.shape(el.clientWidth, el.clientHeight, el);
-            // The scroll positions between which the squares hold this shape
-            const pinned = form.step ? steps : el.closest('.dawn');
-            if (form.step) {
-                const box = steps.getBoundingClientRect();
-                const travel = box.height - H;
-                const i = stepList.indexOf(form.step);
-                form.from = box.top + y + (travel * i) / stepList.length + (i ? 0 : -H * 0.12);
-                form.to = box.top + y + (travel * (i + 1)) / stepList.length;
-            } else if (pinned) {
+            // The scroll positions between which the lights hold this shape
+            const pinned = el.closest('.dawn');
+            if (pinned) {
                 const box = pinned.getBoundingClientRect();
                 form.from = box.top + y - H * 0.1;
                 form.to = box.bottom + y - H * 0.75;
@@ -273,7 +233,7 @@
         let shift = 0;
         if (active) {
             // The sun climbs into place
-            const lift = active.shape === sun ? (1 - clamp(up / 0.6)) ** 2 * H * 0.62 : 0;
+            const lift = active.shape === sun ? (1 - clamp(up / 0.6)) ** 2 * H * 0.7 : 0;
             const top = box.top + lift;
             shift = active === frame.last ? top - active.top : 0;
             active.top = top;
@@ -283,18 +243,32 @@
         frame.since = since;
 
         ctx.clearRect(0, 0, W, H);
-        squares.forEach((q, i) => {
+        if (active && active.shape === sun) {
+            const [cx, cy, r] = [box.left + box.width / 2, active.top + box.height / 2, box.height * 1.5];
+            const glow = ctx.createRadialGradient(cx, cy, box.height * 0.2, cx, cy, r);
+            const a = quiet ? 1 : clamp(since / 1.4);
+            glow.addColorStop(0, `rgba(255,190,120,${0.6 * a})`);
+            glow.addColorStop(1, 'rgba(255,190,120,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        }
+        lights.forEach((q, i) => {
             const place = active && active.places[i];
             const joined = place && (quiet || since > q.order * 0.45);
             let tx; let ty; let ts; let ta; let tc;
             if (joined) {
                 tx = box.left + place.x;
                 ty = active.top + place.y;
+                if (place.far) {
+                    const a = place.turn + (quiet ? 0 : now * 0.00007);
+                    tx += Math.cos(a) * place.far;
+                    ty += Math.sin(a) * place.far;
+                }
                 ts = place.s;
                 ta = 1;
                 tc = place.c;
                 q.y += shift;
-                if (i === picked && active.shape === chart) { ts *= 1.35; tc = [255, 255, 255]; }
+                if (i === picked && active.shape === chart) { ts = ts * 1.12 + 3; tc = [255, 255, 255]; }
             } else {
                 tx = ((q.sx * W + (quiet ? 0 : now * 0.0016 * (0.4 + q.order))) % (W + 20)) - 10;
                 ty = q.sy * H;
@@ -314,14 +288,21 @@
             for (let n = 0; n < 3; n++) q.c[n] += (tc[n] - q.c[n]) * k;
             if (q.a < 0.01 || q.y < -40 || q.y > H + 40) return;
             const colour = `rgba(${q.c[0] | 0},${q.c[1] | 0},${q.c[2] | 0},${q.a.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, Math.max(0.4, q.s / 2 - (joined && place.ring ? 0.75 : 0)), 0, 7);
             if (joined && place.ring) {
                 ctx.strokeStyle = colour;
                 ctx.lineWidth = 1.5;
-                ctx.strokeRect(q.x - q.s / 2 + 0.75, q.y - q.s / 2 + 0.75, q.s - 1.5, q.s - 1.5);
+                ctx.stroke();
             } else {
                 ctx.fillStyle = colour;
-                ctx.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s);
+                ctx.fill();
             }
+        });
+        travel(y, dt);
+        pictures.forEach((p) => {
+            const host = p.step || p.layer;
+            if (host ? host.classList.contains(p.step ? 'is-now' : 'is-on') : p.seen) p.draw(now);
         });
         requestAnimationFrame(frame);
     };
@@ -330,22 +311,24 @@
     // Sorting the courses, and naming the one under the pointer
     const courseBox = $('.courses');
     const reading = $('.course-name');
-    const hint = () => (touch.matches ? say('Tap a square to see the course.', '点一个方块，看看是哪门课。') : say('Point at a square to see the course.', '把鼠标移到方块上，看看是哪门课。'));
+    const hint = () => (touch.matches ? say('Tap a circle to open the course on the phone.', '点一个圆，手机会打开它。') : say('Click a circle to open the course on the phone.', '点一个圆，手机会打开它。'));
     const pick = (e) => {
         const box = courseBox.getBoundingClientRect();
         const { places } = forms.find((f) => f.el === courseBox);
         const [px, py] = [e.clientX - box.left, e.clientY - box.top];
-        const near = places.findIndex((p) => p && Math.abs(p.x - px) <= p.s * 0.62 && Math.abs(p.y - py) <= p.s * 0.62);
+        let near = -1;
+        let best = touch.matches ? 16 : 7;
+        places.forEach((p, i) => { const d = Math.hypot(p.x - px, p.y - py) - p.s / 2; if (d < best) { best = d; near = i; } });
         if (near === picked) return;
         picked = near;
         if (near < 0) { reading.textContent = hint(); return; }
         const c = courses[near];
         const weight = examWeight(c);
         const detail = c.type === 'pending' ? typeName('pending') : weight ? say(`exams ${weight}%`, `考试占 ${weight}%`) : say('no exams', '没有考试');
-        reading.textContent = `${c.code}  ${courseName(c)}${say(', ', '，')}${detail}`;
+        reading.textContent = `${c.code}  ${courseName(c)}${say(', ', '，')}${detail}${say(`, opened ${c.opens} times`, `，被打开 ${c.opens} 次`)}`;
     };
     courseBox.addEventListener('pointermove', pick);
-    courseBox.addEventListener('pointerdown', pick);
+    courseBox.addEventListener('pointerdown', (e) => { pick(e); if (picked >= 0) demo.open(courses[picked].code); });
     courseBox.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { picked = -1; reading.textContent = hint(); } });
     $$('.sorts button').forEach((button) => button.addEventListener('click', () => {
         sort = button.dataset.sort;
@@ -354,6 +337,495 @@
         reading.textContent = hint();
         layout();
     }));
+
+    // ------------------------------------------------------------------ data pictures
+    // Every number gets the picture that explains it, drawn on its own canvas. draw(x, w, h, t) gets the seconds
+    // since the picture came into view; with "reduce motion" on, t is always late enough to show the end state.
+    const FONT = '"Hanken Grotesk", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
+    const INK = '#edf1f7';
+    const SOFT = '#a3afc2';
+    const AMBER = '#ff9a5c';
+    const SLATE = '#62759b';
+    const CREAM = '#ded6c8';
+    const out = (t) => 1 - (1 - clamp(t)) ** 3;
+    const inOut = (t) => { const k = clamp(t); return k * k * (3 - 2 * k); };
+    const spring = (t) => (t <= 0 ? 0 : t >= 1.4 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(9 * t));
+    const write = (x, text, px, py, size, colour, { align = 'left', weight = 400, base = 'alphabetic' } = {}) => {
+        x.font = `${weight} ${size}px ${FONT}`;
+        x.fillStyle = colour;
+        x.textAlign = align;
+        x.textBaseline = base;
+        x.fillText(text, px, py);
+    };
+    const count = (n) => Math.round(n).toLocaleString('en-US');
+    const pictures = [];
+    const picture = (name, make) => {
+        const canvas = $(`[data-picture="${name}"]`);
+        const x = canvas.getContext('2d');
+        const me = { canvas, name, start: null, seen: false, step: canvas.closest('.step'), layer: canvas.closest('.layer'), at: null };
+        const draw = make(me);
+        me.draw = (now) => {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const dpr = Math.min(2, window.devicePixelRatio || 1) * (me.layer ? 1.25 : 1);
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            x.setTransform(dpr, 0, 0, dpr, 0, 0);
+            x.clearRect(0, 0, w, h);
+            if (me.start === null) return;
+            draw(x, w, h, still.matches ? 60 : (now - me.start) / 1000);
+            x.globalAlpha = 1;
+        };
+        new IntersectionObserver(([entry]) => {
+            me.seen = entry.isIntersecting;
+            if (me.start === null && !me.step && !me.layer && entry.intersectionRatio >= 0.45) me.start = performance.now();
+        }, { threshold: [0, 0.45] }).observe(canvas);
+        // offsetX also holds when the phone is turned
+        const point = (e) => { me.at = { x: e.offsetX, y: e.offsetY }; };
+        canvas.addEventListener('pointermove', point);
+        canvas.addEventListener('pointerdown', point);
+        canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') me.at = null; });
+        pictures.push(me);
+        return me;
+    };
+
+    // Filter taps: one stream that splits in four, as wide as the number of taps
+    picture('filters', (me) => {
+        const total = stats.filters.reduce((sum, [, n]) => sum + n, 0);
+        const drops = Array.from({ length: 150 }, (_, i) => ({ k: seeded(i + 40), lane: seeded(i + 300), off: seeded(i + 700), speed: 0.16 + seeded(i + 900) * 0.1 }));
+        return (x, w, h, t) => {
+            const small = w < 420;
+            const right = w - (small ? 108 : 150);
+            const body = h * 0.6;
+            const gap = (h - body - 6) / (stats.filters.length - 1);
+            const grown = inOut(t / 1.5);
+            let from = (h - body) / 2;
+            let to = 3;
+            const lanes = stats.filters.map(([type, n], i) => {
+                const size = (body * n) / total;
+                const lane = { type, n, size, y0: from, y1: to, main: i === 0 };
+                from += size;
+                to += size + gap;
+                return lane;
+            });
+            const over = me.at ? lanes.find((l) => me.at.y >= l.y1 - gap / 2 && me.at.y <= l.y1 + l.size + gap / 2 && me.at.x > right * 0.45) : null;
+            const bend = (a, b, k) => a + (b - a) * inOut(clamp((k - 0.12) / 0.76));
+            write(x, say(`${count(total)} taps`, `${count(total)} 次点击`), 0, (h - body) / 2 - 12, small ? 13 : 16, SOFT);
+            lanes.forEach((l) => {
+                x.beginPath();
+                const n = 44;
+                for (let i = 0; i <= n; i++) x.lineTo(right * grown * (i / n), bend(l.y0, l.y1, (i / n) * grown));
+                for (let i = n; i >= 0; i--) x.lineTo(right * grown * (i / n), bend(l.y0, l.y1, (i / n) * grown) + l.size - 1.5);
+                const paint = x.createLinearGradient(0, 0, right, 0);
+                paint.addColorStop(0, l.main ? 'rgba(255,154,92,.3)' : 'rgba(98,117,155,.22)');
+                paint.addColorStop(1, l.main ? 'rgba(255,154,92,.95)' : 'rgba(98,117,155,.8)');
+                x.globalAlpha = over && over !== l ? 0.4 : 1;
+                x.fillStyle = paint;
+                x.fill();
+            });
+            let edge = 0;
+            const owner = drops.map((d) => { edge = 0; return lanes.find((l) => { edge += l.n / total; return d.k <= edge; }) || lanes[0]; });
+            drops.forEach((d, i) => {
+                const l = owner[i];
+                const k = (d.off + t * d.speed) % 1;
+                if (k > grown || still.matches) return;
+                x.globalAlpha = Math.sin(Math.PI * k) * (over && over !== l ? 0.2 : 0.85);
+                x.fillStyle = l.main ? '#fff1e6' : '#c9d4ea';
+                x.beginPath();
+                x.arc(right * k, bend(l.y0, l.y1, k) + 3 + d.lane * Math.max(0, l.size - 7), small ? 1.1 : 1.6, 0, 7);
+                x.fill();
+            });
+            lanes.forEach((l, i) => {
+                x.globalAlpha = out((t - 1.1 - i * 0.12) / 0.5) * (over && over !== l ? 0.45 : 1);
+                const mid = l.y1 + l.size / 2;
+                const value = over === l ? count(l.n) : `${Math.round((100 * l.n) / total)}%`;
+                if (l.main) {
+                    write(x, value, right + 14, mid + 6, small ? 34 : 52, INK, { weight: 300 });
+                    write(x, typeName(l.type), right + 15, mid + (small ? 24 : 32), small ? 13 : 16, SOFT);
+                } else {
+                    write(x, value, right + 14, mid, small ? 14 : 18, INK, { weight: 500, base: 'middle' });
+                    write(x, typeName(l.type), right + (small ? 50 : 62), mid, small ? 12 : 15, SOFT, { base: 'middle' });
+                }
+            });
+        };
+    });
+
+    // A third of the courses, two thirds of the opens: the band opens like a fan
+    picture('share', () => {
+        const groups = ['A', 'B', 'C', 'pending'].map((type) => {
+            const members = courses.filter((c) => c.type === type);
+            return { type, a: members.length / courses.length, b: members.reduce((sum, c) => sum + c.opens, 0) / stats.opens };
+        });
+        const PAINT = { A: AMBER, B: CREAM, C: SLATE, pending: '#8f9bb3' };
+        return (x, w, h, t) => {
+            const small = w < 420;
+            const top = small ? 26 : 34;
+            const body = h - top - 4;
+            const left = small ? 62 : 92;
+            const right = w - (small ? 104 : 158);
+            const open = inOut((t - 0.7) / 1.5);
+            const shown = out(t / 0.6);
+            let y0 = top;
+            let y1 = top;
+            write(x, say('Of all courses', '占全部课程'), 0, small ? 12 : 16, small ? 12 : 15, SOFT);
+            x.globalAlpha = out((t - 0.7) / 0.6);
+            write(x, say('Of all opens', '占全部打开次数'), w, small ? 12 : 16, small ? 12 : 15, SOFT, { align: 'right' });
+            groups.forEach((g) => {
+                const s0 = body * g.a;
+                const s1 = body * mix(g.a, g.b, open);
+                const mid = (left + right) / 2;
+                x.globalAlpha = shown * (g.type === 'A' ? 1 : 0.62);
+                x.fillStyle = PAINT[g.type];
+                x.beginPath();
+                x.moveTo(left, y0);
+                x.bezierCurveTo(mid, y0, mid, y1, right, y1);
+                x.lineTo(right, y1 + Math.max(0.6, s1 - 2));
+                x.bezierCurveTo(mid, y1 + s1 - 2, mid, y0 + s0 - 2, left, y0 + Math.max(0.6, s0 - 2));
+                x.fill();
+                if (g.type !== 'pending') {
+                    x.globalAlpha = shown;
+                    const main = g.type === 'A';
+                    const size = main ? (small ? 24 : 34) : (small ? 13 : 17);
+                    write(x, `${Math.round(100 * g.a)}%`, left - 12, y0 + s0 / 2, main ? (small ? 20 : 26) : size, INK, { align: 'right', base: 'middle', weight: main ? 300 : 400 });
+                    write(x, `${Math.round(100 * mix(g.a, g.b, open))}%${g.type === 'B' ? `  ${typeName('B')}` : ''}`, right + 12, y1 + s1 / 2, main ? (small ? 32 : 50) : size, INK, { base: 'middle', weight: main ? 300 : 400 });
+                    const inside = mix(y0, y1, 0.5) + mix(s0, s1, 0.5) / 2;
+                    if (g.type !== 'B') write(x, typeName(g.type), mid, inside, small ? 12 : 16, main ? '#3a1a06' : INK, { align: 'center', base: 'middle', weight: 500 });
+                }
+                y0 += s0;
+                y1 += s1;
+            });
+        };
+    });
+
+    // What people asked: speech bubbles, as large as the number of questions
+    picture('questions', (me) => {
+        const TOPICS = { course: ['one course', '某一门课'], content: ['course content', '课程内容'], other: ['other', '其他'], exam: ['exams', '考试'], workload: ['workload', '工作量'], group: ['group work', '小组作业'] };
+        let bubbles = [];
+        let size = '';
+        const pack = (w, h) => {
+            size = `${w}x${h}`;
+            const sum = stats.topics.reduce((s, [, n]) => s + n, 0);
+            const k = Math.sqrt((0.5 * w * h) / (Math.PI * sum));
+            bubbles = stats.topics.map(([key, n], i) => ({ key, n, r: k * Math.sqrt(n), x: w * (0.2 + 0.6 * seeded(i + 3)), y: h * (0.3 + 0.4 * seeded(i + 9)), grow: 1 }));
+            for (let i = 0; i < 700; i++) {
+                bubbles.forEach((a) => {
+                    const small = a.key === 'group';
+                    a.x += ((small ? w * 0.93 : w / 2) - a.x) * (small ? 0.05 : 0.008);
+                    a.y += ((small ? h * 0.18 : h / 2) - a.y) * 0.03;
+                    bubbles.forEach((b) => {
+                        if (a === b) return;
+                        const dx = a.x - b.x || 0.1;
+                        const dy = a.y - b.y || 0.1;
+                        const d = Math.hypot(dx, dy);
+                        const over = a.r + b.r + 9 - d;
+                        if (over > 0) { a.x += (dx / d) * over * 0.4; a.y += (dy / d) * over * 0.4; }
+                    });
+                    a.x = clamp(a.x, a.r + 2, w - a.r - 2);
+                    a.y = clamp(a.y, a.r + 2, h - a.r - 10);
+                });
+            }
+        };
+        return (x, w, h, t) => {
+            if (size !== `${w}x${h}`) pack(w, h);
+            const over = me.at && bubbles.find((b) => Math.hypot(b.x - me.at.x, b.y - me.at.y) < b.r);
+            bubbles.forEach((b, i) => {
+                const pop = spring(t - 0.35 - i * 0.16);
+                if (pop <= 0) return;
+                b.grow += ((over === b ? 1.08 : 1) - b.grow) * 0.14;
+                const r = Math.max(0, b.r * pop * b.grow);
+                const drift = still.matches ? 0 : 1;
+                const px = b.x + Math.sin(t * 0.7 + i * 2) * 2.4 * drift;
+                const py = b.y + Math.cos(t * 0.6 + i * 1.7) * 2.8 * drift;
+                const side = b.x < w / 2 ? -1 : 1;
+                x.fillStyle = b.key === 'exam' ? AMBER : over === b ? '#53678f' : '#3f5278';
+                x.beginPath();
+                x.arc(px, py, r, 0, 7);
+                x.fill();
+                x.beginPath();
+                x.moveTo(px + side * r * 0.28, py + r * 0.9);
+                x.quadraticCurveTo(px + side * r * 0.6, py + r * 1.02, px + side * r * 0.88, py + r * 1.06);
+                x.quadraticCurveTo(px + side * r * 0.76, py + r * 0.85, px + side * r * 0.8, py + r * 0.5);
+                x.fill();
+                x.globalAlpha = clamp(pop);
+                const ink = b.key === 'exam' ? '#2c1405' : INK;
+                const label = say(...TOPICS[b.key]);
+                const big = Math.min(38, r * 0.56);
+                x.font = `400 ${15}px ${FONT}`;
+                const fits = Math.min(15, (15 * r * 1.6) / x.measureText(label).width);
+                if (fits >= 9.5) {
+                    write(x, b.n, px, py + big * 0.12, big, ink, { align: 'center', weight: 300 });
+                    write(x, label, px, py + big * 0.12 + fits * 1.35, fits, ink, { align: 'center' });
+                } else write(x, b.n, px, py, Math.max(11, big), ink, { align: 'center', base: 'middle' });
+                x.globalAlpha = 1;
+            });
+            const lost = bubbles.filter((b) => { x.font = `400 15px ${FONT}`; return (15 * b.r * 1.6) / x.measureText(say(...TOPICS[b.key])).width < 9.5; });
+            lost.forEach((b) => { x.globalAlpha = out((t - 1.6) / 0.5); write(x, say(...TOPICS[b.key]), clamp(b.x, 30, w - 30), b.y + b.r + 20, 11, SOFT, { align: 'center' }); x.globalAlpha = 1; });
+        };
+    });
+
+    // The redesign, counted: five corners slide together into two, four weights into two
+    picture('tidy', (me) => {
+        const box = (x, cx, cy, w, h, r) => { x.beginPath(); x.roundRect(cx - w / 2, cy - h / 2, w, h, Math.min(r, h / 2)); x.stroke(); };
+        return (x, w, h, time) => {
+            // It plays once; pointing at it plays it again
+            if (me.at && !me.again && time > 5) { me.again = true; me.start = performance.now(); }
+            if (!me.at) me.again = false;
+            const t = time - 0.3;
+            const small = w < 560;
+            const join = inOut((t - 1.5) / 1.2);
+            const place = (i, n, home, homes) => mix(((i + 0.5) / n) * w, ((home + 0.5) / homes) * w, join);
+            const corners = [[5, 0], [8, 0], [12, 0], [18, 1], [999, 1]];
+            const bw = Math.min(150, w / 5 - (small ? 12 : 34));
+            const bh = bw * 0.5;
+            corners.forEach(([r, home], i) => {
+                const target = home ? 999 : 12;
+                const last = i === 2 || i === 4;
+                x.globalAlpha = out((t - i * 0.1) / 0.6) * (last ? 1 : 1 - inOut((t - 2.4) / 0.5));
+                x.lineWidth = 1.6;
+                x.strokeStyle = last && join > 0 ? `rgb(${[0, 1, 2].map((n) => Math.round(mix([163, 175, 194][n], [255, 154, 92][n], join))).join()})` : SOFT;
+                const scale = mix(1, 1.25, join);
+                box(x, place(i, 5, home, 2), h * 0.26, bw * scale, bh * scale, mix(Math.min(r, bh / 2) * (bw / 110), Math.min(target, bh / 2) * scale, join));
+            });
+            [[400, 0], [500, 0], [600, 1], [700, 1]].forEach(([weight, home], i) => {
+                const last = weight === 400 || weight === 600;
+                x.globalAlpha = out((t - 0.5 - i * 0.1) / 0.6) * (last ? 1 : 1 - inOut((t - 2.2) / 0.5));
+                write(x, 'Aa', place(i, 4, home, 2), h * 0.72, (small ? 38 : 60) * mix(1, 1.2, join), INK, { align: 'center', base: 'middle', weight });
+            });
+            const swap = inOut((t - 2) / 0.6);
+            [['5', '2', say('corner sizes', '种圆角'), h * 0.49], ['4', '2', say('font weights', '种字重'), h * 0.95]].forEach(([a, b, label, y]) => {
+                x.globalAlpha = out(t / 0.6);
+                x.font = `400 ${small ? 15 : 18}px ${FONT}`;
+                write(x, `${swap < 0.5 ? a : b} ${label}`, w / 2, y, small ? 15 : 18, SOFT, { align: 'center' });
+            });
+        };
+    });
+
+    // 87% of the views, as water in the phone, and the 13% from computers in a laptop. Moving the pointer makes waves.
+    const vessel = (me) => {
+        let wave = 0;
+        let last = null;
+        return (x, px, py, w, h, level, [back, front], t, calm) => {
+            if (me.at && last) wave = Math.min(16, wave + Math.abs(me.at.x - last.x) * 0.14);
+            last = me.at;
+            wave *= 0.975;
+            const swell = (still.matches ? 0 : calm + wave + Math.max(0, 1 - t / 3.4) * calm * 4);
+            const surface = py + h * (1 - level * out((t - 0.2) / 2.6));
+            [[back, 0.9, 1.3, swell * 1.3], [front, 0, 1, swell]].forEach(([colour, shift, speed, a]) => {
+                x.fillStyle = colour;
+                x.beginPath();
+                x.moveTo(px, py + h);
+                for (let i = 0; i <= w + 3; i += 3) x.lineTo(px + i, surface + Math.sin((i / w) * 6.6 + t * 1.7 * speed + shift * 3) * a + Math.sin((i / w) * 11 - t * 1.1) * a * 0.35);
+                x.lineTo(px + w + 3, py + h);
+                x.fill();
+            });
+        };
+    };
+    const allViews = stats.devices.phone + stats.devices.computer + stats.devices.tablet;
+    picture('water', (me) => {
+        const fill = vessel(me);
+        const share = stats.devices.phone / allViews;
+        return (x, w, h, t) => {
+            fill(x, 0, 0, w, h, share, ['rgba(255,154,92,.5)', '#f58b4a'], t, 5);
+            const shown = share * out((t - 0.2) / 2.6);
+            const ink = shown > 0.62 ? '#2c1405' : INK;
+            write(x, `${Math.round(100 * shown)}%`, w / 2, h * 0.53, w * 0.37, ink, { align: 'center', weight: 300 });
+            write(x, say('on a phone', '来自手机'), w / 2, h * 0.53 + w * 0.13, w * 0.062, ink, { align: 'center' });
+        };
+    });
+    picture('laptop', (me) => {
+        const fill = vessel(me);
+        const share = stats.devices.computer / allViews;
+        return (x, w, h, t) => {
+            const lw = Math.min(w * 0.8, (h - 26) / 0.64, 400);
+            const lh = lw * 0.64;
+            const lx = !slim.matches ? lw * 0.1 + 2 : (w - lw) / 2;
+            x.lineWidth = 2;
+            x.strokeStyle = 'rgba(237,241,247,.5)';
+            x.beginPath();
+            x.roundRect(lx, 2, lw, lh, 12);
+            x.stroke();
+            x.save();
+            x.beginPath();
+            x.roundRect(lx + 7, 9, lw - 14, lh - 14, 6);
+            x.clip();
+            fill(x, lx + 7, 9, lw - 14, lh - 14, share, ['rgba(98,117,155,.5)', '#5f77a8'], t, 1.6);
+            x.restore();
+            x.beginPath();
+            x.lineCap = 'round';
+            x.lineWidth = 4;
+            x.moveTo(lx - lw * 0.09, lh + 14);
+            x.lineTo(lx + lw * 1.09, lh + 14);
+            x.stroke();
+            write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, lx + lw / 2, lh * 0.5, lw * 0.15, INK, { align: 'center', weight: 300 });
+            write(x, say('on a computer', '来自电脑'), lx + lw / 2, lh * 0.5 + lw * 0.075, Math.max(13, lw * 0.045), SOFT, { align: 'center' });
+        };
+    });
+
+    // The community as sound: one short line for every time it was opened, one long line for every post
+    picture('voices', (me) => {
+        const lines = [];
+        stats.community.forEach(([day, opens, posts]) => {
+            for (let i = 0; i < opens; i++) lines.push({ day, post: posts > 0 && Array.from({ length: posts }, (_, n) => Math.floor(((n + 0.5) * opens) / posts)).includes(i) });
+        });
+        const days = new Map(stats.community.map(([day, opens, posts]) => [day, { opens, posts }]));
+        const posts = lines.filter((l) => l.post).length;
+        const reach = lines.map(() => 0);
+        return (x, w, h, t) => {
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = Math.min(w, h) * 0.31;
+            const sweep = inOut(t / 2.8);
+            let over = null;
+            if (me.at) {
+                const d = Math.hypot(me.at.x - cx, me.at.y - cy);
+                if (d > r * 0.55 && d < r * 1.75) over = lines[Math.floor((((Math.atan2(me.at.y - cy, me.at.x - cx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * lines.length)]?.day;
+            }
+            x.lineCap = 'round';
+            lines.forEach((l, i) => {
+                const k = i / lines.length;
+                if (k > sweep) return;
+                const a = k * Math.PI * 2 - Math.PI / 2;
+                const age = (sweep - k) * 2.8;
+                const breath = still.matches ? 0 : Math.sin(t * 1.4 - k * Math.PI * 12) * 1.6;
+                const long = r * 0.52 * spring(age * 1.6) + Math.sin(t * 2.2 + i) * (still.matches ? 0 : 2.5);
+                const goal = (l.post ? long : r * 0.075 + breath) * (over === l.day && !l.post ? 1.9 : 1);
+                reach[i] += (goal - reach[i]) * (still.matches ? 1 : 0.16);
+                const flash = sweep < 1 ? Math.max(0, 1 - (sweep - k) * 14) : 0;
+                x.globalAlpha = over && over !== l.day ? 0.35 : 1;
+                x.strokeStyle = l.post ? AMBER : over === l.day || flash > 0.4 ? INK : '#7587ab';
+                x.lineWidth = l.post ? 3 : Math.max(1, Math.min(1.7, (r * 6.28) / lines.length * 0.5));
+                x.beginPath();
+                x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                x.lineTo(cx + Math.cos(a) * (r + reach[i]), cy + Math.sin(a) * (r + reach[i]));
+                x.stroke();
+            });
+            x.globalAlpha = 1;
+            const small = w < 480;
+            const size = small ? 54 : 88;
+            const line = small ? 14 : 18;
+            if (over) {
+                const { opens, posts: n } = days.get(over);
+                write(x, opens, cx, cy + size * 0.16, size, INK, { align: 'center', weight: 300 });
+                write(x, dateName(over), cx, cy - size * 0.72, line, SOFT, { align: 'center' });
+                write(x, n ? say(`opens, ${n} ${n === 1 ? 'post' : 'posts'}`, `次打开，${n} 条帖子`) : say(opens === 1 ? 'open' : 'opens', '次打开'), cx, cy + size * 0.16 + line * 1.8, line, SOFT, { align: 'center' });
+            } else {
+                write(x, count(lines.length * sweep), cx, cy + size * 0.16, size, INK, { align: 'center', weight: 300 });
+                write(x, say(`opens, ${posts} posts`, `次打开，${posts} 条帖子`), cx, cy + size * 0.16 + line * 1.8, line, SOFT, { align: 'center' });
+            }
+        };
+    });
+
+    // Page views for every day. The line is drawn by a small sun, which then follows the pointer.
+    const EVENTS = {
+        '2026-11-10': ['launch night', '上线当晚'],
+        '2026-11-11': ['the redesign', '界面改版'],
+        '2026-11-12': ['iPhone bug fixed', '修好 iPhone 上的问题'],
+        '2026-11-14': ['the community opens', '社区上线'],
+        '2026-11-16': ['registration Monday', '选课的星期一'],
+        '2026-11-17': ['an AI update failed and was rolled back in 27 minutes', 'AI 更新失败，27 分钟内撤回'],
+        '2026-11-23': ['the busiest day', '访问量最高的一天'],
+        '2026-12-10': ['course sorting added', '课程列表加入排序'],
+        '2026-12-20': ['reply notifications added', '加入回复提醒'],
+    };
+    picture('views', (me) => {
+        const n = views.length;
+        const last = { x: null, y: null };
+        me.key = null;
+        me.canvas.addEventListener('keydown', (e) => {
+            const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (!move) return;
+            e.preventDefault();
+            me.key = clamp((me.key ?? 5) + move, 0, n - 1);
+        });
+        me.canvas.addEventListener('blur', () => { me.key = null; });
+        return (x, w, h, t) => {
+            const small = w < 600;
+            // Room for the Dynamic Island: at the top when the phone is upright, on the left when it is turned
+            const [L, R, T, B] = small ? [48, 22, h * 0.3, h * 0.2] : [92, 34, 92, 44];
+            const px = (i) => L + ((w - L - R) * i) / (n - 1);
+            const py = (v) => T + (h - T - B) * (1 - v / 600);
+            const pts = views.map(([, v], i) => [px(i), py(v)]);
+            // Monotone slopes: the curve is smooth but never rises above a real value
+            const d = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / (p[0] - pts[i][0]));
+            const m = pts.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])));
+            const at = (f) => {
+                const i = Math.min(n - 2, Math.floor(f));
+                const s = f - i;
+                const dx = pts[i + 1][0] - pts[i][0];
+                return [pts[i][0] + dx * s, (2 * s ** 3 - 3 * s ** 2 + 1) * pts[i][1] + (s ** 3 - 2 * s ** 2 + s) * dx * m[i] + (3 * s ** 2 - 2 * s ** 3) * pts[i + 1][1] + (s ** 3 - s ** 2) * dx * m[i + 1]];
+            };
+            x.lineWidth = 1;
+            [0, 200, 400, 600].forEach((v) => {
+                x.strokeStyle = v ? 'rgba(21,27,40,.09)' : 'rgba(21,27,40,.3)';
+                x.beginPath();
+                x.moveTo(L, Math.round(py(v)) + 0.5);
+                x.lineTo(w - R, Math.round(py(v)) + 0.5);
+                x.stroke();
+                write(x, v, L - 10, py(v), small ? 12 : 14, '#5b6679', { align: 'right', base: 'middle' });
+            });
+            views.forEach(([day], i) => {
+                if (new Date(`${day}T00:00:00`).getDay() !== 1 || (small && i % 14 !== 6 || (small && i > 34))) return;
+                write(x, dateName(day), px(i), h - B + 24, small ? 12 : 14, '#5b6679', { align: i > n - 4 ? 'right' : 'center' });
+            });
+            const reached = inOut(t / 3.4) * (n - 1);
+            const trace = () => { for (let f = 0; f <= reached; f += 0.08) x.lineTo(...at(f)); x.lineTo(...at(reached)); };
+            const wash = x.createLinearGradient(0, T, 0, h - B);
+            wash.addColorStop(0, 'rgba(223,100,32,.34)');
+            wash.addColorStop(1, 'rgba(223,100,32,.02)');
+            x.beginPath();
+            x.moveTo(px(0), py(0));
+            trace();
+            x.lineTo(at(reached)[0], py(0));
+            x.fillStyle = wash;
+            x.fill();
+            x.beginPath();
+            trace();
+            x.lineWidth = 2.4;
+            x.lineJoin = 'round';
+            x.strokeStyle = '#d95f1e';
+            x.stroke();
+            const chosen = me.at ? clamp(Math.round(((me.at.x - L) / (w - L - R)) * (n - 1)), 0, n - 1) : me.key;
+            const label = (i, value, text, a, lead) => {
+                const [cx, cy] = pts[i];
+                const align = cx < 110 ? 'left' : cx > w - 110 ? 'right' : 'center';
+                const tx = align === 'left' ? Math.max(L, cx - 6) : cx;
+                x.globalAlpha = a;
+                const y = lead ? T - (small ? 74 : 54) : cy - (small ? 32 : 40);
+                write(x, count(value), tx, y, small ? 26 : 36, '#151b28', { align, weight: 300 });
+                write(x, text, tx, y + (small ? 17 : 22), small ? 12 : 15, '#4b566a', { align });
+                if (lead) { x.strokeStyle = 'rgba(21,27,40,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 34); x.lineTo(cx, py(0)); x.stroke(); }
+                x.globalAlpha = 1;
+            };
+            let sunAt;
+            if (chosen !== null && reached >= n - 1) {
+                const [day, v] = views[chosen];
+                label(chosen, v, `${dateName(day)}${EVENTS[day] ? say(', ', '，') + say(...EVENTS[day]) : ''}`, 1, true);
+                sunAt = pts[chosen];
+            } else {
+                views.forEach(([day, v], i) => {
+                    if (day === '2026-11-16' || day === '2026-11-23') label(i, v, dateName(day), out((reached - i) / 2.5));
+                });
+                sunAt = at(reached);
+            }
+            if (last.x === null || still.matches || reached < n - 1) [last.x, last.y] = sunAt;
+            last.x += (sunAt[0] - last.x) * 0.2;
+            last.y += (sunAt[1] - last.y) * 0.2;
+            const glow = x.createRadialGradient(last.x, last.y, 2, last.x, last.y, 26);
+            glow.addColorStop(0, 'rgba(255,140,60,.55)');
+            glow.addColorStop(1, 'rgba(255,140,60,0)');
+            x.fillStyle = glow;
+            x.fillRect(last.x - 26, last.y - 26, 52, 52);
+            x.fillStyle = '#f07a33';
+            x.beginPath();
+            x.arc(last.x, last.y, 6.5, 0, 7);
+            x.fill();
+            x.lineWidth = 2;
+            x.strokeStyle = '#f7f4ee';
+            x.stroke();
+        };
+    });
 
     // ------------------------------------------------------------------ demo
     const demo = (() => {
@@ -436,35 +908,164 @@
             else { state.open = null; sheet(); }
         });
         const render = () => { show(); list(); sheet(); if (state.view === 'chat') chat(); };
+        const go = (view, type, open) => {
+            timers.forEach(clearTimeout);
+            timers = [];
+            const typed = type !== state.type;
+            Object.assign(state, { view, type, open });
+            show();
+            if (typed) list();
+            sheet();
+        };
         render();
         return {
             render,
-            // The scroll sets the phone up for each step; after that it belongs to the visitor
+            open(code) { go('list', state.type, code); },
+            // The scroll sets the phone up for each scene; after that it belongs to the visitor
+            home() { go('list', 'A', null); },
+            course() { go('list', null, null); },
             step(i) {
-                timers.forEach(clearTimeout);
-                timers = [];
-                state.open = null;
-                sheet();
-                const view = i === 2 ? 'chat' : 'list';
-                const changed = view !== state.view;
-                state.view = view;
-                show();
-                if (i === 0) { state.type = null; list(); later(() => { state.type = 'A'; list(); }, 1000); }
-                if (i === 1) later(() => { state.open = 'PSY60204'; sheet(); }, 350);
-                if (i === 2 && changed) { state.question = 0; chat(); }
+                if (i === 0) { go('list', null, null); later(() => { state.type = 'A'; list(); }, 1000); }
+                if (i === 1) { go('list', 'A', null); later(() => { state.open = 'PSY60204'; sheet(); }, 350); }
+                if (i === 2) { state.question = 0; go('chat', state.type, null); chat(); }
             },
         };
     })();
+    // ------------------------------------------------------------------ traveller
+    // The group chat before the guide: the same question, again and again
+    const chat = (() => {
+        const el = $('.chat');
+        const COLOURS = ['#f0a97c', '#8fa6d6', '#9cc7b4', '#d8b4cf', '#cfc39a'];
+        let timer = 0;
+        let sent = 0;
+        const send = () => {
+            const row = document.createElement('div');
+            row.style.setProperty('--who', COLOURS[sent % COLOURS.length]);
+            const text = document.createElement('span');
+            text.textContent = say('Is there an exam?', '有没有考试？');
+            row.append(document.createElement('i'), text);
+            const list = $('.chat-list', el);
+            list.append(row);
+            if (list.children.length > 11) list.firstChild.remove();
+            sent++;
+        };
+        return {
+            on() {
+                clearInterval(timer);
+                sent = 0;
+                el.innerHTML = '<div class="d-bar"><span>9:41</span></div><h4></h4><div class="chat-list"></div>';
+                $('h4', el).textContent = say('Electives group', '选修课交流群');
+                for (let i = 0; i < (still.matches ? 9 : 4); i++) send();
+                if (!still.matches) timer = setInterval(send, 1100);
+            },
+            off() { clearInterval(timer); },
+        };
+    })();
+
+    const phone = $('.traveller');
+    const BASE = 400;
+    const TALL = 2.105;
+    const docks = $$('.dock').map((el) => ({ el, screen: el.dataset.screen, turn: Number(el.dataset.turn || 0), tilt: Number(el.dataset.tilt || 0), pin: el.closest('.pin, .dawn') }));
+    const measure = () => {
+        const y = window.scrollY;
+        docks.forEach((d) => {
+            const area = d.pin || (getComputedStyle(d.el).position === 'sticky' ? d.el.parentElement : d.el);
+            const box = area.getBoundingClientRect();
+            const [top, bottom] = [box.top + y, box.bottom + y - H];
+            const middle = (top + bottom) / 2;
+            const hold = d.pin ? H * 0.02 : H * 0.1;
+            // Between these two scroll positions the phone rests in this dock
+            d.from = Math.min(top, bottom, middle) - hold;
+            d.to = Math.max(top, bottom, middle) + hold;
+            // The morning phone rides up with its words before it turns for the chart
+            if (d.screen === 'lock') d.to += H * 0.5;
+            if (area === d.el) { d.from = middle - H * 0.12; d.to = middle + H * 0.12; }
+        });
+        docks[0].from = -Infinity;
+        docks.forEach((d, i) => { const next = docks[i + 1]; if (next && next.from < d.to + H * 0.3) { const m = (d.to + next.from) / 2; d.to = m - H * 0.15; next.from = m + H * 0.15; } });
+    };
+    const spot = (d) => {
+        const box = d.el.getBoundingClientRect();
+        const land = box.width > box.height;
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: land ? box.height : box.width, turn: land ? d.turn : 0, tilt: !slim.matches ? d.tilt : 0 };
+    };
+    const layers = $$('.layer');
+    let shown = '';
+    let scene = null;
     let step = -1;
-    const onScroll = () => {
-        const box = steps.getBoundingClientRect();
-        if (box.top > H || box.bottom < 0) return;
-        const list = $$('.step');
-        const next = Math.min(list.length - 1, Math.floor(progressOf(steps) * list.length));
-        if (next === step) return;
-        step = next;
-        list.forEach((s, i) => s.classList.toggle('is-now', i === step));
-        demo.step(step);
+    let speed = 0;
+    let lastY = 0;
+    // What each dock shows. Scenes that stay in place change with the scroll.
+    const screenOf = (d) => {
+        const part = (n) => Math.min(n - 1, Math.floor(progressOf(d.pin) * n));
+        const mark = (i) => $$('.states li', d.pin).forEach((li, n) => li.classList.toggle('is-now', n === i));
+        if (d.screen === 'bug') { const i = part(2); mark(i); return ['broken', 'detail'][i]; }
+        if (d.screen === 'talk') { const i = part(3); mark(i); return `community-${i + 1}`; }
+        return { home: 'demo', course: 'demo', steps: 'demo', quiet: 'community-3' }[d.screen] || d.screen;
+    };
+    const travel = (y, dt) => {
+        let i = docks.findIndex((d) => y <= d.to);
+        if (i < 0) i = docks.length - 1;
+        const to = docks[i];
+        const from = docks[i - 1];
+        const raw = from && y < to.from ? clamp((y - from.to) / (to.from - from.to)) : 1;
+        const k = still.matches ? Math.round(raw) : inOut(inOut(raw));
+        const b = spot(to);
+        let p = b;
+        if (k < 1) {
+            const a = spot(from);
+            p = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k), turn: mix(a.turn, b.turn, k), tilt: mix(a.tilt, b.tilt, k) };
+            // While it changes sides the phone draws back a little, so it passes between two texts and not over them
+            const half = Math.sin(Math.PI * k);
+            const arc = Number(to.el.dataset.arc || 0);
+            if (arc || Math.abs(a.x - b.x) > W * 0.2) {
+                p.w *= 1 - 0.4 * half;
+                p.x += arc * W * half;
+                p.y = mix(p.y, H * 0.42, half * 0.8);
+            }
+            // On a narrow screen the words are in the way, so the phone steps aside and waits small in the corner
+            if (slim.matches && to.from - from.to > H * 0.1) {
+                const away = inOut(Math.min(raw / 0.2, (1 - raw) / 0.2));
+                const near = raw < 0.5 ? a : b;
+                const aside = inOut(away * 1.9);
+                p = { x: mix(near.x, W - 36, aside), y: mix(near.y, H + 22, away * away), w: mix(near.w, 58, aside), turn: 0, tilt: 0 };
+            }
+        }
+        speed += (clamp((y - lastY) / Math.max(1, dt * 60), -60, 60) - speed) * 0.12;
+        lastY = y;
+        const lean = still.matches ? 0 : clamp(speed * 0.09, -5, 5);
+        const float = still.matches || p.tilt === 0 ? 0 : Math.sin(performance.now() / 1500) * 5;
+        const show = p.y - (p.w * TALL) / 2 < H + 40 && p.y + (p.w * TALL) / 2 > -40;
+        phone.style.transform = `translate3d(${p.x - BASE / 2}px, ${p.y - (BASE * TALL) / 2 + float}px, 0) perspective(1800px) scale(${p.w / BASE}) rotateX(${lean}deg) rotateY(${p.tilt}deg) rotateZ(${p.turn}deg)`;
+        phone.style.opacity = show ? 1 : 0;
+        phone.classList.toggle('is-docked', k === 1);
+        const d = k >= 0.5 ? to : from;
+        phone.classList.toggle('is-turned', spot(d).turn !== 0);
+        const screen = screenOf(d);
+        if (d !== scene) {
+            scene = d;
+            step = -1;
+            if (d.screen === 'home') demo.home();
+            if (d.screen === 'course') demo.course();
+        }
+        if (d.screen === 'steps') {
+            const list = $$('.step');
+            const next = Math.min(list.length - 1, Math.floor(progressOf(d.pin) * list.length));
+            if (next !== step) {
+                step = next;
+                list.forEach((s, n) => s.classList.toggle('is-now', n === step));
+                demo.step(step);
+                pictures.find((v) => v.step === list[step]).start = performance.now();
+            }
+        }
+        if (screen !== shown) {
+            if (shown === 'chat') chat.off();
+            shown = screen;
+            layers.forEach((l) => l.classList.toggle('is-on', l.dataset.layer === shown));
+            if (shown === 'chat') chat.on();
+            const inside = pictures.find((v) => v.name === shown);
+            if (inside) inside.start = performance.now() + 250;
+        }
     };
 
     // ------------------------------------------------------------------ before / after
@@ -473,101 +1074,13 @@
         range.addEventListener('input', () => box.style.setProperty('--cut', `${range.value}%`));
     });
 
-    // ------------------------------------------------------------------ visits
-    const visits = (() => {
-        const board = $('.chart canvas');
-        const x = board.getContext('2d');
-        const note = $('.day-note');
-        const EVENTS = {
-            '2026-11-10': ['launch night', '上线当晚'],
-            '2026-11-11': ['the redesign', '界面改版'],
-            '2026-11-12': ['iPhone bug fixed', '修好 iPhone 上的问题'],
-            '2026-11-14': ['the community opens', '社区上线'],
-            '2026-11-16': ['registration Monday', '选课的星期一'],
-            '2026-11-17': ['an AI update failed and was rolled back in 27 minutes', 'AI 更新失败，27 分钟内撤回'],
-            '2026-12-10': ['course sorting added', '课程列表加入排序'],
-            '2026-12-20': ['reply notifications added', '加入回复提醒'],
-        };
-        const top = Math.max(...visitors.map(([, n]) => n));
-        let started = 0;
-        let on = -1;
-        let col = 0;
-        let running = false;
-        const hintText = () => (touch.matches ? say('Each pixel is one visitor. Tap a day to see what happened.', '一个像素就是一位访客。点一天，看看发生了什么。') : say('Each pixel is one visitor. Point at a day to see what happened.', '一个像素就是一位访客。把鼠标移到某一天，看看发生了什么。'));
-        const draw = (now) => {
-            const w = board.clientWidth;
-            const across = w > 700 ? 4 : 3;
-            col = w / visitors.length;
-            const cell = (col * 0.84) / across;
-            const h = Math.ceil(top / across) * cell + 44;
-            const dpr = Math.min(2, window.devicePixelRatio || 1);
-            if (board.width !== Math.round(w * dpr) || board.height !== Math.round(h * dpr)) {
-                board.style.height = `${h}px`;
-                board.width = Math.round(w * dpr);
-                board.height = Math.round(h * dpr);
-            }
-            x.setTransform(dpr, 0, 0, dpr, 0, 0);
-            x.clearRect(0, 0, w, h);
-            const t = started ? (still.matches ? 1e9 : now - started) : 0;
-            let busy = false;
-            visitors.forEach(([day, n], d) => {
-                const peak = day === '2026-11-16' || day === '2026-11-23';
-                x.fillStyle = d === on ? '#151b28' : peak ? '#df6420' : '#8692a6';
-                for (let i = 0; i < n; i++) {
-                    const line = Math.floor(i / across);
-                    const p = clamp((t - d * 38 - line * 9) / 620);
-                    if (p < 1) busy = true;
-                    if (p <= 0) continue;
-                    x.globalAlpha = p;
-                    x.fillRect(d * col + col * 0.08 + (i % across) * cell, h - (line + 1) * cell - (1 - p) ** 3 * 46, cell * 0.84, cell * 0.84);
-                }
-                if (peak || (day === '2026-11-10' && w > 700)) {
-                    const p = clamp((t - d * 38 - 700) / 600);
-                    if (p < 1) busy = true;
-                    x.globalAlpha = p;
-                    x.fillStyle = '#151b28';
-                    x.font = `500 ${w > 700 ? 24 : 17}px "Hanken Grotesk", sans-serif`;
-                    x.textAlign = d ? 'center' : 'left';
-                    x.fillText(n, d ? (d + 0.5) * col : 0, h - Math.ceil(n / across) * cell - 12);
-                }
-            });
-            x.globalAlpha = 1;
-            running = started > 0 && busy;
-            if (running) requestAnimationFrame(draw);
-        };
-        const redraw = () => { if (!running) draw(performance.now()); };
-        new IntersectionObserver(([entry], watch) => {
-            if (!entry.isIntersecting) return;
-            watch.disconnect();
-            started = performance.now();
-            redraw();
-        }, { threshold: 0.35 }).observe(board);
-        const point = (e) => {
-            const d = clamp(Math.floor((e.clientX - board.getBoundingClientRect().left) / col), 0, visitors.length - 1);
-            if (d === on) return;
-            on = d;
-            const [day, n] = visitors[d];
-            const date = new Date(`${day}T00:00:00`).toLocaleDateString(say('en-GB', 'zh-CN'), { day: 'numeric', month: 'long' });
-            const event = EVENTS[day] ? say(', ', '，') + say(...EVENTS[day]) : '';
-            note.textContent = say(`${date}: ${n} visitor${n === 1 ? '' : 's'}${event}`, `${date}：${n} 位访客${event}`);
-            redraw();
-        };
-        board.addEventListener('pointermove', point);
-        board.addEventListener('pointerdown', point);
-        const reset = () => { on = -1; note.textContent = hintText(); redraw(); };
-        board.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') reset(); });
-        return { reset };
-    })();
-
     // ------------------------------------------------------------------ start
-    const words = () => { picked = -1; reading.textContent = hint(); visits.reset(); demo.render(); layout(); };
+    const words = () => { picked = -1; reading.textContent = hint(); demo.render(); if (shown === 'chat') chat.on(); $('.lock p').textContent = say('Monday, 16 November', '11月16日 星期一'); layout(); };
     document.addEventListener('ws:language', words);
-    window.addEventListener('resize', () => { layout(); visits.reset(); onScroll(); });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('load', () => { layout(); onScroll(); });
+    window.addEventListener('resize', () => { layout(); });
+    window.addEventListener('load', () => { layout(); });
     document.fonts.ready.then(words);
     layout();
-    squares.forEach((q) => { q.x = q.sx * W; q.y = q.sy * H; });
-    onScroll();
+    lights.forEach((q) => { q.x = q.sx * W; q.y = q.sy * H; });
     requestAnimationFrame(frame);
 })();
