@@ -102,7 +102,7 @@ window.wsDraw = (() => {
             ctx.fillRect(X(x + SHOP / 2 - 0.42), Y(3.17), [1.1, 1.3, 1, 1.2, 1.15][kind] * Z, 0.12 * Z);
         };
         const huawei = (x) => {
-            if (front.view?.ready) ctx.drawImage(front.canvas, X(x), Y(HIGH - 0.034), FRONT * Z, HIGH * Z);
+            if (front.painted) ctx.drawImage(front.canvas, X(x), Y(HIGH - 0.034), FRONT * Z, HIGH * Z);
             rect(x, 2.59, FRONT, 0.88, W, 2.8);
             rect(x - 0.42, 0, 0.42, 3.47, W, 2.8); rect(x + FRONT, 0, 0.42, 3.47, W, 2.8);
             ctx.fillStyle = K; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

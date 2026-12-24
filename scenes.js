@@ -183,12 +183,13 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
             plan[s.name].lay?.(s);
             if (s.beat >= 0) { s.beat = Math.min(s.beat, n - 1); plan[s.name].play(s, s.beat); }
         }
-        look();
         // Where the page rests: at every beat of every scene. On touch screens a scene is as long as its beats, so a swipe turns one page
-        wsStops.set([...before(), ...scenes.flatMap((s) => {
+        const at = (of) => (y, i, list) => ({ y, u: y, of, k: i / Math.max(1, list.length - 1) });
+        wsStops.set([...before().map(at('before')), ...scenes.flatMap((s) => {
             const b = s.el.getBoundingClientRect(), n = beats(s), long = b.height - one('.hold', s.el).offsetHeight;
-            return Array.from({ length: n }, (_, i) => b.top + scrollY + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n));
-        }), ...wsStops.cover(one('.part'))].map((y) => ({ y, u: y })));
+            return Array.from({ length: n }, (_, i) => b.top + scrollY + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n)).map(at(s.name));
+        }), ...wsStops.cover(one('.part')).map(at('part'))]);
+        look();
     };
     const where = one('.where'), ways = all('a', where);
     const look = () => {

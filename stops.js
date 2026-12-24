@@ -64,12 +64,14 @@
         if (all[0].y < innerHeight * (paged ? 0.12 : 0.35)) all[0] = { ...all[0], y: 0 }; else all.unshift({ y: 0, u: 0 });
         const final = all[all.length - 1];
         if (end - final.y > (paged ? 24 : innerHeight * 0.12)) all.push({ y: end, u: final.u + (paged ? 0 : end - final.y) });
-        const before = list.length, turned = wide !== innerWidth;
+        const before = list.length, turned = wide !== innerWidth, old = list[home];
         wide = innerWidth;
         list = all;
         if (!paged || finger || goal !== null) return;
-        // A turned phone, other type or the other language: the same stop is somewhere else now
-        if (before !== all.length) home = turned && before > 1 ? Math.round((home / (before - 1)) * (all.length - 1)) : nearest(scrollY);
+        // A turned phone, other type or the other language: the same stop is somewhere else now. of: the scene it belongs to, k: how far in it (0 to 1)
+        const same = turned && old?.of ? all.filter((s) => s.of === old.of) : [];
+        if (same.length) home = all.indexOf(same[Math.round(old.k * (same.length - 1))]);
+        else if (before !== all.length) home = turned && before > 1 ? Math.round((home / (before - 1)) * (all.length - 1)) : nearest(scrollY);
         if (Math.abs(scrollY - list[home].y) > 2) put(list[home].y);
     };
 
@@ -77,7 +79,7 @@
     if (paged) {
         let left = -1e9; // when the last swipe forward ended
         const zoomed = () => (window.visualViewport ? visualViewport.scale > 1.02 : false);
-        addEventListener('scroll', () => { if (!finger && goal === null) home = nearest(scrollY); }, { passive: true }); // after a click on a step
+        addEventListener('scroll', () => { if (!finger && goal === null && wide === innerWidth) home = nearest(scrollY); }, { passive: true }); // after a click on a step; when the phone is turned, the browser scrolls too, and that does not count
         addEventListener('touchstart', (e) => {
             if (e.touches.length > 1 || zoomed()) { finger = null; return; }
             const { clientX: x, clientY: y } = e.touches[0];

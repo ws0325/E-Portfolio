@@ -54,35 +54,48 @@ window.wsLight = (() => {
         ['ink', 'off', 'on', 'map'].forEach((n, i) => gl.uniform1i(at[n], i));
         gl.uniform3fv(at.paper, PAPER); gl.uniform3fv(at.black, INK);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        sheet.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; kept.length = 0; });
-        sheet.addEventListener('webglcontextrestored', () => { start(); rooms.forEach((r) => r.paint()); });
+        sheet.addEventListener('webglcontextlost', () => { kept.splice(0).forEach((set) => { set.list = null; }); gl = null; }); // the next picture starts a new one
         return true;
     };
-    // The pictures of the last few views stay on the graphics card
-    const kept = [], rooms = [];
-    const textures = (view) => {
-        let k = kept.find((q) => q.view === view);
-        if (!k) {
-            k = { view, list: ['ink', 'off', 'on', 'map'].map((part) => {
-                const img = view.images[part] || view.images.on, t = gl.createTexture();
-                gl.bindTexture(gl.TEXTURE_2D, t);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-                const fine = part !== 'map' && !!gl.createVertexArray; // smaller versions of it, so that thin lines do not break up (not with the old WebGL)
-                if (fine) gl.generateMipmap(gl.TEXTURE_2D);
-                for (const [name, v] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', fine ? 'LINEAR_MIPMAP_LINEAR' : 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${name}`], gl[v]);
-                return t;
-            }) };
-        } else kept.splice(kept.indexOf(k), 1);
-        kept.unshift(k);
-        while (kept.length > 5) kept.pop().list.forEach((t) => gl.deleteTexture(t));
-        k.list.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    // ---- The pictures of a view: fetched once, decoded beside the page's own work and then put on the graphics card, so that nothing on the page has to
+    // wait for it. The last few views stay there
+    const PARTS = ['ink', 'off', 'on', 'map'], sets = {}, kept = [];
+    const decode = async (blob) => {
+        try { return await createImageBitmap(blob, { premultiplyAlpha: 'premultiply' }); } catch { // an old browser
+            const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); return img;
+        }
     };
-    const load = (view) => (view.loading ??= Promise.all(['on', ...(view.lamps ? ['off'] : []), 'ink', 'map'].map((part) => new Promise((done) => {
-        const img = new Image();
-        img.onload = () => { (view.images ??= {})[part] = img; done(); };
-        img.onerror = done;
-        img.src = `images/huawei-store/${view.name}-${part}.webp`;
-    }))).then(() => (view.ready = !!view.images?.on)));
+    const texture = (picture, small) => {
+        const t = gl.createTexture(), fine = small && !!gl.createVertexArray; // smaller versions of it, so that thin lines do not break up (not with the old WebGL)
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+        if (fine) gl.generateMipmap(gl.TEXTURE_2D);
+        for (const [name, v] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', fine ? 'LINEAR_MIPMAP_LINEAR' : 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${name}`], gl[v]);
+        return t;
+    };
+    const dress = async (set) => {
+        if (!set.parts.on) return;
+        if (!gl && gl !== false && !start()) gl = false;
+        if (!gl) { set.plain = await decode(set.parts.on); return; } // without WebGL: the finished picture
+        const pictures = await Promise.all(PARTS.map((n) => set.parts[n] && decode(set.parts[n])));
+        if (!gl && !start()) return;
+        const lit = texture(pictures[2], true);
+        set.list = pictures.map((q, i) => (i === 2 || !q ? lit : texture(q, i < 3)));
+        pictures.forEach((q) => q?.close?.());
+        kept.unshift(set);
+        while (kept.length > 6) { const old = kept.pop(); old.list.forEach((t) => gl.deleteTexture(t)); old.list = null; }
+    };
+    const load = (view) => {
+        const set = (sets[view.name] ??= { parts: {}, list: null });
+        set.fetched ??= Promise.all(PARTS.filter((n) => n !== 'off' || view.lamps).map(async (n) => {
+            try { const r = await fetch(`images/huawei-store/${view.name}-${n}.webp`); if (r.ok) set.parts[n] = await r.blob(); } catch { /* goes without it */ }
+        }));
+        return set.fetched.then(() => set.list || set.plain || (set.coming ??= dress(set).finally(() => { set.coming = null; })));
+    };
+    const bind = (set) => {
+        kept.splice(kept.indexOf(set), 1); kept.unshift(set);
+        set.list.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    };
 
     // ---- Where something in the store is in the picture, and the other way round. Metres; the floor is at 0.47
     const FLOOR = 0.47;
@@ -95,6 +108,7 @@ window.wsLight = (() => {
         };
     };
 
+    const shown = (view) => !!(sets[view.name]?.list || sets[view.name]?.plain);
     return (host, views) => {
         const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
         canvas.className = 'room'; canvas.setAttribute('aria-hidden', 'true');
@@ -113,7 +127,7 @@ window.wsLight = (() => {
                 if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
                 room.paint();
             },
-            load() { room.view || room.lay(); const v = room.view; return load(v).then(() => { if (v === room.view) room.paint(); }); },
+            load() { room.view || room.lay(); const v = room.view; return load(v).then(() => { if (v === room.view && shown(v)) room.paint(); }); },
             spot(p) { const q = room.cam.spot(p), b = room.box; return { x: b.x + q.x * b.s, y: b.y + q.y * b.s, k: q.k * b.s, d: q.d }; },
             floor(x, y) { const b = room.box; return room.cam.floor((x - b.x) / b.s, (y - b.y) / b.s); },
             place([x, y]) { const b = room.box; return [b.x + x * b.s, b.y + y * b.s]; },
@@ -132,29 +146,29 @@ window.wsLight = (() => {
             },
             copy() { ctx.drawImage(room.source, 0, 0, canvas.width, canvas.height, 0, 0, room.box.w, room.box.h); },
             paint() {
-                const { view, box } = room;
-                if (!view?.ready || !box) return;
-                if (!gl && gl !== false && !start()) gl = false;
+                const { view, box } = room, set = view && sets[view.name];
+                if (!set || !box) return;
+                if (!shown(view)) { if (!room.waits) { room.waits = true; room.load().then(() => { room.waits = false; }); } return; } // it had to make room for others
                 ctx.setTransform(room.dpr, 0, 0, room.dpr, 0, 0);
-                if (gl) {
+                if (set.list) {
                     const W = canvas.width, H = canvas.height, [pw, ph] = view.size, [gx, gy, tw, th] = view.grid || [1, 1, 500, 250];
                     if (sheet.width < W || sheet.height < H) { sheet.width = Math.max(sheet.width, W); sheet.height = Math.max(sheet.height, H); }
                     gl.viewport(0, sheet.height - H, W, H);
-                    textures(view);
+                    bind(set);
                     gl.uniform4f(at.part, -box.x / (pw * box.s), -box.y / (ph * box.s), box.w / (pw * box.s), box.h / (ph * box.s));
                     gl.uniform4f(at.grid, gx, gy, 0.5 / tw, 0.5 / th);
-                    gl.uniform1f(at.grow, view.images.ink && view.images.map ? room.grow : 2);
+                    gl.uniform1f(at.grow, set.parts.ink && set.parts.map ? room.grow : 2);
                     gl.uniform1f(at.line, view.line || 0);
-                    gl.uniform1i(at.count, view.images.map ? view.lamps || 0 : 0);
+                    gl.uniform1i(at.count, set.parts.map ? view.lamps || 0 : 0);
                     gl.uniform1fv(at.lamps, room.lamps);
                     gl.drawArrays(gl.TRIANGLES, 0, 3);
                     room.source = sheet;
                     room.copy();
-                } else { room.source = canvas; ctx.fillStyle = '#f4f1ec'; ctx.fillRect(0, 0, box.w, box.h); ctx.drawImage(view.images.on, box.x, box.y, view.size[0] * box.s, view.size[1] * box.s); }
+                } else { room.source = canvas; ctx.fillStyle = '#f4f1ec'; ctx.fillRect(0, 0, box.w, box.h); ctx.drawImage(set.plain, box.x, box.y, view.size[0] * box.s, view.size[1] * box.s); }
                 room.over(ctx, room);
+                room.painted = true;
             },
         };
-        rooms.push(room);
         // What changes by itself (the light that follows, somebody who walks) runs only as long as it changes
         const tasks = new Set();
         let last = 0, running = false;

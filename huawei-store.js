@@ -404,7 +404,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 s.ready = false; s.touched.fill(0); s.kept = upright.matches ? 4 : 0; s.he.here = false;
                 enter(s, s.room, 1900, () => after(s, 600, () => {
                     const tall = upright.matches;
-                    if (tall) { s.he.set(-1.1, 2.75, 'walk'); s.he.path = [[0.1, 3.42]]; } else { s.he.set(-3.1, 4.55, 'walk'); s.he.path = [[-1.32, 5.02]]; }
+                    if (tall) { s.he.set(-1.1, 2.75, 'walk'); s.he.path = [[0.26, 3.42]]; } else { s.he.set(-3.1, 4.55, 'walk'); s.he.path = [[-1.32, 5.02]]; }
                     walk(s, s.room, [s.he], () => s.touched, () => {
                         s.he.stand(...(tall ? ['back', 6] : ['front', 7])); s.room.paint();
                         const order = CORDS.map((_, i) => i).sort((a, b) => CORDS[a][0] - CORDS[b][0] || CORDS[a][1] - CORDS[b][1]);
