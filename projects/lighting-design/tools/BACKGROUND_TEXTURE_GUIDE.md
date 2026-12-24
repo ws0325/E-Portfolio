@@ -9,8 +9,7 @@
 
 ### 2. **Background Image Texture Support** 🖼️
 - By default the game draws `image/background.jpeg` behind everything
-- If `image/bg-texture.png` exists, the game uses it instead (it is optional; the game starts fine without it)
-- Toggle the texture on/off during gameplay with **B** (off = plain dark blue background)
+- Press **B** to use `image/bg-texture.png` instead, if you made one. Press it again to go back
 
 ## How to Use
 
@@ -31,22 +30,17 @@
    - Move the downloaded `bg-texture.png` into the game's `image/` folder, so it ends up at `image/bg-texture.png` (one level above `tools/`)
 
 3. **Use it in the game**:
-   - Launch (or reload) the main game (`index.html`); the texture is picked up automatically
-   - Press **B** to toggle the background texture on/off
-   - Press **T** to print the texture status in the browser console
-
-To go back to the default background, delete `image/bg-texture.png`.
+   - Open the game (`index.html`) and press **B**
 
 ### Keyboard Shortcuts:
-- **B** - Toggle background texture display
-- **T** - Print texture status in the console: whether it is on, which image is in use, and whether `bg-texture.png` was found
+- **B** - Switch between the default sky and `image/bg-texture.png`
 
 ## File Structure
 
 ```
 lighting-design/
 ├── index.html                      (Main game)
-├── sketch_260227b.js               (Game code, including the background functions)
+├── look.js                         (Drawing code, including the sky)
 ├── image/
 │   ├── background.jpeg             (Default background)
 │   ├── earth.png, moon.png         (Edge textures)

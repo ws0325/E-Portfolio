@@ -1,14 +1,66 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 
 <head>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
-  <script src="https://unpkg.com/ml5@1.2.1/dist/ml5.min.js"></script>
-  <meta charset="utf-8" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fly Me To The Moon</title>
+  <meta name="description" content="Fly a rocket to the moon and back with your hand, a mouse or a finger.">
+  <meta name="theme-color" content="#070b22">
+  <link rel="preload" href="../../fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="game.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <!-- ml5 (hand tracking, 4 MB) is loaded by hands.js, and only for players who choose the camera -->
+  <script defer src="text.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="hands.js"></script>
+  <script defer src="look.js"></script>
+  <script defer src="Player2.js"></script>
+  <script defer src="sketch_260227b.js"></script>
 </head>
-<script src="Player2.js"></script>
-<script src="sketch_260227b.js"></script>
+
+<body data-screen="menu">
+  <main id="sky"></main>
+
+  <div class="bar">
+    <a href="../../lighting-design.html" data-text="back"></a>
+    <span>
+      <button type="button" id="sound" aria-pressed="true"></button>
+      <button type="button" id="lang">EN / 中文</button>
+    </span>
+  </div>
+
+  <section class="menu">
+    <h1 data-text="title"></h1>
+    <p data-text="lead"></p>
+    <div class="ways">
+      <button type="button" class="go" id="byHand" data-text="byHand"></button>
+      <button type="button" class="go quiet" id="byPointer" data-text="byPointer"></button>
+    </div>
+    <p class="note" data-text="note"></p>
+    <p class="note keys" data-text="keys"></p>
+  </section>
+
+  <section class="wait" aria-live="polite">
+    <h2 id="waitTitle"></h2>
+    <p id="waitText"></p>
+    <button type="button" class="go quiet" id="noCamera" data-text="noCamera"></button>
+  </section>
+
+  <div class="flight">
+    <p id="mission" aria-live="polite"></p>
+    <p id="health"><span></span><i></i></p>
+  </div>
+
+  <section class="end" aria-live="polite">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button type="button" class="go" id="again" data-text="again"></button>
+    <button type="button" class="link" id="toMenu" data-text="toMenu"></button>
+  </section>
+
+  <p class="credit" data-text="credit"></p>
+  <noscript>This game needs JavaScript.</noscript>
 </body>
 
 </html>

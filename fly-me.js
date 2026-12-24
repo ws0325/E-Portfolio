@@ -210,10 +210,13 @@
 
     const duel = { y: 0, wait: 2.4, shots: [], orbs: [{ x: 0.55, y: -0.18 }, { x: 0.95, y: 0.2 }], blast: null, last: 0 };
 
-    const COMMITS = [['27 Feb', '2月27日', 1], ['6 Mar', '3月6日', 2], ['13 Mar', '3月13日', 18], ['15 Mar', '3月15日', 11]];
-    const STOPS = [[-0.04, 0.98], [0.1, 0.74], [0.35, 0.58], [0.6, 0.35], [0.87, 0.5], [1.04, 0.86]];
+    const STEPS = [['One hand', '一只手'], ['An opponent', '对手'], ['Moon and energy', '月球和能量'], ['On a wall', '投影到墙上']];
+    const ACROSS = [[-0.04, 0.98], [0.1, 0.74], [0.35, 0.58], [0.6, 0.35], [0.87, 0.5], [1.04, 0.86]];
+    const UPWARDS = [[-0.08, 1.02], [0.22, 0.8], [0.76, 0.66], [0.24, 0.36], [0.76, 0.14], [1.12, -0.12]]; // on phones
+    const stops = (f) => (f.w < 480 ? UPWARDS : ACROSS);
     // A smooth way through all stops; t counts them
     const flight = (f, t) => {
+        const STOPS = stops(f);
         const i = clamp(Math.floor(t), 0, STOPS.length - 2);
         const k = t - i;
         const at = (n) => STOPS[clamp(n, 0, STOPS.length - 1)];
@@ -456,51 +459,84 @@
             },
         },
 
-        // Four working days as fireworks: one ray for every commit
+        // How the game grew: at each stop of the flight something new joins it
         made: {
-            run: (p) => clamp((p - 0.06) / 0.76) * (STOPS.length - 1.35),
+            run: (p) => clamp((p - 0.06) / 0.76) * 4.65,
             pose(f, p) {
                 const t = this.run(p);
                 const [x, y] = flight(f, t);
                 const [x2, y2] = flight(f, t + 0.03);
                 return { x, y, a: Math.atan2(y2 - y, x2 - x) + PI / 2, s: L * 0.72, v: 0.6, far: L * 1.4 };
             },
-            draw(f, p) {
+            draw(f, p, now) {
                 const t = this.run(p);
                 ctx.beginPath();
                 for (let k = 0; k <= t; k += 0.05) ctx.lineTo(...flight(f, k));
                 ctx.strokeStyle = `rgba(${TRAIL},.3)`;
                 ctx.lineWidth = 2;
                 ctx.stroke();
-                const unit = Math.min(f.w * 0.2, f.h * 0.33, 170);
                 const small = f.w < 480;
-                COMMITS.forEach(([en, cn, n], i) => {
+                const r = small ? Math.min(f.w * 0.15, f.h * 0.13) : Math.min(f.w * 0.075, f.h * 0.17, 104);
+                const done = Math.floor(t + 0.0001);
+                STEPS.forEach(([en, cn], i) => {
                     const k = spring((t - i - 1) / 0.42);
                     if (k <= 0) return;
                     const [x, y] = flight(f, i + 1);
-                    const r = unit * [0.34, 0.42, 1, 0.78][i];
-                    const main = i === 2;
-                    const colour = main ? '255,166,61' : '200,208,235';
-                    ctx.lineCap = 'round';
-                    for (let c = 0; c < n; c++) {
-                        const a = -PI / 2 + ((c + (n === 2 ? 0.25 : 0)) / n) * 2 * PI;
-                        const end = r * k * (0.86 + 0.14 * seeded(c + i * 40));
-                        line(x + Math.cos(a) * end * 0.32, y + Math.sin(a) * end * 0.32, x + Math.cos(a) * end, y + Math.sin(a) * end, `rgba(${colour},.5)`, main ? 2.4 : 1.8);
-                        dot(x + Math.cos(a) * end, y + Math.sin(a) * end, main ? (small ? 3.4 : 5.5) : (small ? 2.6 : 4), `rgb(${colour})`);
-                    }
+                    if (this.done !== undefined && this.done < i + 1 && done >= i + 1) burst(x, y, i === 2 ? ORB : '255,190,110', 26);
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.scale(k, k);
+                    this.things[i](r, now);
+                    ctx.restore();
                     ctx.save();
                     ctx.globalAlpha *= clamp(k);
-                    const below = y + r + (small ? 26 : 40);
-                    write(String(n), x, below, main ? (small ? 28 : 46) : (small ? 20 : 30), { align: 'center', weight: 300 });
-                    write(say(en, cn), x, below + (small ? 18 : 26), small ? 13 : 16, { align: 'center', colour: SOFT });
+                    write(say(en, cn), x, y + r * [1, 0.45, 1.05, 1][i] + (small ? 22 : 38), small ? 14 : 18, { align: 'center' });
                     ctx.restore();
                 });
+                this.done = done;
             },
+            things: [
+                (r) => {
+                    const at = (n) => [OPEN[n][0] * r * 1.45, OPEN[n][1] * r * 1.45 + r * 0.9];
+                    ctx.lineJoin = 'round';
+                    BONES.forEach((bone) => { ctx.beginPath(); bone.forEach((n) => ctx.lineTo(...at(n))); ctx.strokeStyle = 'rgba(238,241,251,.6)'; ctx.lineWidth = 2; ctx.stroke(); });
+                    OPEN.forEach((q, n) => dot(...at(n), n === 4 || n === 8 ? 5 : 3, n === 4 || n === 8 ? FLAME : INK));
+                },
+                (r) => drawUfo(0, 0, r * 1.5),
+                (r, now) => {
+                    halo(0, 0, r * 0.95, '200,210,255', 0.25);
+                    globe(moon, 0, 0, r * 0.95);
+                    const a = still.matches ? 0.6 : now / 1100;
+                    drawOrb(Math.cos(a) * r * 1.4, Math.sin(a) * r * 0.5, r * 0.15, now);
+                    drawOrb(-Math.cos(a) * r * 1.4, -Math.sin(a) * r * 0.5, r * 0.15, now);
+                },
+                (r) => {
+                    // A wall seen from the side, lit by a projector
+                    const wall = [[-0.35, -1], [1.15, -0.72], [1.15, 0.72], [-0.35, 1]].map(([x, y]) => [x * r, y * r]);
+                    const lamp = [-1.35 * r, 0.95 * r];
+                    ctx.beginPath();
+                    [lamp, wall[0], wall[3]].forEach((q) => ctx.lineTo(...q));
+                    ctx.fillStyle = 'rgba(120,170,255,.16)';
+                    ctx.fill();
+                    ctx.beginPath();
+                    wall.forEach((q) => ctx.lineTo(...q));
+                    ctx.closePath();
+                    const g = ctx.createLinearGradient(0, -r, 0, r);
+                    g.addColorStop(0, '#1a2a9c');
+                    g.addColorStop(1, '#5b7cf2');
+                    ctx.fillStyle = g;
+                    ctx.fill();
+                    for (let n = 0; n < 12; n++) dot(mix(-0.25, 1.05, seeded(n)) * r, mix(-0.62, 0.62, seeded(n + 50)) * r, 1.2, 'rgba(255,255,255,.8)');
+                    globe(moon, r * 0.85, -r * 0.3, r * 0.17);
+                    drawRocket(r * 0.3, r * 0.12, 1.1, r * 0.55, 0.5, 0);
+                    dot(...lamp, r * 0.1, INK);
+                },
+            ],
         },
 
         // Back on Earth, standing on its tail
         land: {
-            globe(f) { const r = W < H && W <= 860 ? f.h * 0.27 : f.m * 0.42; return { x: f.cx, r, y: f.y + f.h * 0.46 + r }; },
+            globe(f) { const tall = W < H && W <= 860; const r = tall ? f.h * 0.24 : f.m * 0.42; return { x: f.cx, r, y: f.y + f.h * (tall ? 0.42 : 0.46) + r }; },
             pose(f, p) {
                 const g = this.globe(f);
                 const k = ease((p - 0.05) / 0.5);

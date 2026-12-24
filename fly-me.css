@@ -93,6 +93,7 @@ html:not(.flying) .steps > div + div { margin-top: 90px; }
     .flying .field, .flying .wide .field { top: 46svh; bottom: 2svh; left: 16px; right: 16px; }
     .flying .flip .field { top: 5svh; bottom: 45svh; left: 16px; right: 16px; }
     .flying [data-scene='open'] .field { top: 58svh; bottom: -8svh; }
+    .flying [data-scene='made'] .field { top: 40svh; bottom: 4svh; }
     h1 { font-size: min(3.5rem, 15vw, 8svh); }
     h2 { font-size: min(2.35rem, 10vw, 5.2svh); }
     .words p { margin-top: 1.6svh; font-size: clamp(0.93rem, 2.2svh, 1.1rem); line-height: 1.55; }

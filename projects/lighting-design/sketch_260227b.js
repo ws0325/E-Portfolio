@@ -1,841 +1,560 @@
-// --- ml5 & video ---
-let handPose;
-let video;
-let hands = [];
+// Fly Me To The Moon: the game itself.
+//
+//   text.js      words            hands.js   camera and hand tracking      look.js      how things look
+//   sound.js     music, sounds    Player2.js the UFO, lasers, rocks, orbs  this file    rules and flow
+//
+// Phases of a flight: fly → orbit (once round the moon, health comes back) → fly home → land → end.
+// If the rocket breaks it starts again from Earth with an empty tank.
+//
+// Rules: a rock costs 15 health, a laser 10, an orb that explodes near the rocket 30. Top speed is as high as the
+// health, but never below half. Two orbs fill the tank. Only a full tank at home is a success.
 
-// --- sounds ---
-let bgmSound;
-let explosionSound;
-let laserSound;
+const TOP_SPEED = 140; // world units per second at full health
+const FRICTION = 1.54; // per second
+const POWER = 480; // acceleration at full thrust
 
-// --- textures ---
-let moonTexture;
-let earthTexture;
-let backgroundTexture;
+const game = {
+  screen: 'menu', // menu | wait | flight | end
+  phase: 'fly', // fly | orbit | land | broken
+  input: 'pointer', // pointer | hand
+  homeward: false,
+  health: 100,
+  energy: 0,
+  shownEnergy: 0,
+  time: 0,
+  hits: 0,
+  clock: 0, // seconds in this phase
+  meteorites: [],
+  orbs: [],
+  particles: [],
+  rings: [],
+  notes: [],
+  mission: '',
+  missionFor: 0,
+  dawn: 0,
+  shake: 0,
+  stop: 0, // the world holds its breath for a moment after a hit
+};
+const rocket = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, thrust: 0, size: 60, trail: [] };
+const camera = { x: LONG / 2, y: 0, zoom: 1 };
+const lap = { from: 0, turned: 0, far: 0 };
+const pointer = { x: 0, y: 0, known: false, touch: false, down: false, fromX: 0, fromY: 0 };
+const helper = { until: 0, hand: null, told: false }; // the second person, who flies the UFO
+const stick = { x: 0.5 };
+let ufo;
+let last = 0;
 
-// Optional custom background made with tools/generate-bg-texture.html (see tools/BACKGROUND_TEXTURE_GUIDE.md).
-// If image/bg-texture.png exists it replaces background.jpeg. B toggles the texture, T logs its status.
-const BG_TEXTURE_PATH = 'image/bg-texture.png';
-let customBgTexture = null;
-let enableBgTexture = true;
-
-// --- player 2 & state ---
-let p2Ship;
-let meteorites = [];
-let p1Health = 100;
-
-// --- rocket state ---
-let pos;
-let vel;
-let accel;
-let angle = 90;
-let p1Trail = [];
-let currentJoyDX = 0;
-let currentJoyDY = 0;
-
-// --- Game State & VFX (Merged) ---
-let energyOrbs = [];
-let energyProgress = 0; // 清洁能源收集进度 (0-100)
-let particles = [];
-let shakeMag = 0;
-let stars = [];
-let gridOffset = 0;
-let missionResult = null; // 'SUCCESS' or 'FAILED'
-let missionResultTimer = 0;
-
-// --- scene transition state ---
-let isTransitioning = false;
-let isFlipped = false;
-let orbitAngle = 0;
-let orbitRadius = 0;
-let orbitTargetAngle = 0;
-
-// --- physics constants ---
-const FRICTION = 0.95;
-const POWER = 0.3;
-let MAX_SPEED = 4; // Will be updated dynamically in draw()
+const $ = (id) => document.getElementById(id);
+const pad = matchMedia('(hover: none)');
+const isDown = (...codes) => codes.some((code) => keys.has(code));
+const keys = new Set();
 
 function preload() {
-  handPose = ml5.handPose();
-  bgmSound = loadSound('SoundEffect/bgm.mp3');
-  explosionSound = loadSound('SoundEffect/explosion.mp3');
-  laserSound = loadSound('SoundEffect/lazer.mp3');
-  moonTexture = loadImage('image/moon.png');
-  earthTexture = loadImage('image/earth.png');
-  backgroundTexture = loadImage('image/background.jpeg');
+  pictures.earth = loadImage('image/earth.png');
+  pictures.moon = loadImage('image/moon.png');
+  pictures.background = loadImage('image/background.jpeg');
 }
 
 function setup() {
-  createCanvas(windowWidth, windowHeight);
-
-  video = createCapture(VIDEO);
-  video.size(640, 480);
-  video.hide();
-
-  handPose.detectStart(video, gotHands);
-
-  pos = createVector(width / 4, height / 2);
-  vel = createVector(0, 0);
-  accel = createVector(0, 0);
-
-  // Init player 2 ship
-  p2Ship = new Player2Ship();
-
-  for (let i = 0; i < 4; i++) {
-    meteorites.push(new Meteorite());
-  }
-
-  for (let i = 0; i < 5; i++) {
-    energyOrbs.push(new EnergyOrb());
-  }
-
-  for (let i = 0; i < 150; i++) {
-    stars.push({
-      x: random(width),
-      y: random(height),
-      size: random(1.5, 3.5),
-      offset: random(TWO_PI),
-      speed: random(0.02, 0.08)
-    });
-  }
-
-  frameRate(30); // Stable frame rate, dual-hand gesture recognition is computationally expensive
-
-  loadOptionalBgTexture();
-}
-
-// ----------------------------------------------------
-// UI & Visual Effects Functions
-// ----------------------------------------------------
-
-function drawGrid() {
-  push();
-  stroke(0, 255, 255, 15);
-  strokeWeight(1);
-  gridOffset += vel.mag() * 0.5;
-  if (gridOffset > 40) gridOffset = 0;
-
-  for (let x = -width; x < width * 2; x += 40) {
-    line(x - gridOffset, 0, x - gridOffset, height);
-  }
-  for (let y = -height; y < height * 2; y += 40) {
-    line(0, y, width, y);
-  }
-  pop();
-}
-
-function drawStars() {
-  push();
-  noStroke();
-  for (let s of stars) {
-    let alpha = map(sin(frameCount * s.speed + s.offset), -1, 1, 10, 255);
-    fill(255, 255, 255, alpha * 0.3);
-    circle(s.x, s.y, s.size * 2.5);
-    fill(255, 255, 255, alpha);
-    circle(s.x, s.y, s.size);
-  }
-  pop();
-}
-
-// Background: the custom texture if there is one, otherwise background.jpeg; plain colour when toggled off
-function drawBackground() {
-  let bgImage = customBgTexture || backgroundTexture;
-  if (enableBgTexture && bgImage) {
-    image(bgImage, 0, 0, width, height);
-  } else {
-    background(5, 10, 25);
-  }
-}
-
-// Load image/bg-texture.png only if it exists, so the game still starts without it
-function loadOptionalBgTexture() {
-  fetch(BG_TEXTURE_PATH, { method: 'HEAD' })
-    .then(response => {
-      if (response.ok) {
-        loadImage(BG_TEXTURE_PATH, img => { customBgTexture = img; });
-      }
-    })
-    .catch(() => {});
-}
-
-// Keyboard shortcuts: B = toggle the background texture, T = print texture status to the console
-function keyPressed() {
-  if (key === 'b' || key === 'B') {
-    enableBgTexture = !enableBgTexture;
-    console.log('Background texture: ' + (enableBgTexture ? 'ON' : 'OFF'));
-  } else if (key === 't' || key === 'T') {
-    logTextureStatus();
-  }
-}
-
-function logTextureStatus() {
-  let inUse = 'plain colour';
-  if (enableBgTexture) {
-    inUse = customBgTexture ? BG_TEXTURE_PATH : 'image/background.jpeg';
-  }
-  console.log('[Texture status] display: ' + (enableBgTexture ? 'ON' : 'OFF') +
-    ' | in use: ' + inUse +
-    ' | ' + BG_TEXTURE_PATH + ': ' + (customBgTexture ? 'loaded' : 'not found'));
-}
-
-// Ensure audio starts on first user interaction if blocked by browser
-function mousePressed() {
-  userStartAudio();
-  if (!bgmSound.isPlaying()) {
-    bgmSound.setLoop(true);
-    bgmSound.loop();
-  }
+  pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+  createCanvas(windowWidth, windowHeight).parent('sky');
+  fitView();
+  ufo = new Player2Ship();
+  launch();
+  setUpPage();
 }
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+  const before = view.high;
+  fitView();
+  // Keep everything inside the new height
+  [rocket, ...game.orbs, ...game.meteorites, ufo].forEach((thing) => { thing.y *= view.high / before; if (thing.base) thing.base *= view.high / before; });
 }
 
-// Core helper function: Maps the raw camera coordinates to our mirrored canvas
-function getMappedPoint(keypoint) {
-  // Note that width and 0 are flipped here to match the mirrored effect of scale(-1, 1)
-  let mx = map(keypoint.x, 0, video.width, width, 0);
-  let my = map(keypoint.y, 0, video.height, 0, height);
-  return createVector(mx, my);
+// ---------------------------------------------------------------- flow
+function show(screen) {
+  game.screen = screen;
+  document.body.dataset.screen = screen;
 }
 
-function triggerShake(magnitude) {
-  shakeMag = magnitude;
+// Puts the rocket next to Earth with full health and an empty tank
+function launch() {
+  Object.assign(game, { phase: 'fly', homeward: false, health: 100, energy: 0, shownEnergy: 0, clock: 0 });
+  Object.assign(rocket, { x: PLANET + 90, y: view.high / 2, vx: 0, vy: 0, angle: HALF_PI, thrust: 0, trail: [] });
+  game.meteorites = Array.from({ length: 4 }, () => new Meteorite());
+  game.orbs = Array.from({ length: 5 }, () => new EnergyOrb());
+  // The first two orbs are already on their way
+  game.orbs[0].x = LONG * 0.72;
+  game.orbs[1].x = LONG * 0.98;
+  ufo.reset();
 }
 
-function spawnExplosion(x, y, col, count = 20) {
-  for (let i = 0; i < count; i++) {
-    particles.push(new Particle(x, y, col));
+function fly(input) {
+  game.input = input;
+  Object.assign(game, { time: 0, hits: 0, particles: [], rings: [], notes: [] });
+  helper.until = 0;
+  helper.told = false;
+  launch();
+  show('flight');
+  tell(input === 'hand' ? 'steerHand' : pad.matches ? 'steerTouch' : 'steerMouse', 4.5);
+}
+
+// The one line at the top. A message with a time gives way to what has to be done next.
+function tell(key, seconds = 0) {
+  if (seconds) game.missionFor = seconds;
+  if (game.mission === key) return;
+  game.mission = key;
+  const line = $('mission');
+  line.classList.add('changing');
+  clearTimeout(tell.timer);
+  tell.timer = setTimeout(() => { line.textContent = say(key); line.classList.remove('changing'); }, 250);
+}
+
+function nextTask() {
+  if (game.homeward) return game.energy >= 100 ? 'home' : 'lastChance';
+  return ['collect', 'half', 'toMoon'][Math.min(2, Math.floor(game.energy / 50))];
+}
+
+function land() {
+  game.phase = 'land';
+  game.clock = 0;
+  const [dx, dy] = [rocket.x, rocket.y - view.high / 2];
+  game.from = { far: Math.hypot(dx, dy), around: Math.atan2(dy, dx), angle: rocket.angle };
+  rocket.vx = rocket.vy = 0;
+}
+
+function finish() {
+  const won = game.energy >= 100;
+  const [s, h, e] = [Math.round(game.time), game.hits, game.energy];
+  game.result = won ? [h ? 'wonText' : 'wonClean', 'won'] : ['lostText', 'lost'];
+  game.values = { s, h, e };
+  writeResult();
+  show('end');
+}
+function writeResult() {
+  if (!game.result) return;
+  $('endTitle').textContent = say(game.result[1]);
+  $('endText').textContent = say(game.result[0], game.values);
+}
+
+// ---------------------------------------------------------------- effects
+function burst(x, y, colour, count, power = 1) {
+  if (calm.matches) count = Math.ceil(count / 4);
+  for (let i = 0; i < count; i++) game.particles.push(new Particle(x, y, colour, power));
+}
+const wave = (x, y, far, colour) => game.rings.push({ x, y, far, colour, age: 0 });
+
+function hurt(points, x, y, colour) {
+  game.health = Math.max(0, game.health - points);
+  game.hits++;
+  game.notes.push({ x: rocket.x, y: rocket.y, text: `−${points}`, age: 0 });
+  burst(x, y, colour, points * 2);
+  if (!calm.matches) { game.shake = points * 0.7; game.stop = 0.05 + points * 0.002; }
+  sound.play('explosion', 0.35 + points / 60, points > 20 ? 0.75 : 1.1);
+}
+
+// ---------------------------------------------------------------- controls
+// Where the player wants to go: a direction in the world and how much thrust (0 to 1)
+function steering() {
+  const [kx, ky] = [Number(isDown('ArrowRight')) - Number(isDown('ArrowLeft')), Number(isDown('ArrowDown')) - Number(isDown('ArrowUp'))];
+  if (kx || ky) return { ...turnDirection(kx, ky), thrust: 1 };
+
+  if (game.input === 'hand') {
+    const hand = pilotHand();
+    if (!hand) return null;
+    const [dx, dy] = [hand.wrist.x - width * stick.x, hand.wrist.y - height * 0.55];
+    const steady = Math.hypot(dx, dy) > 20; // a shaking hand in the middle does not turn the rocket
+    return { ...(steady ? turnDirection(dx, dy) : { x: 0, y: 0 }), thrust: hand.open };
+  }
+  if (pointer.touch) {
+    if (!pointer.down) return null;
+    const [dx, dy] = [pointer.x - pointer.fromX, pointer.y - pointer.fromY];
+    const far = Math.hypot(dx, dy);
+    return far < 8 ? null : { ...turnDirection(dx, dy), thrust: constrain(far / 60, 0.25, 1) };
+  }
+  if (!pointer.known) return null;
+  const goal = toWorld(pointer.x, pointer.y);
+  const [dx, dy] = [goal.x - rocket.x, goal.y - rocket.y];
+  const far = Math.hypot(dx, dy);
+  return far < 34 ? null : { x: dx, y: dy, thrust: constrain((far - 20) / 160, 0.2, 1) };
+}
+
+// One hand flies the rocket. As soon as there are two, the left one has the rocket and the right one the UFO.
+function shareHands() {
+  const found = hands.list.slice().sort((a, b) => a.wrist.x - b.wrist.x);
+  let second = null;
+  if (found.length > 1) second = found[1];
+  else if (found.length && helper.until > millis() && found[0] === helper.hand) second = found[0];
+  if (second) {
+    helper.hand = second;
+    helper.until = millis() + 4000;
+  }
+  if (!found.includes(helper.hand)) helper.hand = null;
+}
+const pilotHand = () => hands.list.find((hand) => hand !== helper.hand) || null;
+
+function helperOrder(dt) {
+  if (game.input === 'hand') {
+    if (!helper.hand) return helper.until > millis() ? { y: ufo.y, fire: false } : null;
+    return { y: toWorld(helper.hand.wrist.x, helper.hand.wrist.y).y, fire: helper.hand.pinched };
+  }
+  const move = Number(isDown('KeyS')) - Number(isDown('KeyW'));
+  if (move || isDown('Space')) helper.until = millis() + 8000;
+  if (helper.until < millis()) return null;
+  return { y: ufo.y + move * 110, fire: isDown('Space') };
+}
+
+// ---------------------------------------------------------------- phases
+function flyPhase(dt) {
+  const wish = steering();
+  const top = TOP_SPEED * Math.max(0.5, game.health / 100);
+  rocket.thrust = lerp(rocket.thrust, wish ? wish.thrust : 0, 1 - Math.exp(-dt * 9));
+  if (wish) {
+    if (wish.x || wish.y) rocket.angle = turnTo(rocket.angle, Math.atan2(wish.y, wish.x) + HALF_PI, 1 - Math.exp(-dt * 7));
+    rocket.vx += Math.sin(rocket.angle) * POWER * wish.thrust * dt;
+    rocket.vy -= Math.cos(rocket.angle) * POWER * wish.thrust * dt;
+  }
+  const slow = Math.exp(-FRICTION * dt);
+  rocket.vx *= slow;
+  rocket.vy *= slow;
+  const speed = Math.hypot(rocket.vx, rocket.vy);
+  if (speed > top) { rocket.vx *= top / speed; rocket.vy *= top / speed; }
+  rocket.x = constrain(rocket.x + rocket.vx * dt, 20, LONG - 20);
+  rocket.y += rocket.vy * dt;
+  // The sky is a loop: out at the bottom, in at the top
+  if (rocket.y < 0 || rocket.y > view.high) { rocket.y = (rocket.y + view.high) % view.high; rocket.cut = true; }
+
+  game.time += dt;
+  game.orbs.forEach((orb) => {
+    orb.update(dt);
+    if (dist(orb.x, orb.y, rocket.x, rocket.y) < orb.r + 28 && game.energy < 100) {
+      game.energy = Math.min(100, game.energy + 50);
+      burst(orb.x, orb.y, ORB, 26);
+      wave(orb.x, orb.y, 110, ORB);
+      sound.notes(game.energy === 100 ? [523, 659, 784, 1047] : [523, 784]);
+      orb.reset();
+      game.missionFor = 0;
+    }
+  });
+  game.meteorites.forEach((rock) => {
+    rock.update(dt);
+    if (dist(rock.x, rock.y, rocket.x, rocket.y) < rock.size + 22) {
+      burst(rock.x, rock.y, '170,176,200', 14, 0.8);
+      hurt(15, rocket.x, rocket.y, '255,170,90');
+      rock.reset();
+    }
+  });
+
+  const by = helperOrder(dt);
+  if (by && !helper.told) { helper.told = true; tell('secondHand', 2.5); }
+  ufo.update(dt, by);
+  ufo.lasers = ufo.lasers.filter((laser) => {
+    const orb = game.orbs.find((o) => dist(laser.x, laser.y, o.x, o.y) < o.r * 2);
+    if (orb) {
+      burst(orb.x, orb.y, BLAST, 50, 1.4);
+      wave(orb.x, orb.y, BLAST_RADIUS, BLAST);
+      if (dist(orb.x, orb.y, rocket.x, rocket.y) < BLAST_RADIUS) hurt(30, rocket.x, rocket.y, LASER);
+      else sound.play('explosion', 0.4);
+      orb.reset();
+      return false;
+    }
+    if (dist(laser.x, laser.y, rocket.x, rocket.y) < 36) {
+      hurt(10, laser.x, laser.y, LASER);
+      return false;
+    }
+    return true;
+  });
+
+  if (game.health <= 0) {
+    game.phase = 'broken';
+    game.clock = 0;
+    burst(rocket.x, rocket.y, '255,200,90', 90, 1.6);
+    burst(rocket.x, rocket.y, LASER, 40, 1.2);
+    wave(rocket.x, rocket.y, 320, '255,200,90');
+    rocket.trail = [];
+    tell('broken', 3);
+    return;
+  }
+  game.missionFor = Math.max(0, game.missionFor - dt);
+  const toMoon = dist(rocket.x, rocket.y, LONG, view.high / 2) - PLANET;
+  if (!game.homeward && game.energy < 100 && toMoon < 230) tell('tooEarly', 1.5);
+  if (!game.missionFor) tell(nextTask());
+
+  if (!game.homeward && dist(rocket.x, rocket.y, LONG, view.high / 2) < PLANET + 70) startLap();
+  else if (game.homeward && dist(rocket.x, rocket.y, 0, view.high / 2) < PLANET + 62) land();
+  else if (game.homeward && rocket.x < 60) land();
+}
+
+function startLap() {
+  game.phase = 'orbit';
+  game.clock = 0;
+  lap.from = Math.atan2(rocket.y - view.high / 2, rocket.x - LONG);
+  lap.far = dist(rocket.x, rocket.y, LONG, view.high / 2);
+  lap.healthFrom = game.health;
+  lap.way = rocket.vy < -8 ? 1 : rocket.vy > 8 ? -1 : 1; // keep turning the way the rocket is already going
+  tell('round', 5);
+  sound.notes([392, 523, 659], 0.16);
+}
+
+// Once round the moon, with the camera beside it. Health comes back on the way.
+function orbitPhase(dt) {
+  const long = 5.2;
+  const t = Math.min(1, game.clock / long);
+  const go = t < 0.12 ? (t * t) / 0.24 : t - 0.06; // starts gently
+  const a = lap.from + lap.way * TWO_PI * (go / 0.94);
+  const far = lerp(lap.far, PLANET + 74, smooth(t * 4));
+  rocket.x = LONG + Math.cos(a) * far;
+  rocket.y = view.high / 2 + Math.sin(a) * far;
+  rocket.angle = turnTo(rocket.angle, a + (lap.way > 0 ? PI : 0), 1 - Math.exp(-dt * 9));
+  rocket.thrust = 0.7;
+  game.health = Math.round(lerp(lap.healthFrom, 100, smooth(t)));
+  if (t < 1) return;
+  game.phase = 'fly';
+  game.homeward = true;
+  game.missionFor = 0;
+  Object.assign(rocket, { vx: -TOP_SPEED * 0.6, vy: 0 });
+  game.meteorites.forEach((rock) => rock.reset());
+  // No orbs on the way home, unless the tank is not full: then three more come by, a last chance
+  game.orbs = game.energy < 100 ? Array.from({ length: 3 }, () => new EnergyOrb()) : [];
+  ufo.reset();
+}
+
+// The rocket turns round and stands down on Earth, tail first
+function landPhase() {
+  const t = Math.min(1, game.clock / 2.6);
+  const k = smooth(t);
+  // To the top of the planet, as seen on the screen
+  const up = view.tall ? 0 : -HALF_PI;
+  const around = turnTo(game.from.around, up, k);
+  const far = lerp(game.from.far, PLANET + 26, k) + Math.sin(t * PI) * 60;
+  rocket.x = Math.cos(around) * far;
+  rocket.y = view.high / 2 + Math.sin(around) * far;
+  rocket.angle = turnTo(game.from.angle, up + HALF_PI, smooth(t * 1.5));
+  rocket.thrust = 0.8 * (1 - k);
+  if (t === 1) {
+    if (game.energy >= 100) {
+      sound.notes([523, 659, 784, 1047, 1319], 0.12);
+      burst(rocket.x, rocket.y, ORB, 60, 1.6);
+      burst(rocket.x, rocket.y, '255,190,90', 40, 1.3);
+      wave(rocket.x, rocket.y, 420, ORB);
+    }
+    finish();
   }
 }
 
-function respawnPlayer1() {
-  p1Health = 100;
-  energyProgress = 0; // 重生时清零能量进度，增加惩罚感
-  isFlipped = false;
-  isTransitioning = false;
-  pos.x = 150;
-  pos.y = height / 2;
-  vel.set(0, 0);
-  accel.set(0, 0);
-  angle = HALF_PI;
-  p1Trail = [];
-
-  for (let m of meteorites) {
-    if (m) m.reset();
-  }
-  for (let orb of energyOrbs) {
-    if (orb) orb.reset();
-  }
-  if (p2Ship) p2Ship.lasers = [];
-  if (typeof explosionSound !== 'undefined' && explosionSound.isLoaded()) {
-    explosionSound.play();
-  }
-}
-
+// ---------------------------------------------------------------- one frame
 function draw() {
-  // Healthに比例して最高速度を動的に変更する（完全に止まらないように最低速度0.2を保証）
-  MAX_SPEED = 2 * max(0.5, p1Health / 100);
+  const now = millis() / 1000;
+  let dt = Math.min(0.05, now - last);
+  last = now;
+  if (game.stop > 0) { game.stop -= dt; dt *= 0.08; }
+  if (!dt) dt = 0.0001;
 
-  drawBackground();
+  if (game.input === 'hand') { hands.update(dt); shareHands(); }
+  stick.x = lerp(stick.x, helper.until > millis() ? 0.27 : 0.5, 1 - Math.exp(-dt * 3));
 
-  push(); // MAIN SCREEN SHAKE PUSH
-  if (shakeMag > 0.1) {
-    translate(random(-shakeMag, shakeMag), random(-shakeMag, shakeMag));
-    shakeMag *= 0.85;
+  const flying = game.screen === 'flight';
+  if (flying) {
+    game.clock += dt;
+    if (game.phase === 'fly') flyPhase(dt);
+    else if (game.phase === 'orbit') orbitPhase(dt);
+    else if (game.phase === 'land') landPhase();
+    else if (game.clock > 1.7) launch();
+  } else if (game.screen !== 'end') {
+    // Behind the menu the rocket is parked near Earth and the sky moves by
+    game.meteorites.forEach((rock) => rock.update(dt * 0.5));
+    rocket.x = lerp(rocket.x, view.tall ? 268 : 1170, 1 - Math.exp(-dt * 1.4));
+    rocket.y = view.high * (view.tall ? 0.5 : 0.19) + Math.sin(now * 0.8) * 14;
+    rocket.angle = HALF_PI + Math.cos(now * 0.8) * 0.06;
+    rocket.thrust = 0.55;
   }
 
-  // Draw mirrored video at low opacity.
-  // Using globalAlpha instead of tint() for hardware-accelerated blending.
-  push();
-  translate(width, 0);
-  scale(-1, 1);
-  drawingContext.globalAlpha = 50 / 255;
-  image(video, 0, 0, width, height);
-  drawingContext.globalAlpha = 1.0;
-  pop();
-
-  drawGrid();
-  drawStars();
-
-  // ==========================================
-  // --- Screen Divider ---
-  // ==========================================
-  push();
-  stroke(0, 200, 255, 150);
-  strokeWeight(2);
-  drawingContext.setLineDash([15, 15]); // Dashed line effect
-  line(width / 2, 0, width / 2, height);
-  pop();
-
-  // ==========================================
-  // --- Edge Decorative Orbs ---
-  // ==========================================
-  push();
-  if (isFlipped) {
-    // Left side orb is now P2 zone (moon texture)
-    if (moonTexture) {
-      imageMode(CENTER);
-      image(earthTexture, 0, height / 2, width * 0.2, width * 0.2);
-      imageMode(CORNER);
-    } else {
-      noStroke();
-      fill(150, 255, 150, 30);
-      ellipse(0, height / 2, width * 0.2, height * 0.4);
-    }
-    // Right side orb is now P1 zone (earth texture)
-    if (earthTexture) {
-      imageMode(CENTER);
-      image(moonTexture, width, height / 2, width * 0.2, width * 0.2);
-      imageMode(CORNER);
-    } else {
-      noStroke();
-      fill(0, 150, 255, 30);
-      ellipse(width, height / 2, width * 0.2, height * 0.4);
-    }
-  } else {
-    // Left side orb (P1 zone) - earth texture
-    if (earthTexture) {
-      imageMode(CENTER);
-      image(earthTexture, 0, height / 2, width * 0.2, width * 0.2);
-      imageMode(CORNER);
-    } else {
-      noStroke();
-      fill(0, 150, 255, 30);
-      ellipse(0, height / 2, width * 0.2, height * 0.4);
-    }
-    // Right side orb (P2 zone) - moon texture
-    if (moonTexture) {
-      imageMode(CENTER);
-      image(moonTexture, width, height / 2, width * 0.2, width * 0.2);
-      imageMode(CORNER);
-    } else {
-      noStroke();
-      fill(150, 255, 150, 30);
-      ellipse(width, height / 2, width * 0.2, height * 0.4);
-    }
+  // Trail: its length is the speed
+  const broken = game.phase === 'broken';
+  const speed = game.phase === 'fly' && flying ? Math.hypot(rocket.vx, rocket.vy) : flying ? TOP_SPEED : 130;
+  const [bx, by] = [-Math.sin(rocket.angle), Math.cos(rocket.angle)];
+  rocket.trail.forEach((p) => { p.age += dt / 1.15; if (!flying) p.x -= 170 * dt; });
+  while (rocket.trail.length && rocket.trail[rocket.trail.length - 1].age > 1) rocket.trail.pop();
+  if (!broken && game.screen !== 'end') {
+    const tail = { x: rocket.x + bx * 17, y: rocket.y + by * 17, age: 0 };
+    if (rocket.cut && rocket.trail.length) rocket.trail[0].cut = true;
+    rocket.cut = false;
+    rocket.trail.unshift(tail);
   }
-  pop();
+  game.shownEnergy = lerp(game.shownEnergy, game.energy, 1 - Math.exp(-dt * 6));
 
-  // ==========================================
-  // --- Hand Separation and Assignment Logic ---
-  // ==========================================
-  let p1Hand = null;
-  let p2Hand = null;
+  // The camera moves to the moon for the lap, and to Earth for the landing
+  const close = flying && game.phase === 'orbit' && game.clock < 4.4;
+  const home = game.phase === 'land' && game.screen !== 'menu';
+  const middleX = LONG / 2 - (view.tall ? 90 : 0); // on phones the moon makes room for the line at the top
+  const low = !view.tall && height < 480; // a phone held sideways: Earth on the left, words on the right
+  const goal = close ? { x: LONG, y: 0, zoom: view.tall ? 1.02 : 1.12 }
+    : home ? { x: view.tall ? -260 : low ? 400 : 0, y: view.tall || low ? 0 : 95, zoom: low ? 1 : 1.05 }
+      : flying || view.tall ? { x: middleX, y: 0, zoom: 1 } : { x: 1130, y: 0, zoom: 1 }; // menu: room for the title, the moon in sight
+  const k = calm.matches ? 1 : 1 - Math.exp(-dt * 2.4);
+  camera.x = lerp(camera.x, goal.x, k);
+  camera.y = lerp(camera.y, goal.y, k);
+  camera.zoom = lerp(camera.zoom, goal.zoom, k);
+  const dawn = game.homeward && game.screen !== 'menu' ? smooth(0.25 + 0.75 * (1 - rocket.x / LONG)) : 0;
+  game.dawn = lerp(game.dawn, dawn, 1 - Math.exp(-dt * 1.2));
 
-  for (let hand of hands) {
-    let mappedWrist = getMappedPoint(hand.wrist);
-    // Determine if the hand is on the left or right side of the screen
-    if (mappedWrist.x < width / 2) {
-      p1Hand = hand;
-    } else {
-      p2Hand = hand;
-    }
+  // --- picture ---
+  const c = pen();
+  drawSky(game.dawn);
+  drawStars(flying ? (game.phase === 'fly' ? rocket.vx : Math.sin(rocket.angle) * 120) : 150, flying ? (game.phase === 'fly' ? rocket.vy : -Math.cos(rocket.angle) * 120) : 0, dt);
+  c.save();
+  game.shake *= Math.exp(-dt * 7);
+  if (game.shake > 0.3) c.translate(random(-game.shake, game.shake), random(-game.shake, game.shake));
+  enterWorld(camera);
+
+  const middle = view.high / 2;
+  drawPlanet(pictures.earth, 0, middle, PLANET, game.homeward ? '255,190,140' : '90,150,255', now * 0.03);
+  drawPlanet(pictures.moon, LONG, middle, PLANET, '205,214,255', now * -0.012);
+  if (flying && game.phase === 'orbit') {
+    const t = constrain(game.clock / 5.2, 0, 1);
+    const seen = smooth(t * 6) * smooth((1 - t) * 8);
+    c.globalAlpha = seen;
+    arcLine(LONG, middle, PLANET + 74, 'rgba(238,241,251,.16)', 2);
+    label(String(game.health), LONG, middle, 130, '#10173a', 400);
+    const [lx, ly] = view.tall ? [LONG - 90, middle] : [LONG, middle + 90];
+    label(say('health'), lx, ly, 30, '#10173a', 500);
+    c.globalAlpha = 1;
   }
 
-  // ==========================================
-  // --- Player 1 Logic (Left Half) ---
-  // ==========================================
-  if (!isTransitioning) {
-    if (!p1Hand) {
-      currentJoyDX = lerp(currentJoyDX, 0, 0.2); // Smoothly return to center when hand is lost
-      currentJoyDY = lerp(currentJoyDY, 0, 0.2);
-    }
-
-    let controlOriginX = width * 0.25;
-    let controlOriginY = height / 2;
-
-    if (p1Hand) {
-      let wrist = getMappedPoint(p1Hand.wrist);
-      let indexTip = getMappedPoint(p1Hand.index_finger_tip);
-      let thumbTip = getMappedPoint(p1Hand.thumb_tip);
-
-      // 基準点と手の位置（手首）から角度を計算
-      let dx = wrist.x - controlOriginX;
-      let dy = wrist.y - controlOriginY;
-
-      currentJoyDX = dx;
-      currentJoyDY = dy;
-
-      let targetAngle = angle;
-      // 中心から20px以上離れている時だけ角度を更新（手ブレ防止）
-      if (dist(0, 0, dx, dy) > 20) {
-        targetAngle = atan2(dy, dx) + HALF_PI;
-      }
-      angle = lerpAngle(angle, targetAngle, 0.15);
-
-      let d = dist(indexTip.x, indexTip.y, thumbTip.x, thumbTip.y);
-
-      if (d > 40) { // Open fingers -> Thrust
-        let dynamicPower = map(d, 40, 150, 0.1, POWER * 2.5, true);
-        let force = p5.Vector.fromAngle(angle - HALF_PI);
-        force.mult(dynamicPower);
-        accel.add(force);
-      }
-    }
-
-    // Physics update
-    vel.add(accel);
-    vel.limit(MAX_SPEED);
-    vel.mult(FRICTION);
-    pos.add(vel);
-    accel.mult(0);
-
-    p1Trail.push(createVector(pos.x, pos.y));
-    if (p1Trail.length > 15) p1Trail.shift();
-
-    // Check transition trigger (Right -> Left OR Left -> Right)
-    // Trigger when rocket gets within 50px of the moon circle
-    let moonCenterX = width;
-    let moonCenterY = height / 2;
-    let moonRadius = width * 0.1;
-    let distToMoon = dist(pos.x, pos.y, moonCenterX, moonCenterY);
-    
-    if (!isFlipped && distToMoon <= moonRadius + 50) {
-      // Trigger orbit around RIGHT orb
-      isTransitioning = true;
-      let centerX = width;      // Align with moon texture center
-      let centerY = height / 2;
-      orbitRadius = dist(pos.x, pos.y, centerX, centerY);
-      // Ensure orbit is outside the circle (moon width * 0.1 = radius, so add 50 to be outside)
-      orbitRadius = max(orbitRadius, width * 0.1 + 50);
-      orbitAngle = atan2(pos.y - centerY, pos.x - centerX);
-      if (orbitAngle < 0) orbitAngle += TWO_PI;
-      orbitTargetAngle = orbitAngle + TWO_PI; // Orbit full circle (clockwise-ish from math)
-    } else if (isFlipped && pos.x < 100) {
-      if (energyProgress >= 100) {
-        missionResult = 'SUCCESS';
-      } else {
-        missionResult = 'FAILED';
-      }
-      missionResultTimer = 120; // 显示4秒
-      respawnPlayer1();
-    }
-  } else {
-    // =====================================
-    // ▼ ここからが円を回る「Orbit Animation」
-    // =====================================
-    // Rotation logic relies purely on the P1 side (Right orb)
-    let centerX = width;      // Align with moon texture center
-    let centerY = height / 2;
-
-    orbitAngle += 0.05;
-
-    // 三角関数（cos と sin）を使って、中心点からの円周上の座標を計算
-    pos.x = centerX + cos(orbitAngle) * orbitRadius;
-    pos.y = centerY + sin(orbitAngle) * orbitRadius;
-
-    // Point tangentially based on orbit direction
-    // ロケットの機首（0度=上）を円の進行方向（時計回りの接線方向）へ向ける
-    angle = orbitAngle + Math.PI;
-
-    p1Trail.push(createVector(pos.x, pos.y));
-    if (p1Trail.length > 15) p1Trail.shift();
-
-    // Check completion condition
-    let finishedTrans = (orbitAngle >= orbitTargetAngle);
-
-    if (finishedTrans) {
-      // 1周終わったらフラグを戻し、シーンを切り替える
-      isTransitioning = false;
-      isFlipped = true;
-
-      // Position after orbit completion
-      pos.x = width - 150;
-      pos.y = height / 2;
-      angle = PI + HALF_PI; // Face entirely left
-      vel.set(0, 0);
-      p1Health = 100; // HP回復
-      p1Trail = [];
-
-      for (let m of meteorites) {
-        m.reset();
-      }
-      for (let orb of energyOrbs) {
-        orb.reset();
-      }
-    }
+  if (game.screen !== 'end' && game.phase !== 'land') {
+    const seen = game.phase === 'orbit' ? 0 : 1;
+    if (seen && flying) game.orbs.forEach((orb) => orb.draw());
+    if (seen) game.meteorites.forEach((rock) => rock.draw());
+    if (seen && flying) ufo.draw(1);
+  }
+  if (!broken) {
+    drawTrail(rocket.trail, 11);
+    // The rocket is drawn twice while it crosses the edge of the loop
+    [0, view.high, -view.high].forEach((shift) => {
+      if (shift && (game.phase !== 'fly' || Math.abs(rocket.y + shift - middle) > middle + 80)) return;
+      drawRocket(rocket.x, rocket.y + shift, rocket.angle, rocket.size * (flying || game.screen === 'end' || view.tall ? 1 : 1.7), rocket.thrust * (0.55 + (0.45 * speed) / TOP_SPEED));
+      if (game.screen !== 'menu' && game.screen !== 'wait') drawTank(rocket.x, rocket.y + shift, game.shownEnergy, 0.95);
+    });
   }
 
-  // ==========================================
-  // --- Energy Orbs Logic ---
-  // ==========================================
-  if (!isFlipped) {
-    for (let orb of energyOrbs) {
-      if (!isTransitioning) {
-        orb.update();
+  game.rings = game.rings.filter((ring) => {
+    ring.age += dt / 0.75;
+    if (ring.age >= 1) return false;
+    arcLine(ring.x, ring.y, ring.far * (1 - (1 - ring.age) ** 3), `rgba(${ring.colour},${(0.8 * (1 - ring.age)).toFixed(2)})`, 4);
+    return true;
+  });
+  c.globalCompositeOperation = 'lighter';
+  game.particles = game.particles.filter((p) => { p.update(dt); if (p.isDead()) return false; p.draw(); return true; });
+  c.globalCompositeOperation = 'source-over';
+  game.notes = game.notes.filter((note) => {
+    note.age += dt;
+    if (note.age > 1.2) return false;
+    c.globalAlpha = Math.min(1, (1.2 - note.age) / 0.5);
+    const rise = 78 + 40 * smooth(note.age / 0.8);
+    label(note.text, note.x + (view.tall ? rise : 0), note.y - (view.tall ? 0 : rise), 38, '#ff9a8a', 500);
+    c.globalAlpha = 1;
+    return true;
+  });
+  c.restore();
 
-        // 1. P1 拾取能源球 (推进任务进度)
-        if (dist(orb.x, orb.y, pos.x, pos.y) < orb.size / 2 + 15) {
-          energyProgress = min(100, energyProgress + 50); // 每次收集增加 50%
-          spawnExplosion(orb.x, orb.y, color(50, 255, 100), 20);
-          orb.reset();
-        }
-      }
-      orb.draw();
-    }
+  // --- controls on the screen ---
+  if (flying && game.phase === 'fly') {
+    if (game.input === 'hand') {
+      const hand = pilotHand();
+      const [ox, oy] = [width * stick.x, height * 0.55];
+      if (hand) { drawStick(ox, oy, hand.wrist.x - ox, hand.wrist.y - oy, Math.min(width, height) * 0.16); drawHand(hand, FLAME); }
+      if (helper.hand) drawHand(helper.hand, '#96f79b');
+    } else if (pointer.touch && pointer.down) drawStick(pointer.fromX, pointer.fromY, pointer.x - pointer.fromX, pointer.y - pointer.fromY, 54);
+  }
+  if (game.screen === 'wait') {
+    hands.list.forEach((hand) => drawHand(hand, FLAME));
+    if (game.waitingForHand && hands.list.some((hand) => hand.age > 0.7)) { game.waitingForHand = false; fly('hand'); }
   }
 
-  // ==========================================
-  // --- Meteorites Logic ---
-  // ==========================================
-  for (let m of meteorites) {
-    if (!isTransitioning) {
-      m.update();
-      if (dist(m.x, m.y, pos.x, pos.y) < m.size / 2 + 15) {
-        p1Health -= 15;
-        triggerShake(15);
-        spawnExplosion(pos.x, pos.y, color(255, 150, 50), 30);
-        if (typeof explosionSound !== 'undefined' && explosionSound.isLoaded()) explosionSound.play();
-        m.reset();
-      }
-    }
-    m.draw();
+  const health = $('health');
+  const shown = `${say('health')} ${Math.round(game.health)}`;
+  if (health.firstElementChild.textContent !== shown) {
+    health.firstElementChild.textContent = shown;
+    health.lastElementChild.style.transform = `scaleX(${Math.max(0.5, game.health / 100)})`;
+    health.classList.toggle('low', game.health <= 45);
   }
-
-  // ==========================================
-  // --- Player 2 Update & Laser collisions ---
-  // ==========================================
-  if (!isTransitioning) {
-    p2Ship.update(p2Hand); // Pass the assigned right-hand data to Player 2
-    for (let i = p2Ship.lasers.length - 1; i >= 0; i--) {
-      let laser = p2Ship.lasers[i];
-      let laserHit = false;
-
-      // Laser hits Energy Orb (Only in Phase 1)
-      if (!isFlipped) {
-        for (let orb of energyOrbs) {
-          if (dist(laser.x, laser.y, orb.x, orb.y) < orb.size) {
-            spawnExplosion(orb.x, orb.y, color(255, 255, 50), 50);
-            triggerShake(25);
-            if (typeof explosionSound !== 'undefined' && explosionSound.isLoaded()) explosionSound.play();
-
-            // Collateral damage to P1
-            if (dist(orb.x, orb.y, pos.x, pos.y) < 150) {
-              p1Health -= 30;
-              spawnExplosion(pos.x, pos.y, color(255, 50, 50), 30);
-            }
-
-            orb.reset();
-            laserHit = true;
-            break;
-          }
-        }
-      }
-
-      // Laser hits P1 rocket directly
-      if (!laserHit && dist(laser.x, laser.y, pos.x, pos.y) < 35) {
-        p1Health -= 10;
-        triggerShake(8);
-        spawnExplosion(laser.x, laser.y, color(255, 50, 50), 15);
-        if (typeof explosionSound !== 'undefined' && explosionSound.isLoaded()) explosionSound.play();
-        laserHit = true;
-      }
-
-      if (laserHit) {
-        p2Ship.lasers.splice(i, 1);
-      }
-    }
-  }
-  p2Ship.draw();
-
-  // ==========================================
-  // --- Particles & Death Check ---
-  // ==========================================
-  for (let i = particles.length - 1; i >= 0; i--) {
-    particles[i].update();
-    particles[i].draw();
-    if (particles[i].isDead()) {
-      particles.splice(i, 1);
-    }
-  }
-
-  if (p1Health <= 0 && !isTransitioning) {
-    push();
-    fill(255, 0, 0, 150);
-    rect(-width, -height, width * 3, height * 3); // Large rect for screen shake
-    pop();
-    spawnExplosion(pos.x, pos.y, color(255, 200, 0), 100);
-    triggerShake(30);
-    respawnPlayer1();
-  }
-
-  // Draw players
-  handleEdges();
-  drawRocket(pos.x, pos.y, angle, vel.mag() > 0.5 && !isTransitioning);
-
-  if (missionResultTimer > 0) {
-    missionResultTimer--;
-  }
-
-  pop(); // END MAIN SCREEN SHAKE PUSH
-  drawUI();
+  sound.thrust(flying && !broken ? rocket.thrust * (0.4 + 0.6 * (speed / TOP_SPEED)) : 0);
 }
 
-// Boundary handling: When the rocket reaches the edges, it loops to the opposite side
-// It can cross the screen divider and move to the other side.
-function handleEdges() {
-  if (isTransitioning) return; // アニメーション中は壁の判定を無効化する
+// ---------------------------------------------------------------- buttons, mouse, keys
+function setUpPage() {
+  const setSound = () => { $('sound').textContent = say(sound.on ? 'soundOn' : 'soundOff'); $('sound').setAttribute('aria-pressed', sound.on); };
+  setSound();
+  $('lang').onclick = () => {
+    setLanguage(!chinese, true);
+    setSound();
+    writeResult();
+    if (game.mission) $('mission').textContent = say(game.mission);
+    if (game.waitStep) onStep(game.waitStep);
+  };
+  $('sound').onclick = () => { sound.toggle(); setSound(); };
 
-  // 左右（X軸）はループを廃止し、見えない壁にする（バグ防止）
-  if (pos.x > width) {
-    pos.x = width;
-    vel.x = 0;
-  }
-  if (pos.x < 0) {
-    pos.x = 0;
-    vel.x = 0;
-  }
+  const onStep = (step) => { game.waitStep = step; $('waitTitle').textContent = say(step); $('waitText').textContent = say(step + 'Text'); };
+  $('byHand').onclick = () => {
+    sound.start();
+    show('wait');
+    game.input = 'hand';
+    hands.start(onStep)
+      .then(() => { if (game.screen === 'wait') { onStep('waitHand'); game.waitingForHand = true; } })
+      .catch(() => { if (game.screen === 'wait') { onStep('cameraOff'); } });
+  };
+  const byPointer = () => { game.waitingForHand = false; hands.stop(); sound.start(); fly('pointer'); };
+  $('byPointer').onclick = byPointer;
+  $('noCamera').onclick = byPointer;
+  $('again').onclick = () => fly(game.input);
+  $('toMenu').onclick = toMenu;
 
-  // 上下（Y軸）は今まで通りループさせる
-  if (pos.y > height) pos.y = 0;
-  if (pos.y < 0) pos.y = height;
+  const canvas = $('sky');
+  const move = (e) => { Object.assign(pointer, { x: e.clientX, y: e.clientY, known: true, touch: e.pointerType === 'touch' }); };
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && (!pointer.down || e.pointerId !== pointer.id)) return;
+    move(e);
+    // The stick follows a finger that wanders off
+    const [dx, dy] = [pointer.x - pointer.fromX, pointer.y - pointer.fromY];
+    const far = Math.hypot(dx, dy);
+    if (pointer.touch && far > 70) { pointer.fromX = pointer.x - (dx / far) * 70; pointer.fromY = pointer.y - (dy / far) * 70; }
+  });
+  // On the window, because the menu may still be fading out over the sky
+  window.addEventListener('pointerdown', (e) => {
+    if (pointer.down || e.target.closest('button, a')) return;
+    move(e);
+    Object.assign(pointer, { down: true, id: e.pointerId, fromX: e.clientX, fromY: e.clientY });
+  });
+  const up = (e) => { if (e.pointerId === pointer.id) pointer.down = false; };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  window.addEventListener('keydown', (e) => {
+    if (game.screen === 'flight' && /^(Arrow|Space)/.test(e.code)) e.preventDefault();
+    keys.add(e.code);
+    if (e.code === 'Escape' && game.screen !== 'menu') toMenu();
+    if (e.code === 'KeyM') $('sound').click();
+    if (e.code === 'KeyB' && !e.repeat) toggleSky();
+  });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => { keys.clear(); pointer.down = false; });
+  document.addEventListener('visibilitychange', () => {
+    if (!sound.context) return;
+    if (document.hidden) { sound.music.pause(); sound.context.suspend(); } else { sound.context.resume(); sound.apply(); }
+  });
 }
 
-// Shortest-path angle interpolation.
-function lerpAngle(a, b, step) {
-  let delta = b - a;
-  if (delta > PI) delta -= TWO_PI;
-  if (delta < -PI) delta += TWO_PI;
-  return a + delta * step;
+function toMenu() {
+  hands.stop();
+  Object.assign(game, { waitingForHand: false, waitStep: null, input: 'pointer', result: null });
+  launch();
+  show('menu');
 }
 
-// ml5 callback — store latest hand results.
-function gotHands(results) {
-  hands = results;
-}
-
-// Draw the rocket at (x, y) with rotation a.
-function drawRocket(x, y, a, isThrusting) {
-  if (p1Trail.length > 2) {
-    push();
-    noFill();
-    for (let i = 0; i < p1Trail.length - 1; i++) {
-      let alpha = map(i, 0, p1Trail.length, 0, 150);
-      stroke(0, 200, 255, alpha);
-      strokeWeight(map(i, 0, p1Trail.length, 1, 6));
-      line(p1Trail[i].x, p1Trail[i].y, p1Trail[i + 1].x, p1Trail[i + 1].y);
-    }
-    pop();
-  }
-
-  push();
-  translate(x, y);
-  rotate(a);
-  scale(0.6);
-
-  // Thruster flame
-  if (isThrusting) {
-    fill(255, 150, 0, 200);
-    noStroke();
-    ellipse(0, 30, random(10, 15), random(20, 40));
-  }
-
-  // Body
-  fill(240);
-  stroke(255);
-  strokeWeight(2);
-  beginShape();
-  vertex(0, -35);  // nose
-  vertex(-15, 15);  // bottom-left
-  vertex(15, 15);  // bottom-right
-  endShape(CLOSE);
-
-  // Cockpit window
-  fill(0, 150, 255);
-  circle(0, -5, 10);
-
-  pop();
-}
-
-// HUD: speed meter + direction compass (bottom-left corner).
-function drawUI() {
-  // 顶部全局状态栏
-  push();
-  fill(0, 0, 0, 180);
-  noStroke();
-  rect(0, 0, width, 40);
-
-  fill(0, 200, 255);
-  textSize(16);
-  textAlign(CENTER, CENTER);
-  textStyle(BOLD);
-  text("ISD 60504 - FLY ME TO THE MOON", width / 2, 20);
-  pop();
-
-  // ------------------------------------------------
-  // 顶部中央清洁能源进度条
-  // ------------------------------------------------
-  const topBarW = 300;
-  const topBarH = 14;
-  const topBarX = width / 2 - topBarW / 2;
-  const topBarY = 55;
-
-  push();
-  fill(0, 0, 0, 150);
-  stroke(0, 255, 150, 100);
-  strokeWeight(1);
-  rect(topBarX, topBarY, topBarW, topBarH, 6);
-
-  noStroke();
-  fill(0, 255, 150);
-  rect(topBarX, topBarY, topBarW * (energyProgress / 100), topBarH, 6);
-
-  fill(255);
-  textSize(12);
-  textAlign(CENTER, CENTER);
-  text("CLEAN ENERGY COLLECTED: " + energyProgress + "%", width / 2, topBarY + topBarH / 2 + 1);
-  pop();
-
-  // 任务成功/失败高亮反馈
-  if (missionResultTimer > 0) {
-    push();
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    let alpha = map(sin(frameCount * 0.2), -1, 1, 100, 255);
-
-    textSize(48);
-    if (missionResult === 'SUCCESS') {
-      fill(0, 255, 150, alpha);
-      text("MISSION SUCCESS", width / 2, height / 2 - 50);
-      textSize(20);
-      fill(255, alpha);
-      text("CLEAN ENERGY AT 100% CAPACITY", width / 2, height / 2 + 10);
-    } else {
-      fill(255, 50, 50, alpha);
-      text("MISSION FAILED", width / 2, height / 2 - 50);
-      textSize(20);
-      fill(255, alpha);
-      text("NOT ENOUGH CLEAN ENERGY RETURNED", width / 2, height / 2 + 10);
-    }
-    pop();
-  }
-
-  // --- Player 1 Panel ---
-  const panelW = 180;
-  const panelH = 150;
-  const p1PanelX = 20;
-  const p1PanelY = height - 170;
-
-  push();
-  noStroke();
-  fill(0, 0, 0, 160);
-  rect(p1PanelX, p1PanelY, panelW, panelH, 12);
-
-  let speed = vel.mag();
-  let absoluteMaxSpeed = 2; // 体力MAX時の本当の最高速度
-  let currentSpeedRatio = speed / absoluteMaxSpeed;
-  let maxPotentialRatio = MAX_SPEED / absoluteMaxSpeed; // ダメージによる上限ライン
-
-  fill(160);
-  textSize(11);
-  textAlign(LEFT, TOP);
-  text('SPEED', p1PanelX + 12, p1PanelY + 12);
-  fill(255);
-  textSize(20);
-  text(nf(speed, 1, 1), p1PanelX + 12, p1PanelY + 26);
-
-  fill(160);
-  textSize(11);
-  text('INTEGRITY', p1PanelX + 90, p1PanelY + 12);
-  fill(p1Health > 30 ? color(0, 200, 255) : color(255, 50, 50));
-  textSize(20);
-  text(max(0, p1Health) + '%', p1PanelX + 90, p1PanelY + 26);
-
-  // Bar track for total possible speed
-  fill(40);
-  rect(p1PanelX + 12, p1PanelY + 52, panelW - 24, 10, 5);
-
-  // ダメージによって到達不能になった部分を赤黒く可視化
-  if (maxPotentialRatio < 1.0) {
-    fill(80, 20, 20); // 暗めの赤
-    let lostWidth = (panelW - 24) * (1.0 - maxPotentialRatio);
-    let startX = (p1PanelX + 12) + (panelW - 24) * maxPotentialRatio;
-    rect(startX, p1PanelY + 52, lostWidth, 10, 5);
-  }
-
-  // Bar fill — green → red with speed (現在のスピードバー)
-  let barColor = lerpColor(color(0, 220, 120), color(255, 60, 60), currentSpeedRatio);
-  fill(barColor);
-  rect(p1PanelX + 12, p1PanelY + 52, (panelW - 24) * currentSpeedRatio, 10, 5);
-
-  // Virtual Joystick UI (replaces direction compass)
-  let cx1 = p1PanelX + panelW / 2;
-  let cy1 = p1PanelY + 112;
-  let r = 26; // Outer radius
-
-  // Draw base
-  stroke(80);
-  strokeWeight(2);
-  fill(0, 0, 0, 100);
-  circle(cx1, cy1, r * 2);
-
-  // Draw deadzone
-  stroke(255, 255, 255, 50);
-  strokeWeight(1);
-  circle(cx1, cy1, r * 0.4);
-
-  // Draw stick position
-  // Physically 150 pixels displacement maps to the UI radius
-  let stickRadius = min(r, dist(0, 0, currentJoyDX, currentJoyDY) * (r / 150));
-  let stickHeading = atan2(currentJoyDY, currentJoyDX);
-
-  let sx = cx1 + cos(stickHeading) * stickRadius;
-  let sy = cy1 + sin(stickHeading) * stickRadius;
-
-  stroke(0, 200, 255, 150);
-  strokeWeight(2);
-  line(cx1, cy1, sx, sy);
-
-  noStroke();
-  fill(0, 200, 255, 200);
-  circle(sx, sy, 10);
-
-  fill(255);
-  circle(cx1, cy1, 4);
-  pop();
-
-  // --- Player 2 Panel ---
-  const p2PanelX = width - 20 - panelW;
-  const p2PanelY = height - 170;
-
-  push();
-  noStroke();
-  fill(0, 0, 0, 160);
-  rect(p2PanelX, p2PanelY, panelW, panelH, 12);
-
-  fill(160);
-  textSize(11);
-  textAlign(LEFT, TOP);
-  text('WEAPONS', p2PanelX + 12, p2PanelY + 12);
-
-  let isReady = p2Ship && p2Ship.fireCooldown <= 0;
-  fill(isReady ? color(150, 255, 150) : color(255, 100, 100));
-  textSize(20);
-  text(isReady ? "READY" : "COOL", p2PanelX + 12, p2PanelY + 26);
-
-  fill(160);
-  textSize(11);
-  text('ACTIVE LASERS', p2PanelX + 90, p2PanelY + 12);
-  fill(255);
-  textSize(20);
-  text(p2Ship ? p2Ship.lasers.length : 0, p2PanelX + 90, p2PanelY + 26);
-
-  fill(40);
-  rect(p2PanelX + 12, p2PanelY + 52, panelW - 24, 8, 4);
-
-  let coolRatio = p2Ship ? map(p2Ship.fireCooldown, P2_FIRE_COOLDOWN, 0, 0, 1, true) : 1;
-  fill(150, 255, 150);
-  rect(p2PanelX + 12, p2PanelY + 52, (panelW - 24) * coolRatio, 8, 4);
-
-  let cx2 = p2PanelX + panelW / 2;
-  let cy2 = p2PanelY + 112;
-
-  stroke(isReady ? color(150, 255, 150) : color(255, 50, 50));
-  strokeWeight(1.5);
-  noFill();
-  circle(cx2, cy2, r * 1.5);
-  line(cx2 - r, cy2, cx2 + r, cy2);
-  line(cx2, cy2 - r, cx2, cy2 + r);
-  pop();
+// B swaps the sky for image/bg-texture.png, if you made one with tools/generate-bg-texture.html
+function toggleSky() {
+  if (customSky) { customSky = null; paintSkies(); return; }
+  loadImage('image/bg-texture.png', (img) => { customSky = img; paintSkies(); }, () => console.log('No image/bg-texture.png. See tools/BACKGROUND_TEXTURE_GUIDE.md'));
 }
