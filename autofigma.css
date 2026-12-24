@@ -99,6 +99,7 @@ footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--sof
 .app[data-mode='dark'] { --bg: #000; --surface: #1c1c1e; --muted: #2c2c2e; --text: #fff; --quiet: #a1a1aa; --track: #3a3a3c; --nav: #2c2c2e; }
 .app[data-accent='lime'] { --accent: #c5ff74; }
 .app[data-accent='blue'] { --accent: #4b45f4; --on: #fff; }
+.app.white { --on: #fff; }
 .app[data-accent='ink'] { --accent: var(--text); --on: var(--bg); }
 .app[data-accent='ink'] .nav + .act-fill { background: #fff; }
 .app[data-accent='ink'] .tab.on { color: #18181b; }
@@ -138,6 +139,20 @@ footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--sof
 .app svg, .app b { transition: opacity 0.5s; }
 .app.wire .now { border-color: #cfd0d6; }
 
+/* The first sentence and the brief, written on the artboard. --brief goes from 0 to 4, one line after the other. */
+.say, .brief { position: absolute; inset: 0; padding: 72px 32px; visibility: hidden; }
+.has-say .say, .has-brief .brief { visibility: visible; }
+.say { font-size: 44px; font-weight: 500; line-height: 1.28; letter-spacing: -0.02em; }
+html:lang(zh) .say { font-size: 41px; word-break: keep-all; }
+.say::after { content: ''; display: inline-block; width: 3px; height: 0.95em; margin-left: 4px; vertical-align: -0.12em; background: var(--blue); }
+.brief p { margin-top: 62px; font-size: 34px; font-weight: 500; line-height: 1.26; letter-spacing: -0.02em; opacity: clamp(0, (var(--brief, 0) - var(--n)) * 1.6, 1); }
+.brief .said { --n: -1; margin: 0; padding-bottom: 4px; font-size: 21px; font-weight: 400; letter-spacing: 0; color: var(--blue); }
+.brief p:nth-child(2) { --n: 0.2; }
+.brief p:nth-child(3) { --n: 1.4; }
+.brief p:nth-child(4) { --n: 2.6; }
+.brief small { display: block; margin-bottom: 6px; font-size: 20px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.has-split .ai { background: #fff; clip-path: inset(0 calc((1 - var(--split)) * 100%) 0 0); }
+
 /* The problems the walk-through found: extra words that are deleted again (--1, --2, --3 go from 0 to 1) */
 .app em, .app q, .app s { display: inline-block; overflow: hidden; vertical-align: bottom; max-width: 0; opacity: 0; white-space: pre; }
 .app s { max-width: none; opacity: 1; }
@@ -176,11 +191,14 @@ footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--sof
 .ai .quote small { color: #f3e8ff; }
 .ai .dock { --n: 6; --d: 500; --r: -5; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; height: 76px; border-radius: 24px 24px 0 0; font-size: 22px; }
 
+.split { display: block; width: min(100%, 320px); height: 44px; margin-top: 22px; accent-color: var(--ink); cursor: ew-resize; }
+[data-scene='again'] .field { cursor: ew-resize; }
+
 .field { display: none; }
 
 /* --- The stage. Only with the script: without it the texts simply follow each other. --- */
 html:not(.moving) .act { padding: 110px var(--gutter) 40px; }
-html:not(.moving) .picks, html:not(.moving) .found, html:not(.moving) .try, html:not(.moving) .copy { display: none; }
+html:not(.moving) .picks, html:not(.moving) .found, html:not(.moving) .try, html:not(.moving) .copy, html:not(.moving) .split { display: none; }
 
 .moving .act { position: relative; height: calc((100 + var(--for)) * 1vh); height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
 .moving .act + .act { margin-top: -100vh; margin-top: -100svh; }
@@ -207,7 +225,9 @@ html:not(.moving) .picks, html:not(.moving) .found, html:not(.moving) .try, html
     .moving .field, .moving .wide .field { top: 44svh; bottom: 3svh; left: 16px; right: 16px; }
     .moving .flip .field { top: 5svh; bottom: 42svh; left: 16px; right: 16px; }
     .moving [data-scene='open'] .field { top: 56svh; bottom: -34svh; }
-    .moving [data-scene='choose'] .field { top: 48svh; bottom: -28svh; }
+    .moving [data-scene='choose'] .field { top: 50svh; bottom: -28svh; }
+    .moving [data-scene='again'] .field { top: 46svh; bottom: -28svh; }
+    .split { margin: 1svh auto 0; }
     .moving .wide .field { top: 36svh; bottom: 4svh; }
     .moving [data-scene='end'] .field { top: 66svh; bottom: -40svh; }
     h1 { font-size: min(4rem, 17vw, 9svh); }

@@ -170,6 +170,16 @@
     // The other screens of the example app in Dark, cut out of the overview picture: column and row in it
     const sheet = new Image();
     sheet.src = 'images/autofigma-dark.webp';
+    let grey = null; // the same picture without colour
+    sheet.addEventListener('load', () => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: sheet.naturalWidth, height: sheet.naturalHeight });
+        const c = canvas.getContext('2d');
+        c.drawImage(sheet, 0, 0);
+        c.globalCompositeOperation = 'saturation';
+        c.fillStyle = '#808080';
+        c.fillRect(0, 0, canvas.width, canvas.height);
+        grey = canvas;
+    });
     const SCREENS = [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]];
 
     // ------------------------------------------------------------------ choices
@@ -183,6 +193,7 @@
             $('span', group).textContent = on ? `${zh() ? on.dataset.zh : on.dataset.en} · ${zh() ? on.dataset.fromZh : on.dataset.fromEn}` : '';
             $$('button', group).forEach((b) => b.setAttribute('aria-label', zh() ? b.dataset.zh : b.dataset.en));
         });
+        split.input.setAttribute('aria-label', zh() ? split.input.dataset.zh : split.input.dataset.en);
     };
     const choose = (key, value) => {
         if (chosen[key] === value) return;
@@ -195,10 +206,34 @@
         ['accent', 'corner', 'mode'].forEach((key) => { if (b.dataset[key]) choose(key, b.dataset[key]); });
     }));
 
+    // The sentence is typed once, when the page opens
+    const said = $('.say span');
+    const type = (t) => {
+        const whole = said.dataset.whole || (said.dataset.whole = said.textContent);
+        wear('typed', Math.round(whole.length * clamp(t)), (n) => { said.textContent = whole.slice(0, n); });
+    };
+
+    // The line between the two answers, moved with the slider or on the artboard
+    const split = { input: $('.split'), at: 0.5, moved: false };
+    split.input.addEventListener('input', () => { split.moved = true; split.at = split.input.value / 100; });
+    const again = $('.field', $("[data-scene='again']"));
+    const drag = (e) => {
+        if (e.pointerType === 'mouse' && !e.buttons) return;
+        split.moved = true;
+        split.at = clamp((e.clientX - at(0, 0)[0]) / (BW * now.k));
+        split.input.value = Math.round(split.at * 100);
+    };
+    again.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') again.setPointerCapture(e.pointerId); drag(e); });
+    again.addEventListener('pointermove', drag);
+
     // Only touch the page when something changes
     const worn = {};
     const wear = (key, value, how) => { if (worn[key] !== value) { worn[key] = value; how(value); } };
-    const dress = ({ app: hasApp = true, wire = false, ai: hasAi = false, into = 0, fall = 0, look = LOOK, edits = null, paper = '#fff' }) => {
+    const dress = ({ app: hasApp = true, wire = false, ai: hasAi = false, into = 0, fall = 0, look = LOOK, edits = null, paper = '#fff', say: hasSay = false, brief = -1, white = false, split = -1 }) => {
+        wear('say', hasSay, (v) => board.classList.toggle('has-say', v));
+        wear('brief', brief.toFixed(3), (v) => { board.classList.toggle('has-brief', brief >= 0); board.style.setProperty('--brief', v); });
+        wear('white', white, (v) => app.classList.toggle('white', v));
+        wear('split', split.toFixed(4), (v) => { board.classList.toggle('has-split', split >= 0); board.style.setProperty('--split', v); });
         wear('app', hasApp, (v) => board.classList.toggle('has-app', v));
         wear('ai', hasAi, (v) => board.classList.toggle('has-ai', v));
         wear('wire', wire, (v) => app.classList.toggle('wire', v));
@@ -232,13 +267,27 @@
         open: {
             select: 1,
             pose: (f) => centred(f, small ? 0.86 : 0.94),
-            dress: () => dress({ app: false }),
+            dress() {
+                type(still.matches ? 1 : (performance.now() - born - 1500) / 1300);
+                dress({ app: false, say: true });
+            },
         },
 
         average: {
             select: 0.5,
             pose: (f) => centred(f, 1),
-            dress: (p) => dress({ app: false, ai: p > 0.02 && p < 0.99, into: part(p, 0.03, 0.4), fall: ease(part(p, 0.7, 0.98)) }),
+            dress: (p) => dress({ app: false, say: p <= 0.03, ai: p > 0.03 && p < 0.99, into: part(p, 0.03, 0.4), fall: ease(part(p, 0.7, 0.98)) }),
+        },
+
+        // The questions, and what was answered for the example app
+        ask: {
+            clip: 1,
+            pose(f) {
+                if (!small) return centred(f, 1);
+                const k = Math.min(f.w / BW, f.h / 640); // only the upper part has something to read
+                return { x: f.cx, y: f.y + (BH / 2) * k, k };
+            },
+            dress: (p) => dress({ app: false, brief: part(p, 0.02, 0.5) * 4 }),
         },
 
         // Every candidate at its place: views to the right, appreciations upwards
@@ -415,18 +464,26 @@
             },
         },
 
-        // Until the visitor chooses, scrolling tries the options one after the other and ends with the real design
+        // What happened, until the visitor takes over: all black, cyan with white text, cyan with dark text
         choose: {
             select: 0,
             pose: (f) => centred(f, small ? 0.96 : 1),
             dress(p) {
-                if (!touched) {
-                    const step = Math.floor(part(p, 0.1, 0.8) * 7);
-                    choose('accent', ['lime', 'lime', 'blue', 'blue', 'ink', 'cyan', 'cyan', 'cyan'][step]);
-                    choose('corner', step < 2 ? '12' : '20');
-                    choose('mode', step === 3 ? 'dark' : 'light');
-                }
-                dress({ wire: p < 0.045, look: chosen });
+                if (!touched) choose('accent', p < 0.3 ? 'ink' : 'cyan');
+                dress({ wire: p < 0.045, look: chosen, white: !touched && p >= 0.3 && p < 0.58 });
+            },
+            draw(f, p) {
+                if (touched) return;
+                [[0.36, 0.54, '1.81:1', RED, say('white text', '白字')], [0.62, 2, '10.31:1', '#0d8a44', say('dark text', '深色字')]].forEach(([from, to, ratio, colour, what]) => {
+                    const g = ease(part(p, from, from + 0.05)) * (1 - ease(part(p, to, to + 0.04)));
+                    if (!g) return;
+                    const [x, y] = at(0, 496);
+                    over.save();
+                    over.globalAlpha *= g;
+                    write(over, ratio, x - (small ? 10 : 26), y - (small ? 6 : 10), small ? 19 : 34, { colour, align: 'right', weight: 500 });
+                    write(over, what, x - (small ? 10 : 26), y + (small ? 13 : 20), small ? 13 : 17, { colour, align: 'right' });
+                    over.restore();
+                });
             },
         },
 
@@ -461,7 +518,11 @@
                     if (!k) continue;
                     c.save();
                     c.globalAlpha *= clamp(k * 2);
-                    c.drawImage(sheet, column * 274 + 0.5, row * 587 + 0.5, 227, 492, mix(from.x, to.x, k) - w / 2, mix(from.y, to.y, k) - h / 2, w, h);
+                    // The colour spreads from the artboard to the others
+                    const tint = grey ? ease(part(p, 0.46 + far * 0.035, 0.56 + far * 0.035)) : 1;
+                    const place = [column * 274 + 0.5, row * 587 + 0.5, 227, 492, mix(from.x, to.x, k) - w / 2, mix(from.y, to.y, k) - h / 2, w, h];
+                    if (tint < 1) c.drawImage(grey, ...place);
+                    if (tint) { c.globalAlpha *= tint; c.drawImage(sheet, ...place); }
                     c.restore();
                 }
             },
@@ -512,6 +573,35 @@
                     if (done < 1) mouse = [x + w + 4, y + h - 4, seen];
                 });
                 if (mouse) { over.save(); over.globalAlpha *= mouse[2]; cursor(mouse[0], mouse[1]); over.restore(); }
+            },
+        },
+
+        // Both answers to the sentence on one artboard. The line between them can be moved.
+        again: {
+            select: 0,
+            pose: (f) => centred(f, small ? 0.96 : 1),
+            where: (p) => (split.moved ? split.at : mix(1, 0.5, ease(part(p, 0.12, 0.5)))),
+            dress(p) {
+                const v = this.where(p);
+                if (!split.moved) split.input.value = Math.round(v * 100);
+                dress({ look: result(), ai: true, into: 1, split: v });
+            },
+            draw(f, p) {
+                const x = at(BW * this.where(p), 0)[0];
+                const [top, end] = [at(0, 0)[1], Math.min(at(0, BH)[1], H)];
+                const middle = Math.min((top + end) / 2, V - 60);
+                line(over, x, top - 8, x, end + 8, INK, 2);
+                over.beginPath();
+                over.arc(x, middle, 17, 0, 7);
+                over.fillStyle = INK;
+                over.fill();
+                [-1, 1].forEach((d) => {
+                    over.beginPath();
+                    [[4, -4.5], [8.5, 0], [4, 4.5]].forEach(([a, b]) => over.lineTo(x + a * d, middle + b));
+                    over.strokeStyle = '#fff';
+                    over.lineWidth = 2;
+                    over.stroke();
+                });
             },
         },
 
@@ -648,7 +738,12 @@
     const touch = window.matchMedia('(hover: none)');
     window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); });
     window.addEventListener('load', measure);
-    document.addEventListener('ws:language', () => { measure(); label(); });
+    document.addEventListener('ws:language', () => {
+        delete said.dataset.whole; // app.js has just put the whole sentence there
+        delete worn.typed;
+        measure();
+        label();
+    });
     document.fonts.ready.then(measure);
     label();
     measure();
