@@ -16,7 +16,7 @@ const bars = (x, y, w, k = 2) => Array.from({ length: k }, (_, i) => line(`M${x}
 const ground = (a = 90, b = 710, y = 540) => line(`M${a} ${y} H${b}`);
 
 // ---- The figure: 0 0 is the ground between his feet, he is about 430 tall. dx is where he looks (-12 to 12), l and r
-// are the arms on the left and right of the picture: elbow x, y, hand x, y. back: the arm that is behind the body.
+// are the arms on the left and right of the picture: where the elbow points (x, y) and where the hand is (x, y). back: the arm that is behind the body.
 const head = (dx, tilt, mouth, blink, friend) => `<g transform="translate(0 -352) rotate(${tilt})">
   ${shape(`M-44-6 C-46 26-26 52 ${dx * 0.3} 52 C28 52 46 26 44-6 C42-46-42-46-44-6Z`)}
   ${shape(dx > 0 ? 'M-45 0 c-14-6-14 20 2 17' : 'M45 0 c14-6 14 20-2 17')}
@@ -25,18 +25,52 @@ const head = (dx, tilt, mouth, blink, friend) => `<g transform="translate(0 -352
   ${blink ? line(`M${-19 + dx} 11 h10 M${11 + dx} 11 h10`, 3.6) : `<ellipse cx="${-14 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/><ellipse cx="${16 + dx}" cy="10" rx="3.6" ry="4.8" fill="${K}"/>`}
   ${line(`M${1 + dx * 1.3} 14 q${dx > 0 ? 6 : -6} 8 ${dx > 0 ? -1 : 1} 10`, 3.4)}
   ${mouth === 'open' ? `<ellipse cx="${2 + dx}" cy="36" rx="6" ry="7.5" fill="${K}"/>` : line(`M${-9 + dx} 33 q10 9 20-1`, 3.8)}</g>`;
-const shoe = (x, y, d, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${shape(`M${-15 * d}-20 l${25 * d} 0 q${22 * d} 4 ${24 * d} 20 l${-50 * d} 0 q${-4 * d}-10 ${d}-20Z`)}</g>`;
-const man = ({ l, r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], bent = false, blink = false, friend = false, both = false }) => {
-    const shirt = friend ? O : K;
-    const arm = ([ex, ey, hx, hy], s) => tube(`M${40 * s}-268 Q${ex} ${ey} ${hx} ${hy}`, 15) + dot(hx, hy, 13)
-        + `<path d="M${38 * s}-272 L${40 * s + (ex - 40 * s) * 0.5} ${-268 + (ey + 268) * 0.5}" stroke="${K}" stroke-width="40" fill="none"/><circle cx="${38 * s}" cy="-271" r="20" fill="${K}"/>`
-        + (friend ? `<path d="M${38 * s}-272 L${40 * s + (ex - 40 * s) * 0.45} ${-268 + (ey + 268) * 0.45}" stroke="${O}" stroke-width="31" fill="none"/><circle cx="${38 * s}" cy="-271" r="15.5" fill="${O}"/>` : '');
-    const behind = back === 'l' ? arm(l, -1) : arm(r, 1), front = back === 'l' ? arm(r, 1) : arm(l, -1);
-    const leg = ([kx, ky, fx, fy], i) => tube(bent ? `M${i ? 20 : -20}-168 L${kx} ${ky} L${fx} ${fy}` : `M${i ? 20 : -20}-160 Q${kx} ${ky} ${fx} ${fy}`, 30, G);
-    const feet = legs.map(([, , fx, fy], i) => shoe(fx, fy + 14, d, shoes[i])).join('');
-    const body = shape('M-13-320 v30 h26 v-30Z') + `<path d="M-50-286 Q-30-300-14-300 Q0-288 14-300 Q30-300 50-286 L47-152 Q0-142-47-152Z" fill="${shirt}" stroke="${K}" stroke-width="${friend ? LW : 4}" stroke-linejoin="round"/>`;
-    return `${both ? '' : behind}${bent ? '' : legs.map(leg).join('') + feet}${body}${bent ? legs.map(leg).join('') + feet : ''}${head(dx, tilt, mouth, blink, friend)}${hold}${both ? behind : ''}${front}`;
+// Arms and legs have two parts of a fixed length. Where the elbow or the knee goes follows from that; `hint` only says on
+// which side of the straight line it is.
+const joint = ([sx, sy], [hx, hy], hint, a, what) => {
+    const dx = hx - sx, dy = hy - sy, far = Math.hypot(dx, dy);
+    if (far > 2 * a + 3) console.warn(`${what} too short by ${Math.round(far - 2 * a)}: ${[sx, sy]} to ${[Math.round(hx), Math.round(hy)]}`);
+    const out = Math.sqrt(Math.max(0, a * a - (far * far) / 4)) / (far || 1);
+    const [p, q] = [1, -1].map((k) => [sx + dx / 2 - dy * out * k, sy + dy / 2 + dx * out * k]);
+    const off = ([x, y]) => Math.hypot(x - hint[0], y - hint[1]);
+    return off(p) < off(q) ? p : q;
 };
+const toward = ([x, y], [u, v], d) => { const l = Math.hypot(u - x, v - y) || 1; return [x + ((u - x) / l) * d, y + ((v - y) / l) * d]; };
+const bend = (a, e, b, r) => `M${a} L${toward(e, a, r)} Q${e} ${toward(e, b, r)} L${b}`;
+const shoe = ([x, y], d, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${shape(`M${-16 * d}-9 l${28 * d} 0 q${21 * d} 5 ${23 * d} 23 l${-52 * d} 0 q${-3 * d}-12 ${d}-23Z`)}</g>`;
+const TORSO = 'M-48-284 Q-30-299-14-300 Q0-289 14-300 Q30-299 48-284 L47-150 Q0-141-47-150Z';
+const lower = (ux, uy) => (Math.abs(uy) > 0.92 ? (ux * uy >= 0 ? 1 : -1) : ux > 0 ? 1 : -1) * 18.5; // the side of a sleeve that faces the body or the ground
+const REST = { l: [-90, -212, -64, -156], r: [90, -212, 64, -156] }; // arms that hang beside the body
+// both: both arms are in front of the body. hold: what is in the hands; it lies over the arms and under the fingers.
+// sits: the legs go hip, knee, foot as given. up: lifts everything but the feet. hips: how far they are from the middle.
+const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], sits = false, blink = false, friend = false, both = false, up = 0, hips = 20 }) => {
+    const shirt = friend ? O : K;
+    const cloth = (parts) => parts.map((f) => `<path d="${f}" fill="${K}" stroke="${K}" stroke-width="${friend ? 9 : 4}" stroke-linejoin="round"/>`).join('') + (friend ? parts.map((f) => `<path d="${f}" fill="${O}"/>`).join('') : '');
+    const arm = ([ex, ey, hx, hy], side) => {
+        const from = hy < -300 ? [40 * side, -272] : [38 * side, -266]; // a raised arm lifts the shoulder
+        const elbow = joint(from, [hx, hy], [ex, ey], 60, 'arm');
+        const [ux, uy] = toward([0, 0], [elbow[0] - from[0], elbow[1] - from[1]], 1);
+        const pt = (along, across) => [from[0] + ux * along - uy * across, from[1] + uy * along + ux * across].map((v) => +v.toFixed(1));
+        const sleeve = `M${pt(-6, -21)} L${pt(41, -18.5)} L${pt(41, 18.5)} L${pt(-6, 21)} Q${pt(-24, 0)} ${pt(-6, -21)}Z`;
+        // Where a sleeve lies on the shirt, its opening and its lower edge are drawn, or the arm would seem to grow out of the chest
+        const edge = `<path d="M${pt(41, -18.5)} L${pt(41, 18.5)} M${pt(41, lower(ux, uy))} L${pt(12, lower(ux, uy) * 1.08)}" fill="none" stroke="${friend ? K : '#6f6860'}" stroke-width="${friend ? LW : 3.4}" stroke-linecap="round" clip-path="url(#shirt)"/>${friend ? line(`M${pt(41, -18.5)} L${pt(41, 18.5)}`) : ''}`;
+        return { skin: tube(bend(from, elbow, [hx, hy], 24), 15), hand: dot(hx, hy, 13), sleeve, edge };
+    };
+    const arms = { l: arm(l, -1), r: arm(r, 1) }, behind = arms[back], front = arms[back === 'l' ? 'r' : 'l'];
+    const leg = ([kx, ky, fx, fy], i) => {
+        const hip = [(i ? 1 : -1) * (sits ? 14 : hips), (sits ? -150 : -158) - up], foot = [fx, fy];
+        const knee = sits ? [kx, ky] : Math.hypot(fx - hip[0], fy - hip[1]) > 139 ? [(fx + hip[0]) / 2, (fy + hip[1]) / 2] : joint(hip, foot, [kx, ky], 74, 'leg');
+        return tube(bend(hip, knee, toward(foot, knee, 5), sits ? 20 : 30), 30, G) + shoe(foot, d, shoes[i]);
+    };
+    const top = (body) => (up ? at(0, -up, 1, body) : body);
+    const face = head(dx, tilt, mouth, blink, friend), fill = (a) => `<path d="${a.sleeve}" fill="${shirt}"/>${a.edge}`;
+    // First the outline of the whole shirt, so that no seam shows; an arm in front then comes out of its sleeve
+    return top(both ? '' : behind.skin + behind.hand) + legs.map(leg).join('')
+        + top(shape('M-13-320 v30 h26 v-30Z') + cloth([behind.sleeve, front.sleeve, TORSO])
+            + (both ? behind.skin + fill(behind) + front.skin + fill(front) + face + hold + behind.hand + front.hand : face + front.skin + fill(front) + hold + front.hand));
+};
+// The magnifier, held at 0 0
+const glass = `${line('M-8 0 L-42 0', 15)}<circle cx="-92" cy="0" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-120-20 q12-18 32-16')}`;
 const cloud = (x, y, s) => at(x, y, s, shape('M-70 20 C-100 20-100-18-68-18 C-62-52-14-56-2-30 C22-50 58-34 54-8 C88-10 88 20 62 20Z'));
 const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} ${y} h${18 * s}`, 4);
 
@@ -45,8 +79,7 @@ const scenes = {
     guider: (m = {}) => `${ground()}
         ${at(300, 540, 1, `${box(-128, -470, 256, 470, 40, K)}${flat(-114, -456, 228, 442, 28, W)}${flat(-34, -446, 68, 17, 9, K)}${bars(-92, -404, 96)}
             ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : P, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
-        ${at(560, 540, 1.06, man({ l: [-80, -232 + (m.y ?? 0) * 0.5, -128, -262 + (m.y ?? 0)], r: [82, -214, 50, -176], tilt: -(m.y ?? 0) * 0.07, blink: m.blink }))}
-        ${at(560, 540 + (m.y ?? 0) * 1.06, 1.06, `${line('M-140-262 L-176-262', 15)}<circle cx="-226" cy="-262" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-254-282 q12-18 32-16')}${dot(-134, -262, 14)}`)}`,
+        ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
 
     autofigma: (m = {}) => `${ground()}${[[110, 70], [226, 70], [342, 70], [110, 268], [226, 268]].map(([x, y], i) => box(x, y, 98, 178, 18) + [
         () => `<circle cx="${x + 49}" cy="${y + 58}" r="25" fill="none" stroke="${K}" stroke-width="9"/>${bars(x + 18, y + 112, 58, 3)}`,
@@ -63,8 +96,8 @@ const scenes = {
             ${line('M-18-132 H106', 9)}${line('M92-128 V-6 M-4-128 V-6', 6)}${shape('M22-138 h58 l10-52 h-58Z', K)}${line('M8-138 h70', 6)}
             ${line('M52-64 h34', 9)}${line('M69-60 V-8', 6)}`)}
         ${at(576, 540, 1, `${shape('M-112-4 V-350 L-178-334 V14Z', W)}${line('M-128-300 l-32 44 M-128-250 l-32 44', 4, G)}${dot(-164, -160, 6, K, 0)}`)}
-        ${at(208, 540, 0.9, `${line('M58-196 V-470', 8)}${shape('M-120-430 C-108-540 224-540 236-430 Q208-452 178-430 Q148-452 118-430 Q88-452 58-430 Q28-452-2-430 Q-32-452-62-430 Q-92-452-120-430Z', O)}${line('M58-514 V-532', 7)}${line('M58-512 C20-492 2-464-2-432 M58-512 C96-492 114-464 118-432', 4)}`)}
-        ${at(200, 540, 0.9, man({ l: [-84, -214, -52, -168], r: [96, -186, 66, -236], dx: 12, d: 1, back: 'l', tilt: m.tilt ?? 0, blink: m.blink }))}`,
+        ${at(208, 540, 0.9, `${line('M58-190 V-470', 8)}${shape('M-120-430 C-108-540 224-540 236-430 Q208-452 178-430 Q148-452 118-430 Q88-452 58-430 Q28-452-2-430 Q-32-452-62-430 Q-92-452-120-430Z', O)}${line('M58-514 V-532', 7)}${line('M58-512 C20-492 2-464-2-432 M58-512 C96-492 114-464 118-432', 4)}`)}
+        ${at(186, 540, 0.9, man({ r: [24, -196, 82, -218], hold: line('M82-190 V-300', 8), dx: 12, d: 1, back: 'l', tilt: m.tilt ?? 0, blink: m.blink }))}`,
 
     moon: (m = {}) => `${ground()}
         <g transform="translate(-14 -10) scale(.94)"><clipPath id="m"><circle cx="196" cy="188" r="112"/></clipPath>${dot(196, 188, 112)}
@@ -72,7 +105,7 @@ const scenes = {
         ${[[392, 70], [90, 366], [692, 96], [724, 250], [262, 384]].map(([x, y], i) => star(x, y, (i + (m.star ?? 0)) % 2 ? 0.8 : 1.1)).join('')}
         <path d="M458 284 C486 352 440 402 382 378 S330 440 372 478" fill="none" stroke="${K}" stroke-width="${LW}" stroke-linecap="round" stroke-dasharray="3 17"/>
         ${at(382 + (m.fly ?? 0) * 0.9, 206 + (m.fly ?? 0), 0.94, `${shape('M-13 48 Q0 96 13 48Z', W)}${shape('M-22 16 L-46 48 L-20 44Z M22 16 L46 48 L20 44Z', K)}${shape('M0-76 C34-44 34 14 20 48 H-20 C-34 14-34-44 0-76Z', O)}${dot(0, -14, 12)}`, -46 + (m.fly ?? 0) * 0.5)}
-        ${at(594, 540, 1.06, man({ l: [-104 + (m.fly ?? 0) * 0.4, -236, -84 + (m.fly ?? 0) * 1.6, -318 + Math.abs(m.fly ?? 0) * 0.3], r: [82, -214, 50, -176], tilt: -5 + (m.fly ?? 0) * 0.2, blink: m.blink }))}`,
+        ${at(594, 540, 1.06, man({ l: [-104 + (m.fly ?? 0) * 0.4, -236, -88 + (m.fly ?? 0) * 1.4, -318 + Math.abs(m.fly ?? 0) * 0.3], tilt: -5 + (m.fly ?? 0) * 0.2, blink: m.blink }))}`,
 
     fall: (m = {}) => `${cloud(150, 130, 1.05)}${cloud(214, 486, 1.2)}${cloud(690, 84, 0.72)}
         ${[[250, 40, 120], [322, 20, 70], [474, 20, 90], [598, 150, 70], [196, 220, 90], [98, 270, 60], [724, 190, 90]].map(([x, y, h]) => line(`M${x} ${y + [0, -22, 18][m.rush ?? 0]} v${h}`, 4)).join('')}
@@ -81,24 +114,22 @@ const scenes = {
 
     story: (m = {}) => `${ground()}
         ${[[388, 126, 34], [430, 84, 24], [398, 196, 20], [452, 140, 14], [378, 66, 16], [466, 62, 12]].map(([x, y, s], i) => box(x, y + Math.round(Math.sin(((m.up ?? 0) + i * 1.7) * 1.57) * 9), s, s, 2, O)).join('')}
-        ${at(588, 540, 1.06, man({ l: m.hand ?? [-104, -232, -128, -300], r: [82, -214, 50, -176], tilt: m.tilt ?? -4, blink: m.blink }))}`,
+        ${at(588, 540, 1.06, man({ l: m.hand ?? [-104, -232, -128, -300], tilt: m.tilt ?? -4, blink: m.blink }))}`,
 
     podcast: (m = {}) => `${[[150, 142, 62, W], [262, 236, 34, O], [262, 84, 22, W], [332, 156, 12, G], [640, 120, 46, O], [706, 214, 18, W], [90, 262, 16, O]].map(([x, y, s, c], i) => dot(x, y + [0, -5, -9, -5][((m.up ?? 0) + i) % 4] * (m.up === undefined ? 0 : 1), s, c)).join('')}${bars(116, 134 + (m.up === undefined ? 0 : [0, -5, -9, -5][m.up % 4]), 68)}${bars(616, 114 + (m.up === undefined ? 0 : [0, -5, -9, -5][(m.up + 4) % 4]), 48)}
-        ${at(470, 590, 1.12, man({ l: [-96, -190, -58, -160], r: [96, -196, 66, -156], back: 'r', mouth: m.shut ? '' : 'open', tilt: m.tilt ?? 0, blink: m.blink, hold: `${line('M-42-374 C-44-452 46-452 46-374', 9)}${box(34, -376, 20, 40, 9, O)}${box(-56, -376, 18, 38, 9, O)}` }))}
-        ${box(150, 412, 520, 22, 8, W)}${box(196, 434, 428, 106, 0, W)}${flat(0, 543, 800, 57, 0, P)}${ground()}
+        ${at(470, 590, 1.12, man({ l: [-96, -204, -62, -164], r: [96, -204, 62, -164], legs: [], mouth: m.shut ? '' : 'open', tilt: m.tilt ?? 0, blink: m.blink, hold: at(0, -352, 1, shape('M-50-16 C-56-104 56-104 50-16 L38-20 C40-50-40-50-38-20Z', K) + box(36, -26, 21, 42, 9, O) + box(-57, -26, 21, 42, 9, O), m.tilt ?? 0) }))}
+        ${box(150, 412, 520, 22, 8, W)}${box(196, 434, 428, 106, 0, W)}${flat(0, 543, 800, 57, 0, W)}${ground()}
         ${line('M286 410 V348 L346 300', 7)}${line('M258 410 h56', 9)}${at(362, 286, 1, `${box(-19, -34, 38, 62, 19, K)}${line('M-10-14 h20 M-10 0 h20', 3, W)}`, 40)}`,
 
     video: (m = {}) => `${ground()}
         ${box(128, 432, 124, 108, 6, W)}${line('M128 466 h124', 4)}${m.off ? '' : line('M100 344 l-20-16 M118 306 l-10-22 M280 344 l20-16 M262 306 l10-22', 5)}
         ${line('M424 336 L372 538 M424 336 L476 538 M424 336 V538', 8)}${dot(424, 336, 12, K)}
         ${at(424, 246, 1, `${box(-52, -92, 104, 182, 20, K)}${flat(-42, -82, 84, 162, 12, W)}${flat(-15, 10, 30, 30, 3, O)}${line('M-30 48 h60', 4)}${dot(0, -46, 17, O)}${`<path d="M-5-54 L8-46 L-5-38Z" fill="${K}"/>`}`, 0)}
-        ${at(604, 540, 1.06, man({ l: [-86, -196, -112 + (m.press ?? 0), -254 + (m.press ?? 0) * 0.6], r: [82, -214, 50, -176], tilt: (m.press ?? 0) * 0.3, blink: m.blink }))}`,
+        ${at(604, 540, 1.06, man({ l: [-80, -196, -112 + (m.press ?? 0), -254 + (m.press ?? 0) * 0.6], tilt: (m.press ?? 0) * 0.3, blink: m.blink }))}`,
 
     blog: (m = {}) => `${ground()}
-        ${box(356, 474, 268, 66, 10, W)}${line('M384 474 V540', 4)}${line('M410 500 h150', 4)}${box(378, 414, 236, 60, 10, O)}${line('M404 414 V474', 4)}${line('M430 444 h90', 5)}${box(364, 362, 250, 52, 10, K)}${line('M392 366 V410', 4, W)}
-        ${at(492, 522, 1.06, man({ l: [-84, -176, -138, -205], r: [30, -190, -21, -206], legs: [[-104, -164, -112, -2], [-86, -148, -78, -2]], bent: true, tilt: m.tilt ?? -7, back: 'r', d: -1, blink: m.blink }))}
-        ${at(418, 286, 1, `${shape('M0 12 C-22-4-56-6-78 4 L-78-70 C-56-80-22-78 0-62 C22-78 56-80 78-70 L78 4 C56-6 22-4 0 12Z', W)}${line('M0 10 V-60', 4)}${m.page === undefined ? '' : shape(`M0 10 C${m.page * 0.3}-${20 + Math.abs(m.page) * 0.05} ${m.page * 0.7}-14 ${m.page} ${-22 + Math.abs(m.page) * 0.3} L${m.page} ${-96 + Math.abs(m.page) * 0.3} C${m.page * 0.7}-92 ${m.page * 0.3}-86 0-60Z`, W)}${line('M-60-52 q22-6 44 4 M-60-34 q22-6 44 4 M-60-16 q22-6 44 4 M18-48 q22-8 44-4 M18-30 q22-8 44-4', 4)}`, -4)}
-        ${dot(346, 305, 14)}${dot(470, 304, 14)}
+        ${box(384, 502, 254, 38, 8, W)}${line('M410 505 V537', 4)}${line('M434 520 h140', 4)}${box(404, 466, 226, 36, 8, O)}${line('M428 469 V499', 4)}${line('M452 484 h86', 5)}${box(392, 432, 236, 34, 8, K)}${line('M418 437 V461', 4, W)}
+        ${at(490, 573, 1.06, man({ l: [-92, -196, -128, -212], r: [20, -190, -16, -208], both: true, sits: true, legs: [[-104, -148, -110, -46], [-84, -140, -76, -46]], tilt: m.tilt ?? -7, blink: m.blink, hold: at(-70, -222, 0.94, `${shape('M0 12 C-22-4-56-6-78 4 L-78-70 C-56-80-22-78 0-62 C22-78 56-80 78-70 L78 4 C56-6 22-4 0 12Z', W)}${line('M0 10 V-60', 4)}${m.page === undefined ? '' : shape(`M0 10 C${m.page * 0.3}-${20 + Math.abs(m.page) * 0.05} ${m.page * 0.7}-14 ${m.page} ${-22 + Math.abs(m.page) * 0.3} L${m.page} ${-96 + Math.abs(m.page) * 0.3} C${m.page * 0.7}-92 ${m.page * 0.3}-86 0-60Z`, W)}${line('M-60-52 q22-6 44 4 M-60-34 q22-6 44 4 M-60-16 q22-6 44 4 M18-48 q22-8 44-4 M18-30 q22-8 44-4', 4)}`, -4) }))}
         ${box(70, 84, 214, 164, 12, W)}${line('M70 116 h214', 4)}${dot(90, 100, 4, K, 0)}${dot(105, 100, 4, K, 0)}${dot(120, 100, 4, K, 0)}${flat(88, 132, 78, 58, 6, O)}${bars(184, 142, 78, 3)}${line('M90 212 h170 M90 230 h110', 4)}`,
 };
 
@@ -114,10 +145,10 @@ const moves = {
     video: { drawings: [{}, { off: true }, { press: -10 }, { press: -18, off: true }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [2, 140], [3, 380], [2, 140], [1, 300], [0, 300], [1, 300]] },
     blog: { drawings: [{}, { page: 66 }, { page: 24, tilt: -5 }, { page: -24, tilt: -5 }, { page: -66 }, { blink: true }], play: [[0, 1700], [5, 130], [0, 1100], [1, 170], [2, 170], [3, 170], [4, 170]] },
 };
-const HAND = `<filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
+const HAND = `<clipPath id="shirt"><path d="${TORSO}"/></clipPath><filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
 const draw = (name, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
-    <rect width="800" height="600" fill="${P}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
-module.exports = { scenes, moves, draw, man, head, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
+    <rect width="800" height="600" fill="${W}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
+module.exports = { scenes, moves, draw, man, head, glass, REST, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
 
 if (require.main === module) (async () => {
     const names = process.argv[2] ? [process.argv[2]] : Object.keys(scenes);

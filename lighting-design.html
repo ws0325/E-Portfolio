@@ -8,7 +8,11 @@
     <meta name="description" content="A game you play with your bare hands. Its rules, told by one rocket on its way to the moon and back.">
     <meta name="theme-color" content="#070b22">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="fly-me.css">
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="transition.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
@@ -16,6 +20,7 @@
 
 <!-- "story" tells app.js that this page paints its own background -->
 <body class="story">
+    <script src="transition.js"></script>
     <div class="deep" aria-hidden="true"></div>
     <canvas id="space" aria-hidden="true"></canvas>
 

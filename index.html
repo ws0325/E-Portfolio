@@ -8,14 +8,18 @@
     <meta name="description" content="Selected work by Wang Sai, who designs interfaces and writes the code that makes them move.">
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((!g && !sessionStorage.wsSeen && !location.hash) || (g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="transition.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
-<body>
+<body class="lined">
+    <script src="transition.js"></script>
     <header class="opening">
         <nav>
             <a href="#projects"><i class="film nav-work" aria-hidden="true"></i><span data-i18n="h_nav_work">Work</span></a>
@@ -30,14 +34,14 @@
         </div>
         <!-- One walks along the line with a bucket of paint, waves to the one on the ladder and walks back -->
         <div class="stroll" aria-hidden="true"><div class="me"><div><i class="film walk"></i><i class="film bring"></i></div></div></div>
-        <!-- The one on the ladder draws three things on the photo in turn, each from one of the works: the cap for the
-             elective guide, the headphones for the podcast, the helmet for Fly Me To The Moon. A click brings the next one. -->
+        <!-- The one on the ladder draws three things on the photo in turn, all in outline: the frame of a selected layer, the
+             path of a pen tool, a space helmet. They are about a designer, not about single works. A click brings the next one. -->
         <div class="photo">
             <svg class="ladder" viewBox="0 0 1200 1060" aria-hidden="true"><path d="M-74 1058 L322 226 M34 1058 L418 250 M-34 974 H74 M6 890 H113 M46 806 H152 M86 722 H190 M126 638 H230 M166 554 H270 M206 470 H310 M246 386 H350 M286 302 H392"/></svg>
             <img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high">
             <svg class="doodles" viewBox="0 0 1200 1060" aria-hidden="true">
-                <g><path class="o" pathLength="1" d="M408 44 C404 92 408 128 414 168 C530 214 678 212 790 164 C796 120 796 84 792 40"/><path class="o" pathLength="1" d="M602-66 L906 24 L604 118 L296 28Z"/><path pathLength="1" d="M604 24 L846 62 L850 196"/><path class="k" pathLength="1" d="M836 190 L866 188 L876 262 L828 264Z"/></g>
-                <g><path class="band" pathLength="1" d="M390 334 C352-104 850-104 814 330"/><path class="band in" pathLength="1" d="M390 334 C352-104 850-104 814 330"/><path class="o" pathLength="1" d="M372 318 C420 306 432 326 432 392 C432 462 424 486 378 480 C334 474 330 440 330 398 C330 352 336 326 372 318Z"/><path class="o" pathLength="1" d="M832 312 C872 318 876 350 876 394 C876 440 870 472 828 478 C784 484 772 458 772 390 C772 322 786 304 832 312Z"/></g>
+                <g><path class="a" pathLength="1" d="M322-14 H878 V668 H322Z"/><path class="h" pathLength="1" d="M307 -29 H337 V1 H307Z"/><path class="h" pathLength="1" d="M585 -29 H615 V1 H585Z"/><path class="h" pathLength="1" d="M863 -29 H893 V1 H863Z"/><path class="h" pathLength="1" d="M863 312 H893 V342 H863Z"/><path class="h" pathLength="1" d="M863 653 H893 V683 H863Z"/><path class="h" pathLength="1" d="M585 653 H615 V683 H585Z"/><path class="h" pathLength="1" d="M307 653 H337 V683 H307Z"/><path class="h" pathLength="1" d="M307 312 H337 V342 H307Z"/><path class="w" pathLength="1" d="M892 682 L930 792 L950 744 L998 726Z"/></g>
+                <g><path pathLength="1" d="M420 512 C372 470 348 380 348 250 C348 104 446 6 600 6 C754 6 852 104 852 250 C852 380 830 466 782 510"/><path class="a" pathLength="1" d="M348 92 V408"/><path class="a" pathLength="1" d="M430 6 H770"/><path class="a" pathLength="1" d="M852 92 V408"/><path class="h" pathLength="1" d="M337 92 A11 11 0 1 1 359 92 A11 11 0 1 1 337 92Z"/><path class="h" pathLength="1" d="M337 408 A11 11 0 1 1 359 408 A11 11 0 1 1 337 408Z"/><path class="h" pathLength="1" d="M419 6 A11 11 0 1 1 441 6 A11 11 0 1 1 419 6Z"/><path class="h" pathLength="1" d="M759 6 A11 11 0 1 1 781 6 A11 11 0 1 1 759 6Z"/><path class="h" pathLength="1" d="M841 92 A11 11 0 1 1 863 92 A11 11 0 1 1 841 92Z"/><path class="h" pathLength="1" d="M841 408 A11 11 0 1 1 863 408 A11 11 0 1 1 841 408Z"/><path class="h" pathLength="1" d="M407 499 H433 V525 H407Z"/><path class="h" pathLength="1" d="M335 237 H361 V263 H335Z"/><path class="h" pathLength="1" d="M587 -7 H613 V19 H587Z"/><path class="h" pathLength="1" d="M839 237 H865 V263 H839Z"/><path class="h" pathLength="1" d="M769 497 H795 V523 H769Z"/><path class="w" pathLength="1" d="M0 0 C20 36 38 66 38 98 L22 134 H-22 L-38 98 C-38 66-20 36 0 0Z M0 2 V68 M0 90 A11 11 0 1 1 0.1 90 M-24 134 H24 V160 H-24Z" transform="translate(796 524) rotate(-42)"/></g>
                 <g><path class="glass" pathLength="1" d="M598-14 C786-14 934 134 934 316 C934 500 790 646 602 648 C410 650 268 498 266 318 C264 136 410-14 598-14Z"/><path pathLength="1" d="M330 262 C346 186 390 124 452 88 M322 330 L322 312"/><path class="w" pathLength="1" d="M420 634 C540 660 668 660 784 632 C800 650 802 676 792 700 C670 730 536 730 414 702 C402 676 404 652 420 634Z"/><path pathLength="1" d="M600-14 L602-66"/><path class="o" pathLength="1" d="M602-66 C622-66 632-78 632-94 C632-112 620-122 602-122 C584-122 572-110 572-94 C572-78 584-66 602-66Z"/></g>
             </svg>
             <i class="film paint" aria-hidden="true"></i>
@@ -160,11 +164,12 @@
         </section>
 
         <section class="how" id="how" data-kind="about">
-            <h2 data-i18n="h_w_t">How I work</h2>
+            <h2 data-i18n="h_w_t">I design, and I write the code too</h2>
+            <p data-i18n="h_w_p">I like to take an idea all the way myself, from the first sketch to something you can open and use. When I draw a screen, I already know which part will be hard to build. When I build it, I know which details have to stay.</p>
             <ol>
-                <li><i class="film pair" aria-hidden="true"></i><div><h3 data-i18n="h_w_1">Listen to what people ask</h3><p data-i18n="h_w_1p">With the elective guide, the question was always the same: does this course have an exam? So that is the first thing you see when it opens, and everything else comes after.</p></div></li>
-                <li><i class="film measure" aria-hidden="true"></i><div><h3 data-i18n="h_w_2">Look at good work before drawing</h3><p data-i18n="h_w_2p">The example app for AutoFigma started with 32 real designs. The eight most popular looked much alike, so I kept going until number 16 to find three that really differ, and chose from those.</p></div></li>
-                <li><i class="film type" aria-hidden="true"></i><div><h3 data-i18n="h_w_3">Put it online, then keep fixing it</h3><p data-i18n="h_w_3p">A friend tapped a course in my guide on an iPhone and got a grey screen, four days before registration. It was fixed that evening. I write the code together with Claude Code, so changes like that are quick.</p></div></li>
+                <li><i class="film pair" aria-hidden="true"></i><div><h3 data-i18n="h_w_1">I listen for the question people repeat</h3><p data-i18n="h_w_1p">If I hear the same question three times, its answer belongs in the first thing you see. The rest can wait further down.</p></div></li>
+                <li><i class="film study" aria-hidden="true"></i><div><h3 data-i18n="h_w_2">I look at a lot before I draw</h3><p data-i18n="h_w_2p">Other people’s work first, plenty of it, until I can tell what everyone does the same way. Then I decide what to do differently.</p></div></li>
+                <li><i class="film type" aria-hidden="true"></i><div><h3 data-i18n="h_w_3">I make it clickable early</h3><p data-i18n="h_w_3p">A still picture nearly always looks fine. Where it feels wrong only shows when you tap it, so I build early, use it myself, hand it to friends, and change what gets in the way. Claude Code helps me with the code.</p></div></li>
             </ol>
         </section>
     </main>

@@ -4,16 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ChoraNomad Room</title>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <script type="module" crossorigin src="./assets/index-VEx7oKsK.js"></script>
     <!-- Rain, wet-street reflections and extra model detail, layered on top of the built room -->
     <script type="module" src="./enhance.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-D-JJNQFx.css">
     <link rel="stylesheet" href="./enhance.css">
+    <link rel="stylesheet" href="../../figures.css">
+    <link rel="stylesheet" href="../../transition.css">
       <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
   <body>
+    <script src="../../transition.js"></script>
     <canvas id="scene"></canvas>
 
     <div id="ui">
@@ -53,6 +58,5 @@
 
       <div class="loading" id="loading">Loading the room…</div>
     </div>
-
-  </body>
+</body>
 </html>

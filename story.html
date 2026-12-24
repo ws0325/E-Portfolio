@@ -6,14 +6,19 @@
     <title>One Pixel - Wang Sai</title>
     <meta name="description" content="An interactive story about one pixel, and the portfolio of Wang Sai, creative developer and designer.">
     <link rel="preload" href="fonts/pixel.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="story.css">
     <!-- story.js turns the sections below into one full-screen stage. Without it they read as a normal page. -->
     <script>document.documentElement.classList.add('js');</script>
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="transition.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="story" data-scene="start">
+    <script src="transition.js"></script>
     <canvas id="pixels" aria-hidden="true"></canvas>
 
     <header class="top">

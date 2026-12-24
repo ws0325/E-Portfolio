@@ -8,13 +8,18 @@
     <meta name="description" content="A one-minute game: a small 3D Wang Sai jumps off his own name and falls through four of his works.">
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="fall.css">
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="transition.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body>
+    <script src="transition.js"></script>
     <!-- fall.js turns this into the game. Without it (or without WebGL) it is a short page that leads to the four works. -->
     <div class="sky" aria-hidden="true"></div>
     <div class="sky next" aria-hidden="true"></div>

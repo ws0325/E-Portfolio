@@ -48,13 +48,14 @@ document.addEventListener('DOMContentLoaded', () => {
             h_m_k: "互动游戏、团队作品",
             h_c_k: "3D 交互原型",
             h_nav_work: "作品",
-            h_w_t: "我平时怎么做东西",
-            h_w_1: "先听大家在问什么",
-            h_w_1p: "做选课指南的时候，大家问来问去都是同一个问题：这门课有没有考试？所以打开网站，最先看到的就是这个，其他信息都往后排。",
-            h_w_2: "动手之前，先看别人怎么做",
-            h_w_2p: "AutoFigma 的示例 App 是从 32 个真实作品开始的。最热门的 8 个看起来都差不多，所以一直看到第 16 名，才挑出三个真正不一样的，再从里面选方向。",
-            h_w_3: "先上线，再一点点改",
-            h_w_3p: "选课前四天，朋友用 iPhone 点开我的选课指南，屏幕一片灰，当晚就修好了。代码是我和 Claude Code 一起写的，所以这种问题改起来很快。",
+            h_w_t: "我做设计，也写代码",
+            h_w_p: "一个想法，从草图到能打开来用，我习惯自己走完。画界面的时候，我就知道哪里不好做；写代码的时候，也知道哪些细节不能省。",
+            h_w_1: "先听大家反复在问什么",
+            h_w_1p: "同一个问题听到第三遍，我就知道它的答案该放在最先看到的地方，其他的都可以往后排。",
+            h_w_2: "动笔之前先多看",
+            h_w_2p: "先看很多别人的作品，看到能说出大家都在怎么做，再决定我要在哪里不一样。",
+            h_w_3: "早点做成能点的",
+            h_w_3p: "静态的图看着都挺好，点起来才知道哪里别扭。所以我会早点把它做出来，自己用，也给朋友用，哪里不顺就改哪里。写代码有 Claude Code 帮忙。",
             d_home: "回作品集",
             d_caught: "接住",
             d_sound: "声音 关",
@@ -293,8 +294,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (langToggleBtn) {
         langToggleBtn.addEventListener('click', () => {
             const nextLang = currentLang === 'en' ? 'zh' : 'en';
-            applyLanguage(nextLang);
-            saveLanguage(nextLang);
+            const change = () => { applyLanguage(nextLang); saveLanguage(nextLang); };
+            if (window.wsWipe) window.wsWipe(change); else change(); // transition.js
         });
     }
 

@@ -44,7 +44,9 @@
         };
         requestAnimationFrame(step);
     };
-    if (!calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {});
+    const begin = () => { if (!calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {}); };
+    if (document.documentElement.classList.contains('arriving')) document.addEventListener('ws:shown', begin, { once: true }); // not behind the sheet
+    else begin();
 
     // A click on it brings the next thing the drawn one puts on the head
     photo.addEventListener('click', () => {
@@ -94,6 +96,7 @@
     };
     document.documentElement.classList.add('sorted');
     kinds.insertAdjacentHTML('beforebegin', '<i class="kind-top" aria-hidden="true"></i>'); // the row itself sticks to the top
+    new IntersectionObserver(([e]) => kinds.classList.toggle('stuck', !e.isIntersecting && e.boundingClientRect.top < 1)).observe(document.querySelector('.kind-top'));
     const bar = () => document.documentElement.style.setProperty('--bar', `${kinds.offsetHeight}px`);
     bar();
     addEventListener('resize', bar);
@@ -112,7 +115,7 @@
         if (calm.matches || !playing) return;
         const from = copy.getBoundingClientRect(), to = post.getBoundingClientRect();
         const letter = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'letter' }));
-        const [x, y, u, v] = [from.left, from.top, to.left + to.width * 0.468 - 23, to.top + to.height * 0.458 - 16];
+        const [x, y, u, v] = [from.left, from.top, to.left + to.width * 0.488 - 23, to.top + to.height * 0.458 - 16];
         playing.currentTime = 0;
         letter.animate([
             { transform: `translate(${x}px, ${y}px) scale(0.4)`, opacity: 0, easing: 'ease-out' },
