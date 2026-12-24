@@ -263,49 +263,114 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 .fine { padding: 0 max(var(--gutter), 50% - 25em) 60px; text-align: center; color: var(--soft); font-size: 0.92rem; line-height: 1.6; }
 .ending { padding-bottom: 70px; }
 
+/* .hold only matters on upright phones; elsewhere it leaves the layout alone */
+.hold { display: contents; }
+.tally { display: none; }
+
 @media (max-width: 860px) and (orientation: portrait) {
     .duo, .duo.flip, .duo.wide { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; text-align: center; }
-    .sorts, .key { justify-content: center; }
+    .sorts, .key, .states { justify-content: center; justify-items: center; }
     .words { width: 100%; }
-    .words p { margin-inline: auto; }
-    h1, h2 { margin-inline: auto; }
-    .dock { --size: min(29svh, 60vw); position: static; align-self: auto; }
-    .duo.flip .dock { order: 2; }
-    .opening { padding-top: 120px; }
-    .duo.wide .dock { --size: min(25svh, 56vw); }
+    .words p, h1, h2 { margin-inline: auto; }
 
-    .stage { align-content: center; }
-    .duo.stage { gap: 18px; padding-top: 14px; }
-    .stage .dock, .duo.flip.stage .dock { --size: 23.5svh; order: -1; }
-    h2 { font-size: min(2.35rem, 10.4vw); }
-    .stage h2 { font-size: 1.85rem; }
-    .stage .words p { margin-top: 8px; font-size: 1rem; line-height: 1.5; }
-    .stage .words > .when { margin: 0 0 6px; }
-    .step .picture { height: 21svh; margin-top: 14px; }
-    .states { gap: 2px; margin-top: 12px; justify-items: center; font-size: 1rem; }
+    /* One stage. All acts lie on top of each other and stay for --for; elective-guider.js fades the words
+       (--show, --slide) and flies the phone from one .dock to the next. */
+    .has-sky #sky, .has-sky #lights { height: 100lvh; }
+    .has-sky .act { --size: 78vw; display: block; position: relative; height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
+    .has-sky .act + .act { margin-top: -100svh; }
+    .has-sky .act.is-live { pointer-events: auto; }
+    .has-sky .hold > *, .has-sky .act .stage, .has-sky .dawn-stage { display: block; position: sticky; top: 0; width: 100%; height: 100svh; min-height: 0; padding: 0; overflow: clip visible; }
+    .has-sky .act .words { position: absolute; top: 7svh; left: var(--gutter); right: var(--gutter); width: auto; opacity: var(--show, 0); transform: none; transition: none; }
+    .has-sky .act .words > * { transform: translateY(calc(var(--slide, 0) * 46px)); transition: none; }
+    .has-sky .act .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 74px)); }
+    .has-sky .act .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 104px)); }
+    .has-sky .act .words > .step { transform: translateY(16px); transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s; }
+    .has-sky .act .words > .step.is-now { transform: none; transition: opacity 0.6s ease 0.2s, transform 0.7s var(--rise) 0.2s; }
+    .has-sky .reveal { opacity: 1; }
 
-    .courses { height: 300px; margin-top: 20px; }
-    .labels span { font-size: 0.8rem; }
-    .labels b { font-size: 1.05rem; }
-    .words > .reading { margin-top: 62px; }
-    .desk { padding-inline: 0; }
-    .desk-set { width: 100%; padding: 0; }
-    .dock.small { right: 3%; bottom: -34%; width: 21%; }
-    .compare-names { width: 84%; padding-right: 26%; }
-    .dawn .dock { --size: 17svh; }
-    .more { margin-left: 0; }
-    .ending .go { display: block; width: fit-content; margin-inline: auto; }
-    .picture.round { height: 100vw; margin-top: 0; }
-    /* A phone screen is narrow, so here the traveller stays upright for the chart */
-    .dock.land { --size: min(33svh, 74vw); aspect-ratio: 1 / 2.105; margin-top: 34px; }
+    .has-sky h1 { font-size: min(3.3rem, 14vw, 7.4svh); }
+    .has-sky h2 { font-size: min(2.25rem, 9.8vw, 5svh); }
+    .has-sky .act .words p { margin-top: 1.5svh; font-size: clamp(0.92rem, 2.2svh, 1.08rem); line-height: 1.55; }
+    .has-sky .act .words > .when { margin: 0 0 1svh; font-size: 0.98rem; }
+    .has-sky .act .states { gap: 0.3svh; margin-top: 1.6svh; font-size: clamp(0.92rem, 2.2svh, 1.05rem); }
+
+    /* Where the phone stands. --at is the height of its top edge or, for the ones that hang in from above, its lower edge. */
+    .has-sky .act .dock { position: absolute; order: 0; top: var(--at); bottom: auto; left: calc(50% - var(--size) / 2 + var(--aside, 0vw)); right: auto; width: var(--size); margin: 0; }
+    .has-sky [data-act='ask'] .dock, .has-sky [data-act='bug'] .dock, .has-sky [data-act='water'] .dock { top: calc(var(--at) - var(--size) * 2.105); }
+    .has-sky [data-act='ask'] .words, .has-sky [data-act='bug'] .words, .has-sky [data-act='water'] .words, .has-sky [data-act='dawn'] .words { top: calc(var(--at) + 4svh); }
+
+    .has-sky [data-act='open'] { --at: 60svh; }
+    .has-sky [data-act='open'] .words { top: max(13svh, 84px); }
+    .has-sky [data-act='open'] .go { margin-top: 2.6svh; }
+    .has-sky [data-act='ask'] { --at: 66svh; }
+    .has-sky [data-act='courses'] { --at: 74svh; }
+    .has-sky [data-act='courses'] .words { top: 5svh; }
+    .has-sky .act .sorts { margin-top: 0.6svh; gap: 0 30px; }
+    .has-sky .act .courses { height: 27svh; margin-top: 1svh; }
+    .has-sky .act .labels span { padding-top: 6px; font-size: 0.78rem; }
+    .has-sky .act .labels b { font-size: 1rem; }
+    .has-sky .act .reading { display: none; }
+    .has-sky .act .key { gap: 2px 18px; margin-top: calc(1.4svh + 26px); font-size: 0.86rem; }
+    .has-sky [data-act='steps'] { --at: 55svh; }
+    .has-sky .act .step .picture { height: 22svh; margin-top: 2svh; }
+    .has-sky [data-act='look'] { --at: 70svh; --size: 70vw; --aside: 6vw; }
+    .has-sky [data-act='look'] .picture { height: 25svh; margin-top: 2svh; }
+    .has-sky [data-act='desk'] { --at: 53svh; --aside: 15vw; }
+    .has-sky .act .dock.small { --size: 54vw; }
+    .has-sky [data-act='bug'] { --at: 50svh; }
+    .has-sky [data-act='water'] { --at: 57svh; }
+    .has-sky [data-act='water'] .words { top: calc(var(--at) + 3svh); }
+    .has-sky [data-act='water'] .picture { height: 15svh; margin-top: 2svh; }
+    .has-sky [data-act='talk'] { --at: 53svh; }
+    .has-sky [data-act='voices'] { --at: 66svh; --size: 72vw; --aside: -5vw; }
+    .has-sky [data-act='voices'] .picture { height: min(50svh, 96vw); margin: 0 auto; }
+    .has-sky [data-act='voices'] .says { margin-top: 0; }
+
+    .has-sky .desk-set { position: static; width: 100%; padding: 0; }
+    .has-sky .desk .mac { position: absolute; top: 15svh; left: -14vw; width: 128vw; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 90px)); }
+    .has-sky .desk .compare-names { position: absolute; top: 7svh; left: 0; right: 0; justify-content: center; gap: 34px; width: auto; margin: 0; font-size: 1.3rem; opacity: var(--show, 0); }
+    .compare-names span { opacity: 0.4; transition: opacity 0.4s, color 0.4s; }
+    .compare-names .is-now { opacity: 1; color: var(--ink); }
+
+    .has-sky [data-act='dawn'] { --at: 63svh; --size: min(44vw, 21svh); }
+    .has-sky .dawn .form { top: 35svh; }
+    .has-sky .dawn .dock { top: calc(35svh - var(--size) * 1.0525); }
+    .has-sky .act.dawn .words { opacity: 0; transition: opacity 0.7s ease; }
+    .has-sky .act.dawn .words.is-up { opacity: var(--show, 0); }
+
+    .has-sky .visits > .reveal { position: absolute; top: 9svh; left: var(--gutter); right: var(--gutter); margin: 0 auto; font-size: 1.08rem; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 60px)); transition: none; }
+    .has-sky .act .dock.land { --size: 150vw; top: 33svh; aspect-ratio: 2.105; }
+    .has-sky .tally { display: grid; position: absolute; top: calc(33svh + 71vw + 4svh); left: 0; right: 0; margin: 0 auto; opacity: var(--show, 0); line-height: 1.2; }
+    .tally b { font-size: 3.6rem; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .tally span { color: var(--soft); }
+
+    .has-sky [data-act='end'] { --at: 56svh; }
+    .has-sky [data-act='end'] .go { margin-top: 2.6svh; }
+    .more { display: flex; width: fit-content; margin: 6px auto 0; }
+    /* Below the last act: first the rest of the phone, then the small print */
+    .has-sky .fine { margin-top: calc(78vw * 2.105 - 44svh + 50px); }
 }
 
-@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
-    .duo.stage { gap: 12px; padding-top: 0; }
-    .stage .dock, .duo.flip.stage .dock { --size: 19svh; }
-    .stage h2 { font-size: 1.5rem; }
-    .stage .words p { font-size: 0.86rem; margin-top: 4px; }
-    .step .picture { height: 112px; margin-top: 6px; }
+/* Small phones: leave out the asides */
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 600px) {
+    .has-sky .act .says, .has-sky .act .meta { display: none; }
+    .has-sky [data-act='courses'] { --at: 81svh; }
+    .has-sky [data-act='bug'] { --at: 44svh; }
+    .has-sky [data-act='talk'] { --at: 57svh; }
+    .has-sky .act .dock.land { --size: 136vw; }
+    .has-sky .tally { top: calc(33svh + 65vw + 2svh); }
+    .tally b { font-size: 2.6rem; }
+}
+
+/* Upright tablets have room for a smaller phone */
+@media (min-width: 600px) and (max-width: 860px) and (orientation: portrait) {
+    .has-sky .act { --size: 46svh; }
+    .has-sky .act .dock.small { --size: 34svh; }
+    .has-sky [data-act='look'], .has-sky [data-act='voices'] { --size: 40svh; }
+    .has-sky .desk .mac { left: 4vw; width: 92vw; top: 13svh; }
+    .has-sky .act .dock.land { --size: 118vw; }
+    .has-sky .tally { top: calc(33svh + 56vw + 3svh); }
+    .has-sky .fine { margin-top: calc(46svh * 2.105 - 44svh + 50px); }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {

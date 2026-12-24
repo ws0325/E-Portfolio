@@ -26,6 +26,7 @@
 
     <main>
         <!-- Each .dock is a place where the one phone stops, and data-screen is what it shows there -->
+        <div class="hold act" data-act="open" style="--for: 60">
         <header class="duo night opening">
             <div class="words">
                 <h1 data-i18n="project_4_title">Taylor's Free Elective Guider</h1>
@@ -35,7 +36,9 @@
             </div>
             <div class="dock " data-screen="home" data-tilt="-16"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </header>
+        </div>
 
+        <div class="hold act" data-act="ask" style="--for: 80">
         <section class="duo flip night">
             <div class="dock " data-screen="chat" data-tilt="12"></div>
             <div class="words">
@@ -43,7 +46,9 @@
                 <p class="reveal" data-i18n="g_ask_p">Registration is short, and the answer was buried in 152 syllabi. So every intake asked the group chat again. I wanted it to take one tap.</p>
             </div>
         </section>
+        </div>
 
+        <div class="hold act" data-act="courses" style="--for: 110">
         <section class="duo wide night">
             <div class="words">
                 <h2 class="reveal" data-i18n="g_data_t">I started with the syllabi, not the screens</h2>
@@ -63,8 +68,9 @@
             </div>
             <div class="dock " data-screen="course"></div>
         </section>
+        </div>
 
-        <section class="pin steps night" style="--long: 440">
+        <section class="pin act steps night" data-act="steps" style="--long: 440; --for: 270">
             <div class="duo stage">
                 <div class="words stack">
                     <div class="step is-now">
@@ -90,6 +96,7 @@
             </div>
         </section>
 
+        <div class="hold act" data-act="look" style="--for: 95">
         <section class="duo night">
             <div class="words">
                 <p class="when reveal" data-i18n="g_look_w">11 November, the first full day</p>
@@ -100,7 +107,9 @@
             </div>
             <div class="dock " data-screen="home"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
+        </div>
 
+        <div class="hold act" data-act="desk" style="--for: 120">
         <figure class="desk night">
             <div class="desk-set">
                 <div class="mac"><div class="mac-lid"><div class="mac-screen compare" data-compare>
@@ -117,8 +126,9 @@
             </div>
             <div class="compare-names"><span data-i18n="g_cmp_a">First version</span><span data-i18n="g_cmp_b">Redesign</span></div>
         </figure>
+        </div>
 
-        <section class="pin bug night" style="--long: 250">
+        <section class="pin act bug night" data-act="bug" style="--long: 250; --for: 150">
             <div class="duo flip stage">
                 <div class="dock " data-screen="bug"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
                 <div class="words">
@@ -130,6 +140,7 @@
             </div>
         </section>
 
+        <div class="hold act" data-act="water" style="--for: 110">
         <section class="duo flip night">
             <div class="dock " data-screen="water"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             <div class="words">
@@ -138,8 +149,9 @@
                 <canvas class="picture " data-picture="laptop" role="img" aria-label="13% of page views come from computers and under 1% from tablets."></canvas><b class="plain">13%</b>
             </div>
         </section>
+        </div>
 
-        <section class="pin talk night" style="--long: 320">
+        <section class="pin act talk night" data-act="talk" style="--long: 320; --for: 200">
             <div class="duo stage">
                 <div class="words">
                     <p class="when" data-i18n="g_com_w">14 November</p>
@@ -151,6 +163,7 @@
             </div>
         </section>
 
+        <div class="hold act" data-act="voices" style="--for: 100">
         <section class="duo night">
             <div class="words">
                 <canvas class="picture round" data-picture="voices" role="img" aria-label="The community was opened 286 times and 6 posts were written."></canvas><b class="plain">286</b>
@@ -158,8 +171,9 @@
             </div>
             <div class="dock " data-screen="quiet"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
+        </div>
 
-        <section class="dawn day">
+        <section class="dawn act day" data-act="dawn" style="--for: 170">
             <div class="dawn-stage">
                 <div class="form" data-form="sun" aria-hidden="true"></div>
                 <div class="dock " data-screen="lock"></div>
@@ -170,11 +184,15 @@
             </div>
         </section>
 
+        <div class="hold act" data-act="views" style="--for: 230">
         <section class="scene day visits">
             <p class="reveal" data-i18n="g_mon_p">2,464 page views by 23 December, and two Mondays brought 38% of them. A guide like this gets no second chance: it has to work on the morning people need it.</p>
             <div class="dock land" data-screen="views" data-turn="-90" data-arc="0.42"></div><b class="plain">2,464</b>
+            <p class="tally" aria-hidden="true"><b>0</b><span></span></p>
         </section>
+        </div>
 
+        <div class="hold act" data-act="end" style="--for: 40">
         <section class="duo day ending">
             <div class="words">
                 <h2 class="reveal" data-i18n="g_end_t">They came to check, not to write</h2>
@@ -184,6 +202,7 @@
             </div>
             <div class="dock " data-screen="home" data-tilt="-14"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
+        </div>
         <p class="fine day" data-i18n="g_note">Numbers come from the site’s own anonymous statistics, 10 November to 23 December 2026, and may include my own visits. People, messages, posts and the AI answers shown here are samples; the course information is real. An independent student project, not an official Taylor’s University service.</p>
     </main>
 
