@@ -47,7 +47,6 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
 .told .brief .phone.in { transform: translateY(46px) scale(var(--k, 0.84)); }
 .told .brief .phone.in.here { transform: scale(var(--k, 0.84)); }
 .brief .phone:nth-child(2) { --k: 1; }
-.team-walk { position: absolute; }
 
 /* The four students */
 .told .asked .picture { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 clamp(16px, 3vw, 50px); }

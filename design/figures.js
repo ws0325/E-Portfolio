@@ -13,6 +13,23 @@ const bucket = line('M-24 24 Q0-22 24 24', 4) + shape('M-29 22 H29 L23 74 H-23Z'
 const brow = (dx, kind) => ({ sad: line(`M${-23 + dx}-4 l13-6 M${25 + dx}-4 l-13-6`, 4), angry: line(`M${-23 + dx}-10 l15 7 M${25 + dx}-10 l-15 7`, 4.4), odd: line(`M${-22 + dx}-3 h13 M${10 + dx}-9 q8-6 14-1`, 4) })[kind];
 const rucksack = shape('M-50-290 Q-68-282-68-240 V-166 Q-68-148-50-148 H50 Q68-148 68-166 V-240 Q68-282 50-290Z', G);
 const straps = line('M-29-292 Q-34-240-31-170 M29-292 Q34-240 31-170', 9, K);
+// The two visitors of the store
+const cans = (dx) => { const far = (side) => Math.sign(dx) === side && Math.abs(dx) > 5; return line(`M${far(-1) ? -43 : -48} 2 C-54-104 54-104 ${far(1) ? 43 : 48} 2`, 8) + [-1, 1].map((k) => (far(k) ? box(k * 45 - 5, -10, 10, 36, 5, O, 5) : box(k * 52 - 10, -14, 20, 42, 9, O, 5))).join(''); };
+const specs = (dx) => [-14, 16].map((x) => `<circle cx="${x + dx}" cy="10" r="13.5" fill="none" stroke="${K}" stroke-width="4"/>`).join('') + line(`M${-0.5 + dx} 9 h3`, 4) + line(dx > 0 ? `M${-28 + dx} 8 L-44 4` : `M${30 + dx} 8 L44 4`, 4);
+const BAG = line('M-13 16 V8 Q-13 0-5 0 H5 Q13 0 13 8 V16', 6) + box(-40, 14, 80, 58, 8, W, 6) + line('M-40 36 H40', 4.5) + box(-7, 29, 14, 14, 3, O, 4);
+const PHONES = (r) => ({ l: [-104, -232, -84, -282], r: [104, -232, 84, -282], hold: phone(-88, -304, -8 + r * 0.4) + phone(88, -304, 8 + r * 0.4) });
+const CHEN = { hair: 'crop', wear: W, over: straps };
+const LIN = { hair: 'side', wear: K, over: `<path d="M-19-298 L0-232 L19-298 Q0-288-19-298Z" fill="${W}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M-6-289 h12 l4 40 l-10 17 l-10-17Z" fill="${O}" stroke="${K}" stroke-width="3.6" stroke-linejoin="round"/>` };
+const stride = (step) => ({ dx: 12, d: 1, back: 'l', tilt: step % 2 ? 3 : 1, up: step % 2 ? 5 : 0, hips: 10,
+    legs: [[[20, -90, -46, -28], [40, -90, 50, -17]], [[60, -100, -20, -50], [20, -80, 6, -14]], [[40, -90, 50, -17], [20, -90, -46, -28]], [[20, -80, 6, -14], [60, -100, -20, -50]]][step],
+    shoes: [[32, -14], [46, 0], [-14, 32], [0, 46]][step], l: [[-90, -212, -54, -160], undefined, [-96, -216, -84, -162], undefined][step], r: [[96, -216, 84, -160], [92, -212, 70, -156], [88, -210, 58, -158], [92, -212, 70, -156]][step] });
+// From behind: all one sees of the head is hair, and the feet point away
+const NAPE = { crop: `<path d="M-47 8 C-60-44-40-74 0-74 C40-74 60-44 47 8 Q42 36 22 42 L0 46 L-22 42 Q-42 36-47 8Z" fill="${K}"/>`, side: `<path d="M-48 10 C-62-42-44-78 2-78 C48-80 60-40 48 10 Q44 34 26 40 L-26 40 Q-44 34-48 10Z" fill="${K}"/>` };
+const away = ({ step, hair, hairBack, over = '', hold = '', wear, l, r }) => {
+    const lift = step === undefined ? [0, 0] : [[0, 26], [8, 10], [26, 0], [10, 8]][step], up = step % 2 ? 4 : 0, swing = step === undefined ? [0, 0] : [[-7, 7], [0, 0], [7, -7], [0, 0]][step];
+    const leg = (x, i) => { const y = -13 - lift[i], d = `M${x * 0.85} ${-160 - up} L${x} ${y}`; return line(d, 39) + line(d, 30, G) + shape(`M${x - 17} ${y - 2} q17-9 34 0 l3 ${lift[i] > 14 ? 24 : 13} q-20 7-40 0Z`, W, 6); };
+    return leg(-23, 0) + leg(23, 1) + man({ hair, wear, legs: [], up, dx: 0, tilt: 0, l: l || [-90, -212 + swing[0], -66, -156 + swing[0]], r: r || [90, -212 + swing[1], 66, -156 + swing[1]], brows: hairBack, over, hold });
+};
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
     look: {
@@ -389,6 +406,74 @@ const films = {
             return man({ ...look, both: pose === 1, l: pose === 1 ? [-104, -262, -82, -318] : undefined, r: [104, -262, 82, -318], hold: book(80, -356, 8, O) + (pose === 1 ? book(-80, -356, -8, W) : '') });
         },
         drawings: Array.from({ length: 30 }, (_, i) => ({ who: Math.floor(i / 3), pose: i % 3 })),
+    },
+    // The store (huawei-store.js). Chen Yu, a student: headphones and a rucksack. He waits, blinks, looks to both sides, has a doubt, is glad, reaches out
+    chen: {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ doubt, ...m }) => rucksack + man({ ...CHEN, dx: 8, brows: cans(m.dx ?? 8) + (doubt ? brow(m.dx ?? 8, 'sad') : ''), mouth: doubt ? 'doubt' : '', ...m }),
+        drawings: [{}, { blink: true }, { dx: 12, d: 1, back: 'l', tilt: 3 }, { dx: -12, tilt: -3 }, { doubt: true, tilt: 5 }, { doubt: true, tilt: -1, both: true, r: [104, -300, 60, -372] }, { l: [-104, -262, -98, -334], r: [104, -262, 98, -334], tilt: -4 }, { dx: 12, d: 1, back: 'l', tilt: -3, r: [104, -240, 122, -300] }],
+    },
+    'chen-walk': {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ step, blink }) => at(0, step % 2 ? -5 : 0, 1, rucksack) + man({ ...CHEN, brows: cans(12), ...(step === undefined ? { dx: 12, d: 1, back: 'l', tilt: 2, blink } : stride(step)) }),
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { blink: true }],
+    },
+    // From behind: four steps, then he stands, then he reaches out
+    'chen-back': {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ step, r, l }) => away({ ...CHEN, over: '', step, l, r, hairBack: NAPE.crop + cans(0), hold: `${shape('M-46-278 Q-62-272-62-236 V-164 Q-62-146-44-146 H44 Q62-146 62-164 V-236 Q62-272 46-278 Z', G)}${line('M-42-214 H42', 5)}${box(-34, -200, 68, 40, 9, G, 5)}${line('M-12-278 q12-16 24 0', 6)}` }),
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { r: [98, -226, 118, -286] }, { r: [104, -262, 112, -330] }, { l: [-98, -226, -118, -286] }],
+    },
+    // Lin Wei compares before he buys: glasses, a jacket, his bag. Waits, blinks, looks to both sides, has a doubt, a phone in each hand (twice), one phone, reaches out
+    lin: {
+        size: [330, 490], foot: [165, 475], fine: true, still: true,
+        draw: ({ doubt, bag = true, ...m }) => man({ ...LIN, dx: 8, brows: specs(m.dx ?? 8) + (doubt ? brow(m.dx ?? 8, 'odd') : ''), mouth: doubt ? 'flat' : '', ...(bag ? { r: [92, -212, 72, -158], hold: at(72, -158, 1, BAG) } : {}), ...m }),
+        drawings: [{}, { blink: true }, { dx: 12, d: 1, back: 'l', tilt: 3 }, { dx: -12, tilt: -3 }, { doubt: true, tilt: -5 }, { bag: false, dx: -11, tilt: -3, both: true, ...PHONES(-8) }, { bag: false, dx: 11, tilt: 3, both: true, ...PHONES(8) }, { bag: false, dx: 9, tilt: -3, r: [104, -240, 110, -296], hold: at(110, -316, 1, phone(0, 0, 8)) }, { dx: 12, d: 1, back: 'l', tilt: -3, r: [104, -240, 122, -300], bag: false }],
+    },
+    'lin-walk': {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ step, blink }) => { const m = step === undefined ? { dx: 12, d: 1, back: 'l', tilt: 2, blink, r: [92, -212, 72, -158] } : stride(step); return man({ ...LIN, brows: specs(12), ...m, hold: at(m.r[2], m.r[3], 1, BAG) }); },
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { blink: true }],
+    },
+    'lin-back': {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ step, r, l, bag = true }) => away({ ...LIN, over: line('M0-282 V-160', 3.4, '#6f6860'), step, r, l: l || (bag ? [-90, -212, -72, -158] : undefined), hairBack: NAPE.side, hold: bag && !l ? at(-72, -158, 1, BAG) : '' }),
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { r: [98, -226, 118, -286] }, { r: [104, -262, 112, -330] }, { bag: false, l: [-98, -226, -118, -286] }],
+    },
+    // Myself, on the way through the five steps: the plan of the store under my arm
+    'me-walk': {
+        size: [320, 490], foot: [160, 475], fine: true, still: true,
+        draw: ({ step, blink }) => man({ ...(step === undefined ? { dx: 12, d: 1, back: 'l', tilt: 2, blink } : stride(step)), r: [98, -214, 56, -178], hold: at(66, -196, 1, box(-88, -13, 150, 26, 13, W, 6) + dot(62, 0, 13, G, 6) + line('M-50-13 V13', 6, O), -16) }),
+        drawings: [{ step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, {}, { blink: true }],
+    },
+    // Somebody in a wheelchair, from the front: hands on the wheels, blinks, looks and reaches to the side
+    wheels: {
+        size: [330, 440], foot: [150, 425], fine: true, still: true,
+        draw: ({ blink, reach }) => {
+            const wheel = (x) => box(x - 9, -150, 18, 150, 9, G, 6), small = (x) => box(x - 6, -36, 12, 36, 6, G, 5);
+            return `${line('M-60-262 h-14 M60-262 h14', 9)}${box(-60, -258, 120, 150, 10, G, 6)}${wheel(-88)}${wheel(88)}${line('M-74-128 H74', 8)}${small(-54)}${small(54)}
+                ${at(0, 38, 1, man({ hair: 'bun', wear: O, sits: true, dx: reach ? 12 : 7, d: 1, back: 'l', blink, tilt: reach ? -3 : 1, legs: [[-32, -150, -28, -74], [32, -150, 28, -74]], l: [-96, -218, -88, -176], r: reach ? [104, -270, 128, -334] : [96, -218, 88, -176] }))}
+                ${line('M-50-30 H-8 M8-30 H50', 7)}`;
+        },
+        drawings: [{}, { blink: true }, { reach: true }],
+    },
+    // How the two of them feel on the way through a store: so-so, good, very good, puzzled, let down. First Chen Yu, then Lin Wei
+    feelings: {
+        size: [160, 170], foot: [80, 452], still: true,
+        draw: ({ who, i }) => { const dx = [9, 6, 4, -9, -7][i], wear = who ? specs(dx) : cans(dx); return head(dx, [0, -3, -6, -7, 7][i], ['flat', '', 'open', 'doubt', 'down'][i], false, false, { hair: who ? 'side' : 'crop', brows: wear + [ '', '', '', brow(dx, 'odd'), brow(dx, 'sad')][i] }); },
+        drawings: [0, 1].flatMap((who) => [0, 1, 2, 3, 4].map((i) => ({ who, i }))),
+    },
+    // The five steps of the store: asking around, two kinds of people, the plan, a hand and its answer, measuring
+    'store-steps': {
+        size: [170, 170], foot: [85, 85], still: true,
+        draw: ({ i }) => [
+            () => box(-52, -62, 104, 134, 9, W, 6) + box(-24, -76, 48, 26, 7, K, 4) + [0, 1, 2].map((k) => dot(-28, -24 + k * 34, 8, k === 1 ? O : W, 5) + line(`M-8 ${-24 + k * 34} H${[32, 22, 28][k]}`, 6)).join(''),
+            () => at(-38, 14, 0.78, head(-6, -4, '', false, false, { hair: 'crop', brows: cans(-6) }).replace('translate(0 -352)', '')) + at(38, 14, 0.78, head(8, 3, '', false, false, { hair: 'side', brows: specs(8) }).replace('translate(0 -352)', '')),
+            () => box(-70, -58, 140, 116, 4, W, 6) + line('M-70-8 H-34 M-8-58 V-26 M70 16 H34 M10 58 V30', 6) + line('M-70 34 H-30 Q-14 34-14 18 V4 Q-14-10 0-10 H40 V-34', 11) + line('M-70 34 H-30 Q-14 34-14 18 V4 Q-14-10 0-10 H40 V-34', 6, O) + dot(40, -36, 9, K, 0),
+            () => shape('M18 70 L-6-14 L26-60 L54-10 L42 70Z', O, 6) + line('M26-60 L22 70 M-6-14 L24 0 L54-10', 4) + line('M-64 58 L-24 30', 28) + line('M-64 58 L-24 30', 18, W) + dot(-20, 28, 15, W, 6) + line('M-30-22 l-15-9 M-14-52 l-9-14 M64-44 l12-12', 5),
+            () => at(0, 8, 1, `${box(-76, -20, 152, 40, 4, O, 6)}${line('M-56-20 V-4 M-36-20 V4 M-16-20 V-4 M4-20 V4 M24-20 V-4 M44-20 V4 M64-20 V-4', 4.5)}`, -24) + at(38, 48, 1, dot(0, 0, 22, W, 6) + line('M-10 0 L-2 8 L11-8', 6)),
+        ][i](),
+        drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
     },
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it

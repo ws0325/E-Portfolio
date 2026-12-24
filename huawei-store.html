@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huawei store | Wang Sai</title>
+    <meta name="description" content="A Huawei store that answers the people in it. UX research and spatial interaction design, a concept made at Taylor’s University.">
+    <meta name="theme-color" content="#f4f1ec">
+    <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="scenes.css">
+    <link rel="stylesheet" href="huawei-store.css">
+    <link rel="stylesheet" href="transition.css">
+    <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+
+<body class="story">
+    <script src="transition.js"></script>
+    <nav class="top">
+        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back to Selected Works</span></a>
+        <button type="button" id="langToggle">EN / 中文</button>
+    </nav>
+
+    <main>
+        <!-- All scenes are moved by scenes.js and drawn by huawei-store.js; without the scripts everything here is plain text with its pictures. -->
+        <section class="scene side brief" data-scene="brief">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_brief">Overview</small>
+                        <h1 data-i18n="hw_bri_t">A Huawei store that answers people</h1>
+                        <p data-i18n="hw_bri_p">Starting from research and the way people shop, I designed the store again, so that they walk in, try things themselves and still remember it afterwards.</p>
+                        <dl>
+                            <div><dt data-i18n="l_bri_r">Role</dt><dd data-i18n="hw_bri_r">User research, spatial and interaction design, 3D model</dd></div>
+                            <div><dt data-i18n="l_bri_g">Team</dt><dd data-i18n="hw_bri_g">On my own, spatial design course at Taylor’s University</dd></div>
+                            <div><dt data-i18n="l_bri_w">Time</dt><dd data-i18n="hw_bri_w">April to July 2025, reworked in December 2026</dd></div>
+                            <div><dt data-i18n="l_bri_u">Tools</dt><dd data-i18n="hw_bri_u">Blender, Figma, Google Forms, Claude Code</dd></div>
+                        </dl>
+                    </div>
+                </div>
+                <div class="picture"><div class="three"><div data-view="arch"></div><div data-view="forest"></div><div data-view="prism"></div></div></div>
+            </div>
+        </section>
+
+        <!-- Along the shops of a mall: store-drawings.js draws it. A beat is a place where he stops -->
+        <section class="scene street" data-scene="street" data-beats="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_why">Why</small>
+                        <h2 data-i18n="hw_1_t">Shop after shop, and they all look the same</h2>
+                        <p data-i18n="hw_1_p">Bright light, tidy product tables, a room in white or wood. In a mall, one technology store looks much like the next.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_why">Why</small>
+                        <h2 data-i18n="hw_2_t">Everything is on show, and nobody stops</h2>
+                        <p data-i18n="hw_2_p">The products are all there. But hardly anything makes people stop, walk in and want to find out more.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_ask0">Question</small>
+                        <h2 data-i18n="hw_3_t">What makes people stop, walk in and remember?</h2>
+                        <p data-i18n="hw_3_p">This project designs a Huawei store again, so that the room answers the people in it: when they pass by, walk in, try something and leave.</p>
+                    </div>
+                </div>
+                <div class="picture"></div>
+            </div>
+        </section>
+
+        <section class="scene process" data-scene="process">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="l_p_pro">Design process</small>
+                        <h2 data-i18n="hw_pro_t">Five steps, and a reason for every decision</h2>
+                        <p data-i18n="hw_pro_p">In the first version, in 2025, a lot was done by feeling. For this one I went back to the raw answers and worked my way to the room from there. Pick a step to jump to it.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <ol>
+                        <li><a href="#visit"><i class="film store-steps"></i><b data-i18n="hw_pro_1">Research</b><span data-i18n="hw_pro_1p">A visit and 30 answers</span></a></li>
+                        <li><a href="#people"><i class="film store-steps"></i><b data-i18n="hw_pro_2">People</b><span data-i18n="hw_pro_2p">Two visitors, two journeys</span></a></li>
+                        <li><a href="#rule"><i class="film store-steps"></i><b data-i18n="hw_pro_3">Space</b><span data-i18n="hw_pro_3p">A rule, the way, the zones</span></a></li>
+                        <li><a href="#answers"><i class="film store-steps"></i><b data-i18n="hw_pro_4">Interaction</b><span data-i18n="hw_pro_4p">Four things that answer</span></a></li>
+                        <li><a href="#check"><i class="film store-steps"></i><b data-i18n="hw_pro_5">Check</b><span data-i18n="hw_pro_5p">Sight, width and reach</span></a></li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1 Research -->
+        <section class="scene visit" id="visit" data-scene="visit" data-step="1">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_visit">Field visit</small>
+                    <h2 data-i18n="hw_vis_t">The first thing you notice is a panda</h2>
+                    <p data-i18n="hw_vis_p">I went to the Huawei store in Sunway, took photos, drew the plan and noted what catches the eye and what gets passed over.</p>
+                </div></div>
+                <ul class="picture">
+                    <li><figure><img src="images/huawei-store/visit-front.webp" alt="" loading="lazy" width="1000" height="750"></figure><b data-i18n="hw_vis_1">The entrance</b><span data-i18n="hw_vis_1p">What draws people has nothing to do with the products</span></li>
+                    <li><figure><img src="images/huawei-store/visit-table.webp" alt="" loading="lazy" width="1000" height="750"></figure><b data-i18n="hw_vis_2">The tables</b><span data-i18n="hw_vis_2p">Phones in two rows, to be looked at from the edge</span></li>
+                    <li><figure><img src="images/huawei-store/visit-light.webp" alt="" loading="lazy" width="1000" height="750"></figure><b data-i18n="hw_vis_3">The light</b><span data-i18n="hw_vis_3p">The whole ceiling is equally bright, so nothing stands out</span></li>
+                    <li><figure><img src="images/huawei-store/visit-plan.webp" alt="" loading="lazy" width="1000" height="750"></figure><b data-i18n="hw_vis_4">The plan</b><span data-i18n="hw_vis_4p">Tables side by side, and no hint where to go first</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="scene crowd" data-scene="crowd" data-step="1" data-beats="5">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_ask">Survey</small>
+                        <h2 data-i18n="hw_cro_1t">25 of 30 want to try things themselves</h2>
+                        <p data-i18n="hw_cro_1p">29 of the 30 had been to a Huawei store in the past year. Asked what draws them in, 25 chose AR or VR, trying a product in depth, or a workshop. Five only want somebody to explain.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_ask">Survey</small>
+                        <h2 data-i18n="hw_cro_2t">21 of 30 see no clear theme</h2>
+                        <p data-i18n="hw_cro_2p">Some call the stores high-end, some simple, some cosy. The impressions are scattered and do not add up to one story.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_ask">Survey</small>
+                        <h2 data-i18n="hw_cro_3t">Only 9 find the entrance inviting</h2>
+                        <p data-i18n="hw_cro_3p">14 say it does little to draw them in, 7 find it so-so. The store can lose people before they have touched a single product.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_ask">Survey</small>
+                        <h2 data-i18n="hw_cro_4t">Half say that light clearly improves the room</h2>
+                        <p data-i18n="hw_cro_4p">Nobody says it does nothing. Light is seen from afar and can change in an instant, so I chose it as the language in which the room answers.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_ask">Survey</small>
+                        <h2 data-i18n="hw_cro_5t">The same 30 do not want the same thing</h2>
+                        <p data-i18n="hw_cro_5p">14 care more about trying and atmosphere, 10 more about advice, price and service, 6 about both. That is where the next two people come from.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="heap" data-beat="0"><b>25</b><span data-i18n="hw_cro_1a">want to try it themselves</span></div>
+                    <div class="heap" data-beat="0"><b>5</b><span data-i18n="hw_cro_1b">only want it explained</span></div>
+                    <div class="heap" data-beat="1"><b>21</b><span data-i18n="hw_cro_2a">so-so, weak or none at all</span></div>
+                    <div class="heap" data-beat="1"><b>9</b><span data-i18n="hw_cro_2b">a clear theme</span></div>
+                    <div class="heap" data-beat="2"><b>14</b><span data-i18n="hw_cro_3a">not inviting</span></div>
+                    <div class="heap" data-beat="2"><b>7</b><span data-i18n="hw_cro_3b">so-so</span></div>
+                    <div class="heap" data-beat="2"><b>9</b><span data-i18n="hw_cro_3c">inviting</span></div>
+                    <div class="heap" data-beat="3"><b>15</b><span data-i18n="hw_cro_4a">clearly better</span></div>
+                    <div class="heap" data-beat="3"><b>12</b><span data-i18n="hw_cro_4b">somewhat better</span></div>
+                    <div class="heap" data-beat="3"><b>3</b><span data-i18n="hw_cro_4c">slightly better</span></div>
+                    <div class="heap" data-beat="4"><b>14</b><span data-i18n="hw_cro_5a">trying and atmosphere</span></div>
+                    <div class="heap" data-beat="4"><b>6</b><span data-i18n="hw_cro_5b">both</span></div>
+                    <div class="heap" data-beat="4"><b>10</b><span data-i18n="hw_cro_5c">advice, price, service</span></div>
+                    <p class="fine" data-i18n="hw_cro_n">A small sample: 27 of the 30 are between 18 and 25, so this speaks mainly for young customers.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2 People -->
+        <section class="scene persona" id="people" data-scene="chen" data-step="2">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_chen">User persona 1</small>
+                    <h2 data-i18n="hw_che_t">Chen Yu, 22, comes to try things</h2>
+                    <p data-i18n="hw_che_p">A student who likes to look around in technology stores. He follows new phones, laptops, watches and cars, but does not always buy.</p>
+                </div></div>
+                <div class="picture">
+                    <i class="film chen"></i>
+                    <div class="note wants"><h3 data-i18n="hw_goal">Goals</h3><p data-i18n="hw_che_1"><span>try the newest products himself</span><span>see whether they suit his studies</span><span>see how devices work together</span></p></div>
+                    <div class="note stuck"><h3 data-i18n="hw_pain">Pain points</h3><p data-i18n="hw_che_2"><span>Products are only to be looked at</span><span>No clear way through the store</span><span>The entrance does not draw him in</span></p></div>
+                    <div class="note does"><h3 data-i18n="hw_move">What moves him</h3><p data-i18n="hw_che_3"><span>a room he can explore</span><span>something he will remember</span></p></div>
+                </div>
+            </div>
+        </section>
+        <section class="scene persona" data-scene="lin" data-step="2">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_lin">User persona 2</small>
+                    <h2 data-i18n="hw_lin_t">Lin Wei, 28, compares before he buys</h2>
+                    <p data-i18n="hw_lin_p">A young professional who thinks before he buys. He compares models, functions and prices, and quality and service matter to him too.</p>
+                </div></div>
+                <div class="picture">
+                    <i class="film lin"></i>
+                    <div class="note wants"><h3 data-i18n="hw_goal">Goals</h3><p data-i18n="hw_lin_1"><span>see quickly what the difference is</span><span>get clear, competent advice</span><span>know whether it is worth the money</span></p></div>
+                    <div class="note stuck"><h3 data-i18n="hw_pain">Pain points</h3><p data-i18n="hw_lin_2"><span>Product information is unclear</span><span>The way through the store is confusing</span><span>Decoration without a meaning</span></p></div>
+                    <div class="note does"><h3 data-i18n="hw_move">What moves him</h3><p data-i18n="hw_lin_3"><span>clear guidance, good service</span><span>a place that feels well made</span></p></div>
+                </div>
+            </div>
+        </section>
+        <section class="scene curves" data-scene="curves" data-step="2" data-beats="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_way1">Journey map 1</small>
+                        <h2 data-i18n="hw_cur_1t">Chen Yu: lowest when he passes by and looks around</h2>
+                        <p data-i18n="hw_cur_1p">Nothing on the outside catches him, and he nearly walks on. Inside he cannot tell how the areas belong together or where to start.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_way2">Journey map 2</small>
+                        <h2 data-i18n="hw_cur_2t">Lin Wei: he hesitates when he walks in and compares</h2>
+                        <p data-i18n="hw_cur_2p">From the entrance he cannot tell what the store is about, so he hesitates. Inside, what he wants to compare is spread all over the place.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_gap">Opportunity</small>
+                        <h2 data-i18n="hw_cur_3t">Two curves that sink in the same two places</h2>
+                        <p data-i18n="hw_cur_3p">Once before they are inside, and once while they look around and compare. Those two places come first.</p>
+                    </div>
+                </div>
+                <ol class="picture">
+                    <li><b data-i18n="hw_a1">Passes by</b><q data-i18n="hw_a1q">Nothing catches the eye</q><b data-i18n="hw_b1">Needs something</b><q data-i18n="hw_b1q">Little to go by online</q></li>
+                    <li><b data-i18n="hw_a2">Walks in</b><q data-i18n="hw_a2q">The entrance hardly stands out</q><b data-i18n="hw_b2">Walks in</b><q data-i18n="hw_b2q">No clear theme</q></li>
+                    <li><b data-i18n="hw_a3">Looks around</b><q data-i18n="hw_a3q">Where to start?</q><b data-i18n="hw_b3">Compares</b><q data-i18n="hw_b3q">Information is scattered</q></li>
+                    <li><b data-i18n="hw_a4">Tries things</b><q data-i18n="hw_a4q">Not deep enough</q><b data-i18n="hw_b4">Asks and tries</b><q data-i18n="hw_b4q">A long wait</q></li>
+                    <li><b data-i18n="hw_a5">Takes part</b><q data-i18n="hw_a5q">Nothing special to do</q><b data-i18n="hw_b5">Decides</b><q data-i18n="hw_b5q">Service steps unclear</q></li>
+                    <li><b data-i18n="hw_a6">Leaves</b><q data-i18n="hw_a6q">Little stays in mind</q><b data-i18n="hw_b6">Leaves</b><q data-i18n="hw_b6q">Contact ends here</q></li>
+                </ol>
+                <p class="fine" data-i18n="hw_cur_n">I drew the curves from the visit and the survey. They have not been checked with real customers yet.</p>
+            </div>
+        </section>
+
+        <!-- 3 Space -->
+        <section class="scene rule" id="rule" data-scene="rule" data-step="3">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_rule">Design principle</small>
+                    <h2 data-i18n="hw_rul_t">The closer you come, the more the room answers</h2>
+                    <p data-i18n="hw_rul_p">People keep different distances for looking, talking and touching (Edward T. Hall, 1966). I use the same distances between a person and an installation: every step closer gets a little more of an answer.</p>
+                </div></div>
+                <ol class="picture">
+                    <li><b data-i18n="hw_rul_1">Noticed</b><span data-i18n="hw_rul_1p">One glow, seen from afar</span><em data-i18n="hw_rul_1m">over 3.6 m</em></li>
+                    <li><b data-i18n="hw_rul_2">Exploring</b><span data-i18n="hw_rul_2p">The nearest lamps show the way</span><em data-i18n="hw_rul_2m">3.6 to 1.2 m</em></li>
+                    <li><b data-i18n="hw_rul_3">Trying</b><span data-i18n="hw_rul_3p">Light at hand, and the facts</span><em data-i18n="hw_rul_3m">within 1.2 m</em></li>
+                    <li><b data-i18n="hw_rul_4">Remembering</b><span data-i18n="hw_rul_4p">A touch, and all of it lights up</span><em data-i18n="hw_rul_4m">touching</em></li>
+                </ol>
+            </div>
+        </section>
+        <section class="scene plan" data-scene="plan" data-step="3">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_plan">Layout</small>
+                    <h2 data-i18n="hw_pla_t">One main way, seven zones</h2>
+                    <p data-i18n="hw_pla_p">From the entrance you can see the pay desk at the far end. There are three zones on each side: whoever is in a hurry walks straight on, whoever is curious turns off.</p>
+                </div></div>
+                <ol class="picture" data-view="cut">
+                    <li data-i18n="hw_z2">Accessories</li>
+                    <li data-i18n="hw_z1">Phones</li>
+                    <li data-i18n="hw_z3">Watches</li>
+                    <li data-i18n="hw_z4">Car</li>
+                    <li data-i18n="hw_z7">Service and lounge</li>
+                    <li data-i18n="hw_z5">Prism Array</li>
+                    <li data-i18n="hw_z6">Pay desk</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 4 Interaction -->
+        <section class="scene stand arch" id="answers" data-scene="arch" data-step="4">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_arch">Accessories</small>
+                    <h2 data-i18n="hw_arc_t">Light that leads people in</h2>
+                    <p data-i18n="hw_arc_p">Accessories are small, scattered and easily missed. Here they stand near the entrance, wrapped in arches that can be seen from outside. The further somebody walks in, the further the light goes: from the rim of the arches to the shelves.</p>
+                </div></div>
+                <div class="picture" data-view="arch"><p class="tip" data-i18n="hw_tip_walk">Tap the floor and he walks there</p></div>
+            </div>
+        </section>
+        <section class="scene stand forest" data-scene="forest" data-step="4" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_forest">Phones</small>
+                        <h2 data-i18n="hw_for_t">One long table becomes sixteen prisms</h2>
+                        <p data-i18n="hw_for_p">At a long table people crowd along the edge. Each phone now stands on a prism of its own and can be reached from every side. Wherever somebody walks, the prisms around them light up.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_forest">Phones</small>
+                        <h2 data-i18n="hw_cmp_t">Pick up two phones, and the wall compares them</h2>
+                        <p data-i18n="hw_cmp_p">This one is for Lin Wei. He does not have to go from price tag to price tag: what is different about the two phones stands side by side on the wall.</p>
+                    </div>
+                </div>
+                <div class="picture" data-view="forest"><p class="tip" data-i18n="hw_tip_walk">Tap the floor and he walks there</p><p class="tip" data-i18n="hw_tip_two">Tap two phones</p></div>
+            </div>
+        </section>
+        <section class="scene stand wear" data-scene="wear" data-step="4">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_wear">Watches</small>
+                    <h2 data-i18n="hw_wea_t">Watches on coloured cords, ready to try on</h2>
+                    <p data-i18n="hw_wea_p">On a table people look and do not touch. Here the watches hang on cords at different heights. The cord somebody touches lights up, so choosing one is already part of the fun.</p>
+                </div></div>
+                <div class="picture" data-view="wear"><p class="tip" data-i18n="hw_tip_cord">Run along the cords</p></div>
+            </div>
+        </section>
+        <section class="scene stand prism" data-scene="prism" data-step="4" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_prism">Prism Array</small>
+                        <h2 data-i18n="hw_pri_1t">One person only lights half of it</h2>
+                        <p data-i18n="hw_pri_1p">This is what people should remember the store for. Somebody puts a hand on it, half of the crystals light up, and then it waits.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_prism">Prism Array</small>
+                        <h2 data-i18n="hw_pri_2t">It takes a second person to light it all</h2>
+                        <p data-i18n="hw_pri_2p">Huawei’s business is connecting people, so this is only complete when two of them join in. What you have done together is easier to remember, and nicer to share.</p>
+                    </div>
+                </div>
+                <div class="picture" data-view="prism"><p class="tip" data-i18n="hw_tip_hand">Tap one of them to make them reach out</p></div>
+            </div>
+        </section>
+        <section class="scene quiet" data-scene="quiet" data-step="4">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_quiet">Car, pay desk, service</small>
+                    <h2 data-i18n="hw_qui_t">The other three zones stay quiet</h2>
+                    <p data-i18n="hw_qui_p">Looking at a car, paying or waiting for a repair, people need clear information rather than more things to play with. The light stays steady, and what matters is written where everybody can see it.</p>
+                </div></div>
+                <ul class="picture">
+                    <li><div data-view="car"></div><b data-i18n="hw_z4">Car</b><span data-i18n="hw_qui_1">In the middle of the store, so people come across it while they look at phones</span></li>
+                    <li><div data-view="pay"></div><b data-i18n="hw_z6">Pay desk</b><span data-i18n="hw_qui_2">At the end of the main way, in sight from the entrance</span></li>
+                    <li><div data-view="rest"></div><b data-i18n="hw_z7">Service and lounge</b><span data-i18n="hw_qui_3">How far the repair is stands on the wall, to be read from the seat</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 5 Check -->
+        <section class="scene ways" id="check" data-scene="ways" data-step="5">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_ways">Cognitive walkthrough</small>
+                    <h2 data-i18n="hw_way_t">Both of them walk through the new store</h2>
+                    <p data-i18n="hw_way_p">The light of the arches catches Chen Yu, and he tries one thing after the other until he reaches the Prism Array. Lin Wei goes straight to the phones, compares, asks and pays. Neither is in the other’s way.</p>
+                </div></div>
+                <div class="picture" data-view="cut"><p class="who one"><i class="film feelings"></i><span data-i18n="hw_chen">Chen Yu</span></p><p class="who two"><i class="film feelings"></i><span data-i18n="hw_lin">Lin Wei</span></p></div>
+            </div>
+        </section>
+        <section class="scene stand sight" data-scene="sight" data-step="5" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="hw_p_sight">Sight lines</small>
+                        <h2 data-i18n="hw_sig_1t">In the first version, the Prism Array could not be seen from outside</h2>
+                        <p data-i18n="hw_sig_1p">I measured it in the model. Along the 16 metres of the shop front there was not one place from which you could see it: the car and two walls stood in the way.</p>
+                    </div>
+                    <div class="words">
+                        <small data-i18n="hw_p_sight">Sight lines</small>
+                        <h2 data-i18n="hw_sig_2t">A round window brings it into view</h2>
+                        <p data-i18n="hw_sig_2p">Chinese gardens frame a view in the same way. Now the glow of the crystals can be seen along 6.5 metres of the front, and right in front of the window all of them are in the picture.</p>
+                    </div>
+                </div>
+                <div class="picture" data-view="eye"></div>
+            </div>
+        </section>
+        <section class="scene reach" data-scene="reach" data-step="5">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="hw_p_reach">Measurements</small>
+                    <h2 data-i18n="hw_rea_t">Room to pass, and within reach</h2>
+                    <p data-i18n="hw_rea_p">The main way is at least 2.75 m wide, and between two prisms there is at least 1.25 m, enough for a wheelchair. The watches hang between 0.75 and 1.56 m high, for people who stand and people who sit.</p>
+                </div></div>
+                <div class="picture"></div>
+            </div>
+        </section>
+        <section class="scene side open" data-scene="open" data-step="5">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="l_p_next">Next steps</small>
+                    <h2 data-i18n="hw_ope_t">Not tested in a real store yet</h2>
+                    <p data-i18n="hw_ope_p">So far this is a concept, checked on paper and in the model. Next I would build the prisms and the round window from cardboard, full size, let people walk through, and look at four things.</p>
+                    <ol class="next-steps">
+                        <li data-i18n="hw_ope_1">Of the people who pass by, how many stop?</li>
+                        <li data-i18n="hw_ope_2">Of those who stop, how many walk in?</li>
+                        <li data-i18n="hw_ope_3">Do they find the pay desk and the service without asking?</li>
+                        <li data-i18n="hw_ope_4">What do they still remember the next day?</li>
+                    </ol>
+                </div></div>
+                <div class="picture"></div>
+            </div>
+        </section>
+        <section class="scene side think" data-scene="think">
+            <div class="hold">
+                <div class="texts"><div class="words">
+                    <small data-i18n="l_p_think">Looking back</small>
+                    <h2 data-i18n="hw_thi_t">From a room that looks good to an experience with reasons</h2>
+                    <p data-i18n="hw_thi_p">In the first version I cared most about shapes. Going through the answers again, I saw that a store has to start with what people do and need: the survey, the personas and the journeys show where they hesitate, and the room has to answer there.</p>
+                    <p data-i18n="hw_thi_q">Now, when I design a room, I first ask how people will move, what they will touch and what they will remember. Only then do I decide what it looks like.</p>
+                    <p><a class="more" href="index.html#products" data-i18n="l_end_a">See more works</a></p>
+                </div></div>
+                <div class="picture">
+                    <figure class="turn"><img src="images/huawei-store/first-version.webp" alt="" loading="lazy" width="1200" height="675"><i class="edge"></i></figure>
+                    <p class="years"><span>2025</span><span>2026</span></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Which of the five steps this is, at the top while the steps go by -->
+    <nav class="where" aria-label="Steps">
+        <a href="#visit">1 <span data-i18n="hw_pro_1">Research</span></a>
+        <a href="#people">2 <span data-i18n="hw_pro_2">People</span></a>
+        <a href="#rule">3 <span data-i18n="hw_pro_3">Space</span></a>
+        <a href="#answers">4 <span data-i18n="hw_pro_4">Interaction</span></a>
+        <a href="#check">5 <span data-i18n="hw_pro_5">Check</span></a>
+    </nav>
+
+    <footer class="part">
+        <h2 data-i18n="hw_part_t">I made this project on my own</h2>
+        <p data-i18n="hw_part_p">The first version was my coursework in 2025. In December 2026 I went through the survey again, corrected the model, added the interaction design and built this page.</p>
+        <ul>
+            <li data-i18n="hw_part_1">Field visit and survey</li>
+            <li data-i18n="hw_part_2">Personas and journey maps</li>
+            <li data-i18n="hw_part_3">Layout and light</li>
+            <li data-i18n="hw_part_4">Interaction of the installations</li>
+            <li data-i18n="hw_part_5">Model and renders in Blender</li>
+            <li data-i18n="hw_part_6">Design and code of this page</li>
+        </ul>
+        <p class="note-end" data-i18n="hw_note">The car, the products and some of the furniture are ready-made models from the internet. This is a concept for a university course and has no connection with Huawei.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="stops.js"></script>
+    <script src="scenes.js"></script>
+    <script src="store-views.js"></script>
+    <script src="store-light.js"></script>
+    <script src="store-drawings.js"></script>
+    <script src="huawei-store.js"></script>
+</body>
+
+</html>

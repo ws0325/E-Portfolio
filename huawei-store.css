@@ -1,0 +1,156 @@
+/* Project page for the Huawei store. The type, the scenes and everything the case studies share is in scenes.css.
+   The rooms (.room) are canvases: store-light.js lights them, huawei-store.js says who walks through them. */
+.room { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-view] { position: relative; }
+
+/* What it is: three rooms, first drawn, then lit */
+.brief .three { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: center; gap: clamp(8px, 1vw, 16px); }
+.three [data-view] { height: 82%; }
+.three [data-view]:nth-child(2) { height: 100%; }
+
+/* Rooms that reach to the edges of the screen */
+.told :is(.stand, .street) .hold { padding-bottom: 0; }
+.told :is(.stand, .street, .rule, .reach) .picture { margin-inline: calc(var(--gutter) * -1); }
+.stand .picture { cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.sight .picture { cursor: auto; }
+.tip { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(12px, 3vh, 28px); font-weight: 500; font-size: 1.0625rem; line-height: 1.3; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.tip.here { opacity: 1; }
+.prism .tip { color: #fff; }
+.ring { position: absolute; z-index: 1; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 4px solid var(--orange); border-radius: 50%; opacity: 0; pointer-events: none; }
+.ring.here { animation: ring 1.7s infinite; }
+.ring.flat { height: 26px; margin-top: -13px; }
+.drawn { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The visit: four things to see */
+.told .visit .picture { display: grid; grid-template: auto auto auto / repeat(4, minmax(0, 1fr)); align-content: center; gap: 0 clamp(16px, 2.2vw, 36px); }
+.told .visit li { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; min-height: 0; }
+.visit figure { position: relative; align-self: end; }
+.visit img { display: block; width: 100%; height: min(28vw, 48vh); object-fit: cover; border-radius: 3px; background: #fffdf9; }
+.visit li:last-child img { object-fit: contain; }
+.visit figure .wires { inset: 0; }
+.visit figure .wires path { stroke: var(--orange); stroke-width: 6; }
+.visit b { margin-top: 18px; font-size: clamp(1.12rem, 1.4vw, 1.3rem); line-height: 1.35; }
+.visit span { margin-top: 2px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+
+/* Thirty people who change places */
+.crowd .ten { position: absolute; left: 0; top: 0; width: var(--w); translate: var(--x) var(--y); z-index: var(--z); transition: translate 1s cubic-bezier(0.45, 0.05, 0.25, 1) var(--wait, 0s), opacity 0.4s; }
+.told .crowd .ten { opacity: 0; }
+.told .crowd .ten.here { opacity: 1; }
+.crowd .ten.moves { animation: waddle 0.34s 3 var(--wait, 0s); }
+@keyframes waddle { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+.told .heap { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; opacity: 0; text-align: center; white-space: nowrap; transition: opacity 0.35s; }
+.told .heap.here { opacity: 1; }
+.heap b { display: block; font-weight: 500; font-size: clamp(2.3rem, 3.6vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; }
+.heap span { display: block; margin-top: 6px; line-height: 1.3; color: var(--soft); }
+html:not(.told) .heap { margin-top: 12px; }
+.fine { font-size: 0.98rem; line-height: 1.4; color: var(--soft); }
+.told .crowd .fine { position: absolute; left: 0; right: 0; top: -0.6em; opacity: 0; transition: opacity 0.5s; }
+.told .crowd .fine.here { opacity: 1; }
+
+/* Chen Yu and Lin Wei */
+.persona .film.lin { --flip: -1; }
+
+/* Their ways through a store of today */
+.told .curves .picture { margin-bottom: 2.2em; }
+.told .curves .fine { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(12px, 2.4vh, 24px); }
+.told .curves li > * { position: absolute; left: var(--x); translate: -50% 0; opacity: 0; white-space: nowrap; transition: opacity 0.4s; }
+.told .curves li > .here { opacity: 1; }
+.told .curves b { bottom: 0; font-size: clamp(1.06rem, 1.3vw, 1.22rem); }
+.told .curves q { top: calc(var(--y) - var(--face) * 0.6); translate: -50% -100%; quotes: none; font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.3; color: var(--soft); }
+.told .curves q.under { top: calc(var(--y) + var(--face) * 0.6); translate: -50% 0; }
+.curves .film { position: absolute; left: var(--x); top: var(--y); width: var(--face); translate: -50% -50%; }
+.curves .wires .two { stroke: var(--orange); }
+.curves .wires path { transition: stroke-dashoffset var(--for, 1.9s) cubic-bezier(0.45, 0.05, 0.4, 1) var(--wait, 0s), opacity 0.5s; }
+.curves .wires .off { opacity: 0; }
+.curves .wires .ringed { stroke: var(--orange); stroke-width: 5; }
+
+/* The rule: four distances */
+.rule .picture { cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.told .rule li { position: absolute; left: var(--x); width: var(--room); bottom: 0; text-align: center; color: var(--soft); transition: color 0.4s; }
+.rule li b { display: block; font-size: clamp(1.12rem, 1.4vw, 1.3rem); line-height: 1.35; }
+.rule li span { display: block; line-height: 1.4; text-wrap: balance; }
+.rule li em { display: block; margin-top: 4px; }
+.told .rule li.on { color: var(--ink); }
+.told .rule li.on span, .told .rule li.on em { color: inherit; }
+
+/* The store from above */
+.told .plan .hold, .told .ways .hold { padding-bottom: clamp(10px, 2vh, 20px); }
+.told .plan li { position: absolute; left: var(--x); top: var(--y); font-weight: 600; font-size: clamp(1rem, 1.25vw, 1.18rem); line-height: 1.25; white-space: nowrap; text-align: center; }
+.wires .fine-line { stroke-width: 2; }
+.wires .dot { stroke-width: 5; }
+.plan .wires, .ways .wires { z-index: 1; }
+.plan li { z-index: 2; }
+.told .ways .who { position: absolute; z-index: 2; left: var(--x); top: var(--y); translate: -50% -50%; opacity: 0; transition: opacity 0.3s; }
+.told .ways .who.here { opacity: 1; }
+.ways .who .film { width: var(--face, 62px); }
+.ways .who span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; line-height: 1.3; font-weight: 600; white-space: nowrap; }
+.ways .wires .lin { stroke: var(--ink); stroke-width: 5; stroke-dasharray: none; }
+html:not(.told) .ways .who { display: none; }
+
+/* Three quiet places */
+.told .quiet .picture { display: grid; grid-template: minmax(0, 1fr) auto auto / repeat(3, minmax(0, 1fr)); gap: 0 clamp(14px, 1.6vw, 26px); }
+.told .quiet li { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; min-height: 0; }
+.quiet b { margin-top: 14px; font-size: clamp(1.12rem, 1.4vw, 1.3rem); line-height: 1.35; }
+.quiet span { margin-top: 2px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+
+/* The first version and this one, at the same place */
+.told .think .picture { display: flex; flex-direction: column; justify-content: center; }
+.turn { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
+.turn img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
+.edge { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 0; border-left: 4px solid var(--ink); translate: -2px 0; }
+.edge::after { content: ''; position: absolute; top: 50%; left: -2px; width: 40px; height: 40px; margin: -20px; border: 4px solid var(--ink); border-radius: 50%; background: var(--orange); }
+.years { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 500; }
+.more { text-underline-offset: 6px; text-decoration-thickness: 2px; color: var(--ink); }
+
+html:not(.told) .scene :is(.tip, .room) { display: none; }
+
+/* --- Upright screens: the same, with its own pictures --- */
+@media (max-width: 860px) and (orientation: portrait) {
+    .brief .three { gap: 7px; }
+    .three [data-view] { height: 100%; }
+    .visit img { height: auto; aspect-ratio: 4 / 3; }
+    .told .visit .picture { grid-template: repeat(2, auto auto auto) / 1fr 1fr; align-content: space-evenly; gap: 0 14px; }
+    .told .visit li { grid-row: span 3; }
+    .visit b { margin-top: 8px; font-size: 1.12rem; }
+    .visit span { font-size: 1rem; line-height: 1.35; }
+    .visit figure .wires path { stroke-width: 4.5; }
+    .heap b { font-size: 2.3rem; }
+    .heap span { margin-top: 2px; font-size: 1rem; line-height: 1.2; white-space: normal; }
+    .told .heap { width: var(--room); }
+    .fine { font-size: 0.94rem; }
+    .told .crowd .fine { top: -0.3em; }
+    .told .curves .picture { margin-bottom: 3em; }
+    .told .curves li > * { translate: 0 0; }
+    .told .curves :is(b, q, q.under) { left: var(--tx); bottom: auto; translate: 0 0; font-size: 1.0625rem; line-height: 1.3; }
+    .told .curves b { top: calc(var(--y) - 1.3em); }
+    .told .curves :is(q, q.under) { top: calc(var(--y) + 0.02em); }
+    .told .rule .picture { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; padding: 0 var(--gutter); }
+    .told .rule li { position: static; display: grid; grid-template-columns: 1fr auto; width: auto; text-align: left; font-size: 1rem; line-height: 1.3; }
+    .rule li b { font-size: 1.1rem; line-height: 1.3; }
+    .rule li span { grid-row: 2; grid-column: 1 / 3; line-height: 1.3; }
+    .rule li em { margin: 0; }
+    .told .plan li { font-size: 1rem; line-height: 1.2; }
+    html:lang(zh).told .plan li { white-space: normal; word-break: keep-all; max-width: 4.2em; }
+    .told .quiet .picture { display: flex; flex-direction: column; gap: 10px; }
+    .told .quiet li { flex: 1; display: grid; grid-template: 1fr auto auto 1fr / 44% 1fr; gap: 0 16px; }
+    .quiet [data-view] { grid-row: 1 / 5; }
+    .quiet b { grid-row: 2; margin: 0; }
+    .quiet span { grid-row: 3; font-size: 1rem; line-height: 1.35; }
+    .tip { bottom: 12px; font-size: 1rem; }
+}
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
+    .visit span { font-size: 0.95rem; line-height: 1.25; }
+    .quiet span { font-size: 0.95rem; line-height: 1.25; }
+    .heap b { font-size: 1.9rem; }
+    .told .curves .fine { font-size: 0.88rem; }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+    .visit b, .quiet b, .rule li b { margin-top: 5px; font-size: 0.95rem; line-height: 1.25; }
+    .visit span, .quiet span, .rule li span, .rule li em, .heap span, .fine { margin-top: 0; font-size: 0.84rem; line-height: 1.25; }
+    .heap b { font-size: 1.6rem; }
+    .told .curves :is(b, q, q.under) { font-size: 0.88rem; }
+    .told .plan li, .ways .who span { font-size: 0.88rem; }
+    .tip { bottom: 8px; font-size: 0.92rem; }
+}

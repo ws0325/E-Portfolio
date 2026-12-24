@@ -118,6 +118,7 @@ html:not(.told) .where { display: none; }
 
 /* The five steps */
 .told .process li { position: absolute; left: var(--x); top: var(--y); width: var(--room); translate: -50% 0; text-align: center; }
+.process .picture > .film { position: absolute; }
 .process a { display: grid; justify-items: center; text-decoration: none; }
 .process li .film { width: var(--icon); height: auto; transition: rotate 0.3s; }
 .process a:hover .film { rotate: -4deg; }
