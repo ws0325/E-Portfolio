@@ -2,7 +2,7 @@
 // It also makes the moving versions of the covers (moves in design/covers.js): node design/figures.js cover-guider
 // To draw them again:  node design/figures.js [name]   (needs Playwright; writes images/figures/<name>.webp and figures.css)
 // In the page:  <i class="film look"></i>   The first drawing is the one that stands still with reduced motion.
-const { moves, draw: drawCover, man, head, glass, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
+const { moves, draw: drawCover, man, seated, head, glass, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
 
 const say = (x, y, w, h, tail, body) => at(x, y, 1, shape(`M${-w / 2 + 16} ${-h / 2} H${w / 2 - 16} q16 0 16 16 V${h / 2 - 16} q0 16-16 16 ${tail < 0 ? `H${-w / 2 + 44} l-26 24 l4-24` : `h-8 l4 24 l-26-24 H${-w / 2 + 16}`} H${-w / 2 + 16} q-16 0-16-16 V${-h / 2 + 16} q0-16 16-16Z`) + body);
 const ask = (x, y, s, r) => at(x, y, s, line('M-15-16 C-16-42 20-42 18-16 C17 0 1-2 1 16', 9) + dot(1, 33, 5, K, 0), r);
@@ -181,15 +181,15 @@ const films = {
         drawings: [{}, { a: -12 }, { b: -12 }],
         play: [[1, 260], [0, 130], [2, 260], [0, 330]],
     },
-    // Home page, opening. He sits on the last letter of the name and fishes
+    // Home page, opening. He sits on the last letter of the name and fishes: Codex. The one who draws is Claude Code, the one with the bucket Gemini
     fish: {
         size: [470, 500], foot: [110, 540],
-        draw: ({ tip = [262, -372], y = -150, x = 262, swing = 0, tilt = 0, mouth, blink, feet = 0, turn = 0 }) => {
-            const rod = line(`M42-180 L92-212 Q${(92 + tip[0]) / 2 - 12} ${(-212 + tip[1]) / 2 - 24} ${tip[0]} ${tip[1]}`, 7) + line(`M${tip[0]} ${tip[1]} Q${(tip[0] + x) / 2 + swing} ${(tip[1] + y) / 2} ${x} ${y - 52}`, 3.4);
+        draw: ({ tip = [262, -372], y = -196, x = 262, swing = 0, tilt = 0, mouth, blink, feet = 0, turn = 0 }) => {
+            const rod = line('M20-170 L98-214', 11) + line(`M92-210 L112-223 Q${(112 + tip[0]) / 2 - 12} ${(-223 + tip[1]) / 2 - 24} ${tip[0]} ${tip[1]}`, 6) + line(`M${tip[0]} ${tip[1]} Q${(tip[0] + x) / 2 + swing} ${(tip[1] + y) / 2} ${x} ${y - 52}`, 3.4);
             const fish = at(x, y - 54, 1, shape(`M-3 74 C2 84 ${-22 + turn * 0.6} 92 ${-26 + turn} 108 C-8 104 6 104 ${24 + turn} 110 C18 94 0 86 5 74Z`, O) + shape('M0 0 C24 14 30 50 2 80 C-28 50-24 14 0 0Z', O) + line('M-15 30 Q0 38 16 29', 4) + `<circle cx="7" cy="17" r="4" fill="${K}"/>` + line('M-4 50 q6 5 12 0 M-5 62 q5 4 9 0', 3.6), turn);
-            return man({ l: [0, -190, 58, -190], r: [36, -196, 92, -212], legs: [[58, -152, 48 + feet, -72], [78, -146, 76 - feet, -70]], sits: true, both: true, dx: 12, d: 1, back: 'l', tilt, mouth, blink, hold: rod + fish });
+            return seated({ near: [46, -185], far: [93, -211], feet, tilt, mouth, blink, hold: rod + fish, logo: 'codex' });
         },
-        drawings: [{}, { y: -142, feet: 6 }, { blink: true }, { tip: [266, -356], y: -118, feet: 6, turn: 5, tilt: 5 }, { tip: [250, -404], x: 246, y: -236, turn: -14, tilt: -6, mouth: 'open', feet: -8 }, { tip: [256, -396], x: 268, y: -214, turn: 12, tilt: -6, feet: -4 }],
+        drawings: [{}, { y: -188, feet: 6 }, { blink: true }, { tip: [266, -356], y: -166, feet: 6, turn: 5, tilt: 5 }, { tip: [250, -404], x: 246, y: -262, turn: -14, tilt: -6, mouth: 'open', feet: -8 }, { tip: [256, -396], x: 268, y: -244, turn: 12, tilt: -6, feet: -4 }],
         play: [[0, 700], [1, 700], [0, 600], [2, 130], [1, 600], [0, 500], [3, 260], [0, 160], [3, 260], [4, 520], [5, 260], [4, 260], [5, 260], [0, 700], [1, 700], [2, 130], [0, 260]],
     },
     // He stands on the ladder and draws on the photo (what he draws is in index.html). One round is seven seconds, like there
@@ -198,7 +198,7 @@ const films = {
         draw: ({ x = 0, y = 0, tilt = -4, blink, l }) => {
             const pencil = shape('M0 0 L46-17 V17Z', W) + `<path d="M0 0 L17-6.5 V6.5Z" fill="${K}"/>` + shape('M46-17 H300 V17 H46Z', O) + line('M46 0 H300', 4) + shape('M300-17 H316 V17 H300Z', G) + shape('M316-17 h10 q14 0 14 17 t-14 17 h-10Z', W);
             const [tx, ty] = [226 + x, -580 + y]; // the feet are on the rung, the point is at the hair
-            return at(-22, 0, 1, man({ l, r: [120, -290, tx - 143, ty + 250], dx: 12, d: 1, back: 'l', tilt, blink, hold: at(tx, ty, 1, pencil, 120) }));
+            return at(-22, 0, 1, man({ logo: 'claudecode', l, r: [120, -290, tx - 143, ty + 250], dx: 12, d: 1, back: 'l', tilt, blink, hold: at(tx, ty, 1, pencil, 120) }));
         },
         drawings: [{}, { x: 7, y: -11, tilt: -6 }, { x: 14, y: -22, tilt: -8 }, { x: 21, y: -33, tilt: -10 }, { blink: true }, { tilt: -6, l: [-108, -236, -120, -314] }, { tilt: -6, l: [-100, -240, -82, -324] }],
         play: [[1, 180], [2, 180], [3, 180], [2, 180], [1, 180], [2, 180], [3, 180], [2, 180], [1, 180], [0, 880], [4, 130], [0, 670], [5, 220], [6, 220], [5, 220], [6, 220], [0, 1400], [4, 130], [0, 400], [2, 150], [1, 150], [2, 150], [1, 150], [2, 190], [0, 110]],
@@ -206,7 +206,7 @@ const films = {
     // He brings the paint (to the right; css turns him round for the way back)
     walk: {
         size: [300, 470], foot: [150, 455],
-        draw: ({ step = 0 }) => man({ dx: 12, d: 1, back: 'l', tilt: step % 2 ? 2 : 0, up: step % 2 ? 5 : 0, hips: 10,
+        draw: ({ step = 0 }) => man({ logo: 'gemini', chest: [-7, -226, 68], dx: 12, d: 1, back: 'l', tilt: step % 2 ? 2 : 0, up: step % 2 ? 5 : 0, hips: 10,
             legs: [[[20, -90, -46, -28], [40, -90, 50, -17]], [[60, -100, -20, -50], [20, -80, 6, -14]], [[40, -90, 50, -17], [20, -90, -46, -28]], [[20, -80, 6, -14], [60, -100, -20, -50]]][step],
             shoes: [[32, -14], [46, 0], [-14, 32], [0, 46]][step],
             l: [[-90, -212, -54, -156], undefined, [-96, -216, -84, -162], undefined][step],
@@ -217,7 +217,7 @@ const films = {
     // Then he looks up, lifts the bucket and waves to the one on the ladder
     bring: {
         size: [300, 470], foot: [150, 455],
-        draw: ({ r = [104, -220, 90, -164], l, tilt = -10, blink }) => man({ l, r, dx: 12, d: 1, back: 'l', tilt, blink, hold: at(r[2], r[3], 1, bucket) }),
+        draw: ({ r = [104, -220, 90, -164], l, tilt = -10, blink }) => man({ logo: 'gemini', chest: [-7, -226, 68], l, r, dx: 12, d: 1, back: 'l', tilt, blink, hold: at(r[2], r[3], 1, bucket) }),
         drawings: [{}, { blink: true }, { r: [56, -200, 106, -236], tilt: -12 }, { l: [-104, -240, -122, -318] }, { l: [-98, -240, -84, -326] }],
         play: [[0, 900], [1, 130], [0, 670], [2, 700], [0, 300], [2, 700], [0, 700], [3, 210], [4, 210], [3, 210], [4, 210], [3, 210], [0, 1200], [1, 130], [0, 520]],
     },

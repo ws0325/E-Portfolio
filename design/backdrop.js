@@ -41,16 +41,17 @@ const pictures = {
             + pose('wave', 1510, 1700, 0.56) + line('M1380 1700 H1600', 4) + phone(1300, 1560, 0.85, 7) + grid(1040, 1560, 6, 3)
             + pose('pull', 150, 1712, 0.56) + curl(1080, 1700, 1, 6) + bow(620, 1760, 0.85, 8) + ai('chatgpt', 1470, 2110, 120) + ai('claudecode', 268, 1868, 112, 7) + ai('deepseek', 1190, 1840, 130, 4) + plane(160, 2130, 1, -14) + dashes('M150 2160 C90 2230 190 2290 260 2220 C310 2166 230 2120 230 2200 C230 2300 380 2330 470 2270') + cards(1080, 2230, 0.9, 5) + ai('gemini', 850, 2200, 84) + cursor(1500, 1870, 0.8, 6),
     },
-    // Phones have next to no margin: fewer things, larger, and in between them only the line
+    // Phones have next to no margin: fewer things, larger. The first 1300 lie behind the name and the photo and stay nearly empty
     'backdrop-phone': {
-        size: [780, 2000],
-        draw: () => line('M620 0 C620 120 800 150 800 270 C800 390 560 330 420 420 C260 520 180 500-20 500 C-90 500-90 640 40 640 C330 640 420 760 560 860 C640 918 700 910 800 910 C900 910 880 1070 740 1070 C500 1070 420 1150 300 1230 C190 1300 110 1300-20 1300 C-100 1300-90 1450 60 1450 C340 1450 620 1600 620 2000', 4)
-            + pose('fish', 60, 583, 0.62) + bow(200, 170, 0.8, -6) + ai('gemini', 556, 214, 84) + ai('deepseek', 176, 768, 128, -4) + plane(560, 610, 1, -8) + dashes('M548 640 C470 700 420 650 460 610 C500 570 520 660 400 700')
-            + pose('study', 690, 910, 0.56) + frame(70, 880, 150, 110, -4) + cursor(226, 992, 0.7) + cards(620, 1250, 0.9) + pose('pull', 130, 1300, 0.56) + curl(420, 1360, 0.9, -6) + phone(190, 1660, 0.85, -7) + ai('chatgpt', 440, 1790, 124) + ai('claudecode', 128, 1415, 112, 1) + star(700, 1560) + grid(60, 1880, 5, 3),
+        size: [780, 2600],
+        draw: () => line('M620 0 C620 120 800 150 800 270 C800 390 560 330 420 420 C260 520 180 500-20 500 C-90 500-90 640 40 640 C330 640 420 760 560 860 C640 918 700 910 800 910 C900 910 880 1070 740 1070 C500 1070 420 1150 300 1230 C190 1300 110 1300-20 1300 C-100 1300-90 1450 60 1450 C340 1450 560 1560 800 1560 C900 1560 900 1730 760 1730 C500 1730 420 1800 300 1880 C190 1950 110 1950-20 1950 C-100 1950-90 2100 60 2100 C340 2100 620 2260 620 2600', 4)
+            + ai('gemini', 556, 214, 84) + plane(560, 610, 1, -8) + dashes('M548 640 C470 700 420 650 460 610 C500 570 520 660 400 700') + ai('deepseek', 176, 768, 128, -4)
+            + ai('claudecode', 128, 1415, 112, 1) + pose('study', 690, 1560, 0.56) + bow(230, 1660, 0.8, -6) + cards(640, 1880, 0.9) + pose('fish', 60, 2031, 0.62) + curl(440, 2030, 0.9, -6)
+            + phone(190, 2290, 0.85, -7) + ai('chatgpt', 440, 2420, 124) + star(700, 2170) + grid(60, 2500, 5, 3),
     },
 };
 // Black outlines stay, everything else turns white; a black area gets an outline instead
-const outline = (svg) => svg.replace(/<[a-z]+ [^>]*>/g, (tag) => {
+const outline = (svg) => svg.replace(/<g class="print".*?<\/g>/gs, '').replace(/<[a-z]+ [^>]*>/g, (tag) => {
     if (/class="ink"/.test(tag)) return tag.replace('class="ink"', `fill="${K}"`);
     if (/class="open"/.test(tag)) return tag.replace('class="open"', `fill="none" stroke="${K}" stroke-width="3.5"`);
     tag = tag.replace(/stroke="#[0-9a-f]+"/i, (stroke) => (stroke.includes(K) ? stroke : 'stroke="#fff"')).replace(/fill-opacity="[^"]*"/, 'fill-opacity="0"');

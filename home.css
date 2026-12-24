@@ -41,7 +41,7 @@ footer > * { max-width: 980px; margin-inline: auto; }
 .opening nav span { padding: 4px 0; background: url('images/figures/stroke.svg') left bottom / 0 6px no-repeat; transition: background-size 0.3s; }
 .opening nav :hover > span, .opening nav :focus-visible > span { background-size: 100% 6px; }
 .intro { align-self: start; padding-bottom: calc(var(--photo) / 1200 * 470 + 18px); } /* room for the one who runs below it */
-.name { --size: clamp(3.6rem, 8vw, 6rem); --seat: 0.9; --in: 0.86; } /* where he sits on the last letter */
+.name { --size: clamp(3.6rem, 8vw, 6rem); --seat: 0.84; --in: 0.88; } /* where he sits on the last letter */
 html:lang(zh) .name { --size: clamp(4.2rem, 9.4vw, 7rem); --seat: 0.86; --in: 0.12; }
 h1 { margin-left: -0.05em; font-size: var(--size); line-height: 1; letter-spacing: -0.05em; }
 html:lang(zh) h1 { letter-spacing: -0.02em; }

@@ -40,22 +40,32 @@ const bend = (a, e, b, r) => `M${a} L${toward(e, a, r)} Q${e} ${toward(e, b, r)}
 const shoe = ([x, y], d, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">${shape(`M${-16 * d}-9 l${28 * d} 0 q${21 * d} 5 ${23 * d} 23 l${-52 * d} 0 q${-3 * d}-12 ${d}-23Z`)}</g>`;
 const TORSO = 'M-48-284 Q-30-299-14-300 Q0-289 14-300 Q30-299 48-284 L47-150 Q0-141-47-150Z';
 const lower = (ux, uy) => (Math.abs(uy) > 0.92 ? (ux * uy >= 0 ? 1 : -1) : ux > 0 ? 1 : -1) * 18.5; // the side of a sleeve that faces the body or the ground
+const sleeved = (from, [ex, ey, hx, hy], friend, clip = 'shirt') => {
+    const elbow = joint(from, [hx, hy], [ex, ey], 60, 'arm');
+    const [ux, uy] = toward([0, 0], [elbow[0] - from[0], elbow[1] - from[1]], 1);
+    const pt = (along, across) => [from[0] + ux * along - uy * across, from[1] + uy * along + ux * across].map((v) => +v.toFixed(1));
+    const sleeve = `M${pt(-6, -21)} L${pt(41, -18.5)} L${pt(41, 18.5)} L${pt(-6, 21)} Q${pt(-24, 0)} ${pt(-6, -21)}Z`;
+    // Where a sleeve lies on the shirt, its opening and its lower edge are drawn, or the arm would seem to grow out of the chest
+    const edge = `<path d="M${pt(41, -18.5)} L${pt(41, 18.5)} M${pt(41, lower(ux, uy))} L${pt(12, lower(ux, uy) * 1.08)}" fill="none" stroke="${friend ? K : '#6f6860'}" stroke-width="${friend ? LW : 3.4}" stroke-linecap="round" clip-path="url(#${clip})"/>${friend ? line(`M${pt(41, -18.5)} L${pt(41, 18.5)}`) : ''}`;
+    return { skin: tube(bend(from, elbow, [hx, hy], 24), 15), hand: dot(hx, hy, 13), sleeve, edge };
+};
+// The signs of the AI tools in their own colours, printed on a shirt: from @lobehub/icons-static-svg (MIT), the marks belong to their owners
+const PRINTS = {
+    codex: `<path d="M7 8.6 H17.4 V15.6 H7Z" fill="#fff"/><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#codex)"/>`,
+    claudecode: `<path d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"/>`,
+    gemini: ['#3186FF', 'url(#gemini-0)', 'url(#gemini-1)', 'url(#gemini-2)'].map((f) => `<path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="${f}"/>`).join(''),
+};
+const print = (name, x, y, size) => (name ? `<g class="print" transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 24})">${PRINTS[name]}</g>` : '');
+const INKS = `<linearGradient gradientUnits="userSpaceOnUse" id="codex" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"/><stop offset=".5" stop-color="#7A9DFF"/><stop offset="1" stop-color="#3941FF"/></linearGradient>`
+    + [['#08B962', 7, 11, 15.5, 12, 1], ['#F94543', 8, 11.5, 5.5, 11, 1], ['#FABC12', 3.5, 17.5, 13.5, 12, 0.46]].map(([c, x1, x2, y1, y2, end], i) => `<linearGradient gradientUnits="userSpaceOnUse" id="gemini-${i}" x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}"><stop stop-color="${c}"/><stop offset="${end}" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('');
 const REST = { l: [-90, -212, -64, -156], r: [90, -212, 64, -156] }; // arms that hang beside the body
 // both: both arms are in front of the body. hold: what is in the hands; it lies over the arms and under the fingers.
 // sits: the legs go hip, knee, foot as given. up: lifts everything but the feet. hips: how far they are from the middle.
-const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], sits = false, blink = false, friend = false, both = false, up = 0, hips = 20 }) => {
+// logo: what is printed on the shirt, chest: where and how large.
+const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 28, -14]], dx = -12, tilt = 0, d = -1, back = 'r', mouth, hold = '', shoes = [0, 0], sits = false, blink = false, friend = false, both = false, up = 0, hips = 20, logo, chest = [0, -224, 78] }) => {
     const shirt = friend ? O : K;
     const cloth = (parts) => parts.map((f) => `<path d="${f}" fill="${K}" stroke="${K}" stroke-width="${friend ? 9 : 4}" stroke-linejoin="round"/>`).join('') + (friend ? parts.map((f) => `<path d="${f}" fill="${O}"/>`).join('') : '');
-    const arm = ([ex, ey, hx, hy], side) => {
-        const from = hy < -300 ? [40 * side, -272] : [38 * side, -266]; // a raised arm lifts the shoulder
-        const elbow = joint(from, [hx, hy], [ex, ey], 60, 'arm');
-        const [ux, uy] = toward([0, 0], [elbow[0] - from[0], elbow[1] - from[1]], 1);
-        const pt = (along, across) => [from[0] + ux * along - uy * across, from[1] + uy * along + ux * across].map((v) => +v.toFixed(1));
-        const sleeve = `M${pt(-6, -21)} L${pt(41, -18.5)} L${pt(41, 18.5)} L${pt(-6, 21)} Q${pt(-24, 0)} ${pt(-6, -21)}Z`;
-        // Where a sleeve lies on the shirt, its opening and its lower edge are drawn, or the arm would seem to grow out of the chest
-        const edge = `<path d="M${pt(41, -18.5)} L${pt(41, 18.5)} M${pt(41, lower(ux, uy))} L${pt(12, lower(ux, uy) * 1.08)}" fill="none" stroke="${friend ? K : '#6f6860'}" stroke-width="${friend ? LW : 3.4}" stroke-linecap="round" clip-path="url(#shirt)"/>${friend ? line(`M${pt(41, -18.5)} L${pt(41, 18.5)}`) : ''}`;
-        return { skin: tube(bend(from, elbow, [hx, hy], 24), 15), hand: dot(hx, hy, 13), sleeve, edge };
-    };
+    const arm = (a, side) => sleeved(a[3] < -300 ? [40 * side, -272] : [38 * side, -266], a, friend); // a raised arm lifts the shoulder
     const arms = { l: arm(l, -1), r: arm(r, 1) }, behind = arms[back], front = arms[back === 'l' ? 'r' : 'l'];
     const leg = ([kx, ky, fx, fy], i) => {
         const hip = [(i ? 1 : -1) * (sits ? 14 : hips), (sits ? -150 : -158) - up], foot = [fx, fy];
@@ -67,7 +77,18 @@ const man = ({ l = REST.l, r = REST.r, legs = [[-24, -80, -26, -14], [24, -80, 2
     // First the outline of the whole shirt, so that no seam shows; an arm in front then comes out of its sleeve
     return top(both ? '' : behind.skin + behind.hand) + legs.map(leg).join('')
         + top(shape('M-13-320 v30 h26 v-30Z') + cloth([behind.sleeve, front.sleeve, TORSO])
+            + print(logo, ...chest)
             + (both ? behind.skin + fill(behind) + front.skin + fill(front) + face + hold + behind.hand + front.hand : face + front.skin + fill(front) + hold + front.hand));
+};
+// He sits and looks to the right, seen half from the side: the far leg and the far arm are behind the body, the near ones in
+// front of it. near and far are the hands, feet the swing of the legs, lean how far he bends forward.
+const SIDE = 'M-40-282 Q-24-298-10-300 Q6-290 22-299 Q40-294 46-274 Q51-210 50-149 Q4-138-44-146 Q-56-214-40-282Z';
+const seated = ({ near, far, feet = 0, tilt = 0, lean = 0, mouth, blink, hold = '', logo }) => {
+    const leg = (x, y, swing, r) => tube(bend([x, y], [x + 78, y], [x + 76 + swing, y + 70], 24), 30, G) + shoe([x + 76 + swing, y + 74], 1, r);
+    const a = sleeved([-24, -262], [-40, -190, ...near], false, 'side'), b = sleeved([28, -264], [30, -190, ...far], false, 'side');
+    return leg(16, -152, -feet, feet * 0.8) + `<g transform="rotate(${lean} 0 -150)">${b.skin}</g>` + leg(-8, -148, feet, -feet * 0.8)
+        + `<g transform="rotate(${lean} 0 -150)">${shape('M-9-320 v30 h26 v-30Z')}${[SIDE, a.sleeve].map((f) => `<path d="${f}" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>`).join('')}${print(logo, 20, -243, 58)}
+            ${at(5, 0, 1, head(12, tilt, mouth, blink))}${a.skin}<path d="${a.sleeve}" fill="${K}"/>${a.edge}${hold}${a.hand}${b.hand}</g>`;
 };
 // The magnifier, held at 0 0
 const glass = `${line('M-8 0 L-42 0', 15)}<circle cx="-92" cy="0" r="50" fill="${W}" fill-opacity=".25" stroke="${K}" stroke-width="9"/>${line('M-120-20 q12-18 32-16')}`;
@@ -145,10 +166,10 @@ const moves = {
     video: { drawings: [{}, { off: true }, { press: -10 }, { press: -18, off: true }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [2, 140], [3, 380], [2, 140], [1, 300], [0, 300], [1, 300]] },
     blog: { drawings: [{}, { page: 66 }, { page: 24, tilt: -5 }, { page: -24, tilt: -5 }, { page: -66 }, { blink: true }], play: [[0, 1700], [5, 130], [0, 1100], [1, 170], [2, 170], [3, 170], [4, 170]] },
 };
-const HAND = `<clipPath id="shirt"><path d="${TORSO}"/></clipPath><filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
+const HAND = `${INKS}<clipPath id="shirt"><path d="${TORSO}"/></clipPath><clipPath id="side"><path d="${SIDE}"/></clipPath><filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
 const draw = (name, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
     <rect width="800" height="600" fill="${W}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
-module.exports = { scenes, moves, draw, man, head, glass, REST, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
+module.exports = { scenes, moves, draw, man, seated, head, glass, REST, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
 
 if (require.main === module) (async () => {
     const names = process.argv[2] ? [process.argv[2]] : Object.keys(scenes);
