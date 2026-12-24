@@ -5,10 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wang Sai | Portfolio</title>
-    <meta name="description" content="Wang Sai designs interfaces and writes the code that makes them move. One set of pixels walks you through the projects.">
-    <meta name="theme-color" content="#ff8552">
+    <meta name="description" content="Selected work by Wang Sai, who designs interfaces and writes the code that makes them move.">
+    <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="modulepreload" href="lib/three.min.js">
     <link rel="stylesheet" href="home.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -16,108 +15,83 @@
 </head>
 
 <body>
-    <canvas id="world" aria-hidden="true"></canvas>
-
-    <nav class="top">
-        <a href="#hello" class="name" data-i18n="h_name">Wang Sai</a>
-        <div>
-            <a href="#guider" data-i18n="h_nav_work">Work</a>
+    <header class="opening">
+        <nav>
+            <a href="#projects" data-i18n="h_nav_work">Work</a>
             <a href="#contact" data-i18n="h_nav_contact">Contact</a>
             <button type="button" id="langToggle">EN / 中文</button>
+        </nav>
+        <div class="intro">
+            <h1 data-i18n="h_name">Wang Sai</h1>
+            <p data-i18n="h_lead">I design interfaces, and I write the code that makes them move.</p>
+            <p class="quiet" data-i18n="h_open">Available for work</p>
         </div>
-    </nav>
+        <div class="photo"><img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high"></div>
+    </header>
 
     <main>
-        <!-- One set of cubes goes through these scenes in order (home.js), starting as the photo.
-             The .field of a scene says where it is on the screen; its picture is only for browsers that cannot draw them. -->
-        <span id="projects"></span><!-- old links end here -->
-        <header class="act" id="hello" style="--for: 70">
-            <div class="stage">
-                <div class="field"><img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060"></div>
-                <div class="words">
-                    <h1 data-i18n="h_name">Wang Sai</h1>
-                    <p data-i18n="h_lead">I design interfaces, and I write the code that makes them move.</p>
-                    <a href="#guider" class="go" data-i18n="h_work">See my work</a>
-                    <a href="story.html" class="more" data-i18n="h_story">Play the story version</a>
-                    <p class="meta" data-i18n="h_open">Available for work</p>
-                </div>
-            </div>
-        </header>
+        <!-- To add a work: copy an <article>, give it a cover, a name, a line and its field. "wide" takes the whole row,
+             two without it share a row. From about seven works on, move older ones to the list described in the README. -->
+        <section class="works" id="projects">
+            <article class="wide" id="guider">
+                <a class="cover" href="elective-guider.html" tabindex="-1" aria-hidden="true">
+                    <img class="mac" src="images/covers/guider-mac.webp" alt="" width="1700" height="1003">
+                    <img class="phone" src="images/covers/guider-phone.webp" alt="" width="593" height="1225">
+                </a>
+                <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
+                <p data-i18n="h_g_p">152 free electives: which ones have no final exam? Now you can simply look it up. 2,464 visits so far.</p>
+                <p class="field" data-i18n="h_g_k">UX design, front end</p>
+            </article>
 
-        <section class="act flip" id="guider" style="--for: 130">
-            <div class="stage">
-                <div class="field"><img src="images/me/guider.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2 data-i18n="h_g_t">Taylor’s Free Elective Guider</h2>
-                    <p data-i18n="h_g_p">152 free electives. Which ones have no final exam? I turned the syllabi into a site where you can simply look it up. It has had 2,464 visits.</p>
-                    <a href="elective-guider.html" class="go" data-i18n="h_g_go">See the case study</a>
-                </div>
-            </div>
+            <article id="figma">
+                <a class="cover" href="autofigma-appdesign.html" tabindex="-1" aria-hidden="true">
+                    <img src="images/covers/autofigma-blue.webp" alt="" width="707" height="1534" loading="lazy">
+                    <img src="images/covers/autofigma-light.webp" alt="" width="707" height="1534" loading="lazy">
+                    <img src="images/covers/autofigma-dark.webp" alt="" width="707" height="1534" loading="lazy">
+                </a>
+                <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
+                <p data-i18n="h_f_p">From one sentence to a whole app design. It studies real work first, then you choose the style.</p>
+                <p class="field" data-i18n="h_f_k">AI design tool, open source</p>
+            </article>
+
+            <article id="moon">
+                <a class="cover" href="lighting-design.html" tabindex="-1" aria-hidden="true">
+                    <img class="full" src="images/covers/moon.webp" alt="" width="1280" height="960" loading="lazy">
+                </a>
+                <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
+                <p><span data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes.</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
+                <p class="field" data-i18n="h_m_k">Game, team project</p>
+            </article>
+
+            <article class="wide" id="room">
+                <a class="cover" href="projects/choranomad-3d/index.html" tabindex="-1" aria-hidden="true">
+                    <img class="full" src="images/covers/choranomad.webp" alt="" width="1920" height="1080" loading="lazy">
+                </a>
+                <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
+                <p data-i18n="h_c_p">A glass work room on a rainy street. Book it, scan the code, step inside and join your call.</p>
+                <p class="field" data-i18n="h_c_k">3D prototype</p>
+            </article>
         </section>
 
-        <section class="act" id="figma" style="--for: 130">
-            <div class="stage">
-                <div class="field"><img src="images/me/figma.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2>AutoFigma</h2>
-                    <p data-i18n="h_f_p">From one sentence to a whole app design. It studies real work first, then you choose the style.</p>
-                    <a href="autofigma-appdesign.html" class="go" data-i18n="h_f_go">See how it works</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="act flip" id="moon" style="--for: 130">
-            <div class="stage">
-                <div class="field"><img src="images/me/moon.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2 data-i18n="h_m_t">Fly Me To The Moon</h2>
-                    <p data-i18n="h_m_p">A game you play with your bare hands: the rocket goes where your hand goes. Made with my team.</p>
-                    <a href="lighting-design.html" class="go" data-i18n="h_m_go">See how it was made</a>
-                    <a href="projects/lighting-design/index.html" class="more" data-i18n="h_m_play">Play now</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="act" id="room" style="--for: 130">
-            <div class="stage">
-                <div class="field"><img src="images/me/room.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2>ChoraNomad</h2>
-                    <p data-i18n="h_c_p">A glass work room on a rainy street, in 3D. Book it, scan the code, step inside and join your call.</p>
-                    <a href="projects/choranomad-3d/index.html" class="go" data-i18n="h_c_go">Step inside</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="act flip" id="beyond" style="--for: 130">
-            <div class="stage">
-                <div class="field"><img src="images/me/beyond.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2 data-i18n="h_b_t">Off the clock</h2>
-                    <p data-i18n="h_b_p">I host a podcast called Random Bubbles, post on Douyin and keep a learning blog.</p>
-                    <a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" class="go" target="_blank" rel="noopener" data-i18n="h_b_pod">Listen</a>
-                    <a href="https://v.douyin.com/lZBfBaUolt0/" class="more" target="_blank" rel="noopener" data-i18n="h_b_dy">Douyin</a>
-                    <a href="https://wangsai0367388.blogspot.com/" class="more" target="_blank" rel="noopener" data-i18n="h_b_blog">Blog</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="act" id="contact" style="--for: 60">
-            <div class="stage">
-                <div class="field"><img src="images/me/contact.webp" alt="" width="1000" height="1000" loading="lazy"></div>
-                <div class="words">
-                    <h2 data-i18n="h_e_t">Shall we make something?</h2>
-                    <p class="mail"><a href="mailto:wangsai0325@gmail.com">wangsai0325@gmail.com</a></p>
-                    <button type="button" class="go" id="copyMail" data-done-en="Copied" data-done-zh="已复制" data-i18n="h_e_copy">Copy the address</button>
-                    <a href="https://github.com/ws0325?tab=repositories" class="more" target="_blank" rel="noopener" data-i18n="h_e_git">GitHub</a>
-                    <p class="meta">© <span id="year">2026</span> <span data-i18n="h_e_by">Wang Sai</span></p>
-                </div>
-            </div>
+        <section class="beyond" id="beyond">
+            <h2 data-i18n="h_b_t">Off the clock</h2>
+            <ul>
+                <li><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" data-i18n="h_b_pod">Random Bubbles, a podcast</a></li>
+                <li><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" data-i18n="h_b_dy">Videos on Douyin</a></li>
+                <li><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" data-i18n="h_b_blog">Learning blog</a></li>
+                <li><a href="story.html" data-i18n="h_b_story">This portfolio as a little game</a></li>
+            </ul>
         </section>
     </main>
 
+    <footer id="contact">
+        <h2 data-i18n="h_e_t">Shall we make something?</h2>
+        <p class="mail"><a href="mailto:wangsai0325@gmail.com">wangsai0325@gmail.com</a> <button type="button" id="copyMail" data-done-en="Copied" data-done-zh="已复制" data-i18n="h_e_copy">Copy</button></p>
+        <p class="end"><span>© <span id="year">2026</span> <span data-i18n="h_e_by">Wang Sai</span></span> <a href="https://github.com/ws0325?tab=repositories" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+
     <script src="app.js"></script>
-    <script type="module" src="home.js"></script>
+    <script src="home.js"></script>
 </body>
 
 </html>

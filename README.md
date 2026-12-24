@@ -7,13 +7,13 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 ## What is on the site
 
 - **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
-- **Home page**: about 3,500 cubes start as the photo in the first scene. As you scroll they fall apart and rebuild themselves into what each project is about: a course list on a phone, an artboard, a rocket, a glass room in the rain. The colour of the page and the weather change with them. Things turn with the pointer, a click throws the cubes apart, and copying the e-mail address turns the envelope into a tick. Everything is drawn with [three.js](https://threejs.org).
-- **Story mode** (`story.html`): a second, playful way through the same work, opened from the first scene of the home page. See [Story mode](#story-mode) below.
+- **Home page**: the works come first, each with a cover, a name, one line and its field. There are only two small movements: the photo puts itself together from pixels once, and what lies on a cover drifts while you scroll. The bigger animations are on the project pages.
+- **Story mode** (`story.html`): a second, playful way through the same work, opened from “Off the clock” on the home page. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`): one artboard goes from blank to a finished screen on a design canvas, and visitors can read its pixels and choose its colours. All numbers come from the example run in the skill's repository.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
-- **Fallbacks**: without JavaScript or WebGL the home page shows pictures of the same scenes (`images/me/`). The "reduce motion" setting turns the flights and idle movements off.
+- **Fallbacks**: the home page is complete without JavaScript, and the "reduce motion" setting turns its movements off.
 - **Phones** get their own staging, with the words above and the picture below.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
@@ -53,8 +53,7 @@ E-Portfolio/
 ├── lighting-design.html    Project page for Fly Me To The Moon (with fly-me.css and fly-me.js)
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign (with autofigma.css and autofigma.js)
 ├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
-├── home.css, home.js       Home page: layout and colours; the scenes and the cubes
-├── lib/three.min.js        The parts of three.js 0.188 the home page uses, in one file (MIT)
+├── home.css, home.js       Home page: layout and covers; the photo, the drift and the copy button
 ├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
 ├── app.js                  Every page: Chinese texts, language switch, fade-in
 ├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL);
@@ -71,9 +70,16 @@ Folder and file names are lowercase, with hyphens and no spaces. Windows treats 
 
 ## Changing the home page
 
-- **What the cubes build**: `things` in `home.js`. Each one returns a list of `[x, y, z, colour]`; things are about 3 units high and stand on y = 0. The photo is `images/me/hello.webp` (transparent background); replace the file to change it.
-- **Colours, stars, rain, bubbles**: `scenes` in `home.js`. The colours are repeated in `home.css` for browsers without the script.
-- `lib/three.min.js` was bundled with esbuild from the npm package `three`. If `home.js` needs another class of three.js, it has to be exported there too.
+- **Add a work**: copy an `<article>` in `index.html`. `class="wide"` takes the whole row, two without it share a row. The Chinese texts are in `app.js`.
+- **Covers** are in `images/covers/`. A single picture gets `class="full"`; the other covers are built from several pictures with a transparent background, placed in `home.css`.
+- **Many works**: keep the best six or seven with a cover and put the older ones in a compact list right after the `works` section:
+
+  ```html
+  <ul class="list">
+      <li><a href="project.html"><strong>Name</strong><span>One line about it</span><span>Field</span></a></li>
+  </ul>
+  ```
+- **The photo** is `images/me/hello.webp` (transparent background).
 
 ## Story mode
 
@@ -106,7 +112,7 @@ Then open <http://localhost:5500>. Use a local server rather than opening the fi
 ## Adding another project
 
 1. Put the project's files in `projects/<project-name>/`.
-2. Add a page `<project-name>.html` next to `index.html`, and add a scene (`<section class="act" id="...">`) for it in `index.html`. In `home.js` the same name needs a thing for the cubes to build and a scene.
+2. Add a page `<project-name>.html` next to `index.html`, and an `<article>` for it in `index.html` (see [Changing the home page](#changing-the-home-page)).
 3. Keep names lowercase, with hyphens instead of spaces.
 
 ## Credits
