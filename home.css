@@ -43,7 +43,6 @@ html:lang(zh) h1 { letter-spacing: -0.01em; }
 .photo { position: relative; align-self: end; justify-self: end; width: 100%; max-width: min(660px, 76vh); }
 .photo img { display: block; width: 100%; height: auto; }
 .photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.4s; }
-.photo.built img { transition: opacity 0.4s; }
 .photo.building img { opacity: 0; }
 .photo.built canvas { opacity: 0; }
 
