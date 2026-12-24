@@ -138,12 +138,6 @@ article:hover .pixel { animation: hop-again 0.7s both; }
 .how { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); margin-top: 72px; scroll-margin-top: 60px; }
 .how h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -0.03em; }
 html:lang(zh) .how h2 { line-height: 1.24; letter-spacing: -0.01em; }
-/* The plain facts, on the same two columns */
-.how dl { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--gap); margin-bottom: 12px; }
-.how dl div { padding-top: 12px; border-top: 1px solid #cbc3b6; }
-.how dt { color: var(--soft); }
-.how dd { max-width: 25em; font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
-html:lang(zh) .how dd { word-break: keep-all; overflow-wrap: anywhere; }
 .how ol { grid-column: 1 / -1; display: grid; gap: clamp(36px, 4.4vw, 60px); list-style: none; }
 .how li { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--gap); }
 .how .film { justify-self: center; height: clamp(170px, 19vw, 230px); }
@@ -181,8 +175,7 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .intro { padding-bottom: 0; }
     .photo { width: var(--photo); margin: 44px 0 0 auto; }
     .stroll { display: none; } /* too narrow for a walk */
-    .works, .how, .how li, .how dl { grid-template-columns: minmax(0, 1fr); }
-    .how dl { gap: 18px; margin-top: -12px; }
+    .works, .how, .how li { grid-template-columns: minmax(0, 1fr); }
     .how li { gap: 12px; }
     .how h2 + p { margin-top: -26px; }
     .how .film { justify-self: start; height: 150px; }
