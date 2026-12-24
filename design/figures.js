@@ -1,7 +1,8 @@
 // Draws the moving figures of the pages: a few drawings each, like a flip book, in one strip next to each other.
+// It also makes the moving versions of the covers (moves in design/covers.js): node design/figures.js cover-guider
 // To draw them again:  node design/figures.js [name]   (needs Playwright; writes images/figures/<name>.webp and figures.css)
 // In the page:  <i class="film look"></i>   The first drawing is the one that stands still with reduced motion.
-const { man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
+const { moves, draw: drawCover, man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
 
 const say = (x, y, w, h, tail, body) => at(x, y, 1, shape(`M${-w / 2 + 16} ${-h / 2} H${w / 2 - 16} q16 0 16 16 V${h / 2 - 16} q0 16-16 16 ${tail < 0 ? `H${-w / 2 + 44} l-26 24 l4-24` : `h-8 l4 24 l-26-24 H${-w / 2 + 16}`} H${-w / 2 + 16} q-16 0-16-16 V${-h / 2 + 16} q0-16 16-16Z`) + body);
 const ask = (x, y, s, r) => at(x, y, s, line('M-15-16 C-16-42 20-42 18-16 C17 0 1-2 1 16', 9) + dot(1, 33, 5, K, 0), r);
@@ -104,6 +105,34 @@ const films = {
         drawings: [{}, { n: 0 }, { n: 0, tilt: -1 }, { n: 1 }, { n: 2, tilt: -1 }, { blink: true }],
         play: [[1, 220], [2, 220], [1, 220], [2, 220], [1, 300], [3, 500], [4, 500], [0, 1700], [5, 130], [0, 900]],
     },
+    // Home page, contact: he puts a letter into the mailbox, the flag goes up, the pixel looks out and he waves
+    post: {
+        size: [500, 470], foot: [130, 455],
+        draw: ({ r = [96, -196, 92, -232], l = [-82, -214, -50, -176], letter = [104, -240, -8], flag = 0, pixel, tilt = 0, blink }) => {
+            const mail = letter && at(letter[0], letter[1], 1, shape('M-34-22 H34 V22 H-34Z') + line('M-33-20 L0 5 L33-20', 5), letter[2]);
+            return line('M250 0 V-160', 34) + line('M250 0 V-160', 20, G)
+                + shape('M196-292 H290 Q336-292 336-240 V-160 H190Z', O)
+                + shape('M156-160 V-244 Q158-292 196-292 Q234-292 236-244 V-160Z', K)
+                + at(292, -214, 1, line('M0 0 V-62', 7) + shape('M0-64 H40 V-34 H0Z'), [84, 40, 0][flag])
+                + dot(292, -214, 7, K)
+                + (pixel === undefined ? '' : at(196, -164 - pixel, 1, box(-25, -50, 50, 50, 2, O) + `<circle cx="-9" cy="-30" r="4.5" fill="${K}"/><circle cx="9" cy="-30" r="4.5" fill="${K}"/>`))
+                + man({ l, r, dx: 12, d: 1, back: 'l', tilt, blink, hold: mail || '' });
+        },
+        drawings: [{}, { blink: true }, { r: [102, -236, 132, -232], letter: [160, -232, -3], tilt: 4 }, { r: [104, -240, 146, -230], letter: 0, flag: 1, tilt: 5 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 0 },
+            { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 12, l: [-104, -240, -122, -318], tilt: -4 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 4, l: [-98, -240, -84, -326], tilt: -1 }, { r: [98, -204, 98, -226], letter: 0 }],
+        play: [[7, 1000], [0, 900], [1, 130], [0, 500], [2, 420], [3, 380], [4, 700], [5, 230], [6, 230], [5, 230], [6, 230], [5, 230], [4, 1400]],
+    },
+    // Home page: he runs after the pixel (to the right; css turns him round for the way back)
+    walk: {
+        size: [250, 470], foot: [120, 455],
+        draw: ({ step = 0 }) => at(0, step % 2 ? -7 : 0, 1, man({ dx: 12, d: 1, back: 'l', tilt: step % 2 ? 2 : 0,
+            legs: [[[-36, -78, -62, -26], [34, -84, 52, -14]], [[-6, -92, -34, -52], [16, -78, 8, -7]], [[36, -84, 52, -14], [-36, -78, -62, -26]], [[16, -78, 8, -7], [-6, -92, -34, -52]]][step],
+            shoes: [[34, -14], [48, 0], [-14, 34], [0, 48]][step],
+            l: [[-70, -196, -8, -188], [-86, -208, -50, -172], [-104, -216, -98, -172], [-86, -208, -50, -172]][step],
+            r: [[96, -206, 62, -166], [92, -204, 84, -174], [82, -200, 108, -232], [92, -204, 84, -174]][step] })),
+        drawings: [{}, { step: 1 }, { step: 2 }, { step: 3 }],
+        play: [[0, 150], [1, 150], [2, 150], [3, 150]],
+    },
     // Home page: he looks up at the photo, then waves at whoever is there
     hello: {
         size: [290, 470], foot: [130, 455],
@@ -112,7 +141,10 @@ const films = {
         play: [[1, 1700], [2, 130], [1, 900], [3, 170], [0, 150], [4, 210], [0, 130], [5, 210], [0, 130], [4, 210], [0, 1500], [6, 130], [0, 600], [3, 170]],
     },
 };
+// The covers move as well: the whole picture, a little coarser than the still one that lies below it
+for (const [name, move] of Object.entries(moves)) films[`cover-${name}`] = { size: [800, 600], scale: 1.2, cover: name, ...move };
 const sheet = (name) => {
+    if (films[name].cover) return `<div style="display:flex">${films[name].drawings.map((m) => drawCover(films[name].cover, m)).join('')}</div>`;
     const { size: [w, h], foot, draw, drawings } = films[name];
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w * drawings.length} ${h}" width="${w * drawings.length}" height="${h}">${drawings.map((d, i) => `<svg x="${i * w}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${HAND}</defs><g filter="url(#hand)">${at(...foot, 1, draw(d))}</g></svg>`).join('')}</svg>`;
 };
@@ -122,7 +154,7 @@ ${Object.entries(films).map(([name, { size: [w, h], drawings, play }]) => {
         const last = drawings.length - 1, whole = play.reduce((sum, [, ms]) => sum + ms, 0);
         let t = 0;
         const steps = play.map(([n, ms]) => { const step = `${+((t / whole) * 100).toFixed(2)}% { background-position-x: ${+((n / last) * 100).toFixed(3)}%; }`; t += ms; return step; });
-        return `.film.${name} { aspect-ratio: ${w} / ${h}; background-image: url('images/figures/${name}.webp'); background-size: ${drawings.length * 100}% 100%; animation: film-${name} ${whole}ms step-end infinite; }\n@keyframes film-${name} { ${steps.join(' ')} }`;
+        return `.film.${name} { aspect-ratio: ${w} / ${h}; background-image: url('images/${name.startsWith('cover-') ? `covers/${name.slice(6)}-moving` : `figures/${name}`}.webp'); background-size: ${drawings.length * 100}% 100%; animation: film-${name} ${whole}ms step-end infinite; }\n@keyframes film-${name} { ${steps.join(' ')} }`;
     }).join('\n')}
 @media (prefers-reduced-motion: reduce) { .film { animation: none !important; } }
 `;
@@ -132,11 +164,12 @@ if (require.main === module) (async () => {
     const fs = require('fs'), dir = `${__dirname}/../images/figures`;
     const { chromium } = require('playwright');
     const browser = await chromium.launch();
-    const page = await browser.newPage({ deviceScaleFactor: 1.75 });
+    const sharp = await browser.newPage({ deviceScaleFactor: 1.75 }), coarse = await browser.newPage({ deviceScaleFactor: 1.2 });
     fs.mkdirSync(dir, { recursive: true });
     const font = fs.readFileSync(`${__dirname}/../fonts/hanken-grotesk.woff2`).toString('base64');
     for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(films)) {
-        const { size: [w, h], drawings } = films[name];
+        const { size: [w, h], drawings, cover } = films[name];
+        const page = cover ? coarse : sharp;
         await page.setViewportSize({ width: w * drawings.length, height: h });
         await page.setContent(`<style>@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(data:font/woff2;base64,${font}); }</style><body style="margin:0">${sheet(name)}`);
         await page.evaluate(() => document.fonts.ready);
@@ -145,8 +178,8 @@ if (require.main === module) (async () => {
             const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
             c.getContext('2d').drawImage(img, 0, 0);
             return c.toDataURL('image/webp', 0.72);
-        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: true })).toString('base64')}`);
-        fs.writeFileSync(`${dir}/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
+        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: !cover })).toString('base64')}`);
+        fs.writeFileSync(cover ? `${__dirname}/../images/covers/${cover}-moving.webp` : `${dir}/${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
     }
     fs.writeFileSync(`${__dirname}/../figures.css`, css());
     await browser.close();

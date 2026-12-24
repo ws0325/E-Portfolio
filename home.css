@@ -36,7 +36,7 @@ footer > * { max-width: 980px; margin-inline: auto; }
 .opening nav { position: absolute; z-index: 1; top: 18px; right: var(--gutter); display: flex; gap: clamp(20px, 2.4vw, 36px); font-size: 1rem; }
 .opening nav a, .opening nav button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .opening nav a:hover, .opening nav button:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-.intro { padding-bottom: 44px; }
+.intro { align-self: start; padding-bottom: 158px; } /* room for the one who runs below it */
 h1 { width: max-content; margin-left: -0.05em; font-size: clamp(3.6rem, 8vw, 6rem); line-height: 1; letter-spacing: -0.05em; }
 html:lang(zh) h1 { font-size: clamp(4.2rem, 9.4vw, 7rem); letter-spacing: -0.02em; }
 .intro p { max-width: 24em; margin-top: 18px; font-size: 1.25rem; line-height: 1.45; }
@@ -48,10 +48,24 @@ html:lang(zh) .intro p { word-break: keep-all; } /* breaks only between the thre
 .photo.building img { opacity: 0; }
 .photo.built canvas { opacity: 0; }
 
-/* The drawn one stands on the same line. He looks up at the photo, then waves (figures.css). */
-.who { position: absolute; bottom: -4px; right: calc(var(--gutter) + clamp(280px, 34vw, 380px) - 14px); height: 158px; pointer-events: none; }
-.who .film { height: 100%; }
-.who .pixel { left: -20%; bottom: 3.4%; width: 18%; animation: hop-again 0.7s 1.6s both; }
+/* The drawn one (figures.css) runs after the pixel along the line, looks up at the photo and waves, then walks back.
+   One round takes 21 seconds; everything below shares that clock. */
+.stroll { --me: 144px; position: absolute; left: var(--gutter); right: calc(var(--gutter) + clamp(280px, 34vw, 380px) - 46px); bottom: -4px; height: var(--me); overflow-x: clip; pointer-events: none; } /* reaches 46px behind the photo */
+.me, .runner { position: absolute; inset: 0; animation: go-me 21s 1.5s linear infinite backwards; }
+.me > div { position: relative; width: calc(var(--me) * 0.55); height: 100%; animation: turn 21s 1.5s step-end infinite backwards; }
+.me .film { position: absolute; bottom: 0; left: 0; height: 100%; }
+.me .walk { visibility: hidden; animation: film-walk 600ms step-end infinite, seen-walk 21s 1.5s step-end infinite; }
+.me .hello { animation: film-hello 7.1s step-end infinite, seen-hello 21s 1.5s step-end infinite; }
+.runner { animation-name: go-runner; }
+.runner .pixel { left: calc(var(--me) * 0.62); bottom: 5px; width: 19px; --up: -55%; animation: hop-again 0.8s infinite; }
+.photo { isolation: isolate; }
+.peek { z-index: -1; left: 15%; top: 66%; width: 7%; transform: translateY(170%); animation: peek 21s 1.5s ease-in-out infinite backwards; }
+@keyframes go-me { 0%, 7% { transform: none; } 33%, 67% { transform: translateX(calc(100% - 40px - var(--me) * 0.6)); } 95%, 100% { transform: none; } }
+@keyframes go-runner { 0%, 4% { transform: none; } 31%, 71% { transform: translateX(100%); } 98%, 100% { transform: none; } }
+@keyframes turn { 0% { transform: none; } 67% { transform: scaleX(-1); } 95% { transform: none; } }
+@keyframes seen-walk { 0% { visibility: hidden; } 7% { visibility: visible; } 33% { visibility: hidden; } 67% { visibility: visible; } 95% { visibility: hidden; } }
+@keyframes seen-hello { 0% { visibility: visible; } 7% { visibility: hidden; } 33% { visibility: visible; } 67% { visibility: hidden; } 95% { visibility: visible; } }
+@keyframes peek { 0%, 38% { transform: translateY(170%); } 40%, 47% { transform: none; } 49%, 52% { transform: translateY(170%); } 54%, 62% { transform: none; } 65%, 100% { transform: translateY(170%); } }
 
 /* --- Kinds of work: one is shown at a time (home.js) --- */
 [hidden] { display: none !important; }
@@ -73,18 +87,17 @@ html:lang(zh) .kinds a { letter-spacing: 0; }
 .works article { scroll-margin-top: calc(var(--bar, 0px) + 6px); }
 .cover { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 16px; border-radius: 10px; background: var(--paper); }
 .cover img { display: block; width: 100%; height: 100%; }
+.cover .film { position: absolute; inset: 0; } /* the same picture, moving (design/figures.js) */
 .works h2 { font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.02em; }
 .works h2 a { text-decoration-color: transparent; transition: text-decoration-color 0.25s; }
 .cover:hover ~ h2 a, .works h2 a:hover { text-decoration-color: currentColor; }
 .works p { max-width: 30em; margin-top: 4px; }
 .works .field { margin-top: 6px; font-size: 1rem; color: var(--soft); }
 
-/* The pixel from the photo and the story. It hops when its work is opened and when the pointer is on the cover */
+/* The pixel from the photo and the story. The figures do the moving; the pixel only hops when the pointer is on its cover */
 .pixel { position: absolute; width: 5.8%; aspect-ratio: 1; background: url('images/covers/pixel.svg') center / contain no-repeat; transform-origin: 50% 100%; }
 .pixel.big { width: 26%; background-image: url('images/covers/pixel-big.svg'); }
-.sorted .pixel { animation: hop 0.7s calc(450ms + var(--n, 0) * 160ms) both; }
 article:hover .pixel { animation: hop-again 0.7s both; }
-@keyframes hop { 0%, 100% { transform: none; } 14% { transform: scale(1.12, 0.84); } 46% { transform: translateY(var(--up, -90%)) scale(0.95, 1.06); } 78% { transform: scale(1.1, 0.88); } }
 @keyframes hop-again { 0%, 100% { transform: none; } 14% { transform: scale(1.12, 0.84); } 46% { transform: translateY(var(--up, -90%)) scale(0.95, 1.06); } 78% { transform: scale(1.1, 0.88); } }
 .pixel.big { --up: -14%; }
 
@@ -92,26 +105,42 @@ article:hover .pixel { animation: hop-again 0.7s both; }
 .how { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); margin-top: 72px; scroll-margin-top: 60px; }
 .how h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.2; letter-spacing: -0.03em; }
 html:lang(zh) .how h2 { line-height: 1.24; letter-spacing: -0.01em; }
-.how ol { display: grid; gap: 28px; padding-top: 0.2em; list-style: none; }
+.how ol { grid-column: 1 / -1; display: grid; gap: clamp(36px, 4.4vw, 60px); list-style: none; }
+.how li { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--gap); }
+.how .film { justify-self: center; height: clamp(170px, 19vw, 230px); }
 .how h3 { font-size: 1.25rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; }
 .how p { max-width: 32em; margin-top: 4px; color: var(--soft); }
 
-footer { padding: clamp(52px, 6vw, 84px) var(--gutter) 28px; background: var(--orange); }
+footer { position: relative; overflow: hidden; padding: clamp(48px, 5vw, 72px) var(--gutter) 0; background: var(--paper); }
+/* He stands on a line again, as at the top of the page. The letter flies to his hand when the address is copied (home.js) */
+.write { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--gap); border-bottom: 2px solid var(--ink); }
+.write > div { align-self: center; padding-bottom: clamp(40px, 4.4vw, 60px); }
+.write .film { height: clamp(230px, 25vw, 300px); margin: 0 clamp(0px, 3vw, 40px) -7px 0; }
+.letter { position: fixed; z-index: 3; top: 0; left: 0; width: 46px; aspect-ratio: 76 / 54; background: url('images/figures/letter.svg') center / contain no-repeat; pointer-events: none; }
+.when { max-width: 27em; margin-top: 16px; }
 footer h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.045em; }
 html:lang(zh) footer h2 { letter-spacing: -0.01em; }
 .mail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; margin-top: 18px; font-size: 1.25rem; }
 .mail button { min-height: 44px; font-size: 1.0625rem; }
 .mail button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
-.end { display: flex; justify-content: space-between; margin-top: clamp(44px, 5vw, 72px); font-size: 1rem; }
+.end { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0 24px; font-size: 1rem; }
 
 @media (max-width: 700px) {
     .opening { display: block; padding-top: 78px; }
     .opening nav { left: var(--gutter); justify-content: flex-end; }
     .intro { padding-bottom: 0; }
     .photo { width: 74%; margin: 22px 0 0 auto; }
-    .who { right: auto; left: calc(var(--gutter) - 4px); height: 118px; }
-    .who .pixel { display: none; }
-    .works, .how { grid-template-columns: minmax(0, 1fr); }
+    /* too narrow for a run: he stands next to the photo */
+    .stroll { --me: 116px; right: auto; left: calc(var(--gutter) - 6px); width: 70px; }
+    .runner, .me .walk { display: none; }
+    .me, .me > div { animation: none; }
+    .me .hello { animation: film-hello 7.1s step-end infinite; }
+    .works, .how, .how li { grid-template-columns: minmax(0, 1fr); }
+    .how li { gap: 12px; }
+    .how .film { justify-self: start; height: 150px; }
+    .write { grid-template-columns: minmax(0, 1fr); }
+    .write > div { padding-bottom: 24px; }
+    .write .film { justify-self: center; height: 220px; margin-right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

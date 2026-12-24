@@ -100,5 +100,17 @@
         const before = copy.textContent;
         copy.textContent = document.documentElement.lang.startsWith('zh') ? copy.dataset.doneZh : copy.dataset.doneEn;
         setTimeout(() => { copy.textContent = before; }, 1800);
+        // A letter flies from the button to the drawn one, who has just held out his hand and then posts it
+        const post = document.querySelector('.film.post'), playing = post.getAnimations()[0];
+        if (calm.matches || !playing) return;
+        const from = copy.getBoundingClientRect(), to = post.getBoundingClientRect();
+        const letter = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'letter' }));
+        const [x, y, u, v] = [from.left, from.top, to.left + to.width * 0.468 - 23, to.top + to.height * 0.458 - 16];
+        playing.currentTime = 0;
+        letter.animate([
+            { transform: `translate(${x}px, ${y}px) scale(0.4)`, opacity: 0, easing: 'ease-out' },
+            { transform: `translate(${(x + u) / 2}px, ${Math.min(y, v) - 60}px) rotate(-14deg)`, opacity: 1, offset: 0.5, easing: 'ease-in' },
+            { transform: `translate(${u}px, ${v}px) rotate(-8deg)`, opacity: 1 },
+        ], { duration: 960 }).finished.finally(() => letter.remove());
     });
 })();

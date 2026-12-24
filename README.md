@@ -82,7 +82,7 @@ Folder and file names are lowercase, with hyphens and no spaces. Windows treats 
 
 - **Add a work**: copy an `<article>` in `index.html` and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. The Chinese texts are in `app.js`.
 - **Add a kind**: a link in `.kinds` with its name as the address (`href="#films"`), and that name in `data-kind`.
-- **Figures**: the moving figures (home page, guide, AutoFigma) are drawn frame by frame in `design/figures.js`. `node design/figures.js [name]` writes `images/figures/` and `figures.css`; in a page they are `<i class="film look"></i>`.
+- **Figures**: the moving figures (home page, guide, AutoFigma) are drawn frame by frame in `design/figures.js`. `node design/figures.js [name]` writes `images/figures/` and `figures.css`; in a page they are `<i class="film look"></i>`. The covers move too: what moves is in `moves` in `design/covers.js`, and `node design/figures.js cover-guider` writes `images/covers/guider-moving.webp`.
 - **Covers**: `design/covers.js` draws all of them (800 × 600, the figure is the function `man`). Add a scene there and run `node design/covers.js name`; it writes `images/covers/name.webp`. The orange pixel is placed in `index.html`, not in the picture.
 - **The photo** is `images/me/hello.webp` (transparent background).
 

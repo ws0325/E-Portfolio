@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
             h_b_dy: "我的抖音",
             h_b_blog: "学习博客",
             h_e_t: "一起做点什么？",
+            h_e_p: "有工作机会，想找人一起做个东西，或者用我的作品时哪里不顺手，都可以写信给我。",
             h_e_copy: "复制",
             h_e_by: "汪塞",
             h_g_k: "UX 设计、前端，2,464 次访问",
