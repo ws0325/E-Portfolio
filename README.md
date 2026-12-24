@@ -8,6 +8,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 
 - **Home page** (`index.html`): a real photo opens it, then the works come first, each with a cover, a name, one line, its field and, for the larger ones, three true numbers. After them: how I work, other things, contact. There are only two small movements: the photo puts itself together from pixels once, and what lies on a cover drifts while you scroll. The bigger animations are on the project pages.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from “Off the clock” on the home page. See [Story mode](#story-mode) below.
+- **All the Way Down** (`fall.html`): a one-minute 3D game, opened from “Off the clock” on the home page. See [The game](#the-game) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`) and tells one idea: a fixed template makes every app look the same, while this skill has none and learns from real work each time. An artboard changes from scene to scene; the window with the conversation only comes in for the three scenes where a person and the AI really talk (`data-chat` in the markup). The conversation is condensed from the example run in the skill's repository, where all its numbers come from; only the “template skill” at the start is made up. Its eight screens are in `images/autofigma-template.webp`.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
@@ -43,6 +44,15 @@ A bilingual guide to 152 free electives at Taylor's University, with an AI chat 
 
 The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`. `elective-guider-data.js` holds the course list and the site's anonymous statistics, both copied on 24 December 2026. The chart of page views shows 10 to 26 November, the time around the two openings of course registration. The phone is one element that moves between the `.dock` places in the page (`data-screen` says what it shows there). On upright phones the page works as one fixed stage instead: every scene is an `.act`, the words fade in and out in place, and the phone flies between large positions without ever leaving the screen. Its guide is a small working copy built from that data; it never contacts the real site. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples. Without JavaScript the page still shows all the text, screenshots and numbers.
 
+## The game
+
+In `fall.html` a small 3D Wang Sai jumps off his own name and falls through four works. Each has something to catch and something to avoid that comes from the work itself: courses without an exam and exam papers (real course names from `elective-guider-data.js`), real designs and templates that all look the same, energy orbs and rocks, entry codes and shop signs. It ends on the mat in front of the ChoraNomad room, with links to the four works. Nobody can lose; a bump only costs the catches it makes you miss. Steering works with a mouse, the arrow keys or a finger.
+
+- `fall.js` is the game: `LEVELS` holds the speed and the order of things (`+` to catch, `-` to avoid), `make` builds the things, `scenery` what is far away.
+- `me.js` is the figure: its poses, eyes, umbrella and helmet. The model `models/me.glb` was reduced from a much larger one and given simple bones.
+- `lib/three.min.js` holds only the parts of [three.js](https://threejs.org) r188 (MIT licence) that are needed, bundled with esbuild. Only this page loads it.
+- Without JavaScript or WebGL the page is a short introduction with links to the works. The best result is kept in the browser only.
+
 ## Folder structure
 
 ```text
@@ -53,6 +63,7 @@ E-Portfolio/
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign (with autofigma.css and autofigma.js)
 ├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
 ├── home.css, home.js       Home page: layout and covers; the photo, the drift and the copy button
+├── fall.html, .css, .js     The falling game (with me.js, models/ and lib/)
 ├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
 ├── app.js                  Every page: Chinese texts, language switch, fade-in
 ├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL);

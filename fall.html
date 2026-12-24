@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>All the Way Down - Wang Sai</title>
+    <meta name="description" content="A one-minute game: a small 3D Wang Sai jumps off his own name and falls through four of his works.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fall.css">
+    <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+
+<body>
+    <!-- fall.js turns this into the game. Without it (or without WebGL) it is a short page that leads to the four works. -->
+    <div class="sky" aria-hidden="true"></div>
+    <div class="sky next" aria-hidden="true"></div>
+
+    <header>
+        <a href="index.html#beyond" data-i18n="d_home">Portfolio</a>
+        <p class="count" hidden><b id="count">0</b> <span data-i18n="d_caught">caught</span></p>
+        <div>
+            <button type="button" id="sound" aria-pressed="false" hidden data-i18n="d_sound">Sound off</button>
+            <button type="button" id="langToggle">EN / 中文</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="start">
+            <h1 data-i18n="d_title">All the Way Down</h1>
+            <p data-i18n="d_lead">Jump off my name and fall through four of my works.</p>
+            <p class="quiet mouse" data-i18n="d_mouse">Steer with the mouse or the arrow keys.</p>
+            <p class="quiet touch" data-i18n="d_touch">Steer with a finger, anywhere on the screen.</p>
+            <button type="button" class="go" id="go" disabled data-i18n="d_go">Jump</button>
+            <p class="without" data-i18n="d_without">The game needs a browser with 3D graphics (WebGL). The works are here:</p>
+        </section>
+
+        <!-- The words that come with every work -->
+        <section class="now" aria-live="polite">
+            <h2 id="name"></h2>
+            <p id="task"></p>
+        </section>
+
+        <section class="end">
+            <h2 id="landed" tabindex="-1" data-i18n="d_landed">Landed!</h2>
+            <ol>
+                <li><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a> <span></span></li>
+                <li><a href="autofigma-appdesign.html">AutoFigma</a> <span></span></li>
+                <li><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a> <span></span></li>
+                <li><a href="projects/choranomad-3d/index.html">ChoraNomad</a> <span></span></li>
+            </ol>
+            <p class="quiet" id="best"></p>
+            <button type="button" class="go" id="again" data-i18n="d_again">Fall again</button>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="elective-guider-data.js"></script>
+    <script type="module" src="fall.js"></script>
+</body>
+
+</html>
