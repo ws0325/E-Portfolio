@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         zh: {
             // Home page
             h_name: "汪塞",
-            h_lead: "我设计界面，也亲手把它写出来。",
+            h_lead: "AI 独立开发者、<wbr>交互设计师、<wbr>UI/UX 设计师。",
             h_open: "开放工作机会",
             h_g_t: "Taylor’s <wbr>选修课指南",
             h_g_p: "152 门选修课，哪门没有期末考？现在一查就知道。",
@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
             h_f_1: "个真实作品",
             h_f_2: "个留下来细学",
             h_f_3: "个成套页面",
-            h_me_p: "AI 独立开发者、<wbr>交互设计师、<wbr>UI/UX 设计师。",
             h_w_t: "从一个真问题，<wbr>做到真的能用",
             h_w_1: "先问清楚",
             h_w_1p: "做选课指南之前，大家先问的都是同一句：这门课有没有期末考？所以打开网站，第一眼看到的就是答案。",
