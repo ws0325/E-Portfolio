@@ -14,7 +14,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
 - **Fallbacks**: the home page is complete without JavaScript, and the "reduce motion" setting turns its movements off.
-- **Phones** get their own staging, with the words above and the picture below.
+- **Phones** (upright, up to 860px) get the computer's version fitted to the screen, not a squeezed one: the same order everywhere, words first and the picture below, with larger type. Charts and the chat window keep their wide shape. Where one screen is too small there are two beats, first the words with the whole chart, then the whole iPhone. Its flights run to their end by themselves, so it never stops half on screen. The scripts measure the places (`giveRoom` in `elective-guider.js`, `stand` in `autofigma.js`, `--under` in `fly-me.js`). `<div class="beside">` holds what stands beside the phone there; on wide screens it is `display: contents` and changes nothing.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
 ## Project: Lighting Design

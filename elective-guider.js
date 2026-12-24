@@ -134,7 +134,7 @@
     const chart = (w, h, el) => {
         const small = slim.matches;
         const scale = small ? 0.86 : 1.5;
-        const edge = small ? 48 : 100;
+        const edge = small ? 56 : 100;
         const across = (v) => edge + ((w - edge - (small ? 14 : 30)) * v) / 100;
         const dots = courses.map((c, i) => {
             const r = Math.max(small ? 1.8 : 2.8, scale * Math.sqrt(c.opens));
@@ -209,11 +209,7 @@
             form.places = form.shape(el.clientWidth, el.clientHeight, el);
             // The scroll positions between which the lights hold this shape
             const pinned = el.closest('.dawn');
-            if (slim.matches) {
-                const act = actOf(el);
-                form.from = act.from + V * 0.08;
-                form.to = act.to - V * 0.12;
-            } else if (pinned) {
+            if (pinned) {
                 const box = pinned.getBoundingClientRect();
                 form.from = box.top + y - H * 0.1;
                 form.to = box.bottom + y - H * 0.75;
@@ -241,8 +237,9 @@
         sky.draw(morning);
         $('.words', dawn).classList.toggle('is-up', up > 0.56);
 
-        if (slim.matches) direct(y, now);
-        const active = forms.find((f) => y >= f.from && y <= f.to);
+        if (slim.matches) direct(y, now, dt);
+        const beat = slim.matches && beatOf(y);
+        const active = forms.find((f) => (beat ? beat.act === actOf(f.el) && !(beat.phone && f.shape === chart) : y >= f.from && y <= f.to));
         const box = active && active.el.getBoundingClientRect();
         let shift = 0;
         if (active) {
@@ -313,7 +310,7 @@
                 ctx.fill();
             }
         });
-        travel(y, dt);
+        travel(y, dt, now);
         pictures.forEach((p) => {
             const host = p.step || p.layer;
             if (host ? host.classList.contains(p.step ? 'is-now' : 'is-on') : p.seen && !(slim.matches && p.act.show <= 0)) p.draw(now);
@@ -342,7 +339,9 @@
         reading.textContent = `${c.code}  ${courseName(c)}${say(', ', '，')}${detail}${say(`, opened ${c.opens} times`, `，被打开 ${c.opens} 次`)}`;
     };
     courseBox.addEventListener('pointermove', pick);
-    courseBox.addEventListener('pointerdown', (e) => { pick(e); if (picked >= 0) demo.open(courses[picked].code); });
+    courseBox.addEventListener('pointerdown', (e) => { pick(e); if (picked >= 0 && !slim.matches) demo.open(courses[picked].code); });
+    // On an upright phone the tap brings the phone; a click, because pointerdown is also the start of a swipe
+    courseBox.addEventListener('click', () => { if (picked >= 0 && slim.matches) { peek = window.scrollY; demo.open(courses[picked].code); } });
     courseBox.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { picked = -1; reading.textContent = hint(); } });
     $$('.sorts button').forEach((button) => button.addEventListener('click', () => {
         sort = button.dataset.sort;
@@ -411,7 +410,7 @@
         const drops = Array.from({ length: 150 }, (_, i) => ({ k: seeded(i + 40), lane: seeded(i + 300), off: seeded(i + 700), speed: 0.16 + seeded(i + 900) * 0.1 }));
         return (x, w, h, t) => {
             const small = w < 420;
-            const right = w - (small ? 108 : 150);
+            const right = w - (small ? 132 : 150);
             const body = h * 0.6;
             const gap = (h - body - 6) / (stats.filters.length - 1);
             const grown = inOut(t / 1.5);
@@ -426,7 +425,7 @@
             });
             const over = me.at ? lanes.find((l) => me.at.y >= l.y1 - gap / 2 && me.at.y <= l.y1 + l.size + gap / 2 && me.at.x > right * 0.45) : null;
             const bend = (a, b, k) => a + (b - a) * inOut(clamp((k - 0.12) / 0.76));
-            write(x, say(`${count(total)} taps`, `${count(total)} 次点击`), 0, (h - body) / 2 - 12, small ? 13 : 16, SOFT);
+            write(x, say(`${count(total)} taps`, `${count(total)} 次点击`), 0, (h - body) / 2 - 12, 16, SOFT);
             lanes.forEach((l) => {
                 x.beginPath();
                 const n = 44;
@@ -457,10 +456,10 @@
                 const value = over === l ? count(l.n) : `${Math.round((100 * l.n) / total)}%`;
                 if (l.main) {
                     write(x, value, right + 14, mid + 6, small ? 34 : 52, INK, { weight: 500 });
-                    write(x, typeName(l.type), right + 15, mid + (small ? 24 : 32), small ? 13 : 16, SOFT);
+                    write(x, typeName(l.type), right + 15, mid + (small ? 27 : 32), 16, SOFT);
                 } else {
-                    write(x, value, right + 14, mid, small ? 14 : 18, INK, { weight: 500, base: 'middle' });
-                    write(x, typeName(l.type), right + (small ? 50 : 62), mid, small ? 12 : 15, SOFT, { base: 'middle' });
+                    write(x, value, right + 14, mid, small ? 17 : 18, INK, { weight: 500, base: 'middle' });
+                    write(x, typeName(l.type), right + (small ? 57 : 62), mid, small ? 15 : 15, SOFT, { base: 'middle' });
                 }
             });
         };
@@ -477,15 +476,15 @@
             const small = w < 420;
             const top = small ? 26 : 34;
             const body = h - top - 4;
-            const left = small ? 62 : 92;
-            const right = w - (small ? 104 : 158);
+            const left = small ? 60 : 92;
+            const right = w - (small ? 128 : 158);
             const open = inOut((t - 0.7) / 1.5);
             const shown = out(t / 0.6);
             let y0 = top;
             let y1 = top;
-            write(x, say('Of all courses', '占全部课程'), 0, small ? 12 : 16, small ? 12 : 15, SOFT);
+            write(x, say('Of all courses', '占全部课程'), 0, small ? 14 : 16, 15, SOFT);
             x.globalAlpha = out((t - 0.7) / 0.6);
-            write(x, say('Of all opens', '占全部打开次数'), w, small ? 12 : 16, small ? 12 : 15, SOFT, { align: 'right' });
+            write(x, say('Of all opens', '占全部打开次数'), w, small ? 14 : 16, 15, SOFT, { align: 'right' });
             groups.forEach((g) => {
                 const s0 = body * g.a;
                 const s1 = body * mix(g.a, g.b, open);
@@ -501,11 +500,11 @@
                 if (g.type !== 'pending') {
                     x.globalAlpha = shown;
                     const main = g.type === 'A';
-                    const size = main ? (small ? 24 : 34) : (small ? 13 : 17);
-                    write(x, `${Math.round(100 * g.a)}%`, left - 12, y0 + s0 / 2, main ? (small ? 20 : 26) : size, INK, { align: 'right', base: 'middle', weight: main ? 500 : 400 });
-                    write(x, `${Math.round(100 * mix(g.a, g.b, open))}%${g.type === 'B' ? `  ${typeName('B')}` : ''}`, right + 12, y1 + s1 / 2, main ? (small ? 32 : 50) : size, INK, { base: 'middle', weight: main ? 500 : 400 });
+                    const size = main ? (small ? 24 : 34) : 17;
+                    write(x, `${Math.round(100 * g.a)}%`, left - 12, y0 + s0 / 2, main ? (small ? 22 : 26) : size, INK, { align: 'right', base: 'middle', weight: main ? 500 : 400 });
+                    write(x, `${Math.round(100 * mix(g.a, g.b, open))}%${g.type === 'B' ? `  ${typeName('B')}` : ''}`, right + 12, y1 + s1 / 2, main ? (small ? 38 : 50) : size, INK, { base: 'middle', weight: main ? 500 : 400 });
                     const inside = mix(y0, y1, 0.5) + mix(s0, s1, 0.5) / 2;
-                    if (g.type !== 'B') write(x, typeName(g.type), mid, inside, small ? 12 : 16, INK, { align: 'center', base: 'middle', weight: 500 });
+                    if (g.type !== 'B') write(x, typeName(g.type), mid, inside, 16, INK, { align: 'center', base: 'middle', weight: 500 });
                 }
                 y0 += s0;
                 y1 += s1;
@@ -575,7 +574,7 @@
                 x.globalAlpha = 1;
             });
             const lost = bubbles.filter((b) => { x.font = `400 15px ${FONT}`; return (15 * b.r * 1.6) / x.measureText(say(...TOPICS[b.key])).width < 9.5; });
-            lost.forEach((b) => { x.globalAlpha = out((t - 1.6) / 0.5); write(x, say(...TOPICS[b.key]), clamp(b.x, 30, w - 30), b.y + b.r + 20, 11, SOFT, { align: 'center' }); x.globalAlpha = 1; });
+            lost.forEach((b) => { x.globalAlpha = out((t - 1.6) / 0.5); x.font = `400 14px ${FONT}`; const half = slim.matches ? x.measureText(say(...TOPICS[b.key])).width / 2 + 2 : 30; write(x, say(...TOPICS[b.key]), clamp(b.x, half, w - half), b.y + b.r + 20, slim.matches ? 14 : 11, SOFT, { align: 'center' }); x.globalAlpha = 1; });
         };
     });
 
@@ -611,7 +610,7 @@
             [['5', '2', say('corner sizes', '种圆角'), h * 0.49], ['4', '2', say('font weights', '种字重'), h * 0.95]].forEach(([a, b, label, y]) => {
                 x.globalAlpha = out(t / 0.6);
                 x.font = `400 ${small ? 15 : 18}px ${FONT}`;
-                write(x, `${swap < 0.5 ? a : b} ${label}`, w / 2, y, small ? 15 : 18, SOFT, { align: 'center' });
+                write(x, `${swap < 0.5 ? a : b} ${label}`, w / 2, y, small ? 16 : 18, SOFT, { align: 'center' });
             });
         };
     });
@@ -654,8 +653,9 @@
         return (x, w, h, t) => {
             const lw = Math.min(w * 0.8, (h - 26) / 0.64, 400);
             const lh = lw * 0.64;
-            const beside = slim.matches; // on an upright phone the laptop is small, so its number stands next to it
-            const lx = !beside ? lw * 0.1 + 2 : w / 2 - lw * 0.95;
+            const above = w < 240; // beside the phone the laptop is small, so its number stands above it
+            const lx = lw * 0.1 + 2;
+            if (above) x.translate(0, h - lh - 18);
             x.lineWidth = 3;
             x.strokeStyle = INK;
             x.beginPath();
@@ -673,9 +673,9 @@
             x.moveTo(lx - lw * 0.09, lh + 14);
             x.lineTo(lx + lw * 1.09, lh + 14);
             x.stroke();
-            if (beside) {
-                write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, w / 2 + lw * 0.32, lh * 0.62, 34, INK, { weight: 500 });
-                write(x, say('on a computer', '来自电脑'), w / 2 + lw * 0.32 + 1, lh * 0.62 + 21, 14, SOFT);
+            if (above) {
+                write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, lx + lw / 2, -40, 44, INK, { align: 'center', weight: 500 });
+                write(x, say('on a computer', '来自电脑'), lx + lw / 2, -15, 16, SOFT, { align: 'center' });
                 return;
             }
             write(x, `${Math.round(100 * share * out((t - 0.2) / 2.6))}%`, lx + lw / 2, lh * 0.5, lw * 0.15, INK, { align: 'center', weight: 500 });
@@ -762,7 +762,7 @@
             const small = w < 600;
             const big = slim.matches; // the phone is shown smaller there, so its text has to be larger
             // Room for the Dynamic Island: at the top when the phone is upright, on the left when it is turned
-            const [L, R, T, B] = small ? [48, 22, h * 0.3, h * 0.2] : big ? [104, 40, 116, 56] : [92, 34, 92, 44];
+            const [L, R, T, B] = small ? [48, 22, h * 0.3, h * 0.2] : big ? [128, 46, 128, 62] : [92, 34, 92, 44];
             const px = (i) => L + ((w - L - R) * i) / (n - 1);
             const py = (v) => T + (h - T - B) * (1 - v / 600);
             const pts = views.map(([, v], i) => [px(i), py(v)]);
@@ -782,12 +782,12 @@
                 x.moveTo(L, Math.round(py(v)) + 0.5);
                 x.lineTo(w - R, Math.round(py(v)) + 0.5);
                 x.stroke();
-                write(x, v, L - 10, py(v), big ? 19 : small ? 12 : 14, SOFT, { align: 'right', base: 'middle' });
+                write(x, v, L - 10, py(v), big ? 30 : small ? 12 : 14, SOFT, { align: 'right', base: 'middle' });
             });
             views.forEach(([day], i) => {
                 if (i && i < n - 1 && new Date(`${day}T00:00:00`).getDay() !== 1) return;
                 if ((small || big) && i === n - 1) return;
-                write(x, dateName(day), px(i), h - B + (big ? 32 : 24), big ? 19 : small ? 12 : 14, SOFT, { align: i === n - 1 ? 'right' : i ? 'center' : 'left' });
+                write(x, dateName(day), px(i), h - B + (big ? 42 : 24), big ? 30 : small ? 12 : 14, SOFT, { align: i === n - 1 ? 'right' : i ? 'center' : 'left' });
             });
             const reached = (slim.matches && !still.matches ? lineAt() : inOut(t / 3.4)) * (n - 1);
             const trace = () => { for (let f = 0; f <= reached; f += 0.08) x.lineTo(...at(f)); x.lineTo(...at(reached)); };
@@ -812,9 +812,9 @@
                 const align = cx < 110 ? 'left' : cx > w - 110 ? 'right' : 'center';
                 const tx = align === 'left' ? Math.max(L, cx - 6) : cx;
                 x.globalAlpha = a;
-                const y = lead ? T - (small ? 74 : 54) : cy - (big ? 44 : small ? 32 : 40);
-                write(x, count(value), tx, y, big ? 50 : small ? 26 : 36, INK, { align, weight: 500 });
-                write(x, text, tx, y + (big ? 27 : small ? 17 : 22), big ? 20 : small ? 12 : 15, SOFT, { align });
+                const y = lead ? T - (small ? 74 : big ? 66 : 54) : cy - (big ? 58 : small ? 32 : 40);
+                write(x, count(value), tx, y, big ? 62 : small ? 26 : 36, INK, { align, weight: 500 });
+                write(x, text, tx, y + (big ? 38 : small ? 17 : 22), big ? 31 : small ? 12 : 15, SOFT, { align });
                 if (lead) { x.strokeStyle = 'rgba(22,20,18,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, y + 34); x.lineTo(cx, py(0)); x.stroke(); }
                 x.globalAlpha = 1;
             };
@@ -825,7 +825,7 @@
                 sunAt = pts[chosen];
             } else {
                 views.forEach(([day, v], i) => {
-                    if (day === '2026-11-16' || day === '2026-11-23') label(i, v, say(...EVENTS[day]), out((reached - i) / 1.5));
+                    if (day === '2026-11-16' || day === '2026-11-23') label(i, v, big && day === '2026-11-23' ? say('opens again', '再次开放') : say(...EVENTS[day]), out((reached - i) / 1.5));
                 });
                 sunAt = at(reached);
             }
@@ -987,16 +987,67 @@
     const TALL = 2.105;
     const docks = $$('.dock').map((el) => ({ el, screen: el.dataset.screen, turn: Number(el.dataset.turn || 0), tilt: Number(el.dataset.tilt || 0), pin: el.closest('.pin, .dawn') }));
     // Upright phones: where the acts begin and end, and where the phone stands in each of them
-    // The words decide where the phone stands: it moves out of their way when they need more room than the layout expects
+    // The words come first; the phone gets what is left of the screen, always as a whole. What remains goes above and below.
+    // The scenes in DOUBLE have a wide chart or a phone with a lot to read on it. They are shown one after the other instead:
+    // first the words with the chart or the figure, then the phone.
+    const DOUBLE = ['courses', 'steps', 'look', 'bug', 'talk', 'voices'];
+    const BEATS = { courses: 2, steps: 6, bug: 3, talk: 4 };
+    const ratioOf = (film) => { const [wide, high] = getComputedStyle(film).aspectRatio.split('/').map(Number); return wide / high; };
     const giveRoom = () => acts.forEach(({ el }) => {
-        const [words, dock] = [$('.words', el), $('.dock', el)];
-        if (!words || !dock || el.dataset.act === 'dawn') return;
-        el.style.removeProperty('--at');
-        const [top, bottom] = [words.offsetTop, words.offsetTop + words.offsetHeight];
-        if (['ask', 'bug', 'water'].includes(el.dataset.act)) {
-            const over = bottom + 14 - V; // the phone hangs in from above
-            if (over > 0) el.style.setProperty('--at', `${dock.offsetTop + dock.offsetHeight - over}px`);
-        } else if (bottom + 18 > dock.offsetTop && top < dock.offsetTop) el.style.setProperty('--at', `${bottom + 18}px`);
+        const name = el.dataset.act;
+        if (name === 'dawn') return;
+        const set = (key, v) => el.style.setProperty(key, String(Math.round(v * 10) / 10));
+        const place = (top, words, size, tall) => {
+            const spare = Math.max(0, V - top - words - tall - 20);
+            set('--top', top + spare * 0.36);
+            set('--at', top + spare * 0.56 + words);
+            set('--size', size);
+        };
+        set('--size', 0);
+        if (name === 'views') { place(28, $('.reveal', el).offsetHeight + 26, 0, (W * 0.94) / 2.105 + 120); return; }
+        if (name === 'desk') { // the phone stands in front of the lower corner of the Mac
+            const mac = $('.mac', el).offsetHeight * 0.86;
+            const size = Math.min(W * 0.47, (V - 48 - mac) / TALL);
+            place(28, mac, size, size * TALL);
+            return;
+        }
+        if (DOUBLE.includes(name)) {
+            const words = $('.words', el);
+            const film = $('.film', words);
+            if (film) film.style.width = '0';
+            set('--chart', 0);
+            const chart = clamp(V - 48 - words.offsetHeight, 120, W * (name === 'voices' ? 0.9 : 0.68)); // the ring is not wide but round
+            set('--chart', chart);
+            if (film) film.style.width = `${Math.round(chart * ratioOf(film))}px`;
+            const top = 28 + Math.max(0, V - 48 - words.offsetHeight) * 0.4;
+            const list = $('.states', words);
+            const title = list ? list.offsetHeight : Math.max(0, ...$$('h2', words).map((h) => h.offsetHeight)); // what stays above the phone
+            const size = Math.min(W * 0.76, (V - 28 - title - 18 - 20) / TALL);
+            const spare = V - 28 - title - 18 - 20 - size * TALL;
+            set('--top', top);
+            set('--at', 28 + title + 18 + spare * 0.5);
+            // The title, or the list of what the phone shows, goes up when the phone comes
+            set('--lift', top - 28 - spare * 0.3 + (list ? list.parentElement.offsetTop : 0));
+            set('--size', size);
+            return;
+        }
+        const [top, gap, most] = { open: [84, 18, (W - 24) / 2.82], end: [28, 18, (W - 36) / 2.46] }[name] || [28, 0, W * 0.5];
+        const fits = () => (V - top - $('.words', el).offsetHeight - gap - 20) / TALL;
+        if (name === 'open') {
+            root.classList.remove('is-tight');
+            root.classList.toggle('is-tight', fits() < most * 0.78);
+        }
+        const size = clamp(fits(), W * 0.17, most);
+        place(top, $('.words', el).offsetHeight + gap, size, size * TALL);
+        const film = $('.beside .film', el);
+        if (film) { // the figure stands on the same ground as the phone and gets the room that the lines above it leave
+            film.style.width = '0';
+            const box = film.parentElement;
+            const above = film.previousElementSibling;
+            const ratio = ratioOf(film);
+            const room = box.clientHeight - (above ? above.offsetTop + above.offsetHeight - box.offsetTop + 14 : 0);
+            film.style.width = `${Math.floor(Math.min(box.clientWidth, room * ratio, size * 1.05 * ratio))}px`;
+        }
     });
     const measureActs = (y) => {
         giveRoom();
@@ -1017,7 +1068,9 @@
     const measure = () => {
         const y = window.scrollY;
         if (slim.matches) { measureActs(y); return; }
+        $$('.beside .film').forEach((film) => { film.style.width = ''; }); // set there, if the device was upright before
         docks.forEach((d) => {
+            d.pin = d.el.closest('.pin, .dawn'); // on upright phones every act is pinned
             const area = d.pin || (getComputedStyle(d.el).position === 'sticky' ? d.el.parentElement : d.el);
             const box = area.getBoundingClientRect();
             const [top, bottom] = [box.top + y, box.bottom + y - H];
@@ -1043,40 +1096,42 @@
         const land = box.width > box.height;
         return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: land ? box.height : box.width, turn: land ? d.turn : 0, tilt: d.tilt };
     };
-    // Small moves inside an act, so the phone is never quite still while the page scrolls
-    let lift = 0;
-    const born = performance.now();
-    const stagecraft = (p, i, k, y) => {
-        const d = docks[i];
-        const run = progressOf(d.pin);
-        const turned = d.spot.turn !== 0;
-        if (!turned) p.tilt += Math.sin(run * Math.PI * (d.screen === 'steps' ? 5 : 2)) * 9 * k;
-        // The phone rises when a circle has been tapped, to show the course
-        lift += ((d.screen === 'course' && k === 1 && $('.demo').classList.contains('is-open') ? V * 0.13 : 0) - lift) * 0.12;
-        p.y -= lift;
-        // The turned phone is longer than the screen, and the view follows the line
-        if (turned) p.x = mix(p.x, follow(p.w * TALL), k);
-        else if (docks[i - 1]?.spot.turn) p.x = mix(follow(docks[i - 1].spot.w * TALL), p.x, k);
-        // On arrival it comes up from below
-        if (y < V) p.y += (1 - out((performance.now() - born - 150) / 1500)) * V * 0.5;
-    };
     // How far the page-view line has got
     const lineAt = () => clamp((progressOf($('[data-act="views"]')) - 0.12) / 0.7);
-    const follow = (long) => clamp(W * 0.56 - (0.11 + 0.85 * lineAt() - 0.5) * long, W - 14 - long / 2, 14 + long / 2);
-
-    // Upright phones: fade the words of each act in and out as the page scrolls
+    // Upright phones: the scroll only decides which beat it is. The way there takes its own time and always goes to the end, so
+    // wherever the thumb stops, nothing is left halfway.
     const tally = $('.tally');
     const total = views.map(([, n]) => n);
-    const direct = (y, now) => {
+    let peek = null; // a tapped circle brings the phone at once
+    const beatOf = (y) => {
+        let i = 0;
+        while (i < acts.length - 1 && y >= acts[i + 1].from) i++;
+        const act = acts[i];
+        const name = act.el.dataset.act;
+        const run = clamp((y - act.from) / Math.max(1, act.to - act.from));
+        const n = BEATS[name] ? Math.min(BEATS[name] - 1, Math.floor(run * BEATS[name])) : 0;
+        if (peek !== null && (name !== 'courses' || Math.abs(y - peek) > V * 0.2)) peek = null;
+        const phone = name === 'steps' ? n % 2 === 1 : BEATS[name] ? n > 0 || peek !== null : !DOUBLE.includes(name);
+        // step: which of the three steps, or which state of the phone
+        return { i, act, run, step: name === 'steps' ? n >> 1 : Math.max(0, n - 1), phone, order: i * 10 + n, place: phone ? `${i}` : `${i}/${n}` };
+    };
+    const flight = { beat: null, from: null, goal: null, start: 0, last: null };
+    const direct = (y, now, dt) => {
+        const beat = beatOf(y);
+        const moving = now - flight.start < 300;
         acts.forEach((a, i) => {
-            const enter = i ? clamp((y - a.from - V * 0.1) / (V * 0.2)) : 1;
-            const leave = i < acts.length - 1 ? clamp((y - a.to + V * 0.3) / (V * 0.2)) : 0;
-            const show = still.matches ? Number(enter > 0.5 && leave < 0.5) : inOut(enter) * (1 - inOut(leave));
+            const on = i === beat.i;
+            if (!on) a.side = i > beat.i ? 1 : -1;
+            const goal = Number(on);
+            const raw = a.raw ?? goal;
+            a.raw = still.matches ? goal : on ? (moving && raw === 0 ? 0 : Math.min(1, raw + dt / 0.5)) : Math.max(0, raw - dt / 0.24);
+            const show = inOut(a.raw);
+            a.el.classList.toggle('is-phone', on && beat.phone && DOUBLE.includes(a.el.dataset.act));
             if (show === a.show) return;
             a.show = show;
             a.el.style.setProperty('--show', show.toFixed(3));
-            a.el.style.setProperty('--slide', still.matches ? 0 : ((1 - inOut(enter)) - inOut(leave)).toFixed(3));
-            a.el.classList.toggle('is-live', show > 0.6);
+            a.el.style.setProperty('--slide', still.matches ? 0 : ((1 - show) * (a.side || 1)).toFixed(3));
+            a.el.classList.toggle('is-live', on && show > 0.6);
             if (show > 0.3) pictures.forEach((p) => { if (p.act === a && p.start === null && !p.step && !p.layer) p.start = now; });
         });
         const desk = progressOf($('[data-act="desk"]'));
@@ -1102,66 +1157,92 @@
     let speed = 0;
     let lastY = 0;
     // What each dock shows. Scenes that stay in place change with the scroll.
-    const screenOf = (d) => {
-        const part = (n) => Math.min(n - 1, Math.floor(progressOf(d.pin) * n));
+    const screenOf = (d, beat) => {
+        const part = (n) => (beat ? beat.step : Math.min(n - 1, Math.floor(progressOf(d.pin) * n)));
         const mark = (i) => $$('.states li', d.pin).forEach((li, n) => li.classList.toggle('is-now', n === i));
         if (d.screen === 'bug') { const i = part(2); mark(i); return ['broken', 'detail'][i]; }
         if (d.screen === 'talk') { const i = part(3); mark(i); return `community-${i + 1}`; }
         return { home: 'demo', course: 'demo', steps: 'demo', quiet: 'community-3' }[d.screen] || d.screen;
     };
-    const travel = (y, dt) => {
+    // The beats on an upright phone: the phone comes in from the right, goes on to the left, or swings to its next place
+    const fly = (y, now) => {
+        const beat = beatOf(y);
+        const d = docks.find((k) => k.act === beat.act);
+        const goal = beat.phone ? spot(d) : null;
+        const before = flight.beat;
+        if (before?.place !== beat.place) {
+            const ahead = !before || beat.order > before.order;
+            const away = (side) => ({ x: W / 2 + side * W * 0.95, y: V * 0.56, w: W * 0.6, turn: 0, tilt: side * 40 });
+            const seen = before && (before.phone || now - flight.start < 500);
+            flight.from = !before ? { ...(goal || away(1)), y: V * 1.7 } : seen ? flight.last : away(ahead ? 1 : -1);
+            flight.old = seen ? flight.dock : d;
+            flight.swing = seen && goal ? (beat.i % 2 ? 40 : -40) : 0;
+            flight.goal = goal ? null : away(ahead ? -1 : 1);
+            flight.dock = d;
+            flight.start = now;
+        }
+        flight.beat = beat;
+        const t = clamp((now - flight.start) / (before ? 850 : 1500));
+        const k = still.matches ? 1 : before ? inOut(t) : out(t);
+        const [a, b] = [flight.from, goal || flight.goal];
+        const half = Math.sin(Math.PI * k);
+        const p = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k) * (flight.swing ? 1 - 0.08 * half : 1), turn: mix(a.turn, b.turn, k), tilt: mix(a.tilt, b.tilt, k) + flight.swing * half };
+        flight.last = p;
+        // Never quite still while the page scrolls
+        const sway = goal && !goal.turn && !still.matches ? Math.sin(beat.run * Math.PI * (d.screen === 'steps' ? 6 : 2)) * 7 * k : 0;
+        return { p: { ...p, tilt: p.tilt + sway }, k, d: k >= 0.4 || flight.old === d ? d : flight.old, beat };
+    };
+    const travel = (y, dt, now) => {
+        const flown = slim.matches && fly(y, now);
         let i = docks.findIndex((d) => y <= d.to);
         if (i < 0) i = docks.length - 1;
         const to = docks[i];
         const from = docks[i - 1];
         const raw = from && y < to.from ? clamp((y - from.to) / (to.from - from.to)) : 1;
-        const k = still.matches ? Math.round(raw) : inOut(inOut(raw));
+        const k = flown ? flown.k : still.matches ? Math.round(raw) : inOut(inOut(raw));
         const b = spot(to);
-        let p = b;
-        if (k < 1) {
+        let p = flown ? flown.p : b;
+        if (k < 1 && !flown) {
             const a = spot(from);
             p = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k), turn: mix(a.turn, b.turn, k), tilt: mix(a.tilt, b.tilt, k) };
             // While it changes sides the phone draws back a little, so it passes between two texts and not over them
             const half = Math.sin(Math.PI * k);
             const arc = Number(to.el.dataset.arc || 0);
-            if (slim.matches) {
-                // The words are gone at this moment, so the phone has the screen to itself: it swings round and comes closer or goes
-                p.w *= 1 - 0.14 * half;
-                p.tilt += (i % 2 ? 34 : -34) * half;
-                p.x += (i % 2 ? 0.1 : -0.1) * W * half;
-            } else if (arc || Math.abs(a.x - b.x) > W * 0.2) {
+            if (arc || Math.abs(a.x - b.x) > W * 0.2) {
                 p.w *= 1 - 0.4 * half;
                 p.x += arc * W * half;
                 p.y = mix(p.y, H * 0.42, half * 0.8);
             }
         }
-        if (slim.matches && !still.matches) stagecraft(p, i, k, y);
         speed += (clamp((y - lastY) / Math.max(1, dt * 60), -60, 60) - speed) * 0.12;
         lastY = y;
         const lean = still.matches ? 0 : clamp(speed * 0.09, -5, 5);
         const float = still.matches || p.tilt === 0 ? 0 : Math.sin(performance.now() / 1500) * 5;
-        const show = p.y - (p.w * TALL) / 2 < H + 40 && p.y + (p.w * TALL) / 2 > -40;
+        const show = p.y - (p.w * TALL) / 2 < H + 40 && p.y + (p.w * TALL) / 2 > -40 && (!flown || k < 1 || flown.beat.phone);
         phone.style.transform = `translate3d(${p.x - BASE / 2}px, ${p.y - (BASE * TALL) / 2 + float}px, 0) perspective(1800px) scale(${p.w / BASE}) rotateX(${lean}deg) rotateY(${p.tilt}deg) rotateZ(${p.turn}deg)`;
         phone.style.opacity = show ? 1 : 0;
         phone.classList.toggle('is-docked', k === 1);
-        const d = k >= 0.5 ? to : from;
+        const d = flown ? flown.d : k >= 0.5 ? to : from;
         phone.classList.toggle('is-turned', spot(d).turn !== 0);
-        const screen = screenOf(d);
+        const mine = flown && flown.beat.act === d.act && flown.beat;
+        const screen = screenOf(d, mine);
         if (d !== scene) {
             scene = d;
             step = -1;
             if (d.screen === 'home') demo.home();
-            if (d.screen === 'course') demo.course();
+            if (d.screen === 'course' && peek === null) demo.course();
         }
         if (d.screen === 'steps') {
             const list = $$('.step');
-            const next = Math.min(list.length - 1, Math.floor(progressOf(d.pin) * list.length));
+            const next = flown ? (mine ? mine.step : step) : Math.min(list.length - 1, Math.floor(progressOf(d.pin) * list.length));
             if (next !== step) {
                 step = next;
                 list.forEach((s, n) => s.classList.toggle('is-now', n === step));
-                demo.step(step);
+                if (!flown) demo.step(step);
                 pictures.find((v) => v.step === list[step]).start = performance.now();
             }
+            // On an upright phone the demonstration starts when the phone is there
+            if (mine && mine.phone && travel.played !== mine.order) { travel.played = mine.order; demo.step(step); }
         }
         if (screen !== shown) {
             if (shown === 'chat') chat.off();
@@ -1184,7 +1265,7 @@
     document.addEventListener('ws:language', words);
     // The bars of a phone browser come and go while scrolling; only a new width or a turned phone needs a new layout
     let wide = window.innerWidth;
-    window.addEventListener('resize', () => { if (slim.matches && window.innerWidth === wide) return; wide = window.innerWidth; layout(); });
+    window.addEventListener('resize', () => { if (slim.matches && window.innerWidth === wide) return; wide = window.innerWidth; layout(); if (touch.matches) setTimeout(layout, 350); }); // a turned device reports its new width and height one after the other
     window.addEventListener('load', () => { layout(); });
     document.fonts.ready.then(words);
     layout();

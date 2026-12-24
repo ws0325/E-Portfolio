@@ -243,39 +243,52 @@ html:not(.moving) .me { font-weight: 500; }
 .moving .words { position: absolute; top: 50%; left: var(--gutter); width: min(43vw, 640px); transform: translateY(-50%); opacity: var(--show, 0); }
 .moving [data-chat] .words { top: auto; bottom: calc(62% + 30px); transform: none; }
 .moving .words > * { transform: translateY(calc(var(--slide, 0) * 40px)); }
-.moving .words > :nth-child(n + 2) { transform: translateY(calc(var(--slide, 0) * 64px)); }
+.moving .words > :nth-child(n + 2), .moving .beside > * { transform: translateY(calc(var(--slide, 0) * 64px)); }
 .moving .field { display: block; position: absolute; top: 9%; bottom: 8%; left: calc(var(--gutter) + min(43vw, 640px) + 3.5vw); right: var(--gutter); touch-action: pan-y; }
 
-/* --- Upright screens: title above, artboard in the middle, the conversation comes up from below --- */
+/* What stands beside the artboard on an upright screen; elsewhere it simply follows the words */
+.beside { display: contents; }
+
+/* --- Upright screens: as on a computer, from top to bottom: the words, the wide window of the conversation, the whole
+   artboard. A figure stands to the left of it. autofigma.js measures the places (--top, --gap, --size; for the chat --at, --high). --- */
 @media (max-width: 860px) and (orientation: portrait) {
-    .moving .words, .moving [data-chat] .words { top: 30px; bottom: auto; left: 18px; right: 18px; width: auto; transform: none; text-align: center; }
-    .moving [data-scene='open'] .words { top: 78px; }
-    .moving .field { top: 12svh; bottom: 4svh; left: 16px; right: 16px; }
-    .moving [data-chat] .field { bottom: 47svh; }
-    .moving .chat { opacity: 1; transform: translateY(calc((1 - var(--seen, 0)) * 106%)); }
-    .moving .words > .film { display: none; }
-    .states { width: fit-content; gap: 3px; margin: 10px auto 0; font-size: 0.96rem; text-align: left; }
-    .copy, .split { margin: 8px auto 0; }
-    .words pre { margin-top: 8px; font-size: 0.74rem; line-height: 1.6; }
-    .moving .chat { top: auto; bottom: 0; left: 0; width: 100%; height: 45svh; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 36px rgba(60, 44, 28, 0.18); }
-    .chat > header { height: 32px; font-size: 0.86rem; }
+    :root { --gutter: 18px; }
+    .moving .words, .moving [data-chat] .words { top: calc(var(--top, 28) * 1px); bottom: auto; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+    .moving .words > * { transform: translateY(calc(var(--slide, 0) * 30px)); }
+    .moving .words > :nth-child(n + 2) { transform: translateY(calc(var(--slide, 0) * 38px)); }
+    .moving .beside { display: flex; flex-direction: column; width: calc(100% - var(--size) * 1px - 16px); height: calc(var(--size) * 852 / 393 * 1px); margin-top: calc(var(--gap) * 1px); }
+    .moving .beside > * { transform: none; }
+    .moving .beside > .film { height: auto; margin: auto auto 0; }
+    .moving [data-scene='pages'] .words > .film { position: absolute; top: calc(var(--y, 0) * 1px); left: calc(var(--x, 0) * 1px); height: calc(var(--high, 0) * 1px); margin: 0; translate: -50% 0; }
+    .states { gap: 12px; margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.35; }
+    .states li { padding-left: 22px; }
+
+    .moving .chat { top: calc(var(--at) * 1px); left: var(--gutter); width: calc(100vw - 2 * var(--gutter)); height: calc(var(--high) * 1px); }
+    .moving [data-chat] h2, html:lang(zh) .moving [data-chat] h2 { font-size: 1.55rem; }
+    .chat > header { height: 32px; font-size: 0.9375rem; }
     .chat > header i { width: 9px; height: 9px; }
-    .thread ol { padding: 14px 16px 0; }
-    .thread ol > li { margin-bottom: 11px; font-size: clamp(0.95rem, 2.4svh, 1.08rem); line-height: 1.5; }
-    .thread .tool { font-size: 0.92rem; }
-    .input { min-height: 44px; margin: 0 10px 10px; padding: 7px 14px; font-size: 0.98rem; line-height: 28px; }
-    .writing .input { padding-top: 9px; }
-    h1 { font-size: min(3.2rem, 14vw, 7svh); }
-    h2 { font-size: min(1.85rem, 7.2vw, 4.4svh); line-height: 1.14; }
-    .words p { margin: 8px auto 0; font-size: 0.98rem; line-height: 1.5; }
-    .words p a { margin: 0 12px; }
+    .thread ol { padding: 12px 14px 0; }
+    .thread ol > li { margin-bottom: 10px; font-size: 1.0625rem; line-height: 1.42; }
+    .thread .me > * { padding: 7px 13px; }
+    .thread .tool { font-size: 1rem; }
     .picks > div { gap: 2px; }
     .picks > div:nth-child(n + 2) { display: none; } /* one question is enough on a small screen */
+    .input { min-height: 40px; margin: 0 10px 10px; padding: 7px 13px; font-size: 1.0625rem; line-height: 24px; }
+    .writing .input { padding-top: 7px; line-height: 24px; }
+
+    h1 { font-size: 2.8rem; }
+    h2 { font-size: 1.8rem; line-height: 1.16; }
+    html:lang(zh) h2 { font-size: 1.7rem; }
+    .words p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.52; }
+    .words pre { margin-top: 12px; font-size: 0.8125rem; line-height: 1.55; }
+    .split { width: 100%; margin: 8px 0 0; }
     footer { padding-bottom: 40px; }
 }
-
-@media (max-width: 340px) {
-    .thread ol > li { margin-bottom: 8px; font-size: 0.86rem; line-height: 1.4; }
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
+    h1 { font-size: 2.3rem; }
+    h2, html:lang(zh) h2 { font-size: 1.5rem; }
+    .words p, .thread ol > li { font-size: 1rem; line-height: 1.42; }
+    .thread ol > li, .states { font-size: 0.9375rem; }
 }
 
 /* Phones held sideways */
@@ -287,7 +300,7 @@ html:not(.moving) .me { font-weight: 500; }
     .words pre { margin-top: 8px; font-size: 0.72rem; line-height: 1.5; }
     .states { gap: 2px; margin-top: 8px; font-size: 0.92rem; }
     .split { margin-top: 4px; }
-    .moving .words > .film { display: none; }
+    .moving .words .film { display: none; }
     .moving .chat { top: 40svh; height: 57svh; }
     .words p { margin-top: 6px; font-size: 0.92rem; line-height: 1.4; }
     .chat > header { height: 24px; }

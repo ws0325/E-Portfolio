@@ -83,28 +83,29 @@ html:not(.flying) .steps > div + div { margin-top: 90px; }
 .wide h2 { max-width: none; }
 .flying .wide .field { top: 38%; bottom: 5%; left: var(--gutter); right: var(--gutter); }
 
-/* --- Upright screens: words and sky take turns at the top and at the bottom --- */
+/* --- Upright screens: always the words on top and the sky below them. fly-me.js measures where the words end (--under). --- */
 @media (max-width: 860px) and (orientation: portrait) {
-    .words { text-align: center; }
-    h1, h2, .words p { margin-inline: auto; }
-    .flying .words, .flying .flip .words, .flying .wide .words { top: 7svh; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
-    .flying .flip .words { top: auto; bottom: 6svh; }
-    .flying [data-scene='open'] .words { top: max(13svh, 84px); }
-    .flying .field, .flying .wide .field { top: 46svh; bottom: 2svh; left: 16px; right: 16px; }
-    .flying .flip .field { top: 5svh; bottom: 45svh; left: 16px; right: 16px; }
-    .flying [data-scene='open'] .field { top: 58svh; bottom: -8svh; }
-    .flying [data-scene='made'] .field { top: 40svh; bottom: 4svh; }
-    h1 { font-size: min(3.5rem, 15vw, 8svh); }
-    h2 { font-size: min(2.35rem, 10vw, 5.2svh); }
-    .words p { margin-top: 1.6svh; font-size: clamp(0.93rem, 2.2svh, 1.1rem); line-height: 1.55; }
-    .words .meta, .words .try { font-size: 0.95rem; }
-    .go { margin-top: 2.8svh; }
-    .more { display: block; width: fit-content; margin: 14px auto 0; }
-    .states { justify-items: center; gap: 0.3svh; margin-top: 1.6svh; font-size: clamp(0.92rem, 2.2svh, 1.05rem); }
+    .flying .act .words { top: max(5svh, 28px); left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+    .flying [data-scene='open'] .words { top: 84px; }
+    .flying .act .field { top: calc(var(--under, 320) * 1px); bottom: 20px; left: 16px; right: 16px; }
+    .flying [data-scene='open'] .field { bottom: -8svh; }
+    h1 { font-size: min(3.4rem, 14.5vw); }
+    h2 { max-width: none; font-size: 1.95rem; line-height: 1.14; }
+    html:lang(zh) h2 { font-size: 1.85rem; }
+    .words p { max-width: 34em; margin-top: 12px; font-size: 1.0625rem; line-height: 1.52; }
+    .words .meta, .words .try { font-size: 1rem; }
+    .go { margin-top: 20px; padding: 13px 28px; }
+    .states { gap: 3px; margin-top: 12px; font-size: 1.0625rem; }
+    .states .is-now { padding-left: 38px; }
+    .states .is-now::before { width: 26px; }
 }
-
-@media (max-width: 860px) and (orientation: portrait) and (max-height: 600px) {
-    .flying .meta { display: none; }
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
+    .flying [data-scene='open'] .words { top: 70px; }
+    h1 { font-size: 2.6rem; }
+    h2, html:lang(zh) h2 { font-size: 1.6rem; }
+    .words p, .words .meta, .words .try, .states { font-size: 1rem; line-height: 1.42; }
+    .words p { margin-top: 8px; }
+    .go { margin-top: 14px; padding: 10px 24px; }
 }
 
 /* Phones held sideways */

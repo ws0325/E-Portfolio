@@ -25,6 +25,7 @@
     // The short way round from one angle to another
     const turn = (a, b, t) => a + (((((b - a) % (2 * PI)) + 3 * PI) % (2 * PI)) - PI) * t;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const slim = window.matchMedia('(max-width: 860px) and (orientation: portrait)'); // the words are above the sky
     const seeded = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
     const FONT = '"Hanken Grotesk", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
@@ -178,6 +179,8 @@
             const box = a.el.getBoundingClientRect();
             a.from = box.top + window.scrollY;
             a.to = a.from + box.height - V;
+            const words = $('.words', a.el);
+            if (slim.matches) a.el.style.setProperty('--under', words.offsetTop + words.offsetHeight + 14);
             const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
             a.f = { x: f.left, y: f.top - s.top, w: f.width, h: f.height, cx: f.left + f.width / 2, cy: f.top - s.top + f.height / 2, m: Math.min(f.width, f.height) };
         });
@@ -213,7 +216,9 @@
     const STEPS = [['One hand', '一只手'], ['An opponent', '对手'], ['Moon and energy', '月球和能量'], ['On a wall', '投影到墙上']];
     const ACROSS = [[-0.04, 0.98], [0.1, 0.74], [0.35, 0.58], [0.6, 0.35], [0.87, 0.5], [1.04, 0.86]];
     const UPWARDS = [[-0.08, 1.02], [0.22, 0.8], [0.76, 0.66], [0.24, 0.36], [0.76, 0.14], [1.12, -0.12]]; // on phones
-    const stops = (f) => (f.w < 480 ? UPWARDS : ACROSS);
+    // There the rocket also ends inside the picture, as a whole
+    const [UPWARDS_IN, ACROSS_IN] = [[...UPWARDS.slice(0, -1), [1, 0.62]], [...ACROSS.slice(0, -1), [0.98, 0.8]]];
+    const stops = (f) => (slim.matches ? (f.w < 480 ? UPWARDS_IN : ACROSS_IN) : f.w < 480 ? UPWARDS : ACROSS);
     // A smooth way through all stops; t counts them
     const flight = (f, t) => {
         const STOPS = stops(f);
@@ -239,17 +244,25 @@
 
         // Steering, with the game's own physics
         steer: {
-            pose: (f) => ({ x: f.cx, y: f.cy, a: Math.atan2(hand.y, hand.x) + PI / 2, s: L * 1.15, v: hand.speed, far: f.m * 0.42 }),
+            // On phones the hand must fit in at the top of its circle too
+            place(f) {
+                if (!slim.matches) return { x: f.cx, y: f.cy, reach: f.m * 0.33, size: clamp(f.m * 0.3, 84, 170) };
+                const reach = Math.min((f.h - 34) / 2.9, f.w * 0.33);
+                return { x: f.cx, y: f.y + f.h / 2 + reach * 0.45 + 12, reach, size: reach * 0.75 };
+            },
+            pose(f) {
+                const c = this.place(f);
+                return { x: c.x, y: c.y, a: Math.atan2(hand.y, hand.x) + PI / 2, s: L * 1.15, v: hand.speed, far: slim.matches ? c.reach : f.m * 0.42 };
+            },
             draw(f, p, now, dt) {
                 const me = play.steer;
-                const reach = f.m * 0.33;
-                const size = clamp(f.m * 0.3, 84, 170);
+                const { x: cx, y: cy, reach, size } = this.place(f);
                 const mine = now - me.at < 2600;
                 let [tx, ty, open] = [0, 0, 1];
                 if (mine) {
-                    [tx, ty] = [me.x - f.cx, me.y - f.cy];
+                    [tx, ty] = [me.x - cx, me.y - cy];
                     const far = Math.hypot(tx, ty) || 1;
-                    const top = Math.min(far, reach * 1.25);
+                    const top = Math.min(far, reach * (slim.matches ? 1 : 1.25));
                     [tx, ty] = [(tx / far) * top, (ty / far) * top];
                     open = me.down ? 0 : 1;
                 } else {
@@ -263,7 +276,7 @@
                 hand.x += (tx - hand.x) * k;
                 hand.y += (ty - hand.y) * k;
                 hand.open += (open - hand.open) * k;
-                const [hx, hy] = [f.cx + hand.x, f.cy + hand.y];
+                const [hx, hy] = [cx + hand.x, cy + hand.y];
                 const points = OPEN.map((q, i) => [hx + mix(PINCH[i][0], q[0], hand.open) * size, hy + mix(PINCH[i][1], q[1], hand.open) * size]);
                 const gap = Math.hypot(points[4][0] - points[8][0], points[4][1] - points[8][1]) * (190 / size);
                 const thrust = gap > 40 ? clamp((gap - 40) / 70, 0.15, 1) : 0;
@@ -271,8 +284,8 @@
 
                 ctx.setLineDash([2, 9]);
                 ctx.lineCap = 'round';
-                ring(f.cx, f.cy, reach, 'rgba(179,188,220,.4)', 2);
-                line(f.cx, f.cy, hx, hy, 'rgba(179,188,220,.55)', 2);
+                ring(cx, cy, reach, 'rgba(179,188,220,.4)', 2);
+                line(cx, cy, hx, hy, 'rgba(179,188,220,.55)', 2);
                 ctx.setLineDash([]);
                 ctx.lineJoin = 'round';
                 BONES.forEach((bone) => {
@@ -285,7 +298,8 @@
                 points.forEach(([x, y], i) => dot(x, y, i === 4 || i === 8 ? 6 : 3.2, i === 4 || i === 8 ? FLAME : INK));
                 line(...points[4], ...points[8], FLAME, 2.5);
                 const [mx, my] = [(points[4][0] + points[8][0]) / 2, (points[4][1] + points[8][1]) / 2];
-                write(thrust ? say('thrust', '加速') : say('drift', '滑行'), Math.min(mx + size * 0.16, W - 58), my, 15, { colour: FLAME, base: 'middle', weight: 500 });
+                if (slim.matches) write(thrust ? say('thrust', '加速') : say('drift', '滑行'), hx, hy - size * 1.2 - 14, 17, { colour: FLAME, align: 'center', weight: 500 });
+                else write(thrust ? say('thrust', '加速') : say('drift', '滑行'), Math.min(mx + size * 0.16, W - 58), my, 15, { colour: FLAME, base: 'middle', weight: 500 });
             },
         },
 
@@ -326,7 +340,7 @@
                 const small = f.w < 480;
                 const top = y + L * 1.05;
                 const gap = Math.min((f.y + f.h - top) / 4.2, 92);
-                const size = small ? 15 : 19;
+                const size = slim.matches ? 16 : small ? 15 : 19;
                 HEALTH.forEach((health, i) => {
                     const on = i <= done ? 1 : 0;
                     const start = i ? HITS[i - 1] : -1;
@@ -351,7 +365,8 @@
                 const s = clamp(f.m * 0.2, 60, 104);
                 const x = f.x + f.w - s * 0.95;
                 const mine = now - me.at < 5000;
-                const goal = mine ? clamp(me.y - f.cy, -f.h * 0.4, f.h * 0.4) : Math.sin(now / 1700) * f.h * 0.3;
+                const most = slim.matches ? f.h / 2 - s * 0.92 - 30 : f.h * 0.4;
+                const goal = mine ? clamp(me.y - f.cy, -most, most) : Math.sin(now / 1700) * Math.min(f.h * 0.3, most);
                 duel.y += (goal - duel.y) * (still.matches ? 0 : 1 - Math.exp(-dt * 7));
                 const y = f.cy + duel.y;
                 duel.wait = Math.max(0, duel.wait - (still.matches ? 0 : dt));
@@ -404,7 +419,7 @@
                 ctx.lineCap = 'round';
                 ring(x, y, s * 0.92, ready === 1 ? '#96f79b' : INK, 3, -PI / 2, -PI / 2 + 2 * PI * ready);
                 drawUfo(x, y, s);
-                write(ready === 1 ? say('ready', '可以开火') : say(`${Math.ceil(duel.wait)} s`, `${Math.ceil(duel.wait)} 秒`), x, y + s * 0.92 + 24, 15, { align: 'center', colour: ready === 1 ? '#96f79b' : SOFT, weight: 500 });
+                write(ready === 1 ? say('ready', '可以开火') : say(`${Math.ceil(duel.wait)} s`, `${Math.ceil(duel.wait)} 秒`), x, y + s * 0.92 + 24, slim.matches ? 17 : 15, { align: 'center', colour: ready === 1 ? '#96f79b' : SOFT, weight: 500 });
             },
         },
 
@@ -490,7 +505,7 @@
                     ctx.restore();
                     ctx.save();
                     ctx.globalAlpha *= clamp(k);
-                    write(say(en, cn), x, y + r * [1, 0.45, 1.05, 1][i] + (small ? 22 : 38), small ? 14 : 18, { align: 'center' });
+                    write(say(en, cn), x, y + r * [1, 0.45, 1.05, 1][i] + (small ? 22 : 38), slim.matches ? 16 : small ? 14 : 18, { align: 'center' });
                     ctx.restore();
                 });
                 this.done = done;
@@ -536,7 +551,12 @@
 
         // Back on Earth, standing on its tail
         land: {
-            globe(f) { const tall = W < H && W <= 860; const r = tall ? f.h * 0.24 : f.m * 0.42; return { x: f.cx, r, y: f.y + f.h * (tall ? 0.42 : 0.46) + r }; },
+            globe(f) {
+                if (!slim.matches) { const r = f.m * 0.42; return { x: f.cx, r, y: f.y + f.h * 0.46 + r }; }
+                const over = L * 1.5; // room for the rocket on top
+                const r = Math.min((f.h - over) / 2, f.w * 0.36);
+                return { x: f.cx, r, y: f.y + over + (f.h - over) / 2 };
+            },
             pose(f, p) {
                 const g = this.globe(f);
                 const k = ease((p - 0.05) / 0.5);
@@ -699,7 +719,7 @@
     // The bars of a phone browser come and go while scrolling; only a new width needs a new layout there
     let wide = window.innerWidth;
     const touch = window.matchMedia('(hover: none)');
-    window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); });
+    window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); if (touch.matches) setTimeout(measure, 350); }); // a turned device reports its new width and height one after the other
     window.addEventListener('load', measure);
     document.addEventListener('ws:language', measure);
     document.fonts.ready.then(measure);

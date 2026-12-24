@@ -93,6 +93,38 @@
     const pointer = { x: null, y: null, at: -1e9, act: '' };
 
     let settled = () => {}; // set once the chat is there
+    // Upright screens: the same picture as on a computer, from top to bottom: the words, the window of the conversation in its wide
+    // shape, the artboard. A figure stands to the left of the artboard. Everything is shown as a whole.
+    const EDGE = 18;
+    const stand = (a) => {
+        const set = (key, v) => a.el.style.setProperty(key, String(Math.round(v * 10) / 10));
+        const words = $('.words', a.el);
+        const top = a.name === 'open' ? 84 : 28;
+        ['--size', '--gap'].forEach((key) => set(key, 0));
+        set('--top', top);
+        if ('chat' in a.el.dataset) {
+            const from = Math.max(...$$('[data-chat] .words').map((el) => el.offsetHeight)) + top + 16;
+            const high = Math.round(clamp(V * 0.36, 200, (W - 2 * EDGE) * 0.78)); // the window is wide, as on a computer
+            chat.style.setProperty('--at', from);
+            chat.style.setProperty('--high', high);
+            const y = from + high + 20;
+            return { x: EDGE, y, w: W - 2 * EDGE, h: V - EDGE - y };
+        }
+        if ($('.beside', a.el)) {
+            const room = V - top - words.offsetHeight - 16 - 20;
+            const size = Math.min(W * 0.5, (room * BW) / BH);
+            const spare = room - (size * BH) / BW;
+            const gap = 16 + spare * 0.2;
+            const y = top + spare * 0.36 + words.offsetHeight + gap;
+            set('--top', top + spare * 0.36);
+            set('--gap', gap);
+            set('--size', size);
+            return { x: W - EDGE - size, y, w: size, h: (size * BH) / BW };
+        }
+        const label = scenes[a.name].select ? 20 : 0; // room for its name and its size
+        const y = top + words.offsetHeight + 18 + label;
+        return { x: EDGE, y, w: W - 2 * EDGE, h: V - 20 - label - y };
+    };
     const measure = () => {
         W = under.canvas.clientWidth;
         H = under.canvas.clientHeight;
@@ -109,14 +141,26 @@
             a.from = outer.top + window.scrollY;
             a.to = a.from + outer.height - V;
             const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
-            let [top, end] = [f.top - s.top, f.bottom - s.top];
-            if (small) { // the words may need more room than the layout expects
+            const [top, end] = [f.top - s.top, f.bottom - s.top];
+            a.f = small ? stand(a) : { x: f.left, y: top, w: f.width, h: end - top };
+            a.f.cx = a.f.x + a.f.w / 2;
+            a.f.cy = a.f.y + a.f.h / 2;
+            const film = $('.beside .film', a.el);
+            if (film && !small) film.style.width = '';
+            else if (film) { // it stands on the height of the lower edge of the artboard, in the room that the lines above it leave
+                film.style.width = '0';
+                const box = film.parentElement;
+                const above = film.previousElementSibling;
+                const [wide, high] = getComputedStyle(film).aspectRatio.split('/').map(Number);
+                const room = box.clientHeight - (above ? above.offsetTop + above.offsetHeight - box.offsetTop + 14 : 0);
+                film.style.width = `${Math.floor(Math.min(box.clientWidth, (room * wide) / high, (a.f.w * 1.05 * wide) / high))}px`;
+            } else if (small && a.name === 'pages') { // two of the eighteen places are free
+                const { w, h, spot } = scenes.pages.place(a.f);
                 const words = $('.words', a.el);
-                const [from, height] = [words.offsetTop, words.offsetHeight];
-                if (from + height + 14 > top) top = from + height + 14;
-                if (scenes[a.name].select) [top, end] = [top + 20, end - 20]; // room for the label and the size
+                a.el.style.setProperty('--x', Math.round((spot(16).x + spot(17).x) / 2 - words.offsetLeft));
+                a.el.style.setProperty('--y', Math.round(spot(16).y - h / 2 - words.offsetTop));
+                a.el.style.setProperty('--high', Math.round(Math.min(h, (w * 2.2 * 480) / 280)));
             }
-            a.f = { x: f.left, y: top, w: f.width, h: end - top, cx: f.left + f.width / 2, cy: (top + end) / 2 };
             const who = $('.who', a.el);
             if (who) { // he stands to the right of the artboard, on the height of its lower edge
                 const { x, y, k } = scenes[a.name].pose(a.f, 0);
@@ -132,13 +176,6 @@
     };
     const fit = (f, share = 1) => Math.min(f.w / BW, f.h / BH) * share;
     const centred = (f, share) => ({ x: f.cx, y: f.cy, k: fit(f, share) });
-    // On phones the artboard would get tiny; there the camera goes closer, to the part around y
-    const closeUp = (f, y, share = 1) => {
-        if (!small) return centred(f, share);
-        const k = (f.w * 0.64) / BW;
-        const middle = clamp(y, f.h / k / 2, BH - f.h / k / 2);
-        return { x: f.cx, y: f.cy + (BH / 2 - middle) * k, k };
-    };
 
     $$('.live').forEach((el) => {
         const name = el.closest('.act').dataset.scene;
@@ -298,12 +335,12 @@
     ];
 
     // At the opening and at the end the artboard leaves room for the figure
-    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * (small ? 0.13 : 0.2) }; };
+    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * 0.2 }; };
     const scenes = {
         // The frame is drawn once, when the page opens
         open: {
             select: 1,
-            pose: (f) => beside(f, small ? 0.86 : 0.94),
+            pose: (f) => beside(f, small ? 1 : 0.94),
             // The finished design comes first: what this is about can be seen at once
             dress() {
                 const t = still.matches ? 9999 : performance.now() - born;
@@ -347,7 +384,7 @@
                     }
                     c.save();
                     c.globalAlpha *= g * (1 - part(p, 0.81, 0.85));
-                    write(c, say(...names), x, y + h / 2 + (small ? 12 : 20), small ? 13 : 16, { align: 'center', colour: SOFT });
+                    write(c, say(...names), x, y + h / 2 + (small ? 12 : 20), small ? 14 : 16, { align: 'center', colour: SOFT });
                     c.restore();
                 });
             },
@@ -356,8 +393,12 @@
         // The answers become a list of screens: one row for each tab, the artboard is the first of them
         ask: {
             place(f) {
-                const [w, h] = small ? [(f.h * 0.6 * BW) / BH, f.h * 0.6] : [(f.h * (V < 520 ? 0.15 : 0.185) * BW) / BH, f.h * (V < 520 ? 0.15 : 0.185)];
-                return { w, h, spot: (row, n) => (small ? { x: f.x + (f.w * (row + 0.5)) / 4 - 6 + n * 7, y: f.cy - 2 - n * 7 } : { x: f.x + (f.w * (n + 0.5)) / 4, y: f.y + (f.h * (row + 0.5)) / 4 - 12 }) };
+                if (small) { // one small pile for each tab
+                    const h = Math.min(f.h * 0.72, ((f.w / 4 - 28) * BH) / BW);
+                    return { w: (h * BW) / BH, h, spot: (row, n) => ({ x: f.x + (f.w * (row + 0.5)) / 4 - 8 + n * 7, y: f.cy - 2 - n * 7 }) };
+                }
+                const [w, h] = [(f.h * (V < 520 ? 0.15 : 0.185) * BW) / BH, f.h * (V < 520 ? 0.15 : 0.185)];
+                return { w, h, spot: (row, n) => ({ x: f.x + (f.w * (n + 0.5)) / 4, y: f.y + (f.h * (row + 0.5)) / 4 - 12 }) };
             },
             pose(f, p) {
                 const { h, spot } = this.place(f);
@@ -386,7 +427,7 @@
                             c.strokeStyle = 'rgba(22,20,18,.12)';
                             c.strokeRect(x - (w * g) / 2, y - (h * g) / 2, w * g, h * g);
                         }
-                        if (!n || !small) write(c, names[n], n ? x : spot(row, 0).x, spot(row, 0).y + h / 2 + (V < 520 ? 11 : 20), V < 520 ? 12 : small ? 14 : 16, { align: 'center', colour: n ? SOFT : INK, weight: n ? 400 : 500 });
+                        if (!n || !small) write(c, names[n], x, y + h / 2 + (V < 520 ? 11 : 20), V < 520 ? 12 : small ? 15 : 16, { align: 'center', colour: n ? SOFT : INK, weight: n ? 400 : 500 });
                         c.restore();
                     }
                 });
@@ -492,7 +533,7 @@
                 }
                 if (front > 0.5) {
                     c.save();
-                    c.globalAlpha *= part(front, 0.5, 1) * (1 - part(join, 0, 0.3));
+                    c.globalAlpha *= part(front, small ? 0.94 : 0.5, 1) * (1 - part(join, 0, 0.3)); // on phones only when they stand side by side
                     list.filter((t) => t.pick).forEach((t) => {
                         const y = t.y + (mh * t.k) / 2 + (small ? 16 : 30);
                         write(c, t.w.state, t.x, y, small ? 15 : 22, { align: 'center', weight: 500 });
@@ -523,18 +564,17 @@
 
         // A grey first version under the grid. The camera goes from one measurement to the next.
         measure: {
-            clip: 1,
             look(p) {
                 let y = MARKS[0].y;
                 MARKS.forEach((m, i) => { if (i) y = mix(y, m.y, ease(part(p, m.on - 0.12, m.on - 0.01))); });
                 return y;
             },
             pose(f, p) {
+                if (small) return centred(f, 1);
                 const k = Math.min(f.w / BW, (f.h / BH) * 2);
                 const y = clamp(this.look(p), f.h / k / 2 - 30, BH - f.h / k / 2 + 40);
                 return { x: f.cx, y: f.cy + (BH / 2 - y) * k, k };
             },
-            clip: 1,
             dress: () => dress({ wire: true }),
             draw(f, p, time) {
                 const c = over;
@@ -543,15 +583,16 @@
                 const into = ease(part(p, 0.02, 0.1));
                 c.save();
                 c.beginPath();
-                const end = Math.min(y0 + BH * k, small ? f.y + f.h : H);
-                const top = Math.max(y0, small ? f.y : 0);
+                const end = Math.min(y0 + BH * k, H);
+                const top = Math.max(y0, 0);
                 c.rect(x0, top, BW * k, end - top);
                 c.clip();
                 c.globalAlpha *= into;
                 // One line for every fourth pixel, a stronger one for every fortieth
                 c.beginPath();
-                for (let x = 0; x <= BW; x += 4) { if (x % 40) { c.moveTo(x0 + x * k, 0); c.lineTo(x0 + x * k, H); } }
-                for (let y = 0; y <= BH; y += 4) { const sy = y0 + y * k; if (y % 40 && sy > 0 && sy < H) { c.moveTo(x0, sy); c.lineTo(x0 + BW * k, sy); } }
+                const fine = small && 4 * k < 3 ? 8 : 4; // on a phone every eighth
+                for (let x = 0; x <= BW; x += fine) { if (x % 40) { c.moveTo(x0 + x * k, 0); c.lineTo(x0 + x * k, H); } }
+                for (let y = 0; y <= BH; y += fine) { const sy = y0 + y * k; if (y % 40 && sy > 0 && sy < H) { c.moveTo(x0, sy); c.lineTo(x0 + BW * k, sy); } }
                 c.strokeStyle = 'rgba(255,133,82,.16)';
                 c.lineWidth = 1;
                 c.stroke();
@@ -596,7 +637,7 @@
                         c.setLineDash([]);
                         note(m, cx + 14 * k, cy + 3 * k);
                     } else {
-                        const [ax, ay] = at(196, 470);
+                        const [ax, ay] = at(small ? 56 : 196, 470);
                         const [, by] = at(196, 522);
                         const middle = (ay + by) / 2;
                         line(c, ax, mix(middle, ay, g), ax, mix(middle, by, g), DEEP, 2.5);
@@ -611,7 +652,7 @@
                     if (px >= 0 && py >= 0 && px <= BW && py <= BH) {
                         c.save();
                         line(c, x0, pointer.y, x0 + BW * k, pointer.y, ORANGE, 1);
-                        line(c, pointer.x, Math.max(0, y0), pointer.x, Math.min(small ? f.y + f.h : H, y0 + BH * k), ORANGE, 1);
+                        line(c, pointer.x, Math.max(0, y0), pointer.x, Math.min(H, y0 + BH * k), ORANGE, 1);
                         const left = px > BW * 0.62;
                         c.font = `500 15px ${FONT}`;
                         c.textAlign = left ? 'right' : 'left';
@@ -632,8 +673,7 @@
 
         // What happened, until the visitor takes over: all black, cyan with white text, cyan with dark text
         choose: {
-            clip: 1,
-            pose: (f) => closeUp(f, 390),
+            pose: (f) => centred(f, 1),
             dress(p) {
                 if (!touched) choose('accent', p < 0.44 ? 'ink' : 'cyan');
                 dress({ wire: !touched && p < 0.2, look: chosen, white: !touched && p >= 0.44 && p < 0.62 });
@@ -646,8 +686,8 @@
                     const [x, y] = at(0, 496);
                     over.save();
                     over.globalAlpha *= g;
-                    write(over, ratio, x - (small ? 8 : 24), y - (small ? 6 : 10), small ? 17 : 32, { colour, align: 'right', weight: 500 });
-                    write(over, what, x - (small ? 8 : 24), y + (small ? 13 : 20), small ? 13 : 17, { colour, align: 'right' });
+                    write(over, ratio, x - (small ? 14 : 24), y - (small ? 6 : 10), small ? 24 : 32, { colour, align: 'right', weight: 500 });
+                    write(over, what, x - (small ? 14 : 24), y + (small ? 17 : 20), small ? 16 : 17, { colour, align: 'right' });
                     over.restore();
                 });
             },
@@ -655,24 +695,23 @@
 
         // The artboard takes its place among the others
         pages: {
-            // Six in a row; on phones there are two rows of eight that slide by
-            place(f, p) {
-                const [across, rows] = small ? [8, 2] : [6, 3];
-                const h = small ? f.h * 0.47 : Math.min((f.h / rows) * 0.92, (f.w / across / 1.14) * (BH / BW));
+            // Six in a row
+            place(f) {
+                const [across, rows] = [6, 3];
+                const h = Math.min((f.h / rows) * 0.92, (f.w / across / 1.14) * (BH / BW));
                 const w = (h * BW) / BH;
-                const [sx, sy] = [w * (small ? 1.16 : 1.14), h * 1.08];
-                const slide = small ? mix(2.6, -1.3, ease(part(p, 0.1, 0.95))) * sx : 0;
-                return { w, h, spot: (n) => ({ x: f.cx + ((n % across) - (across - 1) / 2) * sx + slide * 0.9, y: f.cy + (Math.floor(n / across) - (rows - 1) / 2) * sy }) };
+                const [sx, sy] = [w * 1.14, h * 1.08];
+                return { w, h, spot: (n) => ({ x: f.cx + ((n % across) - (across - 1) / 2) * sx, y: f.cy + (Math.floor(n / across) - (rows - 1) / 2) * sy }) };
             },
-            pose(f, p) {
-                const { h, spot } = this.place(f, p);
+            pose(f) {
+                const { h, spot } = this.place(f);
                 return { ...spot(3), k: h / BH };
             },
             dress: () => dress({ look: { ...result(), mode: 'dark' }, paper: '#000' }),
             draw(f, p) {
                 if (!sheet.complete || !sheet.naturalWidth) return;
                 const c = under;
-                const { w, h, spot } = this.place(f, p);
+                const { w, h, spot } = this.place(f);
                 const from = spot(3);
                 let other = 0;
                 for (let n = 0; n < 16; n++) {
@@ -697,13 +736,13 @@
 
         // Three of the fixes happened on this very screen
         audit: {
-            clip: 1,
             look(p) {
                 let y = EDITS[0].y;
                 EDITS.forEach((e, i) => { if (i) y = mix(y, e.y, ease(part(p, e.from - 0.16, e.from - 0.05))); });
                 return y;
             },
             pose(f, p) {
+                if (small) return centred(f, 1);
                 const k = Math.min(f.w / BW, (f.h / BH) * 1.9);
                 const y = clamp(this.look(p), f.h / k / 2 - 20, BH - f.h / k / 2 + 20);
                 return { x: f.cx, y: f.cy + (BH / 2 - y) * k, k };
@@ -727,11 +766,12 @@
                     c.stroke();
                     if (done > 0) {
                         c.beginPath();
-                        c.arc(x + w + 18, y + h / 2, 11 * ease(done), 0, 7);
+                        const r = small ? 0.72 : 1;
+                        c.arc(x + w + 18 * r, y + h / 2, 11 * r * ease(done), 0, 7);
                         c.fillStyle = ORANGE;
                         c.fill();
                         c.beginPath();
-                        [[-4.5, 0.2], [-1.2, 3.6], [4.8, -3.4]].forEach(([a, b]) => c.lineTo(x + w + 18 + a * done, y + h / 2 + b * done));
+                        [[-4.5, 0.2], [-1.2, 3.6], [4.8, -3.4]].forEach(([a, b]) => c.lineTo(x + w + 18 * r + a * r * done, y + h / 2 + b * r * done));
                         c.strokeStyle = '#fff';
                         c.lineCap = c.lineJoin = 'round';
                         c.stroke();
@@ -758,7 +798,7 @@
                 const x = at(BW * this.where(p), 0)[0];
                 const seen = clamp(Math.min(this.where(p), 1 - this.where(p)) * 30);
                 if (!seen) return;
-                const [top, end] = small ? [f.y, f.y + f.h] : [at(0, 0)[1], at(0, BH)[1]];
+                const [top, end] = [at(0, 0)[1], at(0, BH)[1]];
                 const middle = (top + end) / 2;
                 over.globalAlpha *= seen;
                 line(over, x, top - 8, x, end + 8, INK, 2);
@@ -778,7 +818,7 @@
 
         end: {
             select: 1,
-            pose: (f) => beside(f, small ? 0.9 : 0.94),
+            pose: (f) => beside(f, small ? 1 : 0.94),
             dress: () => dress({ look: result() }),
         },
     };
@@ -882,7 +922,7 @@
             pose.x = mix(a.x, pose.x, k);
             pose.y = mix(a.y, pose.y, k);
             pose.k = Math.exp(mix(Math.log(a.k), Math.log(pose.k), k)); // even zoom
-            tilt = calm ? 0 : Math.sin(Math.PI * k) * (i % 2 ? -5 : 5);
+            tilt = calm ? 0 : Math.sin(Math.PI * k) * (i % 2 ? -1 : 1) * (small ? 2.5 : 5);
         }
         Object.assign(now, pose);
         const gone = Math.max(0, y - acts[acts.length - 1].to);
@@ -892,14 +932,10 @@
         const drawn = calm ? 1 : ease((time - born - 350) / 1300);
         now.w = Math.max(0.004, drawn);
         now.h = Math.max(0.004, drawn ** 1.25);
-        // On phones a zoomed artboard ends where the words begin
-        const floorOf = (n) => (small && scenes[acts[n].name].clip && acts[n].chat ? acts[n].f.y + acts[n].f.h : H + 60);
-        const ceilingOf = (n) => (small && scenes[acts[n].name].clip ? acts[n].f.y : -60);
-        const floor = (k < 1 ? mix(floorOf(i - 1), floorOf(i), k) : floorOf(i)) - gone;
-        const ceiling = (k < 1 ? mix(ceilingOf(i - 1), ceilingOf(i), k) : ceilingOf(i)) - gone;
         const [bx, by] = at(0, 0);
-        const lid = Math.max(0, (ceiling - by) / (BH * now.k));
-        const cut = Math.max(0, 1 - (floor - by) / (BH * now.k));
+        // What is far above or below the screen is not drawn
+        const lid = Math.max(0, (-60 - gone - by) / (BH * now.k));
+        const cut = Math.max(0, 1 - (H + 60 - gone - by) / (BH * now.k));
         const turn = (tilt * Math.PI) / 180;
         // The tilt goes round the centre of the artboard
         const [hw, hh] = [(BW * now.k) / 2, (BH * now.k) / 2];
@@ -938,14 +974,7 @@
         acts.forEach((a) => {
             const scene = scenes[a.name];
             const near = a === acts[i] ? ease((k - 0.75) / 0.25) : 0;
-            if (scene.select && near) {
-                over.save();
-                over.beginPath();
-                over.rect(0, 0, W, Math.min(floor, H));
-                over.clip();
-                select(scene.select * near, 'Today');
-                over.restore();
-            }
+            if (scene.select && near) select(scene.select * near, 'Today');
             if (a.show <= 0 || !scene.draw || (a !== acts[i] && a !== acts[i - 1])) return;
             [under, over].forEach((c) => { c.save(); c.globalAlpha = a.show; });
             scene.draw(a.f, a.run, time);
@@ -979,7 +1008,7 @@
     // The bars of a phone browser come and go while scrolling; only a new width needs a new layout there
     let wide = window.innerWidth;
     const touch = window.matchMedia('(hover: none)');
-    window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); });
+    window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); if (touch.matches) setTimeout(measure, 350); }); // a turned device reports its new width and height one after the other
     window.addEventListener('load', measure);
     document.addEventListener('ws:language', () => {
         cutUp();

@@ -79,6 +79,9 @@ html:not(.has-sky) .plain { display: block; margin-top: 60px; font-size: 4.5rem;
 .words .centre { margin-inline: auto; text-align: center; }
 .words > .meta { margin-top: 24px; font-size: 1rem; }
 
+/* What stands beside the phone on an upright screen; elsewhere it simply follows the words */
+.beside { display: contents; }
+
 /* The figure from the covers (figures.css). At the opening and at the end he stands next to the phone, elsewhere below the words. */
 .who { display: none; }
 .film { flex: none; pointer-events: none; }
@@ -159,7 +162,7 @@ html:not(.has-sky) .dock:not(:has(.iphone)) { display: none; }
 .labels span { position: absolute; top: 100%; padding-top: 14px; font-size: 0.95rem; line-height: 1.3; color: var(--soft); transform: translateX(-50%); }
 .labels b { display: block; font-size: 1.25rem; font-weight: 500; color: var(--ink); }
 .labels .loose { top: 12px; padding: 0; white-space: nowrap; transform: translate(-100%, -50%); }
-.words > .reading { min-height: 1.7em; max-width: none; margin-top: 86px; font-size: 1.05rem; color: var(--ink); }
+.words .reading { min-height: 1.7em; max-width: none; margin-top: 86px; font-size: 1.05rem; color: var(--ink); }
 .key { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 16px; list-style: none; color: var(--soft); }
 .key li { display: inline-flex; align-items: center; gap: 9px; }
 .key li::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--warm); }
@@ -272,6 +275,7 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 .more { margin: 26px 0 0 30px; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 6px; text-decoration-color: var(--edge); text-decoration-thickness: 2px; }
 .more:hover { text-decoration-color: currentColor; }
 .fine { padding: 0 max(var(--gutter), 50% - 25em) 60px; text-align: center; color: var(--soft); font-size: 0.92rem; line-height: 1.6; }
+.fine.credit { display: none; }
 .ending { padding-bottom: 70px; }
 
 /* .hold only matters on upright phones; elsewhere it leaves the layout alone */
@@ -279,125 +283,124 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 .tally { display: none; }
 
 @media (max-width: 860px) and (orientation: portrait) {
-    .duo, .duo.flip, .duo.wide { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; text-align: center; }
-    .sorts, .key, .states { justify-content: center; justify-items: center; }
-    .words { width: 100%; }
-    .words p, h1, h2 { margin-inline: auto; }
-    h2 { max-width: none; }
+    :root { --gutter: 18px; }
+    .duo, .duo.flip, .duo.wide { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; }
 
-    /* One stage. All acts lie on top of each other and stay for --for; elective-guider.js fades the words
-       (--show, --slide) and flies the phone from one .dock to the next. */
+    /* One stage, as on a computer: the words, and below them the whole phone on one side and its picture or the figure on the
+       other. All acts lie on top of each other and stay for --for. elective-guider.js fades the words (--show, --slide),
+       measures how large the phone can be (--size, --top, --at) and flies it from one .dock to the next. Nothing is cut off. */
     .has-sky #sky, .has-sky #lights { height: 100lvh; }
-    .has-sky .act { --size: 78vw; display: block; position: relative; height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
+    .has-sky .act { display: block; position: relative; height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
     .has-sky .act + .act { margin-top: -100svh; }
     .has-sky .act.is-live { pointer-events: auto; }
     .has-sky .hold > *, .has-sky .act .stage, .has-sky .dawn-stage { display: block; position: sticky; top: 0; width: 100%; height: 100svh; min-height: 0; padding: 0; overflow: clip visible; }
-    .has-sky .act .words { position: absolute; top: 7svh; left: var(--gutter); right: var(--gutter); width: auto; opacity: var(--show, 0); transform: none; transition: none; }
-    .has-sky .act .words > * { transform: translateY(calc(var(--slide, 0) * 46px)); transition: none; }
-    .has-sky .act .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 74px)); }
-    .has-sky .act .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 104px)); }
-    .has-sky .act .words > .step { transform: translateY(16px); transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s; }
+    .has-sky .act .words { position: absolute; top: calc(var(--top, 28) * 1px); left: var(--gutter); right: var(--gutter); width: auto; padding: 0; opacity: var(--show, 0); transform: none; transition: none; }
+    .has-sky .act .words > * { transform: translateY(calc(var(--slide, 0) * 30px)); transition: none; }
+    .has-sky .act .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 36px)); }
+    .has-sky .act .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 42px)); }
+    .has-sky .act .words > .step { display: flex; flex-direction: column; justify-content: space-between; transform: translateY(16px); transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s; }
     .has-sky .act .words > .step.is-now { transform: none; transition: opacity 0.6s ease 0.2s, transform 0.7s var(--rise) 0.2s; }
+    .has-sky .step > p { flex: 1; }
     .has-sky .reveal { opacity: 1; }
+    .has-sky .beside .reveal { transform: none; transition: none; }
 
-    .has-sky h1 { font-size: min(2.7rem, 11.5vw, 6svh); }
-    .has-sky h2 { font-size: min(1.75rem, 7.6vw, 4svh); }
-    .has-sky .act .words p { margin-top: 1.5svh; font-size: clamp(0.92rem, 2.2svh, 1.08rem); line-height: 1.55; }
-    .has-sky .act .words > .when { margin: 0 0 1svh; font-size: 0.98rem; }
-    .has-sky .act .states { gap: 0.3svh; margin-top: 1.6svh; font-size: clamp(0.92rem, 2.2svh, 1.05rem); }
+    .has-sky h1 { max-width: none; font-size: 2.6rem; line-height: 1.08; }
+    .has-sky h2 { max-width: none; font-size: 1.8rem; line-height: 1.16; }
+    html:lang(zh).has-sky h2 { font-size: 1.7rem; line-height: 1.24; }
+    .has-sky .act .words p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.52; }
+    .has-sky .act .words > .when { margin: 0 0 6px; }
+    .has-sky .act .words > .meta { font-size: 1rem; line-height: 1.45; }
+    .has-sky .act .go { margin-top: 16px; }
 
-    /* Where the phone stands. --at is the height of its top edge or, for the ones that hang in from above, its lower edge. */
-    .has-sky .act .dock { position: absolute; order: 0; top: var(--at); bottom: auto; left: calc(50% - var(--size) / 2 + var(--aside, 0vw)); right: auto; width: var(--size); margin: 0; }
-    .has-sky [data-act='ask'] .dock, .has-sky [data-act='bug'] .dock, .has-sky [data-act='water'] .dock { top: calc(var(--at) - var(--size) * 2.105); }
-    .has-sky [data-act='ask'] .words, .has-sky [data-act='bug'] .words, .has-sky [data-act='water'] .words, .has-sky [data-act='dawn'] .words { top: calc(var(--at) + 4svh); }
+    .has-sky .act .dock { --size: inherit; position: absolute; order: 0; top: calc(var(--at) * 1px); right: var(--gutter); bottom: auto; left: auto; width: calc(var(--size) * 1px); margin: 0; pointer-events: none; } /* it may lie over a chart that can be touched */
+    .has-sky .flip .dock { right: auto; left: var(--gutter); }
+    .has-sky .act .beside { display: flex; flex-direction: column; width: calc(100% - var(--size) * 1px - 16px); height: calc(var(--size) * 2.105px); margin-top: 18px; }
+    .has-sky .flip .beside { margin-left: auto; }
+    .has-sky .act .beside > p { margin-top: 10px; font-size: 1rem; line-height: 1.42; }
+    .has-sky .act .beside > .picture { flex: 1; width: 100%; height: auto; min-height: 0; margin: 0; }
+    .has-sky .act .beside > .film { height: auto; margin: auto auto 0; } /* its width is set by elective-guider.js */
+    .has-sky .act .states { gap: 8px; margin-top: 4px; font-size: 1.0625rem; line-height: 1.35; }
+    .has-sky .states li { padding-left: 14px; }
+    .has-sky .states li::before { top: 0.2em; width: 4px; height: 0; transition: height 0.5s var(--rise); }
+    .has-sky .states .is-now::before { height: calc(100% - 0.4em); }
 
-    .has-sky [data-act='open'] { --at: 60svh; }
-    .has-sky [data-act='open'] .words { top: max(13svh, 84px); }
-    .has-sky [data-act='open'] .go { margin-top: 2.6svh; }
-    /* He stands beside the phone: cut off by the edge of the screen at the opening, next to its foot at the end */
-    .has-sky .opening, .has-sky .ending { z-index: 5; pointer-events: none; }
+    /* The letters on the phone are larger than on the computer */
+    .has-sky :is(.demo, .chat) { font-size: 4.5cqw; }
+    .has-sky :is(.demo, .chat) .d-bar { height: 5.1em; font-size: 0.8em; }
+    .d-chips { flex-wrap: wrap; }
+    .d-chips button { flex: 1 1 40%; justify-content: center; }
+    .d-row small { display: none; }
+
+    .has-sky :is(.opening, .ending) { z-index: 5; pointer-events: none; }
     .has-sky .is-live :is(.opening, .ending) a { pointer-events: auto; }
-    .has-sky :is(.opening, .ending) .who { display: block; position: absolute; opacity: var(--show, 0); }
-    .has-sky .who .film { width: 100%; }
-    .has-sky [data-act='open'] { --size: 68vw; --aside: -14vw; }
-    .has-sky .opening .who { top: calc(var(--at) + 5svh); left: 27vw; width: 104vw; clip-path: inset(0 33% 0 0); } /* no room for the pile */
-    .has-sky [data-act='end'] { --aside: -9vw; }
-    .has-sky .ending .who { top: calc(var(--at) + var(--size) * 2.105 - 62vw); right: -1vw; width: 50vw; }
-    .has-sky .ending .who .cube { display: none; }
-    .has-sky .act .words > .film { display: none; }
-    .has-sky [data-act='ask'] { --at: 66svh; }
-    .has-sky [data-act='courses'] { --at: 74svh; }
-    .has-sky [data-act='courses'] .words { top: 5svh; }
-    .has-sky .act .sorts { margin-top: 0.6svh; gap: 0 30px; }
-    .has-sky .act .courses { height: 27svh; margin-top: 1svh; }
-    .has-sky .act .labels span { padding-top: 6px; font-size: 0.78rem; }
-    .has-sky .act .labels b { font-size: 1rem; }
-    .has-sky .act .reading { display: none; }
-    .has-sky .act .key { gap: 2px 18px; margin-top: calc(1.4svh + 26px); font-size: 0.86rem; }
-    .has-sky [data-act='steps'] { --at: 55svh; }
-    .has-sky .act .step .picture { height: 20svh; margin-top: 1.6svh; }
-    .has-sky [data-act='look'] { --at: 70svh; --size: 70vw; --aside: 6vw; }
-    .has-sky [data-act='look'] .picture { height: 25svh; margin-top: 2svh; }
-    .has-sky [data-act='desk'] { --at: 53svh; --aside: 15vw; }
-    .has-sky .act .dock.small { --size: 54vw; }
-    .has-sky [data-act='bug'] { --at: 50svh; }
-    .has-sky [data-act='water'] { --at: 57svh; }
-    .has-sky [data-act='water'] .words { top: calc(var(--at) + 3svh); }
-    .has-sky [data-act='water'] .picture { height: 15svh; margin-top: 2svh; }
-    .has-sky [data-act='talk'] { --at: 53svh; }
-    .has-sky [data-act='voices'] { --at: 66svh; --size: 72vw; --aside: -5vw; }
-    .has-sky [data-act='voices'] .picture { height: min(50svh, 96vw); margin: 0 auto; }
-    .has-sky [data-act='voices'] .says { margin-top: 0; }
+    .has-sky :is(.opening, .ending) .dock { right: auto; left: var(--gutter); }
+    .has-sky :is(.opening, .ending) .who { display: block; position: absolute; top: calc((var(--at) + var(--size) * 0.245) * 1px); left: calc(var(--gutter) + var(--size) * 0.48px); height: calc(var(--size) * 1.86px); opacity: var(--show, 0); }
+    .has-sky .ending .who { left: calc(var(--gutter) + var(--size) * 0.9px); }
+    .has-sky .who .film { height: 100%; }
 
+    /* Scenes with a wide chart. It keeps its shape and gets the width of the screen; after it the phone has the screen to itself
+       (.is-phone), and only the title stays. */
+    .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look'], [data-act='bug'], [data-act='talk'], [data-act='voices']) .dock { right: auto; left: calc(50% - var(--size) / 2 * 1px); }
+    .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look'], [data-act='bug'], [data-act='talk'], [data-act='voices']) .beside { width: 100%; height: auto; }
+    .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look']) .beside > :is(.picture, .courses) { flex: none; height: calc(var(--chart, 0) * 1px); margin: 0; }
+    .has-sky :is([data-act='courses'], [data-act='steps']) :is(.words, .step) > :not(h2, .step) { transition: opacity 0.4s 0.25s, translate 0.6s 0.2s var(--rise); }
+    .has-sky :is([data-act='courses'], [data-act='steps']).is-phone :is(.words, .step) > :not(h2, .step) { opacity: 0; translate: -46vw 0; pointer-events: none; transition: opacity 0.3s, translate 0.55s ease-in; }
+    .has-sky :is([data-act='courses'], [data-act='steps']) h2 { transition: translate 0.7s var(--rise); }
+    .has-sky .is-phone h2 { translate: 0 calc(var(--lift, 0) * -1px); }
+    .has-sky .act .sorts { gap: 0 26px; margin-top: 4px; }
+    .has-sky .act .labels span { padding-top: 8px; font-size: 0.875rem; }
+    .has-sky .act .labels .loose { padding: 0; }
+    .has-sky .act .labels b { font-size: 1.0625rem; }
+    .has-sky .act .words .reading { min-height: 0; margin-top: 40px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .has-sky .act .key { gap: 2px 18px; margin-top: 6px; font-size: 1rem; }
+
+    /* The same with a figure instead of the chart; with the phone comes the list of what it shows */
+    .has-sky :is([data-act='bug'], [data-act='talk']) .beside > .film { margin: 0 auto; }
+    .has-sky :is([data-act='bug'], [data-act='talk']) .states { position: absolute; top: 0; left: 0; right: 0; gap: 3px; margin: 0; opacity: 0; translate: 40vw calc(var(--lift, 0) * -1px); transition: opacity 0.3s, translate 0.5s ease-in; }
+    .has-sky :is([data-act='bug'], [data-act='talk']) .words :is(.when, h2, p, .film) { transition: opacity 0.4s 0.25s, translate 0.6s 0.2s var(--rise); }
+    .has-sky :is([data-act='bug'], [data-act='talk']).is-phone .words :is(.when, h2, p, .film) { opacity: 0; translate: -46vw 0; transition: opacity 0.3s, translate 0.55s ease-in; }
+    .has-sky :is([data-act='bug'], [data-act='talk']).is-phone .words .states { opacity: 1; translate: 0 calc(var(--lift, 0) * -1px); transition: opacity 0.4s 0.25s, translate 0.7s 0.15s var(--rise); }
+
+    .has-sky [data-act='voices'] .words > .picture { height: calc(var(--chart, 0) * 1px); margin: 0; }
+    .has-sky .act .says.centre { max-width: 21em; margin: 10px auto 0; text-align: center; }
+
+    /* The Mac above, and below it what you are looking at, next to the phone */
     .has-sky .desk-set { position: static; width: 100%; padding: 0; }
-    .has-sky .desk .mac { position: absolute; top: 15svh; left: -14vw; width: 128vw; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 90px)); }
-    .has-sky .desk .compare-names { position: absolute; top: 7svh; left: 0; right: 0; justify-content: center; gap: 34px; width: auto; margin: 0; font-size: 1.3rem; opacity: var(--show, 0); }
+    .has-sky .desk .mac { position: absolute; top: calc(var(--top, 28) * 1px); left: -5vw; width: 110vw; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 90px)); }
+    .has-sky .desk .compare-names { display: grid; gap: 6px; position: absolute; top: calc((var(--at) + var(--size) * 0.9) * 1px); left: var(--gutter); width: auto; margin: 0; font-size: 1.5rem; line-height: 1.3; opacity: var(--show, 0); }
     .compare-names span { opacity: 0.4; transition: opacity 0.4s, color 0.4s; }
     .compare-names .is-now { opacity: 1; color: var(--ink); }
 
-    .has-sky [data-act='dawn'] { --at: 63svh; --size: min(44vw, 21svh); }
+    .has-sky .dawn .dock { --size: min(48vw, 22svh); top: calc(35svh - var(--size) * 1.0525); left: calc(50% - var(--size) / 2); width: var(--size); }
     .has-sky .dawn .form { top: 35svh; }
-    .has-sky .dawn .dock { top: calc(35svh - var(--size) * 1.0525); }
-    .has-sky .act.dawn .words { opacity: 0; transition: opacity 0.7s ease; }
+    .has-sky .act.dawn .words { top: calc(35svh + max(42vw, 28svh)); text-align: center; opacity: 0; transition: opacity 0.7s ease; }
     .has-sky .act.dawn .words.is-up { opacity: var(--show, 0); }
 
-    .has-sky .visits > .reveal { position: absolute; top: 9svh; left: var(--gutter); right: var(--gutter); margin: 0 auto; font-size: 1.08rem; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 60px)); transition: none; }
-    .has-sky .act .dock.land { --size: 150vw; top: 33svh; aspect-ratio: 2.105; }
-    .has-sky .tally { display: grid; position: absolute; top: calc(33svh + 71vw + 4svh); left: 0; right: 0; margin: 0 auto; opacity: var(--show, 0); line-height: 1.2; }
-    .tally b { font-size: 3.6rem; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-    .tally span { color: var(--soft); }
+    /* The turned phone, as wide as the screen */
+    .has-sky .visits { text-align: left; }
+    .has-sky .visits > .reveal { position: absolute; bottom: calc(100svh - var(--at) * 1px + 26px); left: var(--gutter); right: var(--gutter); max-width: none; margin: 0; font-size: 1.0625rem; line-height: 1.52; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 60px)); transition: none; }
+    .has-sky .act .dock.land { right: auto; left: 3vw; width: 94vw; aspect-ratio: 2.105; }
+    .has-sky .tally { display: grid; position: absolute; top: calc(var(--at) * 1px + 94vw / 2.105 + 22px); left: 0; right: 0; margin: 0; text-align: center; opacity: var(--show, 0); line-height: 1.2; }
+    .tally b { font-size: 3.8rem; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .tally span { font-size: 1.0625rem; color: var(--soft); }
 
-    .has-sky [data-act='end'] { --at: 56svh; }
-    .has-sky [data-act='end'] .go { margin-top: 2.6svh; }
-    .more { display: flex; width: fit-content; margin: 6px auto 0; }
-    /* Below the last act: first the rest of the phone, then the small print */
-    .has-sky .fine { margin-top: calc(78vw * 2.105 - 44svh + 50px); }
+    .has-sky .fine { padding-bottom: 40px; }
+    .has-sky .ending { margin-bottom: 30px; }
+    /* No room for the credits at the opening: they move to the small print */
+    .is-tight .opening .meta { display: none; }
+    .is-tight .fine.credit { display: block; padding-bottom: 14px; }
+    .is-tight.has-sky h1 { font-size: 2.3rem; }
 }
 
-/* Small phones: leave out the asides */
-@media (max-width: 860px) and (orientation: portrait) and (max-height: 760px) {
+/* Small phones: shorter lines of thought, so that the phone in the picture stays whole */
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 740px) {
     .aside { display: none; }
-    .has-sky .act .courses { height: 23svh; }
 }
-@media (max-width: 860px) and (orientation: portrait) and (max-height: 600px) {
-    .has-sky .act .says, .has-sky .act .meta { display: none; }
-    .has-sky [data-act='courses'] { --at: 81svh; }
-    .has-sky [data-act='bug'] { --at: 44svh; }
-    .has-sky [data-act='talk'] { --at: 57svh; }
-    .has-sky .act .dock.land { --size: 136vw; }
-    .has-sky .tally { top: calc(33svh + 65vw + 2svh); }
-    .tally b { font-size: 2.6rem; }
-}
-
-/* Upright tablets have room for a smaller phone */
-@media (min-width: 600px) and (max-width: 860px) and (orientation: portrait) {
-    .has-sky .act { --size: 46svh; }
-    .has-sky .act .dock.small { --size: 34svh; }
-    .has-sky [data-act='look'], .has-sky [data-act='voices'] { --size: 40svh; }
-    .has-sky .desk .mac { left: 4vw; width: 92vw; top: 13svh; }
-    .has-sky .act .dock.land { --size: 118vw; }
-    .has-sky .tally { top: calc(33svh + 56vw + 3svh); }
-    .has-sky .fine { margin-top: calc(46svh * 2.105 - 44svh + 50px); }
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
+    .has-sky h1 { font-size: 2.1rem; }
+    .has-sky h2, html:lang(zh).has-sky h2 { font-size: 1.5rem; }
+    .has-sky .act .words p, .has-sky .visits > .reveal { font-size: 1rem; line-height: 1.45; }
+    .has-sky .act .beside > p, .has-sky .act .states { font-size: 0.9375rem; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {

@@ -50,12 +50,12 @@
             <div class="words">
                 <h2 class="reveal" data-i18n="g_ask_t">“Does this course have an exam?”</h2>
                 <p class="reveal" data-i18n="g_ask_p">There was no single place to look this up. The answer was scattered over syllabi, school notices, group chats and whatever older students remembered. Registration is short, so every new group of students asked the same thing again, and made the same mistakes again.</p>
-                <i class="film ask" aria-hidden="true"></i>
+                <div class="beside"><i class="film ask" aria-hidden="true"></i></div>
             </div>
         </section>
         </div>
 
-        <div class="hold act" data-act="courses" style="--for: 110">
+        <div class="hold act" data-act="courses" style="--for: 130">
         <section class="duo wide night">
             <div class="words">
                 <h2 class="reveal" data-i18n="g_data_t">“No final” doesn’t mean no exam</h2>
@@ -64,6 +64,7 @@
                     <button type="button" data-sort="weight" aria-pressed="true" data-i18n="g_sort_weight">By exam weight</button>
                     <button type="button" data-sort="field" aria-pressed="false" data-i18n="g_sort_field">By field</button>
                 </div>
+                <div class="beside">
                 <div class="form courses" data-form="chart" role="img" aria-label="152 circles, one per course, placed by how much of the grade is exams. The 52 courses with no exams were opened most."><div class="labels"></div></div>
                 <p class="reading course-name"></p>
                 <ul class="key">
@@ -72,31 +73,32 @@
                     <li class="C"><span data-i18n="g_key_c">82 final exam</span></li>
                     <li class="pending"><span data-i18n="g_key_d">1 unverified</span></li>
                 </ul>
+                </div>
             </div>
             <div class="dock " data-screen="course"></div>
         </section>
         </div>
 
-        <section class="pin act steps night" data-act="steps" style="--long: 440; --for: 270">
+        <section class="pin act steps night" data-act="steps" style="--long: 440; --for: 340">
             <div class="duo stage">
                 <div class="words stack">
                     <div class="step is-now">
                         <h2 data-i18n="g_s1_t">The first question comes first</h2>
                         <p data-i18n="g_s1_p">Nobody should have to go through the courses one by one to find those without exams. So the filters sit right at the top, and one tap leaves those 52. This phone works, go ahead and try it.</p>
-                        <canvas class="picture " data-picture="filters" role="img" aria-label="Of 1,409 filter taps, 573 were on no exams, 334 on tests only, 322 on final exam and 180 on unverified."></canvas><b class="plain">41%</b>
-                        <p class="says" data-i18n="g_s1_d">The filters were tapped 1,409 times. Four in ten were for “No exams”.</p>
+                        <div class="beside"><canvas class="picture " data-picture="filters" role="img" aria-label="Of 1,409 filter taps, 573 were on no exams, 334 on tests only, 322 on final exam and 180 on unverified."></canvas><b class="plain">41%</b>
+                        <p class="says" data-i18n="g_s1_d">The filters were tapped 1,409 times. Four in ten were for “No exams”.</p></div>
                     </div>
                     <div class="step">
                         <h2 data-i18n="g_s2_t">Don’t make people add it up</h2>
                         <p data-i18n="g_s2_p">A syllabus lists the midterm, the tests and the final on separate lines. To know how much exams really count, you had to add them up yourself. Now every course starts with one bar, and the red part is the exams.</p>
-                        <canvas class="picture " data-picture="share" role="img" aria-label="No-exam courses are 34% of all courses and 68% of the 3,772 times a course was opened."></canvas><b class="plain">68%</b>
-                        <p class="says" data-i18n="g_s2_d">Courses without exams are a third of the list and got 68% of the opens. They are also listed first, which helps.</p>
+                        <div class="beside"><canvas class="picture " data-picture="share" role="img" aria-label="No-exam courses are 34% of all courses and 68% of the 3,772 times a course was opened."></canvas><b class="plain">68%</b>
+                        <p class="says" data-i18n="g_s2_d">Courses without exams are a third of the list and got 68% of the opens. They are also listed first, which helps.</p></div>
                     </div>
                     <div class="step">
                         <h2 data-i18n="g_s3_t">When you don’t know the course name</h2>
                         <p data-i18n="g_s3_p">Sometimes all you have is a wish: something with writing, but no exam. A filter can’t do that, so I added an AI. Type a sentence or send a screenshot of your options, and it looks through the syllabi. It can be wrong, and it says so.</p>
-                        <canvas class="picture " data-picture="questions" role="img" aria-label="Topics in the questions: course 200, content 181, other 158, exam 125, workload 76, group 21"></canvas><b class="plain">527</b>
-                        <p class="says" data-i18n="g_s3_d">527 questions so far, some asking several things at once. A quarter mention exams; more ask what a course is actually about.</p>
+                        <div class="beside"><canvas class="picture " data-picture="questions" role="img" aria-label="Topics in the questions: course 200, content 181, other 158, exam 125, workload 76, group 21"></canvas><b class="plain">527</b>
+                        <p class="says" data-i18n="g_s3_d">527 questions so far, some asking several things at once. A quarter mention exams; more ask what a course is actually about.</p></div>
                     </div>
                 </div>
                 <div class="dock " data-screen="steps"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
@@ -109,8 +111,8 @@
                 <p class="when reveal" data-i18n="g_look_w">11 November, the day after launch</p>
                 <h2 class="reveal" data-i18n="g_look_t">The answer was there, but hard to see</h2>
                 <p class="reveal" data-i18n="g_look_p">In the first version everything had a box around it: filters, courses, even every single assignment. Blue was everywhere, so nothing stood out, not even “No exams”. I checked it with the method from AutoFigma, my other project, and found five corner sizes and four font weights.</p>
-                <canvas class="picture " data-picture="tidy" role="img" aria-label="Five corner sizes became two, and four font weights became two."></canvas><b class="plain">5 → 2</b>
-                <p class="says reveal" data-i18n="g_look_d">Now there are two of each, and blue is only used where it matters.</p>
+                <div class="beside"><canvas class="picture " data-picture="tidy" role="img" aria-label="Five corner sizes became two, and four font weights became two."></canvas><b class="plain">5 → 2</b>
+                <p class="says reveal" data-i18n="g_look_d">Now there are two of each, and blue is only used where it matters.</p></div>
             </div>
             <div class="dock " data-screen="home"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
@@ -135,15 +137,15 @@
         </figure>
         </div>
 
-        <section class="pin act bug night" data-act="bug" style="--long: 250; --for: 150">
+        <section class="pin act bug night" data-act="bug" style="--long: 250; --for: 170">
             <div class="duo flip stage">
                 <div class="dock " data-screen="bug"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
                 <div class="words">
                     <p class="when" data-i18n="g_bug_w">12 November, four days before registration</p>
                     <h2 data-i18n="g_bug_t">A friend tapped a course and got a grey screen</h2>
                     <p data-i18n="g_bug_p">They had opened the site on an iPhone, and the course details never came up. The mistake was mine: after the redesign I had only tried it in Chrome, and in Safari the window with the details collapsed to a height of zero. I fixed it the same evening and asked them to check on the same phone.</p>
-                    <ol class="states"><li data-i18n="g_bug_a">What my friend saw (recreated)</li><li data-i18n="g_bug_b">After the fix</li></ol>
-                    <i class="film worry" aria-hidden="true"></i>
+                    <div class="beside"><ol class="states"><li data-i18n="g_bug_a">What my friend saw (recreated)</li><li data-i18n="g_bug_b">After the fix</li></ol>
+                    <i class="film worry" aria-hidden="true"></i></div>
                 </div>
             </div>
         </section>
@@ -154,29 +156,29 @@
             <div class="words">
                 <h2 class="reveal" data-i18n="g_dev_t">Four days later it would have been bad</h2>
                 <p class="reveal" data-i18n="g_bug_d">87% of the 2,464 page views came from phones. Had nobody noticed until registration day, students with an iPhone would most likely have been looking at the same grey screen.</p>
-                <canvas class="picture " data-picture="laptop" role="img" aria-label="13% of page views come from computers and under 1% from tablets."></canvas><b class="plain">13%</b>
+                <div class="beside"><canvas class="picture " data-picture="laptop" role="img" aria-label="13% of page views come from computers and under 1% from tablets."></canvas><b class="plain">13%</b></div>
             </div>
         </section>
         </div>
 
-        <section class="pin act talk night" data-act="talk" style="--long: 320; --for: 200">
+        <section class="pin act talk night" data-act="talk" style="--long: 320; --for: 230">
             <div class="duo stage">
                 <div class="words">
                     <p class="when" data-i18n="g_com_w">14 November</p>
                     <h2 data-i18n="g_com_t">Some things only former students know</h2>
                     <p data-i18n="g_com_p">Is it a lot of work? Is it worth taking? Neither the syllabus nor the AI can answer that, so I added a community. The first version greeted you with rules and a form, and you had to scroll past them to read anything. It took eight rounds to get them out of the way. Reading needs no account.</p>
-                    <ol class="states"><li data-i18n="g_com_1">First: rules and a form</li><li data-i18n="g_com_2">Then: posts, but crowded</li><li data-i18n="g_com_3">Now: just the conversation</li></ol>
-                    <i class="film pair" aria-hidden="true"></i>
+                    <div class="beside"><ol class="states"><li data-i18n="g_com_1">First: rules and a form</li><li data-i18n="g_com_2">Then: posts, but crowded</li><li data-i18n="g_com_3">Now: just the conversation</li></ol>
+                    <i class="film pair" aria-hidden="true"></i></div>
                 </div>
                 <div class="dock " data-screen="talk"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             </div>
         </section>
 
-        <div class="hold act" data-act="voices" style="--for: 100">
+        <div class="hold act" data-act="voices" style="--for: 80">
         <section class="duo night">
             <div class="words">
                 <canvas class="picture round" data-picture="voices" role="img" aria-label="The community was opened 286 times and 6 posts were written."></canvas><b class="plain">286</b>
-                <p class="says centre reveal" data-i18n="g_com_d">Each line is one time somebody opened the community. The long orange ones left a post.</p>
+                <div class="beside"><p class="says centre reveal" data-i18n="g_com_d">Each line is one time somebody opened the community. The long orange ones left a post.</p></div>
             </div>
             <div class="dock " data-screen="quiet"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
@@ -213,6 +215,7 @@
             <div class="who" aria-hidden="true"><i class="film wave"></i><i class="cube"></i></div>
         </section>
         </div>
+        <p class="fine day credit" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
         <p class="fine day" data-i18n="g_note">Numbers come from the site’s own anonymous statistics, 10 November to 23 December 2026, and may include my own visits. The people, messages, posts and AI answers shown here are samples; the course information is real. This is a student project of my own, not an official Taylor’s University service.</p>
     </main>
 
