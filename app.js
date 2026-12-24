@@ -1,399 +1,15 @@
+// Every page: the language switch, texts that fade in, and the way back into story mode.
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- Custom cursor: an orange pixel, with a square frame that trails behind it ---
-    const cursorDot = document.getElementById('cursorDot');
-    const cursorRing = document.getElementById('cursorRing');
-    const mouse = { x: -100, y: -100, seen: false }; // starts off-screen
-    const lerp = (start, end, amount) => (1 - amount) * start + amount * end;
+    // --- Texts marked .reveal fade in when they come into view (Elective Guider page) ---
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-    window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        mouse.seen = true;
-        if (cursorDot) {
-            cursorDot.style.left = `${mouse.x}px`;
-            cursorDot.style.top = `${mouse.y}px`;
-        }
-    }, { passive: true });
-
-    if (cursorDot && cursorRing) {
-        // styles.css only hides the system cursor once this class is set, so the page
-        // still has a normal cursor if this script fails to load
-        document.documentElement.classList.add('custom-cursor');
-
-        document.addEventListener('mouseleave', () => {
-            cursorDot.classList.add('cursor-hidden');
-            cursorRing.classList.add('cursor-hidden');
-        });
-        document.addEventListener('mouseenter', () => {
-            cursorDot.classList.remove('cursor-hidden');
-            cursorRing.classList.remove('cursor-hidden');
-        });
-
-        // The frame follows the pixel with a little lag
-        const ringPos = { x: -100, y: -100 };
-        const animateCursor = () => {
-            ringPos.x = lerp(ringPos.x, mouse.x, 0.18);
-            ringPos.y = lerp(ringPos.y, mouse.y, 0.18);
-            cursorRing.style.left = `${ringPos.x}px`;
-            cursorRing.style.top = `${ringPos.y}px`;
-            requestAnimationFrame(animateCursor);
-        };
-        animateCursor();
-
-        // Grow over anything clickable
-        document.querySelectorAll('a, button, .carousel').forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                cursorRing.classList.add('active');
-                cursorDot.classList.add('active');
-            });
-            el.addEventListener('mouseleave', () => {
-                cursorRing.classList.remove('active');
-                cursorDot.classList.remove('active');
-            });
-        });
-    }
-
-    // --- Navbar Scroll Effect ---
-    // The home page bar is clear at the top and gains a backdrop once you scroll;
-    // project pages ship with the backdrop already on and keep it.
-    const navbar = document.querySelector('.navbar');
-    if (navbar && !navbar.classList.contains('scrolled')) {
-        const updateNavbar = () => navbar.classList.toggle('scrolled', window.scrollY > 50);
-        updateNavbar();
-        window.addEventListener('scroll', updateNavbar, { passive: true });
-    }
-
-    // --- Mobile Navigation Menu ---
-    // On small screens the nav links are hidden; the hamburger button drops them down.
-    const navToggle = document.getElementById('navToggle');
-    const navLinks = document.getElementById('primaryNav');
-
-    if (navToggle && navLinks) {
-        const setMenuOpen = (open) => {
-            navLinks.classList.toggle('open', open);
-            navToggle.setAttribute('aria-expanded', String(open));
-        };
-
-        navToggle.addEventListener('click', () => {
-            setMenuOpen(!navLinks.classList.contains('open'));
-        });
-
-        // Close after picking a section, tapping outside, pressing Escape,
-        // or widening the window back to the desktop layout
-        navLinks.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => setMenuOpen(false));
-        });
-        document.addEventListener('click', (e) => {
-            if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
-                setMenuOpen(false);
-            }
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navLinks.classList.contains('open')) {
-                setMenuOpen(false);
-                navToggle.focus();
-            }
-        });
-        window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => {
-            if (e.matches) setMenuOpen(false);
-        });
-    }
-
-    // --- Scroll Reveal Animation (Intersection Observer) ---
-    const revealElements = document.querySelectorAll('.reveal');
-
-    // Apple-style fade up relies on detecting when element enters view
-    const revealOptions = {
-        threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px"
-    };
-
-    const revealObserver = new IntersectionObserver(function (entries, observer) {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                // Optional: Stop observing once revealed to keep the animation loaded
-                // observer.unobserve(entry.target);
-            }
-        });
-    }, revealOptions);
-
-    revealElements.forEach(el => {
-        revealObserver.observe(el);
-    });
-
-    // --- Footer Year ---
+    // --- Footer year ---
     const yearEl = document.getElementById('year');
-    if (yearEl) {
-        yearEl.textContent = new Date().getFullYear();
-    }
-
-    // --- Motion settings shared by the background, the parallax and the carousel ---
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const smallScreen = window.matchMedia('(max-width: 768px)');
-    // Parallax strength: full on desktop, gentler on phones, off when the visitor asks for reduced motion
-    const parallaxStrength = () => (reducedMotion.matches ? 0 : (smallScreen.matches ? 0.6 : 1));
-
-    // --- Pixel field: the page background ---
-    // Orange pixel-art sparks (little starbursts, crosses and single pixels) cover the whole page in
-    // three depth layers. Each layer follows a different share of the scroll, so near sparks slide past
-    // faster than far ones. Where a spark sits is worked out from its grid cell alone, so the pattern
-    // is the same on every visit and carries on for as long as the page does.
-    let field = document.getElementById('pixel-field');
-    if (!field && !document.body.classList.contains('story')) {
-        // Project pages do not carry the canvas in their markup
-        field = document.createElement('canvas');
-        field.id = 'pixel-field';
-        field.setAttribute('aria-hidden', 'true');
-        document.body.prepend(field);
-    }
-
-    if (field) {
-        const ctx = field.getContext('2d');
-
-        // Sprites, one character per pixel
-        const SPRITES = {
-            dot: ['#'],
-            plus3: [
-                '.#.',
-                '###',
-                '.#.'
-            ],
-            plus5: [
-                '..#..',
-                '..#..',
-                '#####',
-                '..#..',
-                '..#..'
-            ],
-            burst5: [
-                '#.#.#',
-                '.###.',
-                '#####',
-                '.###.',
-                '#.#.#'
-            ],
-            spark7: [
-                '...#...',
-                '.#.#.#.',
-                '..###..',
-                '#######',
-                '..###..',
-                '.#.#.#.',
-                '...#...'
-            ],
-            spark9: [
-                '....#....',
-                '.#..#..#.',
-                '..#.#.#..',
-                '...###...',
-                '#########',
-                '...###...',
-                '..#.#.#..',
-                '.#..#..#.',
-                '....#....'
-            ],
-            spark11: [
-                '.....#.....',
-                '.#...#...#.',
-                '..#..#..#..',
-                '...#.#.#...',
-                '....###....',
-                '###########',
-                '....###....',
-                '...#.#.#...',
-                '..#..#..#..',
-                '.#...#...#.',
-                '.....#.....'
-            ]
-        };
-        const sprite = (name) => {
-            const rows = SPRITES[name];
-            const pixels = [];
-            rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') pixels.push([x, y]); }));
-            return { size: rows.length, pixels };
-        };
-
-        // Far to near. px: size of one sprite pixel; cell: grid spacing; speed: share of the scroll the
-        // layer follows; fill: how many cells hold a spark; alpha: brightness
-        const LAYERS = [
-            { px: 2, cell: 46, speed: 0.08, fill: 0.62, alpha: 0.34, sprites: ['dot', 'dot', 'dot', 'plus3'] },
-            { px: 3, cell: 104, speed: 0.24, fill: 0.48, alpha: 0.5, sprites: ['plus3', 'burst5', 'plus5', 'dot', 'spark7'] },
-            { px: 4, cell: 230, speed: 0.5, fill: 0.4, alpha: 0.85, sprites: ['spark9', 'spark7', 'spark11', 'burst5'] }
-        ].map(layer => ({ ...layer, sprites: layer.sprites.map(sprite) }));
-        const COLORS = ['#ff6a2b', '#d97757', '#ff8f4d'];
-        const GLOW_RADIUS = 170; // sparks light up within this distance of the pointer
-
-        // Repeatable pseudo-random number in [0, 1) for a grid cell
-        const hash = (x, y, salt) => {
-            let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(salt, 362437);
-            h = Math.imul(h ^ (h >>> 13), 1274126177);
-            return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-        };
-
-        let viewW = 0;
-        let viewH = 0;
-        let shownScroll = window.scrollY; // eased copy of the scroll position
-        let lastDrawn = -1;
-        let lastTwinkle = 0;
-        let pointerMoved = false;
-
-        const resizeField = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            viewW = field.clientWidth;
-            viewH = field.clientHeight;
-            field.width = Math.round(viewW * dpr);
-            field.height = Math.round(viewH * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            lastDrawn = -1;
-        };
-
-        const drawField = (time) => {
-            const strength = parallaxStrength();
-            ctx.clearRect(0, 0, viewW, viewH);
-
-            LAYERS.forEach((layer, li) => {
-                const { px, cell } = layer;
-                const offset = Math.round(shownScroll * layer.speed * strength);
-                const firstRow = Math.floor(offset / cell) - 1;
-                const rows = Math.ceil(viewH / cell) + 2;
-                const cols = Math.ceil(viewW / cell) + 1;
-
-                for (let r = 0; r < rows; r++) {
-                    const row = firstRow + r;
-                    for (let col = -1; col < cols; col++) {
-                        if (hash(col, row, li) > layer.fill) continue;
-                        const sp = layer.sprites[Math.floor(hash(col, row, li + 11) * layer.sprites.length)];
-                        // Nudge the spark inside its cell, staying on the layer's pixel grid
-                        const room = Math.max(1, Math.floor(cell / px) - sp.size);
-                        const x = col * cell + Math.floor(hash(col, row, li + 23) * room) * px;
-                        const y = row * cell + Math.floor(hash(col, row, li + 37) * room) * px - offset;
-                        const half = (sp.size * px) / 2;
-                        if (y > viewH || y + half * 2 < 0) continue;
-
-                        // Twinkle in three steps rather than a smooth fade, to keep the pixel-art feel
-                        const phase = hash(col, row, li + 53);
-                        const wave = strength === 0 ? 1 : Math.sin(time * (0.5 + phase) + phase * 40);
-                        let alpha = layer.alpha * (wave > 0.3 ? 1 : wave > -0.4 ? 0.7 : 0.4);
-
-                        if (mouse.seen) {
-                            const near = 1 - Math.hypot(mouse.x - (x + half), mouse.y - (y + half)) / GLOW_RADIUS;
-                            if (near > 0) alpha += near * 0.6;
-                        }
-
-                        ctx.globalAlpha = Math.min(1, alpha);
-                        ctx.fillStyle = COLORS[Math.floor(hash(col, row, li + 71) * COLORS.length)];
-                        for (const [sx, sy] of sp.pixels) ctx.fillRect(x + sx * px, y + sy * px, px, px);
-                    }
-                }
-            });
-            ctx.globalAlpha = 1;
-        };
-
-        const tickField = (now) => {
-            // Ease towards the real scroll position so the layers glide instead of jumping
-            const target = window.scrollY;
-            shownScroll = Math.abs(target - shownScroll) < 0.5 ? target : lerp(shownScroll, target, 0.14);
-
-            const twinkleDue = !reducedMotion.matches && now - lastTwinkle > 110;
-            if (shownScroll !== lastDrawn || twinkleDue || pointerMoved) {
-                if (twinkleDue) lastTwinkle = now;
-                lastDrawn = shownScroll;
-                pointerMoved = false;
-                drawField(now / 1000);
-            }
-            requestAnimationFrame(tickField);
-        };
-
-        resizeField();
-        requestAnimationFrame(tickField);
-        window.addEventListener('resize', resizeField);
-        window.addEventListener('mousemove', () => { pointerMoved = true; }, { passive: true });
-        [reducedMotion, smallScreen].forEach(query => query.addEventListener('change', () => { lastDrawn = -1; }));
-    }
-
-    // --- Scroll progress bar ---
-    const progressBar = document.getElementById('scrollProgress');
-    if (progressBar) {
-        const updateProgress = () => {
-            const range = document.documentElement.scrollHeight - window.innerHeight;
-            const done = range > 0 ? Math.min(1, Math.max(0, window.scrollY) / range) : 0;
-            progressBar.style.setProperty('--progress', done.toFixed(4));
-        };
-        updateProgress();
-        window.addEventListener('scroll', updateProgress, { passive: true });
-        window.addEventListener('resize', updateProgress);
-    }
-
-    // --- Navigation: mark the link of the section on screen ---
-    const sectionLinks = new Map();
-    document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
-        const section = document.getElementById(link.getAttribute('href').slice(1));
-        if (section) sectionLinks.set(section, link);
-    });
-    if (sectionLinks.size) {
-        const sectionObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                sectionLinks.forEach(link => link.classList.remove('active'));
-                sectionLinks.get(entry.target).classList.add('active');
-            });
-        }, { rootMargin: '-45% 0px -50% 0px' });
-        sectionLinks.forEach((link, section) => sectionObserver.observe(section));
-        // Above the first section (in the hero) no link is marked
-        const hero = document.getElementById('hero');
-        if (hero) {
-            new IntersectionObserver(([entry]) => {
-                if (entry.isIntersecting) sectionLinks.forEach(link => link.classList.remove('active'));
-            }, { rootMargin: '-45% 0px -50% 0px' }).observe(hero);
-        }
-    }
-
-    // --- Interactive Click Effects ---
-    const attachClickEffect = (selector, activeClass, duration) => {
-        document.querySelectorAll(selector).forEach(el => {
-            el.addEventListener('click', function (e) {
-                // Remove class if it exists to allow re-triggering
-                this.classList.remove(activeClass);
-                // Trigger reflow
-                void this.offsetWidth;
-                this.classList.add(activeClass);
-                setTimeout(() => {
-                    this.classList.remove(activeClass);
-                }, duration);
-            });
-        });
-    };
-
-    attachClickEffect('.effect-pop', 'pop-active', 150);
-    attachClickEffect('.effect-spin-click', 'spin-active', 500);
-    attachClickEffect('.effect-slide', 'slide-active', 200);
-    attachClickEffect('.effect-bounce', 'bounce-active', 200);
-
-    // Special Ripple Effect
-    document.querySelectorAll('.effect-ripple').forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            let x = e.clientX - e.target.getBoundingClientRect().left;
-            let y = e.clientY - e.target.getBoundingClientRect().top;
-
-            let ripples = document.createElement('span');
-            ripples.className = 'ripple-element';
-            ripples.style.left = x + 'px';
-            ripples.style.top = y + 'px';
-
-            const size = Math.max(this.clientWidth, this.clientHeight);
-            ripples.style.width = size + 'px';
-            ripples.style.height = size + 'px';
-            ripples.style.transform = `translate(-50%, -50%) scale(0)`;
-
-            this.appendChild(ripples);
-
-            setTimeout(() => {
-                ripples.remove();
-            }, 600);
-        });
-    });
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
 
     // --- Project pages opened from story mode lead back to the chapter they came from ---
     const backLink = document.querySelector('.btn-back');
@@ -410,45 +26,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const translations = {
         zh: {
             // Home page
+            h_name: "汪塞",
+            h_lead: "我设计界面，也亲手把它写出来。",
+            h_work: "看作品",
+            h_story: "玩一遍故事版",
+            h_open: "开放工作机会",
+            h_g_t: "Taylor’s <wbr>选修课指南",
+            h_g_p: "152 门选修课，哪门没有期末考？我把课程大纲做成了一个能直接查的网站，访问量 2,464 次。",
+            h_g_go: "看这个案例",
+            h_f_p: "从一句话，到一整套 App 设计。它先去学真实作品，再让你来选风格。",
+            h_f_go: "看它怎么工作",
+            h_m_t: "带我飞向月球",
+            h_m_p: "空着手就能玩的游戏：手往哪边，火箭就往哪边飞。和我的团队一起完成。",
+            h_m_go: "看它是怎么做的",
+            h_m_play: "直接玩",
+            h_c_p: "雨夜街边的一间玻璃工作室，用 3D 做成。预约、扫码、推门进去，正好赶上线上会议。",
+            h_c_go: "进去看看",
+            h_b_t: "作品之外",
+            h_b_p: "我做播客《随机气泡》，也发抖音，写学习博客。",
+            h_b_pod: "听播客",
+            h_b_dy: "抖音",
+            h_b_blog: "博客",
+            h_e_t: "一起做点什么？",
+            h_e_copy: "复制邮箱",
+            h_e_git: "GitHub",
+            h_e_by: "汪塞",
+            h_nav_work: "作品",
+            h_nav_contact: "联系",
             logo: "汪塞<span class='accent'>.</span>",
-            nav_about: "关于我",
-            nav_projects: "项目展示",
-            nav_blog: "博客",
-            nav_contact: "联系我",
-            hero_status: "开放工作机会",
-            hero_greeting: "你好，我是",
-            hero_name: "汪塞",
             hero_role: "创意开发者与设计师",
             hero_desc: "我致力于用代码与对细节的热情，构建具有交互性且兼具美感的数字体验。",
-            hero_btn_work: "查看作品",
-            about_title: "关于我",
-            about_p1: "我是一名充满热情的开发者，专注于构建现代化的网络应用。我致力于创造不仅性能优异且视觉效果出众的网页体验。",
-            about_p2: "带着对设计敏锐的眼光和对代码的热爱，我将美学与功能完美结合。欢迎来到我的数字简历。",
-            skill_1: "JavaScript (ES6+)",
-            skill_2: "HTML5 & UI/UX设计",
-            skill_3: "原生 CSS 样式设计",
-            skill_4: "交互式动画",
-            projects_title: "精选作品",
-            projects_hint: "滚动、拖动或点击箭头切换",
-            project_view: "查看项目",
-            hero_scroll: "向下滚动",
             project_4_title: "Taylor’s 选修课指南",
-            project_4_desc: "把 152 份课程大纲做成一个能搜索的选课网站：按考试筛选、问 AI、听同学经验。完整 UX 案例。",
-            project_1_title: "带我飞向月球 (ISD 60504)",
-            project_1_desc: "基于 p5.js 和 ml5.js 开发的双人互动基于手势追踪的游戏。",
-            project_2_title: "ChoraNomad - 3D 房间原型",
-            project_2_desc: "用 Three.js 制作的雨夜街边玻璃共享工作间原型：预约、付款、扫码进门，并在 3D 空间里体验线上会议。",
-            project_3_title: "AutoFigma-AppDesign（Figma 自动设计）",
-            project_3_desc: "一个 Claude Code 技能：参考真实的 Behance 作品，在 Figma 里设计整个 iOS App，并避免“AI 味”。",
-            bento_badge: "学习博客",
-            bento_title: "我的学术进展",
-            bento_desc: "深入了解我在泰莱大学（Taylor's University）期间的反思、项目文档以及创意发展过程。",
-            bento_link: '阅读博客 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
-            contact_title: "保持联系",
-            contact_desc: "点击下方的按钮直接通过邮件与我联系。我会尽快回复您！",
             contact_submit: "邮件联系我",
-            contact_copy: "复制邮箱地址",
-            footer_text: "汪塞. 倾心打造.",
 
             // Story mode (story.html)
             hero_story: "玩一遍故事版",
@@ -616,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (langToggleBtn) {
             langToggleBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
         }
-        // home.js splits some of this text into letters and has to redo that
+        // The pages measure their texts again
         document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));
     };
 

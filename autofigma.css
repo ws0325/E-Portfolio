@@ -1,4 +1,4 @@
-/* Project page for AutoFigma-AppDesign. It has its own look and does not use styles.css.
+/* Project page for AutoFigma-AppDesign. It has its own look.
    The page is one design canvas: every scene (.act) lies in the same place and stays for --for, the words take
    turns, and one artboard (.board) changes from blank to a finished screen. autofigma.js moves it and draws what
    lies under it (#under) and over it (#over); each .field is an empty box that says where a scene happens. */

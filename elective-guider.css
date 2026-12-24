@@ -1,4 +1,4 @@
-/* Case study page for Taylor's Free Elective Guider. It has its own look and does not use styles.css.
+/* Case study page for Taylor's Free Elective Guider. It has its own look.
    The page runs from launch night to registration morning. One phone travels from the first screen to the
    last: elective-guider.js moves it between the .dock elements and changes what it shows. Everything still
    reads without the script. */

@@ -7,16 +7,14 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 ## What is on the site
 
 - **Home page** (`index.html`): hero, about, projects, blog and contact sections. There are no cards or panels: the text sits straight on the background.
-- **Pixel swarm**: about 2,000 pixels tell the page's story. They start as the hero photo, break apart as you scroll, and rebuild themselves as a drawing for each skill, the number of the current project, an open book and an envelope. The pointer pushes them aside and a click knocks them loose.
-- **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
-- **Story mode** (`story.html`): a second, playful way through the same work, opened from the colour-changing pixel in the home page's hero. See [Story mode](#story-mode) below.
+- **Home page**: about 3,500 cubes start as the photo in the first scene. As you scroll they fall apart and rebuild themselves into what each project is about: a course list on a phone, an artboard, a rocket, a glass room in the rain. The colour of the page and the weather change with them. Things turn with the pointer, a click throws the cubes apart, and copying the e-mail address turns the envelope into a tick. Everything is drawn with [three.js](https://threejs.org).
+- **Story mode** (`story.html`): a second, playful way through the same work, opened from the first scene of the home page. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references. It has its own look (`autofigma.css`, `autofigma.js`): one artboard goes from blank to a finished screen on a design canvas, and visitors can read its pixels and choose its colours. All numbers come from the example run in the skill's repository.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
-- **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
-- **Motion**: text that lights up word by word, headings that rise letter by letter, a marquee that follows the scroll speed, buttons that lean towards the pointer, scroll parallax, a progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
-- **Responsive layout** with a mobile menu.
+- **Fallbacks**: without JavaScript or WebGL the home page shows pictures of the same scenes (`images/me/`). The "reduce motion" setting turns the flights and idle movements off.
+- **Phones** get their own staging, with the words above and the picture below.
 - **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
 
 ## Project: Lighting Design
@@ -44,7 +42,7 @@ A Claude Code skill that designs a whole iOS app in Figma from real Behance refe
 
 A bilingual guide to 152 free electives at Taylor's University, with an AI chat and a community. The portfolio holds only the case study. The site itself runs on its own at [taylor-free-elective-guider.vercel.app](https://taylor-free-elective-guider.vercel.app), because it needs a server and a database, and its repository is private.
 
-The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`; it does not use `styles.css`. `elective-guider-data.js` holds the course list and the site's anonymous statistics, both copied on 24 December 2026. The phone is one element that moves between the `.dock` places in the page (`data-screen` says what it shows there). On upright phones the page works as one fixed stage instead: every scene is an `.act`, the words fade in and out in place, and the phone flies between large positions without ever leaving the screen. Its guide is a small working copy built from that data; it never contacts the real site. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples. Without JavaScript the page still shows all the text, screenshots and numbers.
+The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`. `elective-guider-data.js` holds the course list and the site's anonymous statistics, both copied on 24 December 2026. The phone is one element that moves between the `.dock` places in the page (`data-screen` says what it shows there). On upright phones the page works as one fixed stage instead: every scene is an `.act`, the words fade in and out in place, and the phone flies between large positions without ever leaving the screen. Its guide is a small working copy built from that data; it never contacts the real site. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples. Without JavaScript the page still shows all the text, screenshots and numbers.
 
 ## Folder structure
 
@@ -53,14 +51,15 @@ E-Portfolio/
 ├── index.html              Home page
 ├── story.html              Story mode
 ├── lighting-design.html    Project page for Fly Me To The Moon (with fly-me.css and fly-me.js)
-├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
+├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign (with autofigma.css and autofigma.js)
 ├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
-├── styles.css              Styles for the home page and the project pages
+├── home.css, home.js       Home page: layout and colours; the scenes and the cubes
+├── lib/three.min.js        The parts of three.js 0.188 the home page uses, in one file (MIT)
 ├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
-├── app.js                  Every page: pixel background, cursor, menu, reveal, language switch
-├── home.js                 Home page only: pixel swarm, scroll scenes, projects section
+├── app.js                  Every page: Chinese texts, language switch, fade-in
 ├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL);
-│                           Hanken Grotesk, used by the Elective Guider page (SIL OFL)
+│                           Hanken Grotesk, used by the other pages, and Inter, used in the AutoFigma
+│                           page's example app (both SIL OFL)
 ├── images/                 Pictures used by the pages
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
@@ -70,9 +69,11 @@ E-Portfolio/
 
 Folder and file names are lowercase, with hyphens and no spaces. Windows treats `Images` and `images` as the same folder, but web servers (including Vercel) do not, so mixed case can work on your own computer and then break online.
 
-## Changing the pixel drawings
+## Changing the home page
 
-Any element with `data-shape="<name>"` on the home page becomes a stop for the swarm, in page order. The drawings are small text maps in `DRAWINGS` in `home.js` (`#` is a pixel). `data-hold` on a parent marks the stretch of page during which the drawing stays complete.
+- **What the cubes build**: `things` in `home.js`. Each one returns a list of `[x, y, z, colour]`; things are about 3 units high and stand on y = 0. The photo is `images/me/hello.webp` (transparent background); replace the file to change it.
+- **Colours, stars, rain, bubbles**: `scenes` in `home.js`. The colours are repeated in `home.css` for browsers without the script.
+- `lib/three.min.js` was bundled with esbuild from the npm package `three`. If `home.js` needs another class of three.js, it has to be exported there too.
 
 ## Story mode
 
@@ -105,7 +106,7 @@ Then open <http://localhost:5500>. Use a local server rather than opening the fi
 ## Adding another project
 
 1. Put the project's files in `projects/<project-name>/`.
-2. Add a page `<project-name>.html` next to `index.html`, and add an `<article class="slide">` for it in the projects carousel in `index.html` (the arrows, dots, counter and pixel number pick it up by themselves).
+2. Add a page `<project-name>.html` next to `index.html`, and add a scene (`<section class="act" id="...">`) for it in `index.html`. In `home.js` the same name needs a thing for the cubes to build and a scene.
 3. Keep names lowercase, with hyphens instead of spaces.
 
 ## Credits

@@ -1,989 +1,596 @@
-// Home page only: the scroll-driven scenes and the pixel swarm.
-// app.js holds what every page shares (cursor, navbar, background sparks, reveal, language).
+// Home page: one set of cubes. It starts as the photo and rebuilds itself into what every project is about.
 //
-// The page is one story told by a single set of orange pixels. They start as the photo in the hero,
-// break apart as you scroll, and rebuild themselves inside each [data-shape] box they reach.
-document.addEventListener('DOMContentLoaded', () => {
+//   things   what the cubes build in each scene, as lists of [x, y, z, colour, how it moves]
+//   scenes   colours, light, weather, and which part of the world has to fit into the scene's .field
+//   frame    finds out between which two scenes the page is, and mixes everything
+//
+// World units: things are about 3 high and stand on y = 0.
+import * as T from './lib/three.min.js';
 
-    const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-    const mix = (a, b, t) => a + (b - a) * t;
-    const smooth = (t) => t * t * (3 - 2 * t);
-    const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const $ = (selector, from = document) => from.querySelector(selector);
+const canvas = $('#world');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = (t) => { const k = clamp(t); return k * k * (3 - 2 * k); };
+const seeded = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const zh = () => root.lang.startsWith('zh');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+const { PI } = Math;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const roomToPin = window.matchMedia('(min-width: 1025px) and (min-height: 620px)');
-    const isZh = () => document.documentElement.lang.startsWith('zh');
+// ------------------------------------------------------------------ things made of cubes
+const things = {
+    // The photo as a mosaic
+    hello() {
+        const photo = $('#hello img');
+        const across = 86;
+        const down = Math.round((across * photo.naturalHeight) / photo.naturalWidth);
+        const small = document.createElement('canvas');
+        [small.width, small.height] = [across, down];
+        const c = small.getContext('2d', { willReadFrequently: true });
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(photo, 0, 0, across, down);
+        const { data } = c.getImageData(0, 0, across, down);
+        const s = PHOTO / across;
+        const out = [];
+        for (let y = 0; y < down; y++) for (let x = 0; x < across; x++) {
+            const at = (y * across + x) * 4;
+            if (data[at + 3] > 110) out.push([(x - (across - 1) / 2) * s, (down - 0.5 - y) * s, 0, `rgb(${data[at]},${data[at + 1]},${data[at + 2]})`]);
+        }
+        return { s, out };
+    },
 
-    const pointer = { x: -9999, y: -9999, movedAt: -9999 };
-    window.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-        pointer.movedAt = performance.now();
-    }, { passive: true });
-    document.addEventListener('mouseleave', () => { pointer.x = pointer.y = -9999; });
-
-    // ------------------------------------------------------------------ Split text
-    // data-split="words" wraps words; "letters" and "rise" also wrap every letter.
-    // Chinese has no spaces, so there each character (with any punctuation after it) counts as a word.
-    const splitText = (el) => {
-        const text = el.textContent.trim();
-        const letters = el.dataset.split !== 'words';
-        const pieces = text.match(/[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef][，。！？、；：）]*|[^\s\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]+|\s+/g) || [];
-        let i = 0;
-        el.textContent = '';
-        if (letters) el.setAttribute('aria-label', text); // read as one phrase, not letter by letter
-        pieces.forEach(piece => {
-            if (!piece.trim()) {
-                el.append(' ');
-                return;
-            }
-            const word = document.createElement('span');
-            word.className = 'word';
-            if (letters) {
-                word.setAttribute('aria-hidden', 'true');
-                [...piece].forEach(ch => {
-                    const c = document.createElement('span');
-                    c.className = 'char';
-                    c.style.setProperty('--i', i++);
-                    c.textContent = ch;
-                    word.append(c);
-                });
-            } else {
-                word.textContent = piece;
-            }
-            el.append(word);
-        });
-    };
-
-    const splitEls = Array.from(document.querySelectorAll('[data-split]'));
-    const heroTitle = document.querySelector('.hero-title');
-    const lead = document.querySelector('.about-lead');
-    const blogTitle = document.querySelector('.blog-link h3');
-    let heroChars = [];
-    let leadWords = [];
-    let blogWords = [];
-    const splitAll = () => {
-        splitEls.forEach(splitText);
-        heroChars = Array.from(heroTitle.querySelectorAll('.char'));
-        leadWords = Array.from(lead.querySelectorAll('.word'));
-        blogWords = Array.from(blogTitle.querySelectorAll('.word'));
-    };
-    splitAll();
-
-    const riseObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-in'); });
-    }, { threshold: 0.4 });
-    splitEls.filter(el => el.dataset.split === 'rise').forEach(el => riseObserver.observe(el));
-
-    // ------------------------------------------------------------------ Pixel swarm
-    const swarm = (() => {
-        const canvas = $('pixel-swarm');
-        const ctx = canvas.getContext('2d');
-        const avatar = document.querySelector('.hero-avatar');
-        const photo = avatar.querySelector('img');
-        const GRID = window.innerWidth < 769 ? 40 : 52; // the photo is this many pixels across
-        const ORANGES = [[255, 106, 43], [217, 119, 87], [255, 143, 77], [255, 122, 58]];
-        const ORANGE_CSS = ORANGES.map(c => `rgb(${c})`);
-
-        // 5x7 pixel letters, joined up into words such as "JS" or "01"
-        const FONT = {
-            J: '..### ...#. ...#. ...#. ...#. #..#. .##..',
-            S: '.#### #.... #.... .###. ....# ....# ####.',
-            '<': '...# ..#. .#.. #... .#.. ..#. ...#',
-            '>': '#... .#.. ..#. ...# ..#. .#.. #...',
-            '/': '....# ....# ...#. ..#.. .#... #.... #....',
-            '{': '..## .#.. .#.. #... .#.. .#.. ..##',
-            '}': '##.. ..#. ..#. ...# ..#. ..#. ##..',
-            0: '.###. #...# #..## #.#.# ##..# #...# .###.',
-            1: '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.',
-            2: '.###. #...# ....# ...#. ..#.. .#... #####',
-            3: '####. ....# ....# .###. ....# ....# ####.',
-            4: '#...# #...# #...# ##### ....# ....# ....#',
-            5: '##### #.... #.... ####. ....# ....# ####.',
-            6: '.###. #.... #.... ####. #...# #...# .###.',
-            7: '##### ....# ...#. ..#.. ..#.. ..#.. ..#..',
-            8: '.###. #...# #...# .###. #...# #...# .###.',
-            9: '.###. #...# #...# .#### ....# ....# .###.'
-        };
-        const word = (chars, gap = '.') => {
-            const glyphs = [...chars].map(ch => FONT[ch].split(' '));
-            return glyphs[0].map((_, row) => glyphs.map(g => g[row]).join(gap));
-        };
-        const DRAWINGS = {
-            js: word('JS'),
-            html: word('</>'),
-            css: word('{}', '...'),
-            spark: [
-                '.....#.....', '.#...#...#.', '..#..#..#..', '...#.#.#...', '....###....', '###########',
-                '....###....', '...#.#.#...', '..#..#..#..', '.#...#...#.', '.....#.....'
-            ],
-            book: [
-                '.######...######.', '#......#.#......#', '#.####..#..####.#', '#.......#.......#',
-                '#.####..#..####.#', '#.......#.......#', '#.####..#..####.#', '#.......#.......#',
-                '#######.#.#######', '.......###.......'
-            ],
-            mail: [
-                '#################', '##.............##', '#.#...........#.#', '#..#.........#..#',
-                '#...#.......#...#', '#....#.....#....#', '#.....#...#.....#', '#......###......#',
-                '#...............#', '#...............#', '#################'
-            ],
-            check: [
-                '..........#', '.........##', '........##.', '.......##..', '##....##...', '.##..##....', '..####.....', '...##......'
-            ]
-        };
-
-        // One number per project: 01, 02, 03 ...
-        document.querySelectorAll('.slide').forEach((_, i) => {
-            const number = String(i + 1).padStart(2, '0');
-            DRAWINGS[number] = word(number);
-        });
-
-        let N = 0;                 // number of pixels in the swarm: as many as the photo needs
-        let photoRgb = null;       // photo colour of each pixel (null if the picture cannot be read)
-        const shapes = {};
-        let order, rx, ry, depth, tone, ox, oy, vx, vy; // per-pixel data
-
-        // Sample the photo into a round mosaic; every tile becomes one pixel of the swarm
-        const buildPhoto = () => {
-            const xs = [];
-            const ys = [];
-            const rgb = [];
-            let data = null;
-            try {
-                const small = document.createElement('canvas');
-                small.width = small.height = GRID;
-                const sctx = small.getContext('2d', { willReadFrequently: true });
-                const side = Math.min(photo.naturalWidth, photo.naturalHeight);
-                sctx.imageSmoothingQuality = 'high';
-                sctx.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) / 2, side, side, 0, 0, GRID, GRID);
-                data = sctx.getImageData(0, 0, GRID, GRID).data;
-            } catch (e) { /* e.g. opened straight from disk: the swarm is then orange from the start */ }
-            const mid = (GRID - 1) / 2;
-            for (let y = 0; y < GRID; y++) {
-                for (let x = 0; x < GRID; x++) {
-                    if (Math.hypot(x - mid, y - mid) > GRID / 2 - 0.3) continue;
-                    xs.push(x + 0.5);
-                    ys.push(y + 0.5);
-                    if (data) {
-                        const at = (y * GRID + x) * 4;
-                        rgb.push([data[at], data[at + 1], data[at + 2]]);
-                    }
+    // The course list on a phone: a line of text and its share of exams per row
+    guider() {
+        const s = 0.088;
+        const out = [];
+        const [w, h] = [17, 35];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const corner = (x < 1 || x > w - 2) && (y < 1 || y > h - 2);
+            if (corner) continue;
+            const frame = x === 0 || x === w - 1 || y === 0 || y === h - 1;
+            let colour = frame ? '#2a2f3a' : '#ffffff';
+            let lift = 0;
+            const top = h - 1 - y;
+            if (!frame) {
+                if (top === 2 && x > 5 && x < 11) colour = '#2a2f3a';
+                if (top > 3 && top < 6 && x > 1 && x < w - 2) colour = '#e3e8f2';
+                if (top === 7 && x > 1 && x < 6) { colour = '#2f6bff'; lift = 0.6; }
+                if (top === 7 && x > 6 && x < 11) colour = '#dfe5f0';
+                const row = Math.floor((top - 9) / 4);
+                const line = (top - 9) % 4;
+                if (top >= 9 && row < 6) {
+                    const none = [1, 0, 1, 1, 0, 1][row];
+                    if (line === 0 && x > 1 && x < 7 + ((row * 3) % 4)) colour = '#39415a';
+                    if (line === 1 && x > 1 && x < 6 + ((row * 5) % 3)) colour = '#c6cede';
+                    if (line < 2 && x > 12 && x < 15) { colour = none ? '#2fc27c' : '#ffb347'; lift = none ? 0.8 : 0.2; }
                 }
             }
-            N = xs.length;
-            photoRgb = data ? rgb : null;
-            shapes.photo = { xs, ys, n: N, w: GRID, h: GRID, tile: 1.06 };
-        };
+            out.push([(x - (w - 1) / 2) * s, (y + 0.5) * s, lift * s, colour]);
+            if (frame) out.push([(x - (w - 1) / 2) * s, (y + 0.5) * s, -s, '#2a2f3a']);
+        }
+        return { s, out, at: [0, 0, 0], turn: 0.45 };
+    },
 
-        // Split every block of a drawing into k x k smaller pixels, so all drawings use up the whole swarm
-        const buildDrawing = (rows) => {
-            const on = [];
-            rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') on.push([x, y]); }));
-            const k = Math.max(1, Math.floor(Math.sqrt(N / on.length)));
-            const xs = [];
-            const ys = [];
-            on.forEach(([x, y]) => {
-                for (let a = 0; a < k; a++) {
-                    for (let b = 0; b < k; b++) {
-                        xs.push(x + (a + 0.5) / k);
-                        ys.push(y + (b + 0.5) / k);
-                    }
-                }
-            });
-            return { xs, ys, n: xs.length, w: rows[0].length, h: rows.length, tile: 0.8 / k };
-        };
-
-        // One stop per [data-shape] box. From `start` to `end` (scroll positions) the drawing is complete;
-        // between one stop's end and the next one's start the pixels are on their way.
-        const stops = Array.from(document.querySelectorAll('[data-shape]')).map(el => ({
-            el, hold: el.closest('[data-hold]') || el, shape: el.dataset.shape, prev: el.dataset.shape, morphAt: -9999, start: 0, end: 0
+    // A screen on the artboard; the cursor brings the main button to its place
+    figma() {
+        const s = 0.1;
+        const out = [];
+        const [w, h] = [17, 30];
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const top = h - 1 - y;
+            const card = x > 0 && x < w - 1;
+            let colour = '#f6f6f8';
+            let lift = 0;
+            if (card && ((top > 5 && top < 9) || (top > 9 && top < 20) || (top > 20 && top < 25))) { colour = '#ffffff'; lift = 0.35; }
+            if (top === 2 && x > 0 && x < 6) colour = '#18181b';
+            if (top === 3 && x > 0 && x < 8) colour = '#b9bac2';
+            if (top === 7 && x % 2 === 0 && card) { colour = [2, 6].includes(x) ? '#22d3ee' : '#dcdde2'; lift = 0.7; }
+            if ([11, 13, 15].includes(top) && x > 1 && x < 8 + (top % 4)) colour = '#55565e';
+            if ([13, 15].includes(top) && x > 12 && x < 15) colour = '#c4c5cc';
+            if (top > 16 && top < 19 && x > 1 && x < w - 2) { colour = '#e2e4ea'; lift = 0.1; } // the gap for the button
+            if (top === 23 && x > 1 && x < w - 2) { colour = x < 11 ? '#22d3ee' : '#dcdde2'; lift = 0.7; }
+            if (top > 25 && top < 29 && card) { colour = x > 0 && x < 5 ? '#22d3ee' : '#18181b'; lift = 0.5; }
+            out.push([(x - (w - 1) / 2) * s, (y + 0.5) * s, lift * s, colour]);
+        }
+        for (let x = 0; x < 13; x++) for (let y = 0; y < 2; y++) for (let z = 0; z < 2; z++) out.push([(x - 6) * s, (h - 18.5 + y) * s, (0.6 + z) * s, '#22d3ee', 'held']);
+        ['#......', '##.....', '###....', '####...', '#####..', '######.', '####...', '#..##..', '....#..'].forEach((line, y) => [...line].forEach((c, x) => {
+            if (c === '#') for (let z = 0; z < 2; z++) out.push([(5.4 + x * 0.8) * s, (h - 18.6 - y * 0.8) * s, (2.9 + z * 0.8) * s, '#0a7cff', 'held']);
         }));
+        // the frame and handles of a selection
+        const [l, r, b, t] = [-1.02, 0.93, -0.12, 3.03];
+        [[l, b], [r, b], [l, t], [r, t]].forEach(([x, y]) => { for (let i = 0; i < 4; i++) out.push([x + (i % 2) * s * 0.9, y + Math.floor(i / 2) * s * 0.9, 0.05, '#0a7cff']); });
+        return { s, out, turn: -0.42 };
+    },
 
-        let W = 0;
-        let H = 0;
-        const layout = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const w = canvas.clientWidth;
-            const h = canvas.clientHeight;
-            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-                canvas.width = Math.round(w * dpr);
-                canvas.height = Math.round(h * dpr);
+    // The rocket and the moon
+    moon() {
+        const s = 0.115;
+        const out = [];
+        for (let x = -11; x <= 12; x++) {
+            const r = x < 5 ? 2.9 - Math.max(0, -7 - x) * 0.25 : 2.9 * Math.sqrt(Math.max(0, 1 - ((x - 4) / 8.6) ** 2));
+            for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) {
+                const d = Math.hypot(y, z);
+                if (d > r || d < r - 1.25) continue;
+                out.push([x * s, y * s, z * s, x > 6 ? '#ff7a3d' : x === 3 || x === 2 ? '#3f8cff' : '#ffffff', 'ship']);
             }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            W = w;
-            H = h;
-            const bottom = document.documentElement.scrollHeight - H;
-            stops.forEach((s, i) => {
-                const r = s.hold.getBoundingClientRect();
-                const top = r.top + window.scrollY;
-                s.start = i === 0 ? -Infinity : top - H * 0.35;
-                s.end = i === 0 ? H * 0.05 : top + r.height - H * 0.65;
-            });
-            const last = stops[stops.length - 1];
-            last.start = Math.min(last.start, bottom - 20);
-            last.end = Infinity;
-            // Leave the pixels enough scroll to travel in
-            for (let i = 1; i < stops.length; i++) {
-                stops[i - 1].end = Math.min(stops[i - 1].end, stops[i].start - H * 0.35);
-            }
-            dirty = true;
+        }
+        for (let i = 0; i < 5; i++) for (let k = 0; k < 5 - i; k++) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => out.push([(-11 + k) * s, a * (3 + i) * s, b * (3 + i) * s, '#ff7a3d', 'ship']));
+        for (let i = 0; i < 90; i++) out.push([(-12.2 - seeded(i) * 7) * s, (seeded(i + 100) - 0.5) * 0.42, (seeded(i + 200) - 0.5) * 0.42, ['#ffd34d', '#ff9a3d', '#ff5a2b'][i % 3], 'flame']);
+        const [R, q] = [9, s];
+        for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) for (let z = -1; z <= R; z++) {
+            const d = Math.hypot(x, y, z);
+            if (d > R || d < R - 1) continue;
+            const crater = [[-4, 4, 7, 3], [4, 1, 8, 2.6], [-2, -4, 8, 2.4], [4, 6.5, 4, 2.2], [5, -5, 5, 2]].some(([a, b, c, e]) => Math.hypot(x - a, y - b, z - c) < e);
+            out.push([x * q + 0.85, y * q + 2.45, z * q - 2.2, crater ? '#8d97b8' : '#e6e9f2']);
+        }
+        return { s, out };
+    },
+
+    // The glass room: floor, posts, a lit roof edge, a wooden wall, a desk with a screen
+    room() {
+        const s = 0.118;
+        const out = [];
+        const [w, d, h] = [23, 12, 21];
+        const put = (x, y, z, c, how) => out.push([(x - (w - 1) / 2) * s, (y + 0.5) * s, (z - (d - 1) / 2) * s, c, how]);
+        for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) {
+            const edge = x === 0 || z === 0 || x === w - 1 || z === d - 1;
+            put(x, 0, z, edge ? '#eceae4' : (x + z) % 2 ? '#b98a5e' : '#c79a6d');
+            put(x, h, z, edge ? '#f4f2ec' : '#dcd9d0');
+            if (edge) put(x, h - 1, z, '#b8ff5a');
+        }
+        for (let y = 1; y < h - 1; y++) {
+            [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1], [8, d - 1]].forEach(([x, z]) => put(x, y, z, '#f4f2ec'));
+            for (let x = 1; x < w - 1; x++) if (y > 1 && x % 2) put(x, y, 0, y % 6 === 0 ? '#a87446' : '#c98d56');
+            put(1, y, d - 1, '#b8ff5a');
+            put(7, y, d - 1, '#b8ff5a');
+        }
+        for (let x = 11; x < 21; x++) for (let z = 3; z < 7; z++) put(x, 6, z, '#e6b27c');
+        [[11, 3], [20, 3], [11, 6], [20, 6]].forEach(([x, z]) => { for (let y = 1; y < 6; y++) put(x, y, z, '#8a6a4c'); });
+        for (let x = 12; x < 20; x++) for (let y = 9; y < 14; y++) put(x, y, 1, x === 12 || x === 19 || y === 9 || y === 13 ? '#20262b' : '#7fe0ff');
+        for (let y = 0; y < 9; y++) put(27, y, 9, '#6b4a33'); // the tree on the corner
+        for (let x = -5; x <= 5; x++) for (let y = -4; y <= 5; y++) for (let z = -4; z <= 4; z++) {
+            const far = Math.hypot(x, y * 1.05, z) + seeded(x * 7 + y * 13 + z * 29) * 0.9;
+            if (far < 5 && far > 3.6) put(27 + x, 12 + y, 9 + z, far > 4.5 ? '#3f8f4d' : '#5fb56b');
+        }
+        return { s, out, at: [-0.3, 0, 0], turn: 0.42 };
+    },
+
+    // A speech bubble with a voice in it
+    beyond() {
+        const s = 0.125;
+        const out = [];
+        for (let x = 0; x < 21; x++) for (let y = 0; y < 11; y++) for (let z = 0; z < 5; z++) {
+            const cx = Math.min(x, 20 - x);
+            const cy = Math.min(y, 10 - y);
+            if (cx + cy < 2) continue;
+            if (cx > 0 && cy > 0 && z > 0 && z < 4 && cx + cy > 2) continue;
+            const wave = [1, 3, 5, 2, 4, 6, 3, 5, 2, 4, 1][(x - 5) >> 0] || 0;
+            const mark = z === 4 && x > 4 && x < 16 && x % 2 && Math.abs(y - 5) < wave / 2 + 0.6; // a voice
+            out.push([(x - 10) * s, (y + 2.4) * s, (z - 2) * s, mark ? '#ff7a3d' : '#ffffff', mark ? 'voice' : '']);
+        }
+        for (let x = 0; x < 10; x++) for (let y = 0; y < 6; y++) for (let z = 0; z < 3; z++) { // and an answer
+            const c = Math.min(x, 9 - x) + Math.min(y, 5 - y);
+            if (c < 1) continue;
+            out.push([(x + 5) * s, (y + 15) * s, (z - 6) * s, z === 2 && y === 2 && [2, 4, 6].includes(x + (x > 4 ? 0 : 0)) ? '#10222b' : '#ffd9b0']);
+        }
+        [[15, 1], [16, 1], [17, 1], [16, 0], [17, 0], [17, -1]].forEach(([x, y]) => { for (let z = 0; z < 5; z++) out.push([(x - 10) * s, (y + 0.4) * s + s, (z - 2) * s, '#ffffff']); });
+        return { s, out, turn: 0.32 };
+    },
+
+    // An envelope
+    contact() {
+        const s = 0.135;
+        const out = [];
+        for (let x = 0; x < 25; x++) for (let y = 0; y < 17; y++) {
+            const flap = y - (4.4 + Math.abs(x - 12) * 0.94);
+            const edge = x === 0 || x === 24 || y === 0 || y === 16 || Math.abs(flap) < 0.66;
+            out.push([(x - 12) * s, (y + 2.5) * s, edge ? s * 0.6 : 0, edge ? '#1a1210' : '#ffffff', 'float']);
+            if (x === 0 || x === 24 || y === 0 || y === 16) out.push([(x - 12) * s, (y + 2.5) * s, -s * 0.4, '#1a1210', 'float']);
+        }
+        return { s, out, turn: -0.32 };
+    },
+    // The envelope after the address has been copied
+    done() {
+        const base = things.contact();
+        const tick = ['..............##', '.............###', '............###.', '...........###..', '##........###...', '###......###....', '.###....###.....', '..###..###......', '...######.......', '....####........', '.....##.........'];
+        const spots = [];
+        tick.forEach((line, y) => [...line].forEach((c, x) => { if (c === '#') spots.push([x, y]); }));
+        base.out = base.out.map((c, i) => {
+            const [x, y] = spots[i % spots.length];
+            return [(x - 7.5) * base.s, (5 - y) * base.s + 1.45, (Math.floor(i / spots.length) % 5) * 0.12 - 0.2, '#1a1210', 'float'];
+        });
+        return base;
+    },
+};
+
+// ------------------------------------------------------------------ scenes
+// view: [middle x, middle y, width, height] of the part that has to be seen
+const PHOTO = 3.4; // width of the photo in world units
+const scenes = {
+    hello: { ground: '#ff8552', ink: '#1a1210', view: [0, (PHOTO * 1060) / 2400, PHOTO, (PHOTO * 1060) / 1200], rim: '#ffd9b8', shade: 0 },
+    guider: { ground: '#131c3d', ink: '#f4f5fb', view: [0, 1.52, 2.7, 3.5], rim: '#7ea0ff', shade: 0.3, stars: 0.5, orbit: 1 },
+    figma: { ground: '#e6e9ee', ink: '#17181c', view: [0, 1.52, 2.8, 3.6], rim: '#ffffff', shade: 0.16, orbit: 1 },
+    moon: { ground: '#14248a', ink: '#f4f5fb', view: [0.05, 1.75, 4, 3.9], rim: '#a9c0ff', shade: 0, stars: 1, orbit: 1, sway: (t) => [-0.05, 1.15 + Math.sin(t * 1.3) * 0.09, 0.42 + Math.sin(t * 0.9) * 0.05] },
+    room: { ground: '#13241f', ink: '#f4f5fb', view: [0.12, 1.3, 4, 3.2], rim: '#c8ff8a', shade: 0.35, rain: 1, orbit: 1 },
+    beyond: { ground: '#a9d8ea', ink: '#10222b', view: [0.1, 1.4, 3.6, 3.2], rim: '#ffffff', shade: 0.14, bubbles: 1, orbit: 1 },
+    contact: { ground: '#ff8552', ink: '#1a1210', view: [0, 1.45, 3.9, 3], rim: '#ffd9b8', shade: 0.25, orbit: 1 },
+};
+
+const start = () => {
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return; } // the pictures stay
+    root.classList.add('moving');
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.NeutralToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+    const world = new T.Scene();
+    const camera = new T.PerspectiveCamera(22, 1, 0.5, 60);
+    const studio = new T.PMREMGenerator(renderer);
+    world.environment = studio.fromScene(new T.RoomEnvironment(), 0.05).texture;
+    world.environmentIntensity = 0.62;
+    const key = new T.DirectionalLight(0xfff4e6, 2.3);
+    key.position.set(2.2, 7, 4.2);
+    key.target.position.set(0, 1, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1536, 1536);
+    Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.6, bottom: -2.6, near: 1, far: 14 });
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.025;
+    key.shadow.radius = 4;
+    const rim = new T.DirectionalLight(0xffffff, 2.4);
+    rim.position.set(-4, 4, -5);
+    const rim2 = new T.DirectionalLight(0xffffff, 1.2);
+    rim2.position.set(5, 3, -4);
+    world.add(key, key.target, rim, rim2, new T.HemisphereLight(0xffffff, 0xb9b4b0, 0.75));
+
+    const floor = new T.Mesh(new T.PlaneGeometry(14, 10), new T.ShadowMaterial({ opacity: 0.2 }));
+    floor.rotation.x = -PI / 2;
+    floor.receiveShadow = true;
+    world.add(floor);
+
+    // ---- the cubes
+    const built = {};
+    Object.keys(things).forEach((name) => {
+        const { s, out, at = [0, 0, 0], turn = 0 } = things[name]();
+        const [c, d] = [Math.cos(turn), Math.sin(turn)];
+        built[name] = {
+            s,
+            n: out.length,
+            pos: Float32Array.from(out.flatMap(([x, y, z]) => [x * c + z * d + at[0], y + at[1], z * c - x * d + at[2]])),
+            col: Float32Array.from(out.flatMap((o) => new T.Color(o[3]).toArray())),
+            how: out.map((o) => o[4] || ''),
+            turn,
         };
+    });
+    const N = Math.max(...Object.values(built).map((b) => b.n));
+    // Which cube takes which place: shuffled, so that a thing falls apart everywhere at once
+    Object.values(built).forEach((b, k) => {
+        const order = Array.from({ length: N }, (_, i) => i).sort((p, q) => seeded(p * 1.7 + k * 13) - seeded(q * 1.7 + k * 13));
+        b.place = new Int32Array(N);
+        order.forEach((cube, i) => { b.place[cube] = i; }); // places from n on stay empty
+    });
+    const cubes = new T.InstancedMesh(new T.RoundedBoxGeometry(1, 1, 1, 1, 0.09), new T.MeshStandardMaterial({ roughness: 0.55 }), N);
+    cubes.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    cubes.instanceColor = new T.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+    cubes.castShadow = cubes.receiveShadow = true;
+    cubes.frustumCulled = false;
+    world.add(cubes);
+    const dice = Array.from({ length: N }, (_, i) => [seeded(i), seeded(i + 0.37), seeded(i + 0.71), seeded(i + 0.13)]);
 
-        let dirty = true;
-        let shown = window.scrollY;   // eased scroll position
-        let introAt = -1;             // time the opening assembly started
-        let photoPixelsUntil = 0;     // tapping the photo shows its pixel version for a moment
-        let energy = 0;               // is anything still springing back?
-        let debris = [];              // loose pixels thrown out by a click
-        let lastStep = 0;
-        let lastGlimmer = 0;
-        const INTRO = 1500;
+    // ---- weather: stars that turn into rain, and bubbles
+    const DROPS = 260;
+    const drops = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), DROPS);
+    drops.frustumCulled = false;
+    world.add(drops);
+    const bubbles = new T.Group();
+    const film = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.26, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, depthWrite: false });
+    for (let i = 0; i < 15; i++) bubbles.add(new T.Mesh(new T.SphereGeometry(0.1 + seeded(i) * 0.2, 28, 20), film));
+    world.add(bubbles);
 
-        // Where a stop's drawing sits on screen right now
-        const place = (stop, name) => {
-            const r = stop.rect;
-            const shape = shapes[name];
-            const scale = Math.min(r.width / shape.w, r.height / shape.h);
-            return {
-                shape, scale,
-                x: r.left + (r.width - shape.w * scale) / 2,
-                y: r.top + (r.height - shape.h * scale) / 2,
-                size: shape.tile * scale,
-                spin: name === 'spark' && !reducedMotion.matches
-            };
-        };
-        const out = { x: 0, y: 0 };
-        const pointAt = (p, n, angle) => {
-            const j = p.shape === shapes.photo ? n : order[n] % p.shape.n;
-            let x = p.shape.xs[j];
-            let y = p.shape.ys[j];
-            if (p.spin) {
-                const cx = p.shape.w / 2;
-                const cy = p.shape.h / 2;
-                const c = Math.cos(angle);
-                const s = Math.sin(angle);
-                const dx = x - cx;
-                const dy = y - cy;
-                x = cx + (dx * c - dy * s) * 0.92;
-                y = cy + (dx * s + dy * c) * 0.92;
-            }
-            out.x = p.x + x * p.scale;
-            out.y = p.y + y * p.scale;
-            return out;
-        };
+    // ------------------------------------------------------------------ page
+    const photo = $('#hello img');
+    const acts = Array.from(document.querySelectorAll('.act')).map((el) => ({ el, name: el.id, stage: $('.stage', el), field: $('.field', el), words: $('.words', el), show: -1 }));
+    let [W, H, V] = [0, 0, 0];
+    const measure = () => {
+        [W, H] = [canvas.clientWidth, canvas.clientHeight];
+        V = acts[0].stage.offsetHeight;
+        const small = W <= 860 && H > W;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 2 : 1.75));
+        renderer.setSize(W, H, false);
+        acts.forEach((a) => {
+            const outer = a.el.getBoundingClientRect();
+            a.from = outer.top + window.scrollY;
+            a.to = a.from + outer.height - V;
+            const [f, s] = [a.field.getBoundingClientRect(), a.stage.getBoundingClientRect()];
+            let top = f.top - s.top;
+            const end = f.bottom - s.top;
+            if (small) top = Math.max(top, a.words.offsetTop + a.words.offsetHeight + 10); // room for the words first
+            const t = a.words.getBoundingClientRect();
+            a.box = [t.left - 24, t.top - s.top - 24, t.right + 24, t.bottom - s.top + 40];
+            const [x, y, w, h] = scenes[a.name].view;
+            const scale = Math.min(f.width / w, (end - top) / h);
+            a.view = { x, y, scale, cx: f.left + f.width / 2, cy: small || a.name === 'hello' ? end - (h * scale) / 2 : (top + end) / 2 };
+            if (a.name === 'hello') Object.assign(photo.style, { left: `${a.view.cx - f.left - (w * scale) / 2}px`, top: `${end - (f.top - s.top) - h * scale}px`, width: `${w * scale}px`, height: `${h * scale}px` });
+        });
+        dirty = true;
+    };
+    let dirty = true;
 
-        const setShape = (el, name) => {
-            const stop = stops.find(s => s.el === el);
-            if (!stop || stop.shape === name) return;
-            stop.prev = stop.shape;
-            stop.shape = name;
-            stop.morphAt = performance.now();
-            dirty = true;
-        };
+    // ---- pointer: he looks at it, the cubes make room for it
+    const pointer = { x: 0, y: 0, on: 0, seen: -1e9 };
+    const eye = { x: 0, y: 0 };
+    window.addEventListener('pointermove', (e) => { Object.assign(pointer, { x: e.clientX, y: e.clientY, seen: performance.now() }); }, { passive: true });
+    document.addEventListener('mouseleave', () => { pointer.seen = -1e9; });
+    let blast = -1e9;
+    let overPhoto = -1e9;
+    let cover = 0;
+    window.addEventListener('pointerdown', (e) => { // a click throws the cubes apart for a moment
+        Object.assign(pointer, { x: e.clientX, y: e.clientY, seen: performance.now() });
+        if (!e.target.closest('a, button')) blast = performance.now();
+    });
 
-        // Throw pixels outwards from a point
-        const burst = (x, y, { radius = 160, power = 16, loose = 14 } = {}) => {
-            if (!N || reducedMotion.matches) return;
-            for (let n = 0; n < N; n++) {
-                const dx = px[n] - x;
-                const dy = py[n] - y;
-                const d = Math.hypot(dx, dy) || 1;
-                if (d > radius) continue;
-                const f = (1 - d / radius) * power * (0.5 + rx[n]);
-                vx[n] += (dx / d) * f;
-                vy[n] += (dy / d) * f;
-            }
-            for (let i = 0; i < loose; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const v = 2 + Math.random() * 6;
-                debris.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, size: 3 + Math.floor(Math.random() * 3) * 2, c: ORANGE_CSS[i % 4] });
-            }
-            energy = 1;
-        };
+    const colour = (name, key2) => (scenes[name][`_${key2}`] ||= new T.Color(scenes[name][key2]));
+    const [m, q, e3, p3, s3] = [new T.Matrix4(), new T.Quaternion(), new T.Euler(), new T.Vector3(), new T.Vector3()];
+    const [c1, ray] = [new T.Color(), new T.Raycaster()];
+    const reach = new T.Vector3(99, 99, 0);
+    const css = (a, b, t) => `#${c1.copy(a).lerpColors(a, b, t).getHexString()}`;
+    let copied = 0; // 0 = envelope, 1 = tick
+    let copiedAt = -1e9;
+    const born = performance.now();
 
-        let px, py; // where each pixel was last drawn
+    // Where a cube is when its thing is complete
+    const spot = (b, i, sway, time, out) => {
+        const at = b.place[i];
+        if (at >= b.n) { const k = (at % b.n) * 3; out.set(b.pos[k], b.pos[k + 1], b.pos[k + 2]); return 0; }
+        out.set(b.pos[at * 3], b.pos[at * 3 + 1], b.pos[at * 3 + 2]);
+        let size = b.s * 0.97;
+        const how = b.how[at];
+        if (how === 'float') out.y += Math.sin(time * 1.4) * 0.05;
+        if (how === 'held') { // dragged in, dropped, and again
+            const away = ease(Math.sin(time * 0.9) * 1.3 + 0.35);
+            out.x += away * 0.42;
+            out.y += away * 0.3;
+            out.z += away * 0.55;
+        }
+        if (how === 'voice') out.z += (0.5 + 0.5 * Math.sin(time * 5 + b.pos[at * 3] * 9)) * 0.14;
+        if (how === 'flame') {
+            const run = (time * (1.6 + dice[i][0]) + dice[i][1]) % 1;
+            out.x -= run * 0.85;
+            size *= 1.1 - run;
+        }
+        if (sway && (how === 'ship' || how === 'flame')) {
+            const [c, d] = [Math.cos(sway[2]), Math.sin(sway[2])];
+            const [x, y] = [out.x, out.y];
+            out.x = x * c - y * d + sway[0];
+            out.y = x * d + y * c + sway[1];
+        }
+        return size;
+    };
 
-        const frame = (now) => {
-            if (!N) return;
-            const calm = reducedMotion.matches;
-            const target = window.scrollY;
-            const before = shown;
-            shown = calm || Math.abs(target - shown) < 0.5 ? target : mix(shown, target, 0.16);
-            if (shown !== before) dirty = true;
+    const cloud = new T.Vector3();
+    const [pa, pb] = [new T.Vector3(), new T.Vector3()];
 
-            // Which two stops are we between, and how far along?
-            let i = 0;
-            while (i < stops.length - 1 && shown > stops[i].end) i++;
-            let from = stops[i];
-            let to = from;
-            let t = 0;
-            if (i > 0 && shown < stops[i].start) {
-                from = stops[i - 1];
-                t = (shown - from.end) / (stops[i].start - from.end);
-            }
-            if (calm) {
-                if (t >= 0.5) from = to;
-                t = 0;
-            }
+    const frame = (now) => {
+        requestAnimationFrame(frame);
+        if (document.hidden) return;
+        const calm = still.matches;
+        const y = window.scrollY;
+        if (calm && !dirty && y === frame.y) return;
+        frame.y = y;
+        dirty = false;
+        const time = calm ? 0 : now / 1000;
 
-            const intro = introAt < 0 || calm ? 1 : clamp((now - introAt) / INTRO);
-            const pointerFresh = !calm && now - pointer.movedAt < 400;
-            const morphing = !calm && (now - from.morphAt < 900 || now - to.morphAt < 900);
-            from.rect = from.el.getBoundingClientRect();
-            to.rect = to.el.getBoundingClientRect();
-            const settled = t === 0 && from.shape !== 'photo';
-            const onScreen = t > 0 || (from.rect.bottom > -40 && from.rect.top < H + 40);
-            const spinning = !calm && onScreen && to.shape === 'spark' && t !== 0 || (!calm && settled && onScreen && from.shape === 'spark');
-            const glimmer = !calm && settled && onScreen && now - lastGlimmer > 140;
+        // ---- which scenes
+        acts.forEach((a, i) => {
+            const enter = i ? clamp((y - a.from - V * 0.12) / (V * 0.2)) : 1;
+            const leave = i < acts.length - 1 ? clamp((y - a.to + V * 0.3) / (V * 0.2)) : 0;
+            const show = calm ? Number(enter > 0.5 && leave < 0.5) : ease(enter) * (1 - ease(leave));
+            if (show === a.show) return;
+            a.show = show;
+            a.el.style.setProperty('--show', show.toFixed(3));
+            a.el.style.setProperty('--slide', calm ? 0 : (1 - ease(enter) - ease(leave)).toFixed(3));
+            a.el.classList.toggle('is-here', show > 0);
+            a.el.classList.toggle('is-live', show > 0.6);
+        });
+        const leaves = (i) => (i < acts.length - 1 ? acts[i].to - V * 0.24 : Infinity);
+        let i = acts.findIndex((a, n) => y <= leaves(n));
+        if (i < 0) i = acts.length - 1;
+        const arrive = acts[i].from + V * 0.26;
+        const raw = i && y < arrive ? clamp((y - leaves(i - 1)) / (arrive - leaves(i - 1))) : 1;
+        const run = calm ? Math.round(raw) : raw;
+        const [A, B] = [acts[Math.max(0, i - 1)], acts[i]];
+        const [from, to] = [scenes[A.name], scenes[B.name]];
+        const k = ease(run);
+        const air = Math.sin(PI * run);
+        const amount = (key2) => mix(from[key2] || 0, to[key2] || 0, k);
 
-            // The sharp photo covers its pixel copy whenever that copy is complete and at rest
-            const r0 = stops[0].rect || from.rect;
-            const overPhoto = from === stops[0] && Math.hypot(pointer.x - (r0.left + r0.width / 2), pointer.y - (r0.top + r0.height / 2)) < r0.width / 2;
-            avatar.classList.toggle('is-pixels', !calm && (from !== stops[0] || t > 0 || intro < 1 || overPhoto || now < photoPixelsUntil));
+        // ---- colours
+        const ground = css(colour(A.name, 'ground'), colour(B.name, 'ground'), k);
+        if (ground !== frame.ground) {
+            frame.ground = ground;
+            root.style.setProperty('--ground', ground);
+            root.style.setProperty('--ink', scenes[k < 0.5 ? A.name : B.name].ink);
+        }
+        rim.color.lerpColors(colour(A.name, 'rim'), colour(B.name, 'rim'), k);
+        rim2.color.copy(rim.color);
+        floor.material.opacity = amount('shade') * (1 - air * 0.6);
 
-            if (!(dirty || pointerFresh || morphing || spinning || glimmer || intro < 1 || energy > 0.02 || debris.length)) {
-                lastStep = now;
-                return;
-            }
-            dirty = false;
-            if (glimmer) lastGlimmer = now;
+        // ---- camera: the scene's view fits into its field
+        const view = {};
+        ['x', 'y', 'cx', 'cy'].forEach((key2) => { view[key2] = mix(A.view[key2], B.view[key2], k); });
+        view.scale = Math.exp(mix(Math.log(A.view.scale), Math.log(B.view.scale), k)) * (1 - air * 0.12);
+        const far = H / view.scale / 2 / Math.tan((camera.fov * PI) / 360);
+        camera.aspect = W / H;
+        const orbit = amount('orbit');
+        camera.position.set(view.x + eye.x * orbit * far * 0.22, view.y + (0.09 - eye.y * 0.07) * orbit * far, far);
+        camera.lookAt(view.x, view.y, 0);
+        camera.setViewOffset(W, H, W / 2 - view.cx, H / 2 - view.cy, W, H);
 
-            ctx.clearRect(0, 0, W, H);
-            if (!onScreen && !debris.length) return;
-
-            const steps = clamp(Math.floor((now - lastStep) / 16), 0, 3); // springs run at a fixed rate on any display
-            if (steps > 0) lastStep = now;
-
-            const a = place(from, from.shape);
-            const b = to === from ? a : place(to, to.shape);
-            const morphOf = (s) => (calm ? 1 : clamp((now - s.morphAt) / 850));
-            const main = t > 0.5 ? to : from;
-            const morph = morphOf(main);
-            const old = morph < 1 ? place(main, main.prev) : null;
-            const angle = Math.floor(now / 90) * (Math.PI / 60);
-            const glimmerSeed = Math.floor(now / 140);
-            const useSpring = !calm && (energy > 0.02 || pointerFresh);
-            const R = 95;
-            let moved = 0;
-
-            for (let n = 0; n < N; n++) {
-                let x;
-                let y;
-                let size;
-                let orange = from.shape === 'photo' ? 0 : 1; // 0 = photo colour, 1 = orange
-                let alpha = 1;
-
-                if (intro < 1) {
-                    // Opening: pixels rain in from all over and settle into the photo
-                    const e = smooth(clamp((intro - depth[n] * 0.35) / 0.65));
-                    pointAt(a, n, angle);
-                    x = mix(rx[n] * W, out.x, e);
-                    y = mix(ry[n] * H - H * 0.3, out.y, e);
-                    size = mix(4, a.size, e);
-                    orange = 1 - e;
-                    alpha = mix(0.15, 1, e);
-                } else if (t > 0) {
-                    // Travelling: out of the first drawing into a loose cloud, then into the next.
-                    // Each pixel leaves and lands at its own moment.
-                    const own = clamp((t - depth[n] * 0.3) / 0.7);
-                    const cloudX = rx[n] * W;
-                    const cloudY = ry[n] * H * 1.1 + (0.5 - own) * H * (0.3 + depth[n]);
-                    if (own < 0.5) {
-                        const e = smooth(own * 2);
-                        pointAt(a, n, angle);
-                        x = mix(out.x, cloudX, e);
-                        y = mix(out.y, cloudY, e);
-                        size = mix(a.size, 2.5 + depth[n] * 3, e);
-                        alpha = mix(1, 0.25, e);
-                        if (orange === 0) orange = clamp(e * 1.6);
-                    } else {
-                        const e = smooth(own * 2 - 1);
-                        pointAt(b, n, angle);
-                        x = mix(cloudX, out.x, e);
-                        y = mix(cloudY, out.y, e);
-                        size = mix(2.5 + depth[n] * 3, b.size, e);
-                        alpha = mix(0.25, 1, e);
-                        orange = 1;
-                    }
-                } else {
-                    pointAt(a, n, angle);
-                    x = out.x;
-                    y = out.y;
-                    size = a.size;
-                    if (old) {
-                        // Swapping drawings in place, with a small swirl on the way
-                        const e = smooth(clamp((morph - depth[n] * 0.4) / 0.6));
-                        const swell = Math.sin(e * Math.PI) * a.scale * 1.2;
-                        const nx = x;
-                        const ny = y;
-                        pointAt(old, n, angle);
-                        x = mix(out.x, nx, e) + (rx[n] - 0.5) * swell * 2;
-                        y = mix(out.y, ny, e) + (ry[n] - 0.5) * swell * 2;
-                        size = mix(old.size, a.size, e);
-                    }
-                }
-
-                if (useSpring) {
-                    if (steps > 0 && pointerFresh) {
-                        const dx = x + ox[n] - pointer.x;
-                        const dy = y + oy[n] - pointer.y;
-                        const d = Math.hypot(dx, dy);
-                        if (d < R && d > 0.01) {
-                            const f = (1 - d / R) * 2.6;
-                            vx[n] += (dx / d) * f;
-                            vy[n] += (dy / d) * f;
-                        }
-                    }
-                    for (let s = 0; s < steps; s++) {
-                        vx[n] = (vx[n] - ox[n] * 0.045) * 0.86;
-                        vy[n] = (vy[n] - oy[n] * 0.045) * 0.86;
-                        ox[n] += vx[n];
-                        oy[n] += vy[n];
-                    }
-                    const e = Math.abs(ox[n]) + Math.abs(oy[n]) + Math.abs(vx[n]) + Math.abs(vy[n]);
-                    if (e > moved) moved = e;
-                    x += ox[n];
-                    y += oy[n];
-                }
-
-                px[n] = x;
-                py[n] = y;
-                if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
-
-                const c = ORANGES[tone[n]];
-                if (orange >= 1 || !photoRgb) {
-                    // A few pixels flash pale at any moment, so a finished drawing still feels alive
-                    ctx.fillStyle = settled && !calm && (n * 7919 + glimmerSeed * 104729) % 53 === 0 ? '#ffd9c2' : ORANGE_CSS[tone[n]];
-                } else {
-                    const q = photoRgb[n];
-                    ctx.fillStyle = orange <= 0 ? `rgb(${q[0]},${q[1]},${q[2]})`
-                        : `rgb(${mix(q[0], c[0], orange) | 0},${mix(q[1], c[1], orange) | 0},${mix(q[2], c[2], orange) | 0})`;
-                }
-                ctx.globalAlpha = alpha;
-                ctx.fillRect(x - size / 2, y - size / 2, size, size);
-            }
-            if (useSpring && steps > 0) {
-                energy = moved;
-                if (moved <= 0.02) [ox, oy, vx, vy].forEach(list => list.fill(0));
-            }
-
-            debris = debris.filter(d => d.life > 0);
-            debris.forEach(d => {
-                for (let s = 0; s < steps; s++) {
-                    d.vy += 0.22;
-                    d.vx *= 0.98;
-                    d.x += d.vx;
-                    d.y += d.vy;
-                    d.life -= 0.022;
-                }
-                ctx.globalAlpha = Math.ceil(clamp(d.life) * 4) / 4;
-                ctx.fillStyle = d.c;
-                ctx.fillRect(Math.round(d.x / 2) * 2, Math.round(d.y / 2) * 2, d.size, d.size);
-            });
-            ctx.globalAlpha = 1;
-        };
-
-        const start = () => {
-            buildPhoto();
-            Object.entries(DRAWINGS).forEach(([name, rows]) => { shapes[name] = buildDrawing(rows); });
-            const list = (fill) => Float32Array.from({ length: N }, fill);
-            rx = list(Math.random);
-            ry = list(Math.random);
-            depth = list(Math.random);
-            tone = Uint8Array.from({ length: N }, () => Math.floor(Math.random() * ORANGES.length));
-            [ox, oy, vx, vy, px, py] = Array.from({ length: 6 }, () => new Float32Array(N));
-            order = Array.from({ length: N }, (_, n) => n);
-            for (let n = N - 1; n > 0; n--) {
-                const m = Math.floor(Math.random() * (n + 1));
-                [order[n], order[m]] = [order[m], order[n]];
-            }
-            layout();
-            if (window.scrollY < H * 0.3) introAt = performance.now();
-        };
-        if (photo.complete && photo.naturalWidth) start();
-        else {
-            photo.addEventListener('load', start, { once: true });
+        // ---- pointer
+        const fresh = !calm && now - pointer.seen < 2600;
+        const idle = [Math.sin(time * 0.5) * 0.55, Math.sin(time * 0.33 + 1) * 0.3];
+        const wish = fresh ? [clamp((pointer.x - view.cx) / (W * 0.5), -1, 1), clamp((pointer.y - view.cy) / (H * 0.5), -1, 1)] : idle;
+        eye.x = calm ? 0 : mix(eye.x, wish[0], 0.09);
+        eye.y = calm ? 0 : mix(eye.y, wish[1], 0.09);
+        pointer.on = mix(pointer.on, fresh ? 1 : 0, 0.1);
+        if (pointer.on > 0.02) {
+            camera.updateMatrixWorld();
+            p3.set((pointer.x / W) * 2 - 1, 1 - (pointer.y / H) * 2, 0.5);
+            ray.setFromCamera(p3, camera);
+            const { origin, direction } = ray.ray;
+            reach.copy(direction).multiplyScalar((0.2 - origin.z) / direction.z).add(origin);
         }
 
-        avatar.addEventListener('click', () => { photoPixelsUntil = performance.now() + 1500; });
-        // Clicking anywhere knocks some pixels loose
-        window.addEventListener('pointerdown', (e) => {
-            if (e.button === 0) burst(e.clientX, e.clientY);
-        }, { passive: true });
+        // ---- the sharp photo lies over its mosaic when that is complete and nobody touches it
+        const flying = calm ? 1 : clamp((now - born) / 1700);
+        const [half, high2] = [(PHOTO * view.scale) / 2, PHOTO * view.scale * 0.883];
+        if (i === 0 && fresh && now - pointer.seen < 500 && Math.abs(pointer.x - view.cx) < half && Math.abs(pointer.y - view.cy) < high2 / 2) overPhoto = now;
+        const sharp = i === 0 && y < V * 0.04 && flying === 1 && now - overPhoto > 900;
+        if (sharp !== frame.sharp) { frame.sharp = sharp; root.classList.toggle('sharp', sharp); }
+        cover = calm ? Number(sharp) : clamp(cover + (sharp ? 0.045 : -0.16)); // the mosaic hides behind the photo
+        const spin = i % 2 ? -1 : 1;
+        const sway = [from.sway?.(time), to.sway?.(time)];
 
-        return { frame, layout: () => { if (N) layout(); }, setShape, burst };
-    })();
-
-    // ------------------------------------------------------------------ Hero
-    const hero = $('hero');
-    const heroText = hero.querySelector('.hero-text');
-    const heroAvatar = hero.querySelector('.hero-avatar');
-    const heroCue = hero.querySelector('.scroll-cue');
-    const stackedHero = window.matchMedia('(max-width: 1024px)');
-
-    // The letters of the name drift apart as you leave, and lean away from the pointer while you are there
-    const updateHero = (y) => {
-        if (y > hero.offsetHeight * 1.1) return;
-        const progress = clamp(y / hero.offsetHeight);
-        const mid = (heroChars.length - 1) / 2;
-        const boxes = pointer.x > -1000 && y < 200 ? heroChars.map(c => c.parentNode.getBoundingClientRect().left + c.offsetLeft - c.parentNode.offsetLeft) : null;
-        heroChars.forEach((c, i) => {
-            let x = (i - mid) * progress * 0.22;
-            let lift = (i % 2 ? -1 : -0.35) * progress * 0.9;
-            let near = 0;
-            if (boxes) {
-                const row = heroTitle.getBoundingClientRect();
-                const dx = pointer.x - (boxes[i] + c.offsetWidth / 2);
-                const dy = pointer.y - (row.top + row.height / 2);
-                near = clamp(1 - Math.hypot(dx, dy * 0.8) / (row.height * 1.1));
-                lift -= near * 0.12;
+        // ---- the cubes
+        const swap = calm ? copied : copied ? ease((now - copiedAt) / 900) : 1 - ease((now - copiedAt) / 900);
+        const thing = (a) => (a.name === 'contact' && swap === 1 ? built.done : built[a.name]);
+        let [one, two, t] = [thing(A), thing(B), run];
+        if (B.name === 'contact' && run === 1 && swap > 0 && swap < 1) [one, two, t] = [built.contact, built.done, swap];
+        const rain = flying; // the opening: they fall into place
+        const boom = calm ? 0 : Math.sin(PI * Math.sqrt(clamp((now - blast) / 1000)));
+        const grid = cubes.instanceMatrix.array;
+        const tint = cubes.instanceColor.array;
+        for (let n = 0; n < N; n++) {
+            const [r0, r1, r2, r3] = dice[n];
+            const own = t === 1 ? 1 : clamp((t - r3 * 0.42) / 0.58);
+            let size;
+            let turn = 0;
+            const last = own === 1;
+            if (own <= 0) size = spot(one, n, sway[0], time, p3);
+            else if (last) size = spot(two, n, sway[1], time, p3);
+            else {
+                const sa = spot(one, n, sway[0], time, pa);
+                const sb = spot(two, n, sway[1], time, pb);
+                const g = ease(own);
+                const a = r0 * PI * 2 + own * 2.6 * spin; // a turning ball of loose cubes
+                const [high, wide] = [r2 * 2 - 1, 0.75 + Math.cbrt(r1) * 1.05];
+                const ring = Math.sqrt(1 - high * high) * wide;
+                cloud.set(Math.cos(a) * ring, 1.65 + high * wide, Math.sin(a) * ring);
+                p3.lerpVectors(pa, pb, g).lerp(cloud, Math.sin(PI * g) ** 1.4 * 0.86);
+                size = Math.max(mix(sa, sb, g), Math.sin(PI * g) * 0.07 * (r1 > 0.5 ? 1 : 0));
+                turn = own * (r2 - 0.5) * 9;
             }
-            c.style.translate = `${x.toFixed(3)}em ${lift.toFixed(3)}em`;
-            c.style.color = near > 0.45 ? 'var(--accent-primary)' : '';
-        });
-        heroText.style.opacity = (1 - clamp((progress - 0.35) / 0.5)).toFixed(3);
-        heroAvatar.style.translate = stackedHero.matches ? '' : `0 ${(y * 0.14).toFixed(1)}px`;
-        heroCue.style.opacity = (1 - clamp(progress * 6)).toFixed(3);
-    };
-
-    // ------------------------------------------------------------------ About
-    const updateLead = (vh) => {
-        const r = lead.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) return;
-        const p = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.3));
-        const reach = p * (leadWords.length + 5);
-        leadWords.forEach((w, i) => { w.style.opacity = mix(0.14, 1, clamp((reach - i) / 5)).toFixed(2); });
-    };
-
-    const skillsFigure = $('skillsFigure');
-    const skills = Array.from(document.querySelectorAll('.skills-list li'));
-    let hoveredSkill = null;
-    const activateSkill = (li) => {
-        if (li.classList.contains('is-active')) return;
-        skills.forEach(other => other.classList.toggle('is-active', other === li));
-        swarm.setShape(skillsFigure, li.dataset.glyph);
-    };
-    skills.forEach(li => {
-        li.addEventListener('pointerenter', (e) => {
-            if (e.pointerType !== 'mouse') return;
-            hoveredSkill = li;
-            activateSkill(li);
-        });
-        li.addEventListener('pointerleave', () => { hoveredSkill = null; });
-    });
-    const updateSkills = (vh) => {
-        if (hoveredSkill) return;
-        let best = skills[0];
-        let bestDistance = Infinity;
-        skills.forEach(li => {
-            const r = li.getBoundingClientRect();
-            const d = Math.abs(r.top + r.height / 2 - vh * 0.5);
-            if (d < bestDistance) {
-                bestDistance = d;
-                best = li;
+            if (rain < 1) {
+                const g = ease(clamp((rain - r3 * 0.5) / 0.5));
+                p3.y += (1 - g) * (3 + r0 * 4);
+                turn += (1 - g) * 5 * (r1 - 0.5);
             }
-        });
-        activateSkill(best);
-    };
-
-    // ------------------------------------------------------------------ Marquee
-    const marquee = $('marquee');
-    const rows = Array.from(marquee.querySelectorAll('.marquee-row')).map((el, i) => {
-        const items = Array.from(el.children);
-        // Enough copies to fill any screen while one set scrolls out of view
-        for (let copy = 0; copy < 3; copy++) items.forEach(item => el.append(item.cloneNode(true)));
-        return { el, x: 0, dir: i % 2 ? 1 : -1 };
-    });
-    let speed = 0;
-    const updateMarquee = (dt, dy, vh) => {
-        speed = mix(speed, clamp(dy * 0.9, -60, 60), 0.12);
-        const r = marquee.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
-        rows.forEach(row => {
-            const set = row.el.scrollWidth / 4;
-            row.x += row.dir * (dt * 0.05 + speed);
-            row.x = ((row.x % set) - set) % set; // stay within one set to the left
-            row.el.style.transform = `translate3d(${row.x.toFixed(1)}px,0,0) skewX(${(-row.dir * speed * 0.25).toFixed(2)}deg)`;
-        });
-    };
-
-    // ------------------------------------------------------------------ Projects
-    // Desktop: the stage pins and scrolling moves the projects sideways.
-    // Phones, short windows and reduced motion: a strip to swipe.
-    // The arrows, dots, keyboard arrows and mouse drag work in both.
-    const works = (() => {
-        const section = $('projects');
-        const carousel = $('projCarousel');
-        const track = $('projTrack');
-        const number = $('worksNumber');
-        const prevBtn = $('projPrev');
-        const nextBtn = $('projNext');
-        const countEl = $('projCount');
-        const dotsEl = $('projDots');
-        const slides = Array.from(carousel.querySelectorAll('.slide'));
-        const last = slides.length - 1;
-        const pad = (n) => String(n).padStart(2, '0');
-        let pinned = false;
-        let current = -1;
-        let aim = null; // the project an arrow or dot is heading for, while the page is still moving
-        let aimTimer;
-
-        section.style.setProperty('--steps', last);
-
-        const dots = slides.map((slide, i) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'carousel-dot';
-            dot.setAttribute('aria-label', `Project ${i + 1}`);
-            dot.addEventListener('click', () => goTo(i));
-            dotsEl.appendChild(dot);
-            return dot;
-        });
-
-        const setCurrent = (i) => {
-            if (i === current) return;
-            current = i;
-            slides.forEach((slide, k) => slide.classList.toggle('is-active', k === i));
-            dots.forEach((dot, k) => {
-                dot.classList.toggle('is-active', k === i);
-                dot.setAttribute('aria-current', k === i ? 'true' : 'false');
-            });
-            countEl.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
-            prevBtn.disabled = i === 0;
-            nextBtn.disabled = i === last;
-            swarm.setShape(number, pad(i + 1));
-        };
-
-        // Pictures lose resolution the further they are from the middle: 12 pixels across at worst, sharp at rest
-        const LEVELS = [180, 110, 64, 38, 22, 12];
-        const mosaics = slides.map(slide => {
-            const media = slide.querySelector('.slide-media');
-            const canvas = document.createElement('canvas');
-            canvas.style.display = 'none';
-            media.append(canvas);
-            const img = media.querySelector('img');
-            img.loading = 'eager'; // needed before the picture itself is on screen
-            const m = { img, canvas, level: -1 };
-            img.addEventListener('load', () => { m.level = -1; update(); });
-            return m;
-        });
-        const drawMosaic = (m, distance) => {
-            const level = reducedMotion.matches || distance < 0.05 ? -2 : Math.min(LEVELS.length - 1, Math.floor((distance - 0.05) * 8));
-            if (level === m.level || !m.img.naturalWidth) return;
-            m.level = level;
-            m.canvas.style.display = level === -2 ? 'none' : 'block';
-            if (level === -2) return;
-            const box = m.img.getBoundingClientRect();
-            const ratio = m.img.offsetHeight / m.img.offsetWidth || box.height / box.width;
-            const w = LEVELS[level];
-            const h = Math.max(1, Math.round(w * ratio));
-            m.canvas.width = w;
-            m.canvas.height = h;
-            // Same crop as object-fit: cover
-            const s = Math.min(m.img.naturalWidth / w, m.img.naturalHeight / h);
-            const mctx = m.canvas.getContext('2d');
-            mctx.imageSmoothingQuality = 'high';
-            mctx.drawImage(m.img, (m.img.naturalWidth - w * s) / 2, (m.img.naturalHeight - h * s) / 2, w * s, h * s, 0, 0, w, h);
-        };
-
-        const stride = () => slides[1].offsetLeft - slides[0].offsetLeft;
-        const travel = () => section.offsetHeight - window.innerHeight; // scroll length while pinned
-
-        const update = () => {
-            let u; // position in the strip: 0 = first project, 1 = second ...
-            if (pinned) {
-                const raw = clamp(-section.getBoundingClientRect().top / travel()) * last;
-                const i = Math.min(last - 1, Math.floor(raw));
-                u = i + smooth(clamp((raw - i - 0.22) / 0.56)); // each project rests before the next slides in
-                track.style.transform = `translate3d(${(-u * stride()).toFixed(1)}px,0,0)`;
+            if (pointer.on > 0.02) {
+                const [dx, dy] = [p3.x - reach.x, p3.y - reach.y];
+                const d = Math.hypot(dx, dy);
+                if (i === 0 && run === 1 && y < V * 0.3) { // never make a hole in a face: the pixels only rise a little
+                    if (d < 0.8) { const f = (0.5 + 0.5 * Math.cos((PI * d) / 0.8)) * pointer.on; p3.z += f * (0.05 + r1 * 0.24); }
+                } else if (d < 0.55) { const f = ((1 - d / 0.55) ** 2) * 0.34 * pointer.on; p3.x += (dx / (d + 0.02)) * f; p3.y += (dy / (d + 0.02)) * f; p3.z += f * (0.8 + r1); turn += f * (r2 - 0.5) * 6; }
+            }
+            if (boom > 0.001) {
+                const [dx, dy] = [p3.x - reach.x, p3.y - reach.y];
+                const d = Math.hypot(dx, dy) + 0.02;
+                const f = boom * Math.max(0, 1 - d / 1.7) * (0.5 + r1) * 1.1;
+                p3.x += (dx / d) * f; p3.y += (dy / d) * f; p3.z += f * (0.4 + r2); turn += f * (r0 - 0.5) * 8;
+            }
+            if (cover > 0.6 && i === 0) size *= 1 - (cover - 0.6) / 0.4;
+            const o = n * 16;
+            const base = (last ? two : one).turn;
+            if (turn || base) {
+                q.setFromEuler(e3.set(turn, turn * 0.7 + base, turn * 0.4));
+                m.compose(p3, q, s3.setScalar(size));
+                m.toArray(grid, o);
             } else {
-                u = carousel.scrollLeft / stride();
+                grid.fill(0, o, o + 15);
+                grid[o] = grid[o + 5] = grid[o + 10] = size;
+                grid[o + 12] = p3.x; grid[o + 13] = p3.y; grid[o + 14] = p3.z; grid[o + 15] = 1;
             }
-            setCurrent(clamp(Math.round(u), 0, last));
-            mosaics.forEach((m, i) => drawMosaic(m, Math.abs(u - i)));
+            const ca = (one.place[n] % one.n) * 3;
+            const cb = (two.place[n] % two.n) * 3; // surplus cubes hide inside others
+            for (let c = 0; c < 3; c++) tint[n * 3 + c] = mix(one.col[ca + c], two.col[cb + c], own);
+        }
+        cubes.instanceMatrix.needsUpdate = cubes.instanceColor.needsUpdate = true;
+
+        // ---- weather
+        const [stars, wet, soap] = [amount('stars'), amount('rain'), amount('bubbles')];
+        drops.visible = stars + wet > 0.01;
+        if (drops.visible) {
+            const wide = (W / view.scale) * 1.25;
+            const high = (H / view.scale) * 1.3;
+            const [mx, my] = [view.x + (W / 2 - view.cx) / view.scale, view.y - (H / 2 - view.cy) / view.scale];
+            const text = B.box; // nothing falls through the words
+            for (let n = 0; n < DROPS; n++) {
+                const [r0, r1, r2, r3] = [seeded(n + 500), seeded(n + 900), seeded(n + 1300), seeded(n + 1700)];
+                const fall = (r1 + time * (0.75 + r2 * 0.5) * (wet > 0.01 ? 1 : 0)) % 1;
+                const twinkle = 0.55 + 0.45 * Math.sin(time * (0.6 + r3 * 1.6) + n);
+                const star = stars * twinkle * (0.014 + r3 * r3 * 0.032) * (r2 < stars ? 1 : 0);
+                p3.set(mx + (r0 - 0.5) * wide, my + (0.5 - (wet > 0.01 ? fall : r1)) * high, wet > 0.01 ? -2.5 + r3 * 4.5 : -3.6);
+                const near = far / (far - p3.z);
+                const [sx, sy] = [view.cx + (p3.x - view.x) * view.scale * near, view.cy - (p3.y - view.y) * view.scale * near];
+                const free = B.show > 0.02 && sx > text[0] && sx < text[2] && sy > text[1] && sy < text[3] ? 1 - B.show : 1;
+                m.makeScale(star + wet * 0.007, star + wet * (0.16 + r3 * 0.2), star + wet * 0.007).scale(s3.setScalar(free)).setPosition(p3);
+                m.toArray(drops.instanceMatrix.array, n * 16);
+            }
+            drops.material.opacity = mix(0.95, 0.42, wet);
+            drops.instanceMatrix.needsUpdate = true;
+        }
+        bubbles.visible = soap > 0.01;
+        if (bubbles.visible) bubbles.children.forEach((b, n) => {
+            const rise = (seeded(n + 3) + time * (0.035 + seeded(n + 8) * 0.04)) % 1;
+            const side = (seeded(n + 5) - 0.5) * 3.5;
+            b.position.set(side + Math.sin(time * 0.7 + n) * 0.12, rise * 5.2 - 0.6, -1.1 + seeded(n + 6) * 2.1 - (Math.abs(side) < 0.7 ? 1.2 : 0));
+            b.scale.setScalar(soap * Math.min(1, rise * 6, (1 - rise) * 9));
+        });
+
+        renderer.render(world, camera);
+        if (!frame.ready) { frame.ready = true; root.classList.add('alive'); }
+    };
+
+    // ---- copy the address: the envelope becomes a tick
+    const copy = $('#copyMail');
+    copy.addEventListener('click', () => {
+        const address = $('.mail a').textContent;
+        const done = () => {
+            const before = zh() ? '复制邮箱' : 'Copy the address';
+            copy.textContent = zh() ? copy.dataset.doneZh : copy.dataset.doneEn;
+            [copied, copiedAt, dirty] = [1, performance.now(), true];
+            setTimeout(() => { copy.textContent = before; [copied, copiedAt, dirty] = [0, performance.now(), true]; }, 3200);
         };
-
-        function goTo(i) {
-            const to = clamp(i, 0, last);
-            const behavior = reducedMotion.matches ? 'instant' : 'smooth';
-            aim = to;
-            clearTimeout(aimTimer);
-            aimTimer = setTimeout(() => { aim = null; }, 1200);
-            if (pinned) {
-                window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY + (to / last) * travel(), behavior });
-            } else {
-                carousel.scrollTo({ left: to * stride(), behavior });
-            }
-        }
-        const step = (d) => goTo((aim === null ? current : aim) + d);
-        prevBtn.addEventListener('click', () => step(-1));
-        nextBtn.addEventListener('click', () => step(1));
-        carousel.addEventListener('keydown', (e) => {
-            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-            e.preventDefault();
-            step(e.key === 'ArrowRight' ? 1 : -1);
-        });
-        // Tabbing to a link in another project brings that project in
-        slides.forEach((slide, i) => slide.addEventListener('focusin', (e) => {
-            if (pinned && i !== current && e.target.matches(':focus-visible')) goTo(i);
-        }));
-        carousel.addEventListener('scroll', () => { if (!pinned) update(); }, { passive: true });
-
-        // Drag with the mouse (touch already scrolls by itself)
-        const drag = { active: false, moved: false, x: 0, from: 0, slide: 0 };
-        carousel.addEventListener('pointerdown', (e) => {
-            if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            Object.assign(drag, { active: true, moved: false, x: e.clientX, from: pinned ? window.scrollY : carousel.scrollLeft, slide: current });
-        });
-        window.addEventListener('pointermove', (e) => {
-            if (!drag.active) return;
-            const dx = e.clientX - drag.x;
-            if (!drag.moved && Math.abs(dx) > 5) {
-                drag.moved = true;
-                carousel.classList.add('is-dragging');
-            }
-            if (!drag.moved) return;
-            if (pinned) {
-                const top = section.getBoundingClientRect().top + window.scrollY;
-                const y = drag.from - dx * (travel() / last / (window.innerWidth * 0.6));
-                window.scrollTo({ top: clamp(y, top, top + travel()), behavior: 'instant' });
-            } else {
-                carousel.scrollLeft = drag.from - dx;
-            }
-        });
-        const endDrag = (e) => {
-            if (!drag.active) return;
-            drag.active = false;
-            if (!drag.moved) return;
-            const dx = e.clientX - drag.x;
-            // A decisive pull moves one project on; a small one settles back
-            const to = dx < -70 ? drag.slide + 1 : dx > 70 ? drag.slide - 1 : drag.slide;
-            requestAnimationFrame(() => {
-                goTo(to);
-                setTimeout(() => carousel.classList.remove('is-dragging'), pinned ? 0 : 500);
-            });
-            setTimeout(() => { drag.moved = false; }, 0); // after the click that follows a drag
-        };
-        window.addEventListener('pointerup', endDrag);
-        window.addEventListener('pointercancel', endDrag);
-        carousel.addEventListener('click', (e) => {
-            if (!drag.moved) return;
-            e.preventDefault(); // a drag that ends over a link must not open it
-            e.stopPropagation();
-        }, true);
-
-        // Pictures tilt towards the pointer
-        slides.forEach(slide => {
-            const media = slide.querySelector('.slide-media');
-            media.addEventListener('pointermove', (e) => {
-                if (e.pointerType !== 'mouse' || reducedMotion.matches) return;
-                const r = media.getBoundingClientRect();
-                media.style.setProperty('--tilt-y', `${(((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2)}deg`);
-                media.style.setProperty('--tilt-x', `${(((e.clientY - r.top) / r.height - 0.5) * -7).toFixed(2)}deg`);
-            });
-            media.addEventListener('pointerleave', () => {
-                media.style.removeProperty('--tilt-x');
-                media.style.removeProperty('--tilt-y');
-            });
-        });
-
-        const setMode = () => {
-            pinned = roomToPin.matches && !reducedMotion.matches;
-            section.classList.toggle('is-pinned', pinned);
-            if (pinned) carousel.scrollLeft = 0;
-            else track.style.transform = '';
-            mosaics.forEach(m => { m.level = -1; });
-            update();
-        };
-        setMode();
-        return { update, setMode };
-    })();
-
-    // ------------------------------------------------------------------ Blog
-    // The words of the title slide in from alternate sides and meet as the section reaches the middle.
-    // Chinese characters all come from the right, spread out, so they never pass through each other.
-    const updateBlog = (vh) => {
-        const r = blogTitle.getBoundingClientRect();
-        if (r.top > vh + 100 || r.bottom < -100) return;
-        const away = 1 - smooth(clamp((vh * 1.02 - r.top) / (vh * 0.5)));
-        const zh = isZh();
-        blogWords.forEach((w, i) => {
-            const from = zh ? (i + 1) * 9 : (i % 2 ? 22 : -22);
-            w.style.translate = `${(away * from).toFixed(2)}vw 0`;
-        });
-    };
-
-    // ------------------------------------------------------------------ Contact
-    const MAIL = 'wangsai0325@gmail.com';
-    const mailFigure = $('mailFigure');
-    const copyText = $('copyMailText');
-    const burstMail = () => {
-        const r = mailFigure.getBoundingClientRect();
-        swarm.burst(r.left + r.width / 2, r.top + r.height / 2, { radius: 420, power: 34, loose: 24 });
-    };
-    const writeClipboard = async (text) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (e) {
-            // Older browsers and plain-http previews
-            const box = document.createElement('textarea');
-            box.value = text;
-            box.style.cssText = 'position:fixed;opacity:0';
-            document.body.append(box);
-            box.select();
-            const ok = document.execCommand('copy');
-            box.remove();
-            return ok;
-        }
-    };
-    let copyTimer;
-    let copyLabel = null;
-    $('copyMail').addEventListener('click', async () => {
-        const ok = await writeClipboard(MAIL);
-        if (copyLabel === null) copyLabel = copyText.textContent;
-        copyText.textContent = ok ? (isZh() ? '已复制' : 'Copied') : MAIL;
-        $('copyStatus').textContent = copyText.textContent;
-        if (ok) {
-            swarm.setShape(mailFigure, 'check');
-            burstMail();
-        }
-        clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
-            copyText.textContent = copyLabel;
-            copyLabel = null;
-            $('copyStatus').textContent = '';
-            swarm.setShape(mailFigure, 'mail');
-        }, 2200);
-    });
-    $('emailMeBtn').addEventListener('click', burstMail);
-
-    // ------------------------------------------------------------------ Pointer extras
-    if (finePointer.matches) {
-        // Buttons lean towards the pointer
-        document.querySelectorAll('[data-magnet]').forEach(el => {
-            el.addEventListener('pointermove', (e) => {
-                if (reducedMotion.matches) return;
-                const r = el.getBoundingClientRect();
-                el.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px`;
-            });
-            el.addEventListener('pointerleave', () => { el.style.translate = ''; });
-        });
-
-        // The cursor frame carries a word over pictures and the blog link
-        const LABELS = { view: ['View', '查看'], read: ['Read', '阅读'] };
-        const ring = $('cursorRing');
-        const dot = $('cursorDot');
-        document.querySelectorAll('[data-cursor]').forEach(el => {
-            el.addEventListener('pointerenter', () => {
-                ring.dataset.label = LABELS[el.dataset.cursor][isZh() ? 1 : 0];
-                ring.classList.add('has-label');
-                dot.classList.add('has-label');
-            });
-            el.addEventListener('pointerleave', () => {
-                ring.classList.remove('has-label');
-                dot.classList.remove('has-label');
-            });
-        });
-    }
-
-    // ------------------------------------------------------------------ One loop drives everything
-    let lastY = -1;
-    let lastTime = performance.now();
-    let refresh = true;
-    const tick = (now) => {
-        const y = Math.max(0, window.scrollY);
-        const vh = window.innerHeight;
-        const dt = Math.min(50, now - lastTime);
-        const dy = lastY < 0 ? 0 : y - lastY;
-        lastTime = now;
-        if (dy !== 0 || refresh) {
-            if (dy !== 0) hoveredSkill = null;
-            works.update();
-            updateSkills(vh);
-            if (!reducedMotion.matches) {
-                updateLead(vh);
-                updateBlog(vh);
-            }
-        }
-        if (!reducedMotion.matches) {
-            if (dy !== 0 || refresh || now - pointer.movedAt < 100) updateHero(y);
-            updateMarquee(dt, dy, vh);
-        }
-        refresh = false;
-        lastY = y;
-        swarm.frame(now);
-        requestAnimationFrame(tick);
-    };
-
-    const relayout = () => {
-        swarm.layout();
-        refresh = true;
-    };
-    const changeMode = () => {
-        // Drop whatever the animations left on the elements, then start again in the new mode
-        [...heroChars, ...leadWords, ...blogWords, heroText, heroAvatar, heroCue].forEach(el => {
-            el.style.translate = el.style.opacity = '';
-        });
-        works.setMode();
-        relayout();
-    };
-    window.addEventListener('resize', relayout);
-    roomToPin.addEventListener('change', changeMode);
-    reducedMotion.addEventListener('change', changeMode);
-    new ResizeObserver(relayout).observe(document.body);
-    document.addEventListener('ws:language', () => {
-        splitAll();
-        copyLabel = null;
-        relayout();
+        navigator.clipboard?.writeText(address).then(done, () => window.getSelection().selectAllChildren($('.mail')));
     });
 
-    // The pinned stage makes the page longer than it was when the browser jumped to #projects and the like
-    window.addEventListener('load', () => {
-        relayout();
-        const nav = performance.getEntriesByType('navigation')[0];
-        const section = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-        if (section && (!nav || nav.type === 'navigate')) section.scrollIntoView({ behavior: 'instant' });
+    // Links to a scene go to the moment when it is complete
+    const jumpTo = (id, how) => {
+        const a = acts.find((x) => x.name === (id === 'projects' ? 'guider' : id));
+        if (!a) return false;
+        window.scrollTo({ top: a === acts[0] ? 0 : mix(a.from + V * 0.36, a.to, 0.25), behavior: how });
+        return true;
+    };
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (link && jumpTo(link.hash.slice(1), still.matches ? 'auto' : 'smooth')) e.preventDefault();
     });
-    requestAnimationFrame(tick);
+    // With the keyboard: a scene comes on when one of its links gets the focus
+    acts.forEach((a) => a.el.addEventListener('focusin', () => { if (!a.el.classList.contains('is-live')) jumpTo(a.name, 'auto'); }));
 
-    // --- The way into story mode ---
-    // The pixel flies to where story.html starts (middle, 40% down) while black spreads around it in
-    // blocks, so the two pages read as one move.
-    const door = $('storyDoor');
-    door.addEventListener('click', (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        e.preventDefault();
-        if (document.querySelector('.door-wipe')) return;
-        const box = door.querySelector('i').getBoundingClientRect();
-        const from = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-        const cover = document.createElement('canvas');
-        const w = cover.width = window.innerWidth;
-        const h = cover.height = window.innerHeight;
-        cover.className = 'door-wipe';
-        document.body.append(cover);
-        const pen = cover.getContext('2d');
-        const far = Math.hypot(Math.max(from.x, w - from.x), Math.max(from.y, h - from.y));
-        const started = performance.now();
-        const spread = (now) => {
-            const t = Math.min(1, Math.max(0, now - started) / 850);
-            const ease = t * t * (3 - 2 * t);
-            pen.fillStyle = '#0c0c12';
-            for (let y = 0, r = 0; y < h; y += 40, r++) {
-                for (let x = 0, c = 0; x < w; x += 40, c++) {
-                    const noise = ((c * 73 + r * 151) % 17) / 17;
-                    if (Math.hypot(x + 20 - from.x, y + 20 - from.y) / far + noise * 0.16 < t * 1.18) pen.fillRect(x, y, 40, 40);
-                }
-            }
-            const size = 18 + Math.sin(t * Math.PI) * 26;
-            pen.fillStyle = '#ffffff';
-            pen.fillRect(Math.round(from.x + (w / 2 - from.x) * ease - size / 2), Math.round(from.y + (h * 0.4 - from.y) * ease - size / 2), size, size);
-            if (t < 1) requestAnimationFrame(spread); else location.href = door.href;
-        };
-        requestAnimationFrame(spread);
-    });
-    // Coming back with the browser's back button can show this page exactly as it was left
-    window.addEventListener('pageshow', () => document.querySelector('.door-wipe')?.remove());
-});
+    // The bars of a phone browser come and go while scrolling; only a new width needs a new layout there
+    let wide = window.innerWidth;
+    const touch = window.matchMedia('(hover: none)');
+    window.addEventListener('resize', () => { if (touch.matches && window.innerWidth === wide) return; wide = window.innerWidth; measure(); });
+    window.addEventListener('load', measure);
+    document.addEventListener('ws:language', measure);
+    document.fonts.ready.then(measure);
+    measure();
+    if (location.hash) requestAnimationFrame(() => jumpTo(location.hash.slice(1), 'auto'));
+    requestAnimationFrame(frame);
+};
+// The photo has to be there before it can be taken apart
+$('#hello img').decode().catch(() => {}).then(start);

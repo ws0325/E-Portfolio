@@ -1,4 +1,4 @@
-/* Project page for Fly Me To The Moon. It has its own look and does not use styles.css.
+/* Project page for Fly Me To The Moon. It has its own look.
    The page is one stage: every scene (.act) lies in the same place and stays for --for, the words take turns,
    and one rocket flies from the first scene to the last. fly-me.js draws the rocket and everything around it on
    a canvas behind the text; each .field is an empty box that says where a scene is drawn. */

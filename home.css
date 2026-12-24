@@ -1,0 +1,115 @@
+/* Home page. A few thousand cubes start as the photo and go through the projects; each scene has the colour of its
+   project. Every scene (.act) lies in the same place and stays for --for, and the words take turns. home.js draws the
+   cubes into the .field of the scene that is on, and mixes --ground and --ink on the way. */
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('fonts/hanken-grotesk.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --ground: #ff8552;
+    --ink: #1a1210;
+    --gutter: clamp(22px, 6vw, 104px);
+}
+
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { font-family: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; line-height: 1.6; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+#world { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+.alive #world { opacity: 1; }
+
+.top { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 22px var(--gutter); font-size: 1rem; pointer-events: none; }
+.top a, .top button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; pointer-events: auto; opacity: 0.78; transition: opacity 0.25s; }
+.top a:hover, .top button:hover { opacity: 1; }
+.top .name { font-weight: 600; opacity: 1; }
+.top div { display: flex; gap: clamp(18px, 2.4vw, 36px); }
+
+h1, h2 { font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(4rem, 10.5vw, 10.5rem); line-height: 0.95; letter-spacing: -0.055em; }
+h2 { font-size: clamp(2.3rem, 5.2vw, 5rem); line-height: 1.03; letter-spacing: -0.045em; }
+html:lang(zh) h1 { letter-spacing: -0.02em; }
+html:lang(zh) h2 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+.words p { max-width: 27em; margin-top: 26px; font-size: clamp(1.14rem, 1.5vw, 1.4rem); line-height: 1.55; text-wrap: pretty; }
+.words .meta { font-size: 1rem; opacity: 0.8; }
+.words .mail { font-size: clamp(1.3rem, 2.2vw, 2rem); overflow-wrap: anywhere; }
+.mail a { text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.go { display: inline-block; margin-top: 34px; padding: 15px 30px; border-radius: 5px; font-size: 1.08rem; font-weight: 500; line-height: 1.6; text-decoration: none; color: var(--ground); background: var(--ink); transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.go:hover { transform: translateY(-3px); }
+.go:active { transform: none; }
+.more { margin-left: 26px; font-size: 1.08rem; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color 0.25s; }
+.more:hover { text-decoration-color: currentColor; }
+
+/* Without the script the scenes simply follow each other */
+#guider, #moon, #room { --ground: #131c3d; --ink: #f4f5fb; }
+#figma { --ground: #e6e9ee; --ink: #17181c; }
+#moon { --ground: #14248a; }
+#room { --ground: #13241f; }
+#beyond { --ground: #a9d8ea; --ink: #10222b; }
+.act { background: var(--ground); color: var(--ink); }
+html:not(.moving) .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; min-height: 100vh; padding: 90px var(--gutter); }
+html:not(.moving) .stage .words { grid-area: 1 / 1; }
+html:not(.moving) .stage .field { grid-area: 1 / 2; }
+html:not(.moving) .flip .words { grid-area: 1 / 2; }
+html:not(.moving) .flip .field { grid-area: 1 / 1; }
+.field img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* --- The stage --- */
+.moving .act { position: relative; height: calc((100 + var(--for)) * 1vh); height: calc((100 + var(--for)) * 1svh); background: none; color: inherit; pointer-events: none; }
+.moving .act { --ground: inherit; --ink: inherit; }
+.moving .act + .act { margin-top: -100vh; margin-top: -100svh; }
+.moving .act.is-live .words > * { pointer-events: auto; }
+.moving .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1720px; margin: 0 auto; }
+.moving .words { position: absolute; top: 52%; left: var(--gutter); width: min(47% - var(--gutter) - 8px, 700px); opacity: var(--show, 0); transform: translateY(-50%); visibility: hidden; }
+.moving .is-here .words { visibility: visible; }
+.moving .words > * { translate: 0 calc(var(--slide, 0) * 60px); }
+.moving .words > :nth-child(n + 2) { translate: 0 calc(var(--slide, 0) * 100px); }
+.moving .field { position: absolute; top: 11%; bottom: 7%; left: 47%; right: calc(var(--gutter) * 0.5); }
+.moving .flip .words { left: auto; right: var(--gutter); width: min(47% - var(--gutter) - 8px, 640px); }
+.moving .flip .field { left: calc(var(--gutter) * 0.5); right: 47%; }
+.moving .field img { visibility: hidden; }
+.moving #hello .field { top: 9%; bottom: 0; left: 42%; right: 0; }
+.moving #hello .field img { position: absolute; max-width: none; visibility: visible; opacity: 0; transition: opacity 0.45s; }
+.moving.sharp #hello .field img { opacity: 1; }
+
+.words a, .words button { white-space: nowrap; } /* a link never breaks in two */
+
+/* --- Upright screens: words above, figure below --- */
+@media (max-width: 860px) and (orientation: portrait) {
+    .top { padding-block: 12px; }
+    .words { text-align: center; }
+    .words p { margin-inline: auto; }
+    .moving .words, .moving .flip .words { top: max(10svh, 70px); left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+    .moving .field, .moving .flip .field, .moving #hello .field { top: 46svh; bottom: 2svh; left: 8px; right: 8px; }
+    .moving #hello .field { bottom: 0; left: 8px; right: 8px; }
+    h1 { font-size: min(5.6rem, 24vw, 13svh); }
+    h2 { font-size: min(2.9rem, 11vw, 6.6svh); }
+    .words p { margin-top: 1.7svh; font-size: clamp(1rem, 2.4svh, 1.2rem); line-height: 1.5; }
+    .words .meta { font-size: 0.95rem; }
+    .words .mail { font-size: 1.24rem; }
+    .go { margin-top: 2.4svh; padding: 11px 26px; }
+    .more { display: inline-block; margin: 1.4svh 10px 0; }
+    html:not(.moving) .stage { display: block; }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+    .top { padding-block: 6px; }
+    h1 { font-size: 4rem; }
+    h2 { font-size: 2.1rem; }
+    .words p { margin-top: 10px; font-size: 1rem; }
+    .words .mail { font-size: 1.2rem; }
+    .go { margin-top: 14px; padding: 8px 22px; }
+    .more { margin-left: 14px; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
