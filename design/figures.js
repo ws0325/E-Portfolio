@@ -2,7 +2,7 @@
 // It also makes the moving versions of the covers (moves in design/covers.js): node design/figures.js cover-guider
 // To draw them again:  node design/figures.js [name]   (needs Playwright; writes images/figures/<name>.webp and figures.css)
 // In the page:  <i class="film look"></i>   The first drawing is the one that stands still with reduced motion.
-const { moves, draw: drawCover, man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
+const { moves, draw: drawCover, man, head, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
 
 const say = (x, y, w, h, tail, body) => at(x, y, 1, shape(`M${-w / 2 + 16} ${-h / 2} H${w / 2 - 16} q16 0 16 16 V${h / 2 - 16} q0 16-16 16 ${tail < 0 ? `H${-w / 2 + 44} l-26 24 l4-24` : `h-8 l4 24 l-26-24 H${-w / 2 + 16}`} H${-w / 2 + 16} q-16 0-16-16 V${-h / 2 + 16} q0-16 16-16Z`) + body);
 const ask = (x, y, s, r) => at(x, y, s, line('M-15-16 C-16-42 20-42 18-16 C17 0 1-2 1 16', 9) + dot(1, 33, 5, K, 0), r);
@@ -122,6 +122,33 @@ const films = {
             { r: [84, -212, 52, -174], letter: 0, flag: 2, l: [-104, -240, -122, -318], tilt: -4 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, l: [-98, -240, -84, -326], tilt: -1 }, { r: [98, -204, 98, -226], letter: 0 }],
         play: [[7, 1000], [0, 900], [1, 130], [0, 500], [2, 420], [3, 380], [4, 700], [5, 230], [6, 230], [5, 230], [6, 230], [5, 230], [4, 1400]],
     },
+    // The menu of the home page: four small signs. They move when the pointer is on them, only he blinks by himself
+    'nav-work': {
+        size: [200, 200], foot: [100, 100], small: true,
+        draw: ({ y = 0, r = 7 }) => at(-22, 4, 2, box(-28, -38, 54, 76, 9, G) + line('M-18-24 h14', 4), -9) + at(22, 10 + y, 2, box(-28, -38, 56, 76, 9, O) + dot(0, -14, 11) + line('M-15 10 H15 M-15 23 H5', 4.5), r),
+        drawings: [{}, { y: -14, r: 1 }, { y: -26, r: -7 }],
+        play: [[0, 130], [1, 130], [2, 420], [1, 130], [0, 320]],
+    },
+    'nav-about': {
+        size: [200, 200], foot: [100, 100], small: true,
+        draw: ({ tilt = 0, blink, mouth, dx = -10 }) => at(0, 498, 1.36, head(dx, tilt, mouth, blink)),
+        drawings: [{}, { blink: true }, { tilt: -7, dx: 10 }, { tilt: 5 }],
+        play: [[0, 2300], [1, 130], [0, 1200], [2, 700], [0, 900], [1, 130], [3, 500]],
+    },
+    'nav-contact': {
+        size: [200, 200], foot: [100, 116], small: true,
+        draw: ({ up }) => at(0, 0, 2, up === undefined ? box(-41, -28, 82, 58, 5) + line('M-38-24 L0 8 L38-24', 5)
+            : shape('M-41-26 L0-52 L41-26Z', G) + at(0, -up, 1, box(-30, -26, 60, 50, 4, O) + line('M-18-12 H18 M-18 0 H6', 4.5)) + shape('M-41-28 L0 6 L41-28 V30 H-41Z')),
+        drawings: [{}, { up: 2 }, { up: 14 }, { up: 22 }],
+        play: [[0, 130], [1, 130], [2, 130], [3, 600], [2, 130], [1, 130], [0, 300]],
+    },
+    'nav-lang': {
+        size: [200, 200], foot: [100, 100], small: true,
+        draw: ({ a = 0, b = 0 }) => at(-28, -22 + a, 1.85, shape('M-24-27 H20 Q30-27 30-17 V9 Q30 19 20 19 H-8 L-22 32 L-20 19 H-24 Q-33 19-33 9 V-17 Q-33-27-24-27Z', O) + line('M-25 7 L-15-17 L-5 7 M-21 0 H-9', 5))
+            + at(34, 26 + b, 1.85, shape('M-24-25 H20 Q30-25 30-15 V13 Q30 23 20 23 L22 35 L8 23 H-24 Q-33 23-33 13 V-15 Q-33-25-24-25Z') + line('M-2-19 V-13 M-18-10 H14 M8-9 C4 4-8 12-18 15 M-12-9 C-8 4 4 12 14 15', 4.6)),
+        drawings: [{}, { a: -12 }, { b: -12 }],
+        play: [[1, 260], [0, 130], [2, 260], [0, 330]],
+    },
     // Home page, opening. He sits on the last letter of the name and fishes
     fish: {
         size: [470, 500], foot: [110, 540],
@@ -191,8 +218,8 @@ if (require.main === module) (async () => {
     fs.mkdirSync(dir, { recursive: true });
     const font = fs.readFileSync(`${__dirname}/../fonts/hanken-grotesk.woff2`).toString('base64');
     for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(films)) {
-        const { size: [w, h], drawings, cover } = films[name];
-        const page = cover ? coarse : sharp;
+        const { size: [w, h], drawings, cover, small } = films[name];
+        const page = cover || small ? coarse : sharp;
         await page.setViewportSize({ width: w * drawings.length, height: h });
         await page.setContent(`<style>@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(data:font/woff2;base64,${font}); }</style><body style="margin:0">${sheet(name)}`);
         await page.evaluate(() => document.fonts.ready);

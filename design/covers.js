@@ -117,7 +117,7 @@ const moves = {
 const HAND = `<filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
 const draw = (name, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
     <rect width="800" height="600" fill="${P}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
-module.exports = { scenes, moves, draw, man, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
+module.exports = { scenes, moves, draw, man, head, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
 
 if (require.main === module) (async () => {
     const names = process.argv[2] ? [process.argv[2]] : Object.keys(scenes);

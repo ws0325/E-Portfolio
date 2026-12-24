@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
         if (langToggleBtn) {
-            langToggleBtn.textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
+            (langToggleBtn.querySelector('span') || langToggleBtn).textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
         }
         // The pages measure their texts again
         document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));

@@ -33,9 +33,12 @@ footer > * { max-width: 980px; margin-inline: auto; }
 
 /* --- Opening: the photo stands on the line above the kinds of work --- */
 .opening { --photo: clamp(280px, 34vw, 400px); position: relative; display: grid; grid-template-columns: 1fr var(--photo); align-items: end; column-gap: var(--gap); padding-top: 118px; box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); background: var(--paper); }
-.opening nav { position: absolute; z-index: 1; top: 18px; right: var(--gutter); display: flex; gap: clamp(20px, 2.4vw, 36px); font-size: 1rem; }
-.opening nav a, .opening nav button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.opening nav a:hover, .opening nav button:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.opening nav { position: absolute; z-index: 1; top: 16px; right: var(--gutter); display: flex; gap: clamp(16px, 2.2vw, 30px); font-size: 1rem; }
+.opening nav a, .opening nav button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; text-decoration: none; white-space: nowrap; }
+.opening nav .film { width: 40px; }
+.opening nav :not(:hover, :focus-visible) > .film:not(.nav-about) { animation: none; } /* they only move under the pointer */
+.opening nav span { padding: 4px 0; background: url('images/figures/stroke.svg') left bottom / 0 6px no-repeat; transition: background-size 0.3s; }
+.opening nav :hover > span, .opening nav :focus-visible > span { background-size: 100% 6px; }
 .intro { align-self: start; padding-bottom: calc(var(--photo) / 1200 * 470 + 18px); } /* room for the one who runs below it */
 .name { --size: clamp(3.6rem, 8vw, 6rem); --seat: 0.9; --in: 0.86; } /* where he sits on the last letter */
 html:lang(zh) .name { --size: clamp(4.2rem, 9.4vw, 7rem); --seat: 0.86; --in: 0.12; }
@@ -142,9 +145,15 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
 .mail button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
 .end { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0 24px; font-size: 1rem; }
 
+@media (max-width: 800px) {
+    .opening nav { left: var(--gutter); top: 10px; justify-content: flex-end; gap: 20px; font-size: 0.9375rem; line-height: 1.3; }
+    .opening nav a, .opening nav button { flex-direction: column; gap: 0; min-width: 44px; padding: 0; } /* the sign above its word */
+    .opening nav .film { width: 36px; }
+    .opening nav span { padding: 0 0 4px; }
+}
+
 @media (max-width: 700px) {
-    .opening { --photo: calc((100vw - 2 * var(--gutter)) * 0.84); display: block; padding-top: 138px; }
-    .opening nav { left: var(--gutter); justify-content: flex-end; }
+    .opening { --photo: calc((100vw - 2 * var(--gutter)) * 0.84); display: block; padding-top: 146px; }
     .intro { padding-bottom: 0; }
     .photo { width: var(--photo); margin: 44px 0 0 auto; }
     .stroll { display: none; } /* too narrow for a walk */
