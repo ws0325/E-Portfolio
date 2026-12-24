@@ -12,7 +12,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from the colour-changing pixel in the home page's hero. See [Story mode](#story-mode) below.
 - **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("FLY ME To THE MOON"), with a button to play the game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
-- **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider*, from the problem to the iterations and mistakes. It has a before/after slider and a grid with one square per course.
+- **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning: 152 squares, one per course, start as stars and gather into a question mark, a chart you can sort, the site's own numbers and finally the sun.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
 - **Background**: a "pixel black" page covered in orange pixel-art sparks, drawn on a canvas by `app.js` in three depth layers. The layers follow the scroll at different speeds (parallax), twinkle, and light up near the pointer.
 - **Motion**: text that lights up word by word, headings that rise letter by letter, a marquee that follows the scroll speed, buttons that lean towards the pointer, scroll parallax, a progress bar, a custom cursor and click effects. All of it respects the visitor's "reduce motion" setting, and the parallax is gentler on phones.
@@ -44,7 +44,7 @@ A Claude Code skill that designs a whole iOS app in Figma from real Behance refe
 
 A bilingual guide to 152 free electives at Taylor's University, with an AI chat and a community. The portfolio holds only the case study. The site itself runs on its own at [taylor-free-elective-guider.vercel.app](https://taylor-free-elective-guider.vercel.app), because it needs a server and a database, and its repository is private.
 
-The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples.
+The page is `elective-guider.html` with `elective-guider.css` and `elective-guider.js`; it does not use `styles.css`. `elective-guider-data.js` holds the course list and the visitors per day, both copied from the site on 24 December 2026. The phone in the middle of the page is a small working copy of the guide built from that data; it never contacts the real site. Screenshots are in `images/elective-guider/`, one per language (`-en`, `-zh`); the page shows the set that matches the language switch. Names, posts and the AI answer in them are samples. Without JavaScript the page still shows all the text, screenshots and numbers.
 
 ## Folder structure
 
@@ -54,12 +54,13 @@ E-Portfolio/
 ├── story.html              Story mode
 ├── lighting-design.html    Project page for Lighting Design
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
-├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css and .js)
+├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
 ├── styles.css              Styles for the home page and the project pages
 ├── story.css, story.js     Story mode: colours and layout; the pixels and the six chapters
 ├── app.js                  Every page: pixel background, cursor, menu, reveal, language switch
 ├── home.js                 Home page only: pixel swarm, scroll scenes, projects section
-├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL)
+├── fonts/                  WS Pixel, used by story mode: a subset of the Fusion Pixel font (SIL OFL);
+│                           Hanken Grotesk, used by the Elective Guider page (SIL OFL)
 ├── images/                 Pictures used by the pages
 └── projects/
     ├── lighting-design/    The playable game (has its own README)
