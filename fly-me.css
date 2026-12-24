@@ -1,0 +1,120 @@
+/* Project page for Fly Me To The Moon. It has its own look and does not use styles.css.
+   The page is one stage: every scene (.act) lies in the same place and stays for --for, the words take turns,
+   and one rocket flies from the first scene to the last. fly-me.js draws the rocket and everything around it on
+   a canvas behind the text; each .field is an empty box that says where a scene is drawn. */
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('fonts/hanken-grotesk.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --ink: #eef1fb;
+    --soft: #b3bcdc;
+    --flame: #ffa63d;
+    --gutter: clamp(22px, 5.5vw, 90px);
+}
+
+html { background: #070b22; -webkit-text-size-adjust: 100%; }
+body { font-family: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif; line-height: 1.6; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
+
+/* Night, and over it the blue of the game, which is strongest in the middle of the flight */
+.deep, .deep::before, #space { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.deep { z-index: -2; background: linear-gradient(#060a1f, #0e1746); }
+.deep::before { content: ''; opacity: var(--blue, 0); background: linear-gradient(#111c6e, #2b3cae); }
+#space { z-index: -1; }
+
+.top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px var(--gutter); font-size: 0.98rem; }
+.top a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); text-decoration: none; transition: color 0.3s; }
+.top button { min-height: 44px; padding: 0 4px; color: var(--soft); transition: color 0.3s; }
+.top a:hover, .top button:hover { color: var(--ink); }
+
+h1, h2 { font-weight: 300; text-wrap: balance; }
+h1 { max-width: 9ch; font-size: clamp(3rem, 7.4vw, 7rem); line-height: 0.98; letter-spacing: -0.045em; }
+h2 { max-width: 13ch; font-size: clamp(2.05rem, 4.6vw, 4.3rem); line-height: 1.07; letter-spacing: -0.038em; }
+html:lang(zh) h1, html:lang(zh) h2 { line-height: 1.24; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+.words p { max-width: 30em; margin-top: 28px; font-size: clamp(1.1rem, 1.4vw, 1.28rem); line-height: 1.65; color: var(--soft); text-wrap: pretty; }
+.words .meta, .words .try { font-size: 1rem; }
+.words .try { color: var(--flame); }
+.go { display: inline-block; margin-top: 38px; padding: 15px 30px; border-radius: 4px; font-size: 1.05rem; font-weight: 500; text-decoration: none; color: #0a1030; background: var(--ink); transition: background-color 0.3s; }
+.go:hover { background: var(--flame); }
+.more { margin-left: 28px; text-underline-offset: 6px; text-decoration-color: rgba(238, 241, 251, 0.35); text-decoration-thickness: 2px; }
+.more:hover { text-decoration-color: currentColor; }
+
+.states { display: grid; gap: 10px; margin-top: 40px; list-style: none; font-size: 1.1rem; }
+.states li { position: relative; opacity: 0.45; transition: opacity 0.5s, padding 0.5s; }
+.states li::before { content: ''; position: absolute; left: 0; top: 0.8em; width: 0; height: 2px; background: var(--flame); transition: width 0.5s; }
+.states .is-now { padding-left: 46px; opacity: 1; }
+.states .is-now::before { width: 32px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+.field { display: none; }
+
+/* --- The stage. Only with the script: without it the texts simply follow each other. --- */
+html:not(.flying) .act { padding: 110px var(--gutter) 40px; }
+
+.flying .act { position: relative; height: calc((100 + var(--for)) * 1vh); height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
+.flying .act + .act { margin-top: -100vh; margin-top: -100svh; }
+.flying .act.is-live { pointer-events: auto; }
+.flying .stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: 1600px; margin: 0 auto; }
+.flying .words { position: absolute; top: 50%; left: var(--gutter); width: min(41%, 620px); opacity: var(--show, 0); transform: translateY(-50%); }
+.flying .words > * { transform: translateY(calc(var(--slide, 0) * 50px)); }
+.flying .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 80px)); }
+.flying .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 112px)); }
+.flying .field { display: block; position: absolute; top: 11%; bottom: 8%; left: 48%; right: var(--gutter); touch-action: pan-y; }
+.flying .flip .words { left: auto; right: var(--gutter); }
+.flying .flip .field { left: var(--gutter); right: 50%; }
+.live { cursor: crosshair; }
+
+/* Two texts that take turns in one place */
+.flying .steps { display: grid; align-items: center; }
+.flying .steps > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(20px); transition: opacity 0.4s, transform 0.5s, visibility 0s 0.4s; }
+.flying .steps > .is-now { opacity: 1; visibility: visible; transform: none; transition: opacity 0.6s 0.2s, transform 0.7s 0.2s; }
+html:not(.flying) .steps > div + div { margin-top: 90px; }
+
+.flying .wide .words { top: 11%; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+.wide h2 { max-width: none; }
+.flying .wide .field { top: 38%; bottom: 5%; left: var(--gutter); right: var(--gutter); }
+
+/* --- Upright screens: words and sky take turns at the top and at the bottom --- */
+@media (max-width: 860px) and (orientation: portrait) {
+    .words { text-align: center; }
+    h1, h2, .words p { margin-inline: auto; }
+    .flying .words, .flying .flip .words, .flying .wide .words { top: 7svh; left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+    .flying .flip .words { top: auto; bottom: 6svh; }
+    .flying [data-scene='open'] .words { top: max(13svh, 84px); }
+    .flying .field, .flying .wide .field { top: 46svh; bottom: 2svh; left: 16px; right: 16px; }
+    .flying .flip .field { top: 5svh; bottom: 45svh; left: 16px; right: 16px; }
+    .flying [data-scene='open'] .field { top: 58svh; bottom: -8svh; }
+    h1 { font-size: min(3.5rem, 15vw, 8svh); }
+    h2 { font-size: min(2.35rem, 10vw, 5.2svh); }
+    .words p { margin-top: 1.6svh; font-size: clamp(0.93rem, 2.2svh, 1.1rem); line-height: 1.55; }
+    .words .meta, .words .try { font-size: 0.95rem; }
+    .go { margin-top: 2.8svh; }
+    .more { display: block; width: fit-content; margin: 14px auto 0; }
+    .states { justify-items: center; gap: 0.3svh; margin-top: 1.6svh; font-size: clamp(0.92rem, 2.2svh, 1.05rem); }
+}
+
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 600px) {
+    .flying .meta { display: none; }
+}
+
+/* Phones held sideways */
+@media (max-height: 520px) and (orientation: landscape) {
+    h1 { font-size: 2.7rem; }
+    h2 { font-size: 1.8rem; }
+    .words p { margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
+    .go { margin-top: 16px; padding: 10px 22px; }
+    .states { gap: 2px; margin-top: 12px; font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

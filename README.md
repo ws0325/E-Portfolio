@@ -10,7 +10,7 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
 - **Pixel swarm**: about 2,000 pixels tell the page's story. They start as the hero photo, break apart as you scroll, and rebuild themselves as a drawing for each skill, the number of the current project, an open book and an envelope. The pointer pushes them aside and a click knocks them loose.
 - **Projects**: on a desktop the section pins to the screen and scrolling moves the projects sideways, with each picture going from coarse pixels to sharp. On phones it is a strip to swipe. The arrow buttons, dots, keyboard arrows and mouse drag work in both.
 - **Story mode** (`story.html`): a second, playful way through the same work, opened from the colour-changing pixel in the home page's hero. See [Story mode](#story-mode) below.
-- **Project page** (`lighting-design.html`): the write-up for *Lighting Design* ("FLY ME To THE MOON"), with a button to play the game.
+- **Project page** (`lighting-design.html`): the write-up for *Fly Me To The Moon*, with its own look (`fly-me.css`, `fly-me.js`). One rocket flies from the first scene to the last and shows the rules of the game on the way: hand control, health and speed, the second player, the energy orbs and the lap round the moon. Two scenes can be played with a mouse or a finger. A button opens the real game.
 - **Project page** (`autofigma-appdesign.html`): the write-up for *AutoFigma-AppDesign*, a Claude Code skill that designs iOS apps in Figma from Behance references.
 - **Project page** (`elective-guider.html`): a UX case study of *Taylor's Free Elective Guider* with its own look. The page runs from launch night to registration morning. One iPhone travels from the first screen to the last and changes what it shows on the way, and each of the site's own numbers has its own animated picture.
 - **English / 中文 switch**: the text is translated in the browser and the choice is remembered.
@@ -52,7 +52,7 @@ The page is `elective-guider.html` with `elective-guider.css` and `elective-guid
 E-Portfolio/
 ├── index.html              Home page
 ├── story.html              Story mode
-├── lighting-design.html    Project page for Lighting Design
+├── lighting-design.html    Project page for Fly Me To The Moon (with fly-me.css and fly-me.js)
 ├── autofigma-appdesign.html  Project page for AutoFigma-AppDesign
 ├── elective-guider.html    Case study for Taylor's Free Elective Guider (with its own .css, .js and -data.js)
 ├── styles.css              Styles for the home page and the project pages
