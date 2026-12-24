@@ -144,6 +144,8 @@ html:not(.told) .scene img { max-width: min(100%, 420px); height: auto; }
 .told .brief .phone.in.here { transform: scale(var(--k, 0.84)); }
 .brief .phone:nth-child(2) { --k: 1; }
 
+html:lang(zh) .brief dd { word-break: keep-all; }
+
 /* Which step this is */
 html:not(.told) .where { display: none; }
 .where { position: fixed; z-index: 4; top: clamp(8px, 2.2vh, 24px); right: var(--gutter); display: flex; gap: clamp(18px, 2vw, 32px); font-size: 0.98rem; line-height: 1.3; color: var(--soft); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
@@ -382,7 +384,7 @@ figcaption { color: var(--soft); }
     .told .changes li.here { opacity: 1; transform: none; }
     .changes b { max-width: none; min-height: 0; }
     .told .scene small, .told .scene:not(.side) .words small { margin-bottom: 8px; font-size: 1rem; }
-    .told .trouble .picture { grid-template: repeat(3, minmax(0, 1fr)) / none; gap: 14px; }
+    .told .trouble .picture { grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); gap: 14px; }
     .told .trouble li { grid-row: auto; grid-template: 1fr auto auto 1fr / 40% minmax(0, 1fr); column-gap: 20px; justify-items: start; text-align: left; }
     .trouble .film { grid-area: 1 / 1 / -1 / 2; height: 100%; justify-self: center; align-self: center; }
     .trouble b { grid-area: 2 / 2; margin: 0; font-size: 1.15rem; line-height: 1.35; }
