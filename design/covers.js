@@ -127,6 +127,18 @@ const scenes = {
         ${at(206, 540, 1.06, man({ r: [96, -196, 92, -250], dx: 12, d: 1, back: 'l', tilt: m.tilt ?? 2, blink: m.blink, hold: at(103, -270, 1, box(-19, -36, 38, 66, 9, K) + flat(-13, -28, 26, 50, 4, W) + line('M0 14 V-4 L6-10', 4, O), 10) }))}`;
     },
 
+    // The Huawei store: he puts his hand on the crystals, and they light up one after the other. lit: how many (his are the first), rays: all of them
+    store: (m = {}) => {
+        const lit = m.lit ?? 4, glow = (n) => (n < lit ? O : W);
+        const spike = (x, w, h, n) => shape(`M${x - w}-190 L${x} ${-190 - h} L${x + w}-190Z`, glow(n)) + line(`M${x + w * 0.24}-190 L${x} ${-190 - h}`, 4);
+        return `${ground(70, 740)}
+        ${at(286, 540, 1, `${m.rays ? line('M-6-470 V-502 M58-452 l13-30 M-70-452 l-13-30 M-128-404 l-24-21 M116-404 l24-21', 6, O) : ''}
+            ${spike(-52, 23, 176, 5)}${spike(26, 25, 206, 3)}${spike(-14, 27, 250, 4)}${spike(-92, 21, 122, 6)}${spike(66, 22, 146, 1)}${spike(-116, 15, 70, 7)}${spike(98, 17, 92, 0)}${spike(4, 18, 96, 2)}
+            ${shape('M-150-166 L-66-166 L-120 0Z', G)}${shape('M66-166 L150-166 L120 0Z', G)}${shape('M-46-166 H46 L0 0Z', G)}
+            ${shape('M-172-196 L-150-164 H150 L172-196 L140-190 H-140Z', K)}`)}
+        ${at(588, 540, 1.06, man({ l: m.down ? undefined : [-104, -226, -136, -238], tilt: m.tilt ?? (m.down ? 0 : -3), blink: m.blink }))}`;
+    },
+
     autofigma: (m = {}) => `${ground()}${[[110, 70], [226, 70], [342, 70], [110, 268], [226, 268]].map(([x, y], i) => box(x, y, 98, 178, 18) + [
         () => `<circle cx="${x + 49}" cy="${y + 58}" r="25" fill="none" stroke="${K}" stroke-width="9"/>${bars(x + 18, y + 112, 58, 3)}`,
         () => flat(x + 14, y + 18, 70, 66, 8, G) + bars(x + 16, y + 106, 50) + flat(x + 14, y + 142, 70, 20, 10, K),
@@ -183,6 +195,7 @@ const scenes = {
 const moves = {
     guider: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
     library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
+    store: { drawings: [{}, { lit: 0, down: true }, { lit: 1 }, { lit: 6 }, { lit: 8, rays: true, tilt: -5 }, { blink: true }], play: [[1, 900], [2, 220], [0, 260], [5, 130], [0, 500], [3, 200], [4, 1500], [3, 200], [0, 500], [2, 200]] },
     autofigma: { drawings: [{}, { turn: 1, y: -10, tilt: 0 }, { turn: -6, y: -20, tilt: 4 }, { arm: [104, -250, 116, -308], tilt: -7 }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [1, 150], [2, 900], [1, 150], [0, 400], [3, 190], [0, 190], [3, 190], [0, 190], [3, 190], [0, 700]] },
     choranomad: { drawings: [{}, { rain: 1 }, { rain: 2 }, { blink: true }, { rain: 1, tilt: -3 }, { rain: 2, tilt: -3 }], play: [[0, 190], [1, 190], [2, 190], [0, 190], [1, 190], [2, 190], [3, 150], [4, 190], [5, 190], [0, 190], [4, 190], [5, 190], [0, 190], [1, 190], [2, 190]] },
     moon: { drawings: [{}, { fly: -9 }, { fly: -17, star: 1 }, { fly: 8, star: 1 }, { fly: 15 }, { blink: true, star: 1 }], play: [[0, 700], [5, 130], [0, 400], [1, 260], [2, 700], [1, 260], [0, 260], [3, 260], [4, 700], [3, 260]] },

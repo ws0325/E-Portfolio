@@ -147,16 +147,16 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
         visit: {
             make(s) {
                 s.items = all('li', s.picture); s.items.forEach((li) => li.classList.add('in'));
-                s.marks = [[0.5, 0.56, 0.3, 0.62], [0.5, 0.6, 0.86, 0.5], [0.52, 0.2, 0.9, 0.34], [0.5, 0.6, 0.66, 0.56]];
+                s.marks = [[[0.5, 0.56, 0.28, 0.62]], [[0.32, 0.34, 0.19, 0.46], [0.65, 0.27, 0.25, 0.32]], [[0.5, 0.2, 0.52, 0.32]], [[0.5, 0.65, 0.7, 0.58]]]; // what is meant, in the photos: middle and size
             },
             lay(s) {
                 s.rings = s.items.map((li, i) => {
-                    const f = one('figure', li), [w, h] = [f.clientWidth, f.clientHeight], svg = one('svg', f) || f.appendChild(s.svg.cloneNode(false)), [x, y, a, b] = s.marks[i];
+                    const f = one('figure', li), [w, h] = [f.clientWidth, f.clientHeight], svg = one('svg', f) || f.appendChild(s.svg.cloneNode(false)), whole = i === 3, k = (whole ? Math.min : Math.max)(w / 4, h / 3);
                     svg.replaceChildren();
-                    return wire(svg, loop(x * w, y * h, a * w, b * h));
+                    return s.marks[i].map(([x, y, a, b]) => wire(svg, loop(w / 2 + (x - 0.5) * 4 * k, h / 2 + (y - 0.5) * 3 * k, a * 4 * k, b * 3 * k)));
                 });
             },
-            play(s) { row(s, s.items, 150, 420); s.rings.forEach((l, i) => { put(l, { for: '0.8s' }); after(s, 900 + i * 420, () => l.classList.add('grown')); }); },
+            play(s) { row(s, s.items, 150, 420); s.rings.forEach((list, i) => list.forEach((l, n) => { put(l, { for: '0.8s' }); after(s, 900 + i * 420 + n * 350, () => l.classList.add('grown')); })); },
         },
         crowd: {
             make(s) {
@@ -165,17 +165,17 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             },
             // For every question: who stands where. The groups stand next to each other, everybody in rows, the numbers below
             lay(s) {
-                const [w, h] = size(s), tall = upright.matches, foot = Math.max(...s.heaps.map((el) => el.offsetHeight)) + 12, head = tall ? 26 : 34, step = tall ? 0.36 : 0.4, gap = tall ? 1 : 2.2;
+                const [w, h] = size(s), tall = upright.matches, foot = Math.max(...s.heaps.map((el) => el.offsetHeight)) + 12, head = tall ? 26 : 34, step = tall ? 0.36 : 0.4, gap = tall ? 0.5 : 2.2;
                 const rows = (n) => (tall ? (n > 15 ? 5 : n > 9 ? 4 : n > 4 ? 3 : 2) : n > 8 ? 3 : n > 3 ? 2 : 1);
                 s.spots = ANSWERS.map(([who, ...groups]) => {
                     const lists = groups.map((g) => [...who].flatMap((c, i) => (+c === g ? [i] : []))), cols = lists.map((l) => Math.ceil(l.length / rows(l.length)));
-                    return { lists, cols, all: cols.reduce((a, b) => a + b, 0) + gap * (cols.length - 1) + 0.6 };
+                    return { lists, cols, all: cols.reduce((a, b) => a + b, 0) + gap * (cols.length - 1) + (tall ? 0.4 : 0.6) };
                 });
                 const most = Math.max(...s.spots.map((p) => p.all)), deep = tall ? 5 : 3;
                 const wide = Math.min(w / most / 0.74, (h - foot - head) / (2 * (1 + (deep - 1) * step)), tall ? 74 : 112), pitch = wide * 0.74;
                 s.spots.forEach((p, beat) => {
                     const names = s.heaps.filter((el) => +el.dataset.beat === beat);
-                    let x = (w - p.all * pitch) / 2 + 0.3 * pitch;
+                    let x = (w - p.all * pitch) / 2 + (tall ? 0.1 : 0.3) * pitch;
                     p.at = [];
                     p.lists.forEach((list, g) => {
                         const c = p.cols[g], mid = x + (c * pitch) / 2, R = rows(list.length), few = Math.floor(list.length / R), more = list.length % R;
@@ -184,8 +184,8 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                             const here = few + (r < more ? 1 : 0);
                             for (let q = 0; q < here; q++) p.at[list[n++]] = [mid + (q - (here - 1) / 2 + (here === c && r % 2 ? 0.32 : 0)) * pitch - wide / 2, h - foot - 2 * wide - r * 2 * wide * step, deep - r];
                         }
-                        const room = Math.min(w / p.lists.length - 6, Math.max((c + gap - 0.2) * pitch, tall ? 92 : 150));
-                        put(names[g], { x: clamp(mid, room / 2, w - room / 2), room });
+                        const room = Math.min(w / p.lists.length - 6, Math.max((c + gap - 0.2) * pitch, tall ? 96 : 150));
+                        put(names[g], { x: clamp(mid, room / 2, w - room / 2), y: h - foot + 12, room });
                         x += (c + gap) * pitch;
                     });
                 });
@@ -205,8 +205,8 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 after(s, 1700, () => show(s.fine));
             },
         },
-        chen: person({ wide: 320, ends: [[74, 312], [222, 118], [112, 420]], tall: [[222, 112], [250, 300], [196, 430]], moves: [[0, 1500], [1, 130], [0, 600], [2, 1100], [0, 500], [5, 1500], [4, 600], [0, 900], [6, 900], [0, 500]] }),
-        lin: person({ wide: 330, ends: [[108, 128], [226, 118], [118, 420]], tall: [[228, 112], [232, 250], [204, 430]], moves: [[0, 1500], [1, 130], [0, 700], [5, 900], [6, 900], [5, 900], [6, 700], [0, 700], [4, 1500], [0, 400]] }),
+        chen: person({ wide: 320, ends: [[74, 312], [222, 118], [112, 420]], tall: [[216, 104], [214, 240], [196, 430]], moves: [[0, 1500], [1, 130], [0, 600], [2, 1100], [0, 500], [5, 1500], [4, 600], [0, 900], [6, 900], [0, 500]] }),
+        lin: person({ wide: 330, ends: [[108, 128], [226, 118], [118, 420]], tall: [[222, 112], [218, 240], [204, 430]], moves: [[0, 1500], [1, 130], [0, 700], [5, 900], [6, 900], [5, 900], [6, 700], [0, 700], [4, 1500], [0, 400]] }),
         curves: {
             make(s) {
                 s.items = all('li', s.picture); s.names = [0, 1].map((k) => s.items.map((li) => li.children[k * 2])); s.says = [0, 1].map((k) => s.items.map((li) => li.children[k * 2 + 1]));
@@ -219,13 +219,13 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 put(s.picture, { face }); s.face = face;
                 const low = tall ? 0 : Math.max(...s.names.flat().map((el) => el.offsetHeight)) + 16, text = tall ? 0 : Math.max(...s.says.flat().map((el) => el.offsetHeight));
                 // Wide: from left to right, good is up. Upright: from top to bottom, good is to the right
-                s.at = MOODS.map((list) => list.map(([, m], i) => (tall ? [face * 0.5 + m * w * 0.26, (h / 6) * (i + 0.5)] : [(w / 6) * (i + 0.5), mix(h - low - face * 0.55 - text - 6, face * 0.55 + text * 0.4, m)])));
+                s.at = MOODS.map((list) => list.map(([, m], i) => (tall ? [face * 0.5 + m * w * 0.36, (h / 6) * (i + 0.5)] : [(w / 6) * (i + 0.5), mix(h - low - face * 0.55 - text - 6, face * 0.55 + text * 0.4, m)])));
                 s.curves = s.at.map((points, who) => {
                     const ends = tall ? [[points[0][0], -14], ...points, [points[5][0], h + 14]] : [[-(s.el.clientWidth - w) / 2 - 10, points[0][1]], ...points, [w + (s.el.clientWidth - w) / 2 + 10, points[5][1]]];
                     const line = wire(s.svg, curve(ends), who ? 'two' : ''); put(line, { for: '2.2s' });
                     points.forEach(([x, y], i) => {
                         put(s.faces[who][i], { x, y });
-                        for (const el of [s.names[who][i], s.says[who][i]]) put(el, { x, y, tx: w * 0.26 + face * 1.05 + 12 });
+                        for (const el of [s.names[who][i], s.says[who][i]]) put(el, { x, y, tx: w * 0.29 + face * 1.05 + 12 });
                         s.says[who][i].classList.toggle('under', !tall && MOODS[who][i][1] < 0.3);
                     });
                     return line;
@@ -245,7 +245,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 s.dips.forEach((l) => l.classList.remove('grown'));
                 s.faces.forEach((list, who) => list.forEach((el, i) => put(el, { x: s.at[who][i][0] + (both && !upright.matches ? (who ? 0.3 : -0.3) * s.face : 0) })));
                 for (const who of both ? [0, 1] : [beat]) { after(s, 60, () => s.curves[who].classList.add('grown')); s.faces[who].forEach((el, i) => after(s, 260 + i * 330, () => show(el))); }
-                if (both) { if (!upright.matches) row(s, s.names[0], 300, 120); s.dips.forEach((l, i) => after(s, 1700 + i * 600, () => l.classList.add('grown'))); }
+                if (both) { row(s, s.names[0], 300, 120); s.dips.forEach((l, i) => after(s, 1700 + i * 600, () => l.classList.add('grown'))); }
                 else { row(s, s.names[beat], 200, 330); row(s, s.says[beat], 420, 330); }
                 after(s, 2400, () => show(s.fine));
             },
@@ -360,12 +360,12 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 s.room.halt(); s.room.load().then(() => {
                     if (!on()) return;
                     if (s.room.grow < 1) s.room.colour(1, 900);
-                    if (s.he.here) s.he.path = [[-5.0, -2.2], [-3.2, -1.7], () => { s.he.here = false; }];
-                    s.she.set(upright.matches ? -10 : -11.3, -1.75, 'walk'); s.she.path = [[-7.72, -2.35]];
+                    if (s.he.here) s.he.path = [[-4.75, -2.3], [-4.3, 0.2], () => { s.he.here = false; }];
+                    s.she.set(upright.matches ? -10 : -11.3, -1.75, 'walk'); s.she.path = [[-7.7, -2.0], [-6.25, -1.95]];
                     walk(s, s.room, [s.he, s.she], s.answer, () => {
                         s.she.stand('front', 0);
-                        after(s, 350, () => { s.two = [5]; s.she.stand('front', 7, true); s.room.light(s.answer()); s.link(); });
-                        after(s, 1500, () => { s.two = [5, 9]; s.she.stand('front', 5); s.room.light(s.answer()); s.link(); });
+                        after(s, 350, () => { s.two = [9]; s.she.stand('front', 7); s.room.light(s.answer()); s.link(); });
+                        after(s, 1500, () => { s.two = [9, 5]; s.she.stand('front', 5); s.room.light(s.answer()); s.link(); });
                         after(s, 3000, () => { s.ready = true; idle(s, s.room, s.she, [[5, 1000], [6, 1000]]); show(s.tip2); });
                     });
                 });
@@ -400,11 +400,12 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             play(s) {
                 s.ready = false; s.touched.fill(0); s.he.here = false;
                 enter(s, s.room, 1900, () => after(s, 600, () => {
-                    s.he.set(upright.matches ? -1.9 : -3.1, 4.55, 'walk'); s.he.path = [[-1.32, 5.02]];
+                    const tall = upright.matches;
+                    if (tall) { s.he.set(-1.1, 2.75, 'walk'); s.he.path = [[0.1, 3.42]]; } else { s.he.set(-3.1, 4.55, 'walk'); s.he.path = [[-1.32, 5.02]]; }
                     walk(s, s.room, [s.he], () => s.touched, () => {
-                        s.he.stand('front', 7); s.room.paint();
+                        s.he.stand(...(tall ? ['back', 6] : ['front', 7])); s.room.paint();
                         const order = CORDS.map((_, i) => i).sort((a, b) => CORDS[a][0] - CORDS[b][0] || CORDS[a][1] - CORDS[b][1]);
-                        order.forEach((i, n) => after(s, 260 + n * 190, () => s.ringing(i, i ? 0.16 : 1)));
+                        order.forEach((i, n) => after(s, 260 + n * 190, () => s.ringing(i, i === (tall ? 4 : 0) ? 1 : 0.16)));
                         after(s, 260 + 12 * 190 + 500, () => { s.ready = true; show(s.tip); });
                     });
                 }));
@@ -458,10 +459,10 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             lay(s) {
                 lay(s);
                 const spot = ([x, y]) => { const q = s.room.spot([x, y, 0.5]); return [q.x, q.y]; };
-                // where they go, and how they feel there: [x, y, drawing of feelings, seconds they stay]
+                // where they go, and how they feel there: [x, y, drawing of feelings, seconds they stay]. Lin Wei comes three seconds later
                 s.stops = [
-                    [[-12.8, 1.3, 0, 0], [-9.6, 1.1, 1, 0.3], [-7.2, 2.9, 1, 0.8], [-7.4, 0.3, 1, 0], [-7.7, -2.0, 1, 0.8], [-4.2, 0.4, 1, 0], [-1.2, 4.2, 1, 0.8], [2.6, 3.2, 1, 0], [5.2, 0.4, 1, 0], [6.2, -2.4, 1, 0], [6.9, -3.6, 2, 1]],
-                    [[-12.8, -0.7, 0, 0], [-9.1, -1.7, 0, 0], [-7.0, -3.7, 1, 1.4], [-4.6, -2.4, 1, 0], [-3.2, 0.9, 1, 0], [3.2, 1.7, 1, 0], [6.4, 3.0, 1, 0.8], [7.6, 1.6, 2, 1]],
+                    [[-12.9, 2.3, 0, 0], [-9.6, 1.4, 1, 0.3], [-7.2, 2.9, 1, 0.8], [-7.4, 0.3, 1, 0], [-7.7, -2.0, 1, 0.8], [-4.2, 0.4, 1, 0], [-1.2, 4.2, 1, 0.8], [2.6, 3.2, 1, 0], [5.2, 0.4, 1, 0], [6.2, -2.4, 1, 0], [6.9, -3.6, 2, 1]],
+                    [[-12.9, -2.4, 0, 3], [-9.1, -1.6, 0, 0], [-7.0, -3.7, 1, 1.4], [-4.6, -2.4, 1, 0], [-3.2, 0.9, 1, 0], [3.2, 1.7, 1, 0], [6.4, 3.0, 1, 0.8], [7.6, 1.6, 2, 1]],
                 ];
                 s.lines = s.stops.map((list, i) => {
                     const points = curve(list.map(spot)), lines = i ? [wire(s.svg, points, 'lin')] : way(s.svg, points);

@@ -28,8 +28,8 @@ window.wsLight = (() => {
             float light = 0.;
             for (int i = 0; i < ${MOST}; i++) { if (i >= count) break; light += lamps[i] * small(i + 1); }
             if (count == 0) light = 1.;
-            vec4 a = texture2D(off, v), b = texture2D(on, v), room = mix(a, b, clamp(light, 0., 1.));
-            float stroke = texture2D(ink, v).r;
+            vec4 a = texture2D(off, v, -.7), b = texture2D(on, v, -.7), room = mix(a, b, clamp(light, 0., 1.));
+            float stroke = min(1., texture2D(ink, v, -.5).r * 1.15);
             vec3 drawing = mix(paper, black, stroke);
             vec3 real = mix(room.rgb + paper * (1. - room.a), black, stroke * line);
             // colour comes in as if it ran into wet paper
@@ -38,7 +38,8 @@ window.wsLight = (() => {
         }`];
     const start = () => {
         sheet = document.createElement('canvas');
-        gl = sheet.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+        const how = { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' };
+        gl = sheet.getContext('webgl2', how) || sheet.getContext('webgl', how);
         if (!gl) return false;
         const program = gl.createProgram();
         shaders.forEach((source, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s); });
@@ -66,7 +67,9 @@ window.wsLight = (() => {
                 const img = view.images[part] || view.images.on, t = gl.createTexture();
                 gl.bindTexture(gl.TEXTURE_2D, t);
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-                for (const [name, v] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${name}`], gl[v]);
+                const fine = part !== 'map' && !!gl.createVertexArray; // smaller versions of it, so that thin lines do not break up (not with the old WebGL)
+                if (fine) gl.generateMipmap(gl.TEXTURE_2D);
+                for (const [name, v] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', fine ? 'LINEAR_MIPMAP_LINEAR' : 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${name}`], gl[v]);
                 return t;
             }) };
         } else kept.splice(kept.indexOf(k), 1);

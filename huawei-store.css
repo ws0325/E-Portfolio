@@ -38,7 +38,7 @@
 .told .crowd .ten.here { opacity: 1; }
 .crowd .ten.moves { animation: waddle 0.34s 3 var(--wait, 0s); }
 @keyframes waddle { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
-.told .heap { position: absolute; left: var(--x); bottom: 0; translate: -50% 0; opacity: 0; text-align: center; white-space: nowrap; transition: opacity 0.35s; }
+.told .heap { position: absolute; left: var(--x); top: var(--y); translate: -50% 0; opacity: 0; text-align: center; white-space: nowrap; transition: opacity 0.35s; }
 .told .heap.here { opacity: 1; }
 .heap b { display: block; font-weight: 500; font-size: clamp(2.3rem, 3.6vw, 3.4rem); line-height: 1; letter-spacing: -0.04em; }
 .heap span { display: block; margin-top: 6px; line-height: 1.3; color: var(--soft); }
@@ -106,11 +106,13 @@ html:not(.told) .scene :is(.tip, .room) { display: none; }
 
 /* --- Upright screens: the same, with its own pictures --- */
 @media (max-width: 860px) and (orientation: portrait) {
+    .told :is(.stand, .street, .rule, .reach, .open) .picture { width: auto; align-self: stretch; margin-inline: calc(var(--gutter) * -1); }
     .brief .three { gap: 7px; }
     .three [data-view] { height: 100%; }
     .visit img { height: auto; aspect-ratio: 4 / 3; }
-    .told .visit .picture { grid-template: repeat(2, auto auto auto) / 1fr 1fr; align-content: space-evenly; gap: 0 14px; }
-    .told .visit li { grid-row: span 3; }
+    .told .visit .picture { grid-template: auto auto / 1fr 1fr; align-content: space-evenly; gap: 0 14px; }
+    .told .visit li { display: block; grid-row: auto; }
+    .visit li > * { display: block; }
     .visit b { margin-top: 8px; font-size: 1.12rem; }
     .visit span { font-size: 1rem; line-height: 1.35; }
     .visit figure .wires path { stroke-width: 4.5; }

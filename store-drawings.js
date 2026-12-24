@@ -122,14 +122,14 @@ window.wsDraw = (() => {
             if (Math.abs(other.x - cam) < half + 1) figure(ctx, 'lin', 'walk', Math.floor(other.t / 0.15) % 4, X(other.x, at(-0.5)), Y(0, at(-0.5)), Z * at(-0.5), true);
             figure(ctx, 'chen', he.way, he.n, X(he.x, he.f), Y(0, he.f), Z * he.f);
         };
-        const wide = () => clamp((s.h * 0.76) / 3.5, 60, 190), whole = () => (upright.matches ? wide() : Math.min(wide(), s.w / 16.4));
-        const lead = () => (upright.matches ? 0.5 : 1.4), start = () => store * SHOP + 0.45, door = () => start() + (upright.matches ? 6 : 8.1), centre = () => (upright.matches ? door() - 0.7 : start() + FRONT / 2);
+        const wide = () => clamp((s.h * 0.76) / 3.5, 60, 190), whole = () => Math.min(wide(), s.w / (upright.matches ? 7.7 : 16.4));
+        const lead = () => (upright.matches ? 0.5 : 1.4), start = () => store * SHOP + 0.45, door = () => start() + (upright.matches ? 6.9 : 8.1), centre = () => start() + (upright.matches ? 6.35 : FRONT / 2);
         const step = (dt) => {
             const there = store !== null && beat === 2;
             let to = he.x + lead(), size = wide();
             if (there) {
                 const left = door() - he.x;
-                to = upright.matches ? Math.min(to, centre()) : centre(); size = whole();
+                to = centre(); size = whole();
                 if (he.stop === null) {
                     he.x += Math.min(left, (left > 3 ? 2.9 : 1.8) * dt); he.t += dt * (left > 3 ? 1.5 : 1.1); he.way = 'walk'; he.n = Math.floor(he.t / 0.15) % 4;
                     if (left < 0.02) he.stop = 0;
@@ -293,7 +293,7 @@ window.wsDraw = (() => {
                 } else {
                     Z = Math.min(s.w / 10.6, (s.h - 62) / 2.5);
                     const left = (s.w - 10.6 * Z) / 2, y = Math.min(s.h - 0.24 * Z - 42, s.h * 0.5 + 1.25 * Z);
-                    parts = [[way, left + 1.05 * Z, y, 0], [gap, left + 4.95 * Z, y, 1.4], [reach, left + 8.3 * Z, y, 2.8]];
+                    parts = [[way, left + 1.05 * Z, y, 0], [gap, left + 4.95 * Z, y, 1.4], [reach, left + 8.2 * Z, y, 2.8]];
                 }
                 paint();
             },
@@ -322,10 +322,10 @@ window.wsDraw = (() => {
             prism(ctx, (a, b) => to(2.1 + a, b - 0.05), Z, { paper: true });
             figure(ctx, 'lin', 'front', t > 1.2 ? 8 : 0, ...to(1.46, -0.07), Z);
             figure(ctx, 'chen', k < 1 ? 'walk' : 'front', k < 1 ? Math.floor(t / 0.15) % 4 : t < 3.4 ? 2 : t < 3.9 ? 6 : 2, ...to(x, -0.09), Z);
-            if (!upright.matches) figure(ctx, 'me', 'front', 1, ...to(3.72, -0.02), Z);
+            figure(ctx, 'me', 'front', 1, ...to(3.72, -0.02), Z);
         };
         return {
-            lay() { s.fit(); const [a, b] = upright.matches ? [-1.7, 2.4] : [-1.7, 4.15]; Z = Math.min(s.w / (b - a), (s.h - 16) / 2.95); zero = (s.w - (b - a) * Z) / 2 - a * Z; ground = Math.min(s.h - 14, s.h / 2 + 1.5 * Z); paint(); },
+            lay() { s.fit(); const [a, b] = upright.matches ? [-1.55, 4.1] : [-1.7, 4.15]; Z = Math.min(s.w / (b - a), (s.h - 16) / 2.95); zero = (s.w - (b - a) * Z) / 2 - a * Z; ground = Math.min(s.h - 14, s.h / 2 + 1.5 * Z); paint(); },
             go(alive) { if (calm.matches) { t = 9; return paint(); } t = 0; play(alive, (dt) => { t += dt; paint(); return t < 4.6; }); },
         };
     };
