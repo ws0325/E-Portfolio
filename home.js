@@ -294,10 +294,11 @@ const start = () => {
     const photo = $('#hello img');
     const acts = Array.from(document.querySelectorAll('.act')).map((el) => ({ el, name: el.id, stage: $('.stage', el), field: $('.field', el), words: $('.words', el), show: -1 }));
     let [W, H, V] = [0, 0, 0];
+    let phone = false; // upright screen
     const measure = () => {
         [W, H] = [canvas.clientWidth, canvas.clientHeight];
         V = acts[0].stage.offsetHeight;
-        const small = W <= 860 && H > W;
+        const small = (phone = W <= 860 && H > W);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 2 : 1.75));
         renderer.setSize(W, H, false);
         acts.forEach((a) => {
@@ -319,7 +320,7 @@ const start = () => {
     };
     let dirty = true;
 
-    // ---- pointer: he looks at it, the cubes make room for it
+    // ---- pointer: things turn with it, the cubes make room for it
     const pointer = { x: 0, y: 0, on: 0, seen: -1e9 };
     const eye = { x: 0, y: 0 };
     window.addEventListener('pointermove', (e) => { Object.assign(pointer, { x: e.clientX, y: e.clientY, seen: performance.now() }); }, { passive: true });
@@ -459,7 +460,7 @@ const start = () => {
         const thing = (a) => (a.name === 'contact' && swap === 1 ? built.done : built[a.name]);
         let [one, two, t] = [thing(A), thing(B), run];
         if (B.name === 'contact' && run === 1 && swap > 0 && swap < 1) [one, two, t] = [built.contact, built.done, swap];
-        const rain = flying; // the opening: they fall into place
+        const rain = flying; // the opening: they fly into place
         const boom = calm ? 0 : Math.sin(PI * Math.sqrt(clamp((now - blast) / 1000)));
         const grid = cubes.instanceMatrix.array;
         const tint = cubes.instanceColor.array;
@@ -485,7 +486,7 @@ const start = () => {
             }
             if (rain < 1) {
                 const g = ease(clamp((rain - r3 * 0.5) / 0.5));
-                p3.y += (1 - g) * (3 + r0 * 4);
+                p3.y += (1 - g) * (3 + r0 * 4) * (phone ? -1 : 1); // on phones from below, the words are above
                 turn += (1 - g) * 5 * (r1 - 0.5);
             }
             if (pointer.on > 0.02) {
