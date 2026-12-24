@@ -32,13 +32,15 @@ p { text-wrap: pretty; }
 footer > * { max-width: 980px; margin-inline: auto; }
 
 /* --- Opening: the photo stands on the line above the kinds of work --- */
-.opening { position: relative; display: grid; grid-template-columns: 1fr clamp(280px, 34vw, 380px); align-items: end; column-gap: var(--gap); padding-top: 84px; }
+.opening { --photo: clamp(280px, 34vw, 400px); position: relative; display: grid; grid-template-columns: 1fr var(--photo); align-items: end; column-gap: var(--gap); padding-top: 118px; box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); background: var(--paper); }
 .opening nav { position: absolute; z-index: 1; top: 18px; right: var(--gutter); display: flex; gap: clamp(20px, 2.4vw, 36px); font-size: 1rem; }
 .opening nav a, .opening nav button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .opening nav a:hover, .opening nav button:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-.intro { align-self: start; padding-bottom: 158px; } /* room for the one who runs below it */
-h1 { width: max-content; margin-left: -0.05em; font-size: clamp(3.6rem, 8vw, 6rem); line-height: 1; letter-spacing: -0.05em; }
-html:lang(zh) h1 { font-size: clamp(4.2rem, 9.4vw, 7rem); letter-spacing: -0.02em; }
+.intro { align-self: start; padding-bottom: calc(var(--photo) / 1200 * 470 + 18px); } /* room for the one who runs below it */
+.name { --size: clamp(3.6rem, 8vw, 6rem); --seat: 0.9; --in: 0.86; } /* where he sits on the last letter */
+html:lang(zh) .name { --size: clamp(4.2rem, 9.4vw, 7rem); --seat: 0.86; --in: 0.12; }
+h1 { margin-left: -0.05em; font-size: var(--size); line-height: 1; letter-spacing: -0.05em; }
+html:lang(zh) h1 { letter-spacing: -0.02em; }
 .intro p { max-width: 24em; margin-top: 18px; font-size: 1.25rem; line-height: 1.45; }
 html:lang(zh) .intro p { word-break: keep-all; } /* breaks only between the three professions */
 .intro .quiet { margin-top: 8px; font-size: 1.0625rem; color: var(--soft); }
@@ -48,24 +50,39 @@ html:lang(zh) .intro p { word-break: keep-all; } /* breaks only between the thre
 .photo.building img { opacity: 0; }
 .photo.built canvas { opacity: 0; }
 
-/* The drawn one (figures.css) runs after the pixel along the line, looks up at the photo and waves, then walks back.
-   One round takes 21 seconds; everything below shares that clock. */
-.stroll { --me: 144px; position: absolute; left: var(--gutter); right: calc(var(--gutter) + clamp(280px, 34vw, 380px) - 46px); bottom: -4px; height: var(--me); overflow-x: clip; pointer-events: none; } /* reaches 46px behind the photo */
-.me, .runner { position: absolute; inset: 0; animation: go-me 21s 1.5s linear infinite backwards; }
-.me > div { position: relative; width: calc(var(--me) * 0.55); height: 100%; animation: turn 21s 1.5s step-end infinite backwards; }
-.me .film { position: absolute; bottom: 0; left: 0; height: 100%; }
-.me .walk { visibility: hidden; animation: film-walk 600ms step-end infinite, seen-walk 21s 1.5s step-end infinite; }
-.me .hello { animation: film-hello 7.1s step-end infinite, seen-hello 21s 1.5s step-end infinite; }
-.runner { animation-name: go-runner; }
-.runner .pixel { left: calc(var(--me) * 0.62); bottom: 5px; width: 19px; --up: -55%; animation: hop-again 0.8s infinite; }
-.photo { isolation: isolate; }
-.peek { z-index: -1; left: 15%; top: 66%; width: 7%; transform: translateY(170%); animation: peek 21s 1.5s ease-in-out infinite backwards; }
-@keyframes go-me { 0%, 7% { transform: none; } 33%, 67% { transform: translateX(calc(100% - 40px - var(--me) * 0.6)); } 95%, 100% { transform: none; } }
-@keyframes go-runner { 0%, 4% { transform: none; } 31%, 71% { transform: translateX(100%); } 98%, 100% { transform: none; } }
-@keyframes turn { 0% { transform: none; } 67% { transform: scaleX(-1); } 95% { transform: none; } }
-@keyframes seen-walk { 0% { visibility: hidden; } 7% { visibility: visible; } 33% { visibility: hidden; } 67% { visibility: visible; } 95% { visibility: hidden; } }
-@keyframes seen-hello { 0% { visibility: visible; } 7% { visibility: hidden; } 33% { visibility: visible; } 67% { visibility: hidden; } 95% { visibility: visible; } }
-@keyframes peek { 0%, 38% { transform: translateY(170%); } 40%, 47% { transform: none; } 49%, 52% { transform: translateY(170%); } 54%, 62% { transform: none; } 65%, 100% { transform: translateY(170%); } }
+/* The drawn ones (figures.css, design/figures.js) are all of one size: one unit of their drawings is one unit of the photo.
+   They share a clock: a round of 21 seconds, in which the photo gets a cap, headphones and a helmet for seven seconds each. */
+.opening { --one: calc(var(--photo) / 1200); --wait: 1.4s; }
+.name { position: relative; width: max-content; }
+.name .film { position: absolute; bottom: calc(var(--size) * var(--seat) - var(--one) * 112); left: calc(100% - var(--one) * 110 - var(--size) * var(--in)); height: calc(var(--one) * 500); }
+.stroll { position: absolute; left: var(--gutter); right: calc(var(--gutter) + var(--photo) + var(--one) * 60); bottom: calc(var(--one) * -15); height: calc(var(--one) * 470); overflow-x: clip; pointer-events: none; }
+.me { position: absolute; inset: 0; animation: go 21s var(--wait) linear infinite backwards; }
+.me > div { position: relative; width: calc(var(--one) * 270); height: 100%; animation: turn 21s var(--wait) step-end infinite backwards; }
+.me .film { position: absolute; bottom: 0; left: 0; height: 100%; animation-delay: var(--wait); }
+.me .walk { visibility: hidden; animation: film-walk 600ms step-end infinite, seen-walk 21s var(--wait) step-end infinite; }
+.me .bring { animation: film-bring 7s var(--wait) step-end infinite, seen-bring 21s var(--wait) step-end infinite; }
+@keyframes go { 0%, 7% { transform: none; } 33.3%, 66.6% { transform: translateX(calc(100% - var(--one) * 270)); } 93%, 100% { transform: none; } }
+@keyframes turn { 0% { transform: none; } 66.6% { transform: scaleX(-1); } 93% { transform: none; } }
+@keyframes seen-walk { 0% { visibility: hidden; } 7% { visibility: visible; } 33.3% { visibility: hidden; } 66.6% { visibility: visible; } 93% { visibility: hidden; } }
+@keyframes seen-bring { 0% { visibility: visible; } 7% { visibility: hidden; } 33.3% { visibility: visible; } 66.6% { visibility: hidden; } 93% { visibility: visible; } }
+.photo { isolation: isolate; cursor: pointer; }
+.photo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.photo .ladder { z-index: -1; }
+.photo .film { position: absolute; left: calc(var(--one) * 20); bottom: calc(var(--one) * 344); height: calc(var(--one) * 760); animation-delay: var(--wait); }
+.doodles g { opacity: 0; animation: worn 21s var(--late) linear infinite; }
+.doodles g:first-child { opacity: 1; }
+.doodles g { --late: var(--wait); }
+.doodles g:nth-child(2) { --late: calc(var(--wait) + 7s); }
+.doodles g:nth-child(3) { --late: calc(var(--wait) + 14s); }
+.doodles path { stroke-dasharray: 1 2; animation: drawn 21s var(--late) ease-in-out infinite backwards; }
+.doodles .o { fill: var(--orange); }
+.doodles .k { fill: var(--ink); }
+.doodles .w { fill: #fff; }
+.doodles .glass { fill: rgb(255 255 255 / 0.06); }
+.doodles .band { stroke-width: 54; }
+.doodles .band.in { stroke: var(--orange); stroke-width: 40; }
+@keyframes worn { 0%, 30% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes drawn { 0% { stroke-dashoffset: 1.02; fill-opacity: 0; } 6% { fill-opacity: 0; } 8%, 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
 
 /* --- Kinds of work: one is shown at a time (home.js) --- */
 [hidden] { display: none !important; }
@@ -126,15 +143,11 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
 .end { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0 24px; font-size: 1rem; }
 
 @media (max-width: 700px) {
-    .opening { display: block; padding-top: 78px; }
+    .opening { --photo: calc((100vw - 2 * var(--gutter)) * 0.84); display: block; padding-top: 138px; }
     .opening nav { left: var(--gutter); justify-content: flex-end; }
     .intro { padding-bottom: 0; }
-    .photo { width: 74%; margin: 22px 0 0 auto; }
-    /* too narrow for a run: he stands next to the photo */
-    .stroll { --me: 116px; right: auto; left: calc(var(--gutter) - 6px); width: 70px; }
-    .runner, .me .walk { display: none; }
-    .me, .me > div { animation: none; }
-    .me .hello { animation: film-hello 7.1s step-end infinite; }
+    .photo { width: var(--photo); margin: 44px 0 0 auto; }
+    .stroll { display: none; } /* too narrow for a walk */
     .works, .how, .how li { grid-template-columns: minmax(0, 1fr); }
     .how li { gap: 12px; }
     .how .film { justify-self: start; height: 150px; }

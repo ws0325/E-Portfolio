@@ -2,7 +2,7 @@
 //
 //   sky        a small WebGL picture: the paper of the page, which warms up on registration morning
 //   lights     152 small squares, one per course. They float over the paper, gather into a chart of all courses,
-//              and become one big pixel with a face on registration morning
+//              become the rising sun on registration morning
 //   pictures   one drawing for each number from the site's statistics, each in the form that explains it
 //   demo       a small working copy of the guide, using the real course data
 //   traveller  the one iPhone on the page. It moves from .dock to .dock and changes its screen on the way
@@ -163,15 +163,15 @@
         return dots.map((d) => ({ x: d.x, y: d.y, s: d.r * 2, c: d.c, ring: d.ring }));
     };
 
-    // 13 x 12 squares are 156. Four stay empty: two eyes, and 152 courses are left
-    const EYES = [[1, 4], [1, 5], [11, 4], [11, 5]];
-    const pixel = (w, h) => {
-        const side = Math.min(w / 13, h / 12);
-        const cells = [];
-        for (let row = 0; row < 12; row++) for (let col = 0; col < 13; col++) if (!EYES.some(([c, r]) => c === col && r === row)) cells.push([col, row]);
-        return cells.map(([col, row]) => ({ x: w / 2 + (col - 6) * side, y: h / 2 + (row - 5.5) * side, s: side * 1.03, full: true, c: [255, 133, 82] }));
+    // The seeds of a sunflower: each dot a golden angle further than the one before
+    const sun = (w, h) => {
+        const r = Math.min(w, h) / 2;
+        return courses.map((c, i) => {
+            const k = (i + 0.5) / courses.length;
+            return { x: w / 2, y: h / 2, far: r * Math.sqrt(k), turn: i * 2.399963, s: r * mix(0.09, 0.128, k), c: [255, mix(196, 112, k), mix(110, 48, k)] };
+        });
     };
-    const SHAPES = { chart, pixel };
+    const SHAPES = { chart, sun };
 
     // ------------------------------------------------------------------ lights
     const canvas = $('#lights');
@@ -234,7 +234,7 @@
         const quiet = still.matches;
         const y = window.scrollY;
 
-        // The hour: nothing happens until registration day, when the paper warms up and the pixel comes up
+        // The hour: nothing happens until registration day, when the paper warms up and the sun rises
         const dawnTop = dawn.getBoundingClientRect().top + y;
         const up = progressOf(dawn);
         morning = y < dawnTop ? 0.3 * clamp(y / dawnTop) : 0.3 + 0.7 * clamp(up / 0.62);
@@ -246,8 +246,8 @@
         const box = active && active.el.getBoundingClientRect();
         let shift = 0;
         if (active) {
-            // The pixel climbs into place
-            const lift = active.shape === pixel ? (1 - clamp(up / 0.6)) ** 2 * H * 0.7 : 0;
+            // The sun climbs into place
+            const lift = active.shape === sun ? (1 - clamp(up / 0.6)) ** 2 * H * 0.7 : 0;
             const top = box.top + lift;
             shift = active === frame.last ? top - active.top : 0;
             active.top = top;
@@ -257,6 +257,15 @@
         frame.since = since;
 
         ctx.clearRect(0, 0, W, H);
+        if (active && active.shape === sun) {
+            const [cx, cy, r] = [box.left + box.width / 2, active.top + box.height / 2, box.height * 1.5];
+            const glow = ctx.createRadialGradient(cx, cy, box.height * 0.2, cx, cy, r);
+            const a = quiet ? 1 : clamp(since / 1.4);
+            glow.addColorStop(0, `rgba(255,190,120,${0.6 * a})`);
+            glow.addColorStop(1, 'rgba(255,190,120,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        }
         lights.forEach((q, i) => {
             const place = active && active.places[i];
             const joined = place && (quiet || since > q.order * 0.45);
@@ -264,6 +273,11 @@
             if (joined) {
                 tx = box.left + place.x;
                 ty = active.top + place.y;
+                if (place.far) {
+                    const a = place.turn + (quiet ? 0 : now * 0.00007);
+                    tx += Math.cos(a) * place.far;
+                    ty += Math.sin(a) * place.far;
+                }
                 ts = place.s;
                 ta = 1;
                 tc = place.c;
@@ -288,30 +302,17 @@
             for (let n = 0; n < 3; n++) q.c[n] += (tc[n] - q.c[n]) * k;
             if (q.a < 0.01 || q.y < -40 || q.y > H + 40) return;
             const colour = `rgba(${q.c[0] | 0},${q.c[1] | 0},${q.c[2] | 0},${q.a.toFixed(3)})`;
-            // Squares, a little smaller than the circles that keep them apart
-            const side = Math.max(0.8, q.s * (joined && place.full ? 1 : 0.88));
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, Math.max(0.4, q.s / 2 - (joined && place.ring ? 0.75 : 0)), 0, 7);
             if (joined && place.ring) {
                 ctx.strokeStyle = colour;
                 ctx.lineWidth = 1.5;
-                ctx.strokeRect(q.x - side / 2, q.y - side / 2, side, side);
+                ctx.stroke();
             } else {
                 ctx.fillStyle = colour;
-                ctx.fillRect(q.x - side / 2, q.y - side / 2, side, side);
+                ctx.fill();
             }
         });
-        // Once the squares are together, the pixel opens its eyes
-        const awake = active && active.shape === pixel ? clamp((quiet ? 1 : (since - 1.1) / 0.5)) : 0;
-        if (awake) {
-            const side = Math.min(box.width / 13, box.height / 12);
-            const [left, top] = [box.left + box.width / 2 - 6.5 * side, active.top + box.height / 2 - 6 * side];
-            ctx.globalAlpha = awake;
-            ctx.fillStyle = ctx.strokeStyle = '#161412';
-            ctx.lineWidth = Math.max(3, side * 0.22);
-            ctx.lineJoin = 'round';
-            EYES.forEach(([col, row]) => ctx.fillRect(left + col * side - 0.5, top + row * side - 0.5, side + 1, side + 1));
-            ctx.strokeRect(left, top, side * 13, side * 12);
-            ctx.globalAlpha = 1;
-        }
         travel(y, dt);
         pictures.forEach((p) => {
             const host = p.step || p.layer;
@@ -324,7 +325,7 @@
     // Sorting the courses, and naming the one under the pointer
     const courseBox = $('.courses');
     const reading = $('.course-name');
-    const hint = () => (touch.matches ? say('Tap a square to open that course on the phone.', '点一个方块，手机会打开那门课。') : say('Click a square to open that course on the phone.', '点一个方块，手机会打开那门课。'));
+    const hint = () => (touch.matches ? say('Tap a circle to open that course on the phone.', '点一个圆点，手机会打开那门课。') : say('Click a circle to open that course on the phone.', '点一个圆点，手机会打开那门课。'));
     const pick = (e) => {
         const box = courseBox.getBoundingClientRect();
         const { places } = forms.find((f) => f.el === courseBox);
@@ -736,7 +737,7 @@
         };
     });
 
-    // Page views for every day. The line is drawn by the pixel, which then follows the pointer.
+    // Page views for every day. The line is drawn by a small sun, which then follows the pointer.
     const EVENTS = {
         '2026-11-10': ['launch night', '上线当晚'],
         '2026-11-11': ['the redesign', '界面改版'],
@@ -831,16 +832,18 @@
             if (last.x === null || still.matches || reached < n - 1) [last.x, last.y] = sunAt;
             last.x += (sunAt[0] - last.x) * 0.2;
             last.y += (sunAt[1] - last.y) * 0.2;
-            // The pixel stands on the line
-            const s = big ? 26 : 20;
-            const [sx, sy] = [last.x - s / 2, last.y - s - 1];
+            const glow = x.createRadialGradient(last.x, last.y, 2, last.x, last.y, 26);
+            glow.addColorStop(0, 'rgba(255,133,82,.55)');
+            glow.addColorStop(1, 'rgba(255,133,82,0)');
+            x.fillStyle = glow;
+            x.fillRect(last.x - 26, last.y - 26, 52, 52);
             x.fillStyle = AMBER;
-            x.strokeStyle = INK;
+            x.beginPath();
+            x.arc(last.x, last.y, 7, 0, 7);
+            x.fill();
             x.lineWidth = 2;
-            x.fillRect(sx, sy, s, s);
-            x.strokeRect(sx, sy, s, s);
-            x.fillStyle = INK;
-            [0.32, 0.7].forEach((k) => { x.beginPath(); x.arc(sx + s * k, sy + s * 0.42, s * 0.065, 0, 7); x.fill(); });
+            x.strokeStyle = INK;
+            x.stroke();
         };
     });
 

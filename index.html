@@ -24,16 +24,24 @@
             <button type="button" id="langToggle">EN / 中文</button>
         </nav>
         <div class="intro">
-            <h1 data-i18n="h_name">Wang Sai</h1>
+            <div class="name"><h1 data-i18n="h_name">Wang Sai</h1><i class="film fish" aria-hidden="true"></i></div>
             <p data-i18n="h_lead">Independent AI developer, interaction designer and UI/UX designer.</p>
             <p class="quiet" data-i18n="h_open">Available for work</p>
         </div>
-        <!-- He runs after the pixel along the line. It hides behind the photo; he looks up, waves, and walks back -->
-        <div class="stroll" aria-hidden="true">
-            <div class="runner"><i class="pixel"></i></div>
-            <div class="me"><div><i class="film walk"></i><i class="film hello"></i></div></div>
+        <!-- One walks along the line with a bucket of paint, waves to the one on the ladder and walks back -->
+        <div class="stroll" aria-hidden="true"><div class="me"><div><i class="film walk"></i><i class="film bring"></i></div></div></div>
+        <!-- The one on the ladder draws three things on the photo in turn, each from one of the works: the cap for the
+             elective guide, the headphones for the podcast, the helmet for Fly Me To The Moon. A click brings the next one. -->
+        <div class="photo">
+            <svg class="ladder" viewBox="0 0 1200 1060" aria-hidden="true"><path d="M-74 1058 L322 226 M34 1058 L418 250 M-34 974 H74 M6 890 H113 M46 806 H152 M86 722 H190 M126 638 H230 M166 554 H270 M206 470 H310 M246 386 H350 M286 302 H392"/></svg>
+            <img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high">
+            <svg class="doodles" viewBox="0 0 1200 1060" aria-hidden="true">
+                <g><path class="o" pathLength="1" d="M408 44 C404 92 408 128 414 168 C530 214 678 212 790 164 C796 120 796 84 792 40"/><path class="o" pathLength="1" d="M602-66 L906 24 L604 118 L296 28Z"/><path pathLength="1" d="M604 24 L846 62 L850 196"/><path class="k" pathLength="1" d="M836 190 L866 188 L876 262 L828 264Z"/></g>
+                <g><path class="band" pathLength="1" d="M390 334 C352-104 850-104 814 330"/><path class="band in" pathLength="1" d="M390 334 C352-104 850-104 814 330"/><path class="o" pathLength="1" d="M372 318 C420 306 432 326 432 392 C432 462 424 486 378 480 C334 474 330 440 330 398 C330 352 336 326 372 318Z"/><path class="o" pathLength="1" d="M832 312 C872 318 876 350 876 394 C876 440 870 472 828 478 C784 484 772 458 772 390 C772 322 786 304 832 312Z"/></g>
+                <g><path class="glass" pathLength="1" d="M598-14 C786-14 934 134 934 316 C934 500 790 646 602 648 C410 650 268 498 266 318 C264 136 410-14 598-14Z"/><path pathLength="1" d="M330 262 C346 186 390 124 452 88 M322 330 L322 312"/><path class="w" pathLength="1" d="M420 634 C540 660 668 660 784 632 C800 650 802 676 792 700 C670 730 536 730 414 702 C402 676 404 652 420 634Z"/><path pathLength="1" d="M600-14 L602-66"/><path class="o" pathLength="1" d="M602-66 C622-66 632-78 632-94 C632-112 620-122 602-122 C584-122 572-110 572-94 C572-78 584-66 602-66Z"/></g>
+            </svg>
+            <i class="film paint" aria-hidden="true"></i>
         </div>
-        <div class="photo"><i class="pixel peek" aria-hidden="true"></i><img src="images/me/hello.webp" alt="Wang Sai" width="1200" height="1060" fetchpriority="high"></div>
     </header>
 
     <main>

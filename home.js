@@ -46,6 +46,13 @@
     };
     if (!calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {});
 
+    // A click on it brings the next thing the drawn one puts on the head
+    photo.addEventListener('click', () => {
+        const moving = photo.getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity);
+        const wait = 1400, next = (Math.floor((moving[0]?.currentTime - wait) / 7000) + 1) * 7000 + wait;
+        moving.forEach((a) => { a.currentTime = next; });
+    });
+
     // ---- One kind of work at a time. The address says which one (#games), so that it can be shared and "back" works
     const kinds = document.querySelector('.kinds');
     const links = [...kinds.querySelectorAll('a')];

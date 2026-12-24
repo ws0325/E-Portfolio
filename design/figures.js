@@ -9,6 +9,7 @@ const ask = (x, y, s, r) => at(x, y, s, line('M-15-16 C-16-42 20-42 18-16 C17 0 
 const word = (x, y, text, size, colour = K) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="${size}" fill="${colour}">${text}</text>`;
 const phone = (x, y, r) => at(x, y, 1, box(-19, -36, 38, 66, 9, K) + flat(-13, -28, 26, 50, 4, W), r);
 
+const bucket = line('M-24 24 Q0-22 24 24', 4) + shape('M-29 22 H29 L23 74 H-23Z', W) + shape('M-29 22 Q0 12 29 22 Q31 34 18 33 L15 50 Q9 57 5 48 L3 32 Q-16 36-29 22Z', O, 4);
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
     look: {
@@ -105,41 +106,63 @@ const films = {
         drawings: [{}, { n: 0 }, { n: 0, tilt: -1 }, { n: 1 }, { n: 2, tilt: -1 }, { blink: true }],
         play: [[1, 220], [2, 220], [1, 220], [2, 220], [1, 300], [3, 500], [4, 500], [0, 1700], [5, 130], [0, 900]],
     },
-    // Home page, contact: he puts a letter into the mailbox, the flag goes up, the pixel looks out and he waves
+    // Home page, contact: he puts a letter into the mailbox, the flag goes up and he waves
     post: {
         size: [500, 470], foot: [130, 455],
-        draw: ({ r = [96, -196, 92, -232], l = [-82, -214, -50, -176], letter = [104, -240, -8], flag = 0, pixel, tilt = 0, blink }) => {
+        draw: ({ r = [96, -196, 92, -232], l = [-82, -214, -50, -176], letter = [104, -240, -8], flag = 0, tilt = 0, blink }) => {
             const mail = letter && at(letter[0], letter[1], 1, shape('M-34-22 H34 V22 H-34Z') + line('M-33-20 L0 5 L33-20', 5), letter[2]);
             return line('M250 0 V-160', 34) + line('M250 0 V-160', 20, G)
                 + shape('M196-292 H290 Q336-292 336-240 V-160 H190Z', O)
                 + shape('M156-160 V-244 Q158-292 196-292 Q234-292 236-244 V-160Z', K)
                 + at(292, -214, 1, line('M0 0 V-62', 7) + shape('M0-64 H40 V-34 H0Z'), [84, 40, 0][flag])
                 + dot(292, -214, 7, K)
-                + (pixel === undefined ? '' : at(196, -164 - pixel, 1, box(-25, -50, 50, 50, 2, O) + `<circle cx="-9" cy="-30" r="4.5" fill="${K}"/><circle cx="9" cy="-30" r="4.5" fill="${K}"/>`))
                 + man({ l, r, dx: 12, d: 1, back: 'l', tilt, blink, hold: mail || '' });
         },
-        drawings: [{}, { blink: true }, { r: [102, -236, 132, -232], letter: [160, -232, -3], tilt: 4 }, { r: [104, -240, 146, -230], letter: 0, flag: 1, tilt: 5 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 0 },
-            { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 12, l: [-104, -240, -122, -318], tilt: -4 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, pixel: 4, l: [-98, -240, -84, -326], tilt: -1 }, { r: [98, -204, 98, -226], letter: 0 }],
+        drawings: [{}, { blink: true }, { r: [102, -236, 132, -232], letter: [160, -232, -3], tilt: 4 }, { r: [104, -240, 146, -230], letter: 0, flag: 1, tilt: 5 }, { r: [84, -212, 52, -174], letter: 0, flag: 2 },
+            { r: [84, -212, 52, -174], letter: 0, flag: 2, l: [-104, -240, -122, -318], tilt: -4 }, { r: [84, -212, 52, -174], letter: 0, flag: 2, l: [-98, -240, -84, -326], tilt: -1 }, { r: [98, -204, 98, -226], letter: 0 }],
         play: [[7, 1000], [0, 900], [1, 130], [0, 500], [2, 420], [3, 380], [4, 700], [5, 230], [6, 230], [5, 230], [6, 230], [5, 230], [4, 1400]],
     },
-    // Home page: he runs after the pixel (to the right; css turns him round for the way back)
+    // Home page, opening. He sits on the last letter of the name and fishes
+    fish: {
+        size: [470, 500], foot: [110, 540],
+        draw: ({ tip = [262, -372], y = -150, x = 262, swing = 0, tilt = 0, mouth, blink, feet = 0, turn = 0 }) => {
+            const rod = line(`M66-214 Q${(66 + tip[0]) / 2 - 10} ${(-214 + tip[1]) / 2 - 26} ${tip[0]} ${tip[1]}`, 7) + line(`M${tip[0]} ${tip[1]} Q${(tip[0] + x) / 2 + swing} ${(tip[1] + y) / 2} ${x} ${y - 52}`, 3.4);
+            const fish = at(x, y - 54, 1, shape(`M-3 74 C2 84 ${-22 + turn * 0.6} 92 ${-26 + turn} 108 C-8 104 6 104 ${24 + turn} 110 C18 94 0 86 5 74Z`, O) + shape('M0 0 C24 14 30 50 2 80 C-28 50-24 14 0 0Z', O) + line('M-15 30 Q0 38 16 29', 4) + `<circle cx="7" cy="17" r="4" fill="${K}"/>` + line('M-4 50 q6 5 12 0 M-5 62 q5 4 9 0', 3.6), turn);
+            return man({ l: [-20, -196, 60, -206], r: [96, -196, 88, -224], legs: [[44, -160, 36 + feet, -74], [64, -160, 66 - feet, -78]], bent: true, dx: 12, d: 1, back: 'l', tilt, mouth, blink, hold: rod + fish });
+        },
+        drawings: [{}, { y: -142, feet: 6 }, { blink: true }, { tip: [266, -356], y: -118, feet: 6, turn: 5, tilt: 5 }, { tip: [250, -404], x: 246, y: -236, turn: -14, tilt: -6, mouth: 'open', feet: -8 }, { tip: [256, -396], x: 268, y: -214, turn: 12, tilt: -6, feet: -4 }],
+        play: [[0, 700], [1, 700], [0, 600], [2, 130], [1, 600], [0, 500], [3, 260], [0, 160], [3, 260], [4, 520], [5, 260], [4, 260], [5, 260], [0, 700], [1, 700], [2, 130], [0, 260]],
+    },
+    // He stands on the ladder and draws on the photo (what he draws is in index.html). One round is seven seconds, like there
+    paint: {
+        size: [480, 760], foot: [130, 740],
+        draw: ({ x = 0, y = 0, tilt = -8, blink, l = [-88, -214, -56, -174], mouth }) => {
+            const pencil = shape('M0 0 L46-17 V17Z', W) + `<path d="M0 0 L17-6.5 V6.5Z" fill="${K}"/>` + shape('M46-17 H236 V17 H46Z', O) + line('M46 0 H236', 4) + shape('M236-17 H254 V17 H236Z', G) + shape('M254-17 h16 q14 0 14 17 t-14 17 h-16Z', W);
+            const [tx, ty] = [226 + x, -590 + y];
+            return man({ l, r: [118 + x * 0.3, -330 + y * 0.4, tx - 104, ty + 176], legs: [[-26, -84, -30, -14], [40, -104, 34, -54]], dx: 12, d: 1, back: 'l', tilt, blink, mouth, hold: at(tx, ty, 1, pencil, 120) });
+        },
+        drawings: [{ x: -28, y: 44, tilt: -4 }, {}, { x: 24, y: -34 }, { x: 44, y: -62, tilt: -11 }, { x: -28, y: 44, tilt: -4, blink: true }, { x: -28, y: 44, tilt: -6, l: [-108, -236, -120, -314] }, { x: -28, y: 44, tilt: -6, l: [-100, -240, -82, -324] }],
+        play: [[1, 180], [2, 180], [3, 180], [2, 180], [1, 180], [2, 180], [3, 180], [2, 180], [1, 180], [0, 880], [4, 130], [0, 670], [5, 220], [6, 220], [5, 220], [6, 220], [0, 1400], [4, 130], [0, 400], [2, 150], [1, 150], [2, 150], [1, 150], [2, 190], [0, 110]],
+    },
+    // He brings the paint (to the right; css turns him round for the way back)
     walk: {
-        size: [250, 470], foot: [120, 455],
+        size: [270, 470], foot: [120, 455],
         draw: ({ step = 0 }) => at(0, step % 2 ? -7 : 0, 1, man({ dx: 12, d: 1, back: 'l', tilt: step % 2 ? 2 : 0,
             legs: [[[-36, -78, -62, -26], [34, -84, 52, -14]], [[-6, -92, -34, -52], [16, -78, 8, -7]], [[36, -84, 52, -14], [-36, -78, -62, -26]], [[16, -78, 8, -7], [-6, -92, -34, -52]]][step],
             shoes: [[34, -14], [48, 0], [-14, 34], [0, 48]][step],
             l: [[-70, -196, -8, -188], [-86, -208, -50, -172], [-104, -216, -98, -172], [-86, -208, -50, -172]][step],
-            r: [[96, -206, 62, -166], [92, -204, 84, -174], [82, -200, 108, -232], [92, -204, 84, -174]][step] })),
+            r: [82, -224, 86, -176], hold: at(86, -176, 1, bucket, [6, 0, -6, 0][step]) })),
         drawings: [{}, { step: 1 }, { step: 2 }, { step: 3 }],
         play: [[0, 150], [1, 150], [2, 150], [3, 150]],
     },
-    // Home page: he looks up at the photo, then waves at whoever is there
-    hello: {
-        size: [290, 470], foot: [130, 455],
-        draw: ({ dx = 12, tilt = -7, hand = [90, -214, 60, -172], blink }) => man({ l: [-84, -214, -52, -174], r: hand, dx, d: 1, back: 'l', tilt, blink }),
-        drawings: [{ dx: -10, tilt: 3, hand: [94, -236, 98, -322] }, {}, { blink: true }, { dx: 2, tilt: -2 }, { dx: -10, tilt: 5, hand: [98, -238, 122, -312] }, { dx: -10, tilt: 1, hand: [90, -238, 78, -326] }, { dx: -10, tilt: 3, hand: [94, -236, 98, -322], blink: true }],
-        play: [[1, 1700], [2, 130], [1, 900], [3, 170], [0, 150], [4, 210], [0, 130], [5, 210], [0, 130], [4, 210], [0, 1500], [6, 130], [0, 600], [3, 170]],
+    // Then he looks up, lifts the bucket and waves to the one on the ladder
+    bring: {
+        size: [270, 470], foot: [120, 455],
+        draw: ({ r = [82, -224, 86, -176], l = [-84, -214, -52, -174], tilt = -10, blink }) => man({ l, r, dx: 12, d: 1, back: 'l', tilt, blink, hold: at(r[2], r[3], 1, bucket) }),
+        drawings: [{}, { blink: true }, { r: [104, -222, 104, -238], tilt: -12 }, { l: [-104, -240, -122, -318] }, { l: [-98, -240, -84, -326] }],
+        play: [[0, 900], [1, 130], [0, 670], [2, 700], [0, 300], [2, 700], [0, 700], [3, 210], [4, 210], [3, 210], [4, 210], [3, 210], [0, 1200], [1, 130], [0, 520]],
     },
+
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it
 for (const [name, move] of Object.entries(moves)) films[`cover-${name}`] = { size: [800, 600], scale: 1.2, cover: name, ...move };
