@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
             h_f_1: "个真实作品",
             h_f_2: "个留下来细学",
             h_f_3: "个成套页面",
-            h_me_t: "我叫汪塞",
             h_me_p: "AI 独立开发者、<wbr>交互设计师、<wbr>UI/UX 设计师。",
             h_w_t: "从一个真问题，<wbr>做到真的能用",
             h_w_1: "先问清楚",

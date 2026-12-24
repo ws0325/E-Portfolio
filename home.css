@@ -102,12 +102,10 @@ html:lang(zh) .kinds a { letter-spacing: 0; }
 .list span:last-child { text-align: right; }
 .list a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
 
-/* --- Who I am --- */
-.me { display: grid; grid-template-columns: 1fr 1fr; gap: 14px var(--gap); align-items: baseline; margin-top: clamp(90px, 12vw, 200px); }
-.me h2 { font-size: clamp(2.2rem, 3.8vw, 3.8rem); line-height: 1.12; letter-spacing: -0.035em; }
-html:lang(zh) .me h2 { letter-spacing: -0.01em; }
-.me p { font-size: clamp(1.25rem, 1.7vw, 1.6rem); line-height: 1.5; text-wrap: balance; }
-html:lang(zh) .me p { word-break: keep-all; }
+/* --- Who I am: the name is already at the top of the page --- */
+.me { margin-top: clamp(90px, 12vw, 200px); }
+.me h2 { max-width: 24em; font-size: clamp(1.7rem, 3vw, 3rem); line-height: 1.25; letter-spacing: -0.03em; text-wrap: balance; }
+html:lang(zh) .me h2 { line-height: 1.4; letter-spacing: 0; word-break: keep-all; }
 
 /* --- How I work --- */
 .how { display: grid; grid-template-columns: 1fr 1fr; gap: 40px var(--gap); margin-top: clamp(90px, 12vw, 200px); scroll-margin-top: 60px; }
@@ -134,7 +132,7 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .intro .quiet { margin-top: 8px; }
     .photo { width: 88%; margin: 26px auto 0; }
     .works { grid-template-columns: minmax(0, 1fr); }
-    .wide, .me, .how, .wide:not(:has(.facts)) .what { grid-template-columns: minmax(0, 1fr); }
+    .wide, .how, .wide:not(:has(.facts)) .what { grid-template-columns: minmax(0, 1fr); }
     .wide:not(:has(.facts)) .what > p:not(.field) { grid-area: auto; margin-top: 6px; }
     .facts { margin-top: 22px; }
     .facts span { font-size: 0.95rem; }
