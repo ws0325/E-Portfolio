@@ -38,12 +38,6 @@ html:lang(zh) .shot-en { display: none; }
 #sky { z-index: -2; }
 #lights { z-index: -1; }
 
-/* --- Top line --- */
-.top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px var(--gutter); font-size: 0.98rem; }
-.top a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); text-decoration: none; transition: color 0.3s; }
-.top button { min-height: 44px; padding: 0 4px; color: var(--soft); transition: color 0.3s; }
-.top a:hover, .top button:hover { color: var(--ink); }
-
 /* --- One screen, one idea --- */
 .scene { display: grid; justify-items: center; align-content: center; min-height: 100vh; min-height: 100svh; padding: clamp(120px, 20vh, 220px) var(--gutter); text-align: center; }
 h1, h2 { font-weight: 500; text-wrap: balance; }
@@ -159,7 +153,7 @@ html:not(.has-sky) .dock:not(:has(.iphone)) { display: none; }
 .sorts button { min-height: 44px; font-size: 1.05rem; color: var(--soft); border-bottom: 2px solid transparent; transition: color 0.3s, border-color 0.3s; }
 .sorts button:hover { color: var(--ink); }
 .sorts button[aria-pressed='true'] { color: var(--ink); border-color: var(--warm); }
-.courses { height: clamp(260px, 36vh, 360px); margin-top: 24px; touch-action: pan-y; }
+.courses { height: clamp(250px, 100vh - 625px, 360px); margin-top: 24px; touch-action: pan-y; }
 .labels span { position: absolute; top: 100%; padding-top: 14px; font-size: 0.95rem; line-height: 1.3; color: var(--soft); transform: translateX(-50%); }
 .labels b { display: block; font-size: 1.25rem; font-weight: 500; color: var(--ink); }
 .labels .loose { top: 12px; padding: 0; white-space: nowrap; transform: translate(-100%, -50%); }
@@ -289,22 +283,19 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .duo, .duo.flip, .duo.wide { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; }
 
     /* One stage, as on a computer: the words, and below them the whole phone on one side and its picture or the figure on the
-       other. All acts lie on top of each other and stay for --for. elective-guider.js fades the words (--show, --slide),
-       measures how large the phone can be (--size, --top, --at) and flies it from one .dock to the next. Nothing is cut off. */
+       other. All acts lie on top of each other and stay for --for. The words go with the finger and fade (--pull, --show, from
+       stops.js); elective-guider.js measures how large the phone can be (--size, --top, --at) and moves it from one .dock to
+       the next. Nothing is cut off. */
     .has-sky #sky, .has-sky #lights { height: 100lvh; }
     .has-sky .act { display: block; position: relative; height: calc((100 + var(--for)) * 1svh); pointer-events: none; }
     .has-sky .act + .act { margin-top: -100svh; }
     .has-sky .act.is-live { pointer-events: auto; }
     .has-sky .hold > *, .has-sky .act .stage, .has-sky .dawn-stage { display: block; position: sticky; top: 0; width: 100%; height: 100svh; min-height: 0; padding: 0; overflow: clip visible; }
     .has-sky .act .words { position: absolute; top: calc(var(--top, 28) * 1px); left: var(--gutter); right: var(--gutter); width: auto; padding: 0; opacity: var(--show, 0); transform: none; transition: none; }
-    .has-sky .act .words > * { transform: translateY(calc(var(--slide, 0) * 30px)); transition: none; }
-    .has-sky .act .words > :nth-child(2) { transform: translateY(calc(var(--slide, 0) * 36px)); }
-    .has-sky .act .words > :nth-child(n + 3) { transform: translateY(calc(var(--slide, 0) * 42px)); }
-    .has-sky .act .words > .step { display: flex; flex-direction: column; justify-content: space-between; transform: translateY(16px); transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s 0.35s; }
-    .has-sky .act .words > .step.is-now { transform: none; transition: opacity 0.6s ease 0.2s, transform 0.7s var(--rise) 0.2s; }
+    .has-sky .act :is(.words, .step, .who, .mac, .compare-names, .tally), .has-sky .dawn .form, .has-sky .visits > .reveal { translate: 0 var(--pull, 0); }
+    .has-sky .act .words > .step { display: flex; flex-direction: column; justify-content: space-between; opacity: var(--show, 0); visibility: inherit; transform: none; transition: none; }
     .has-sky .step > p { flex: 1; }
-    .has-sky .reveal { opacity: 1; }
-    .has-sky .beside .reveal { transform: none; transition: none; }
+    .has-sky .act .reveal { opacity: 1; transform: none; transition: none; }
 
     .has-sky h1 { max-width: none; font-size: 2.6rem; line-height: 1.08; }
     .has-sky h2 { max-width: none; font-size: 1.8rem; line-height: 1.16; }
@@ -316,7 +307,7 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 
     .has-sky .act .dock { --size: inherit; position: absolute; order: 0; top: calc(var(--at) * 1px); right: var(--gutter); bottom: auto; left: auto; width: calc(var(--size) * 1px); margin: 0; pointer-events: none; } /* it may lie over a chart that can be touched */
     .has-sky .flip .dock { right: auto; left: var(--gutter); }
-    .has-sky .act .beside { display: flex; flex-direction: column; width: calc(100% - var(--size) * 1px - 16px); height: calc(var(--size) * 2.105px); margin-top: 18px; }
+    .has-sky .act .beside { display: flex; flex-direction: column; position: relative; width: calc(100% - var(--size) * 1px - 16px); height: calc(var(--size) * 2.105px); margin-top: 18px; }
     .has-sky .flip .beside { margin-left: auto; }
     .has-sky .act .beside > p { margin-top: 10px; font-size: 1rem; line-height: 1.42; }
     .has-sky .act .beside > .picture { flex: 1; width: 100%; height: auto; min-height: 0; margin: 0; }
@@ -340,15 +331,14 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .has-sky .ending .who { left: calc(var(--gutter) + var(--size) * 0.9px); }
     .has-sky .who .film { height: 100%; }
 
-    /* Scenes with a wide chart. It keeps its shape and gets the width of the screen; after it the phone has the screen to itself
-       (.is-phone), and only the title stays. */
+    /* Scenes with a wide chart. It keeps its shape and gets the width of the screen; then the phone pushes it away (--away: how
+       far, 0 to 1) and has the screen to itself, and only the title stays. */
     .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look'], [data-act='bug'], [data-act='talk'], [data-act='voices']) .dock { right: auto; left: calc(50% - var(--size) / 2 * 1px); }
     .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look'], [data-act='bug'], [data-act='talk'], [data-act='voices']) .beside { width: 100%; height: auto; }
     .has-sky :is([data-act='courses'], [data-act='steps'], [data-act='look']) .beside > :is(.picture, .courses) { flex: none; height: calc(var(--chart, 0) * 1px); margin: 0; }
-    .has-sky :is([data-act='courses'], [data-act='steps']) :is(.words, .step) > :not(h2, .step) { transition: opacity 0.4s 0.25s, translate 0.6s 0.2s var(--rise); }
-    .has-sky :is([data-act='courses'], [data-act='steps']).is-phone :is(.words, .step) > :not(h2, .step) { opacity: 0; translate: -46vw 0; pointer-events: none; transition: opacity 0.3s, translate 0.55s ease-in; }
-    .has-sky :is([data-act='courses'], [data-act='steps']) h2 { transition: translate 0.7s var(--rise); }
-    .has-sky .is-phone h2 { translate: 0 calc(var(--lift, 0) * -1px); }
+    .has-sky :is([data-act='courses'], [data-act='steps']) :is(.words, .step) > :not(h2, .step), .has-sky :is([data-act='bug'], [data-act='talk']) .words :is(.when, h2, p, .film) { opacity: calc(1 - var(--away, 0) * 2.2); translate: calc(var(--away, 0) * -46vw) 0; }
+    .has-sky .is-phone :is(.words, .step) > :not(h2, .step) { pointer-events: none; }
+    .has-sky :is([data-act='courses'], [data-act='steps']) h2 { translate: 0 calc(var(--away, 0) * var(--lift, 0) * -1px); }
     .has-sky .act .sorts { gap: 0 26px; margin-top: 4px; }
     .has-sky .act .labels span { padding-top: 8px; font-size: 0.875rem; }
     .has-sky .act .labels .loose { padding: 0; }
@@ -358,36 +348,34 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
 
     /* The same with a figure instead of the chart; with the phone comes the list of what it shows */
     .has-sky :is([data-act='bug'], [data-act='talk']) .beside > .film { margin: 0 auto; }
-    .has-sky :is([data-act='bug'], [data-act='talk']) .states { position: absolute; top: 0; left: 0; right: 0; gap: 3px; margin: 0; opacity: 0; translate: 40vw calc(var(--lift, 0) * -1px); transition: opacity 0.3s, translate 0.5s ease-in; }
-    .has-sky :is([data-act='bug'], [data-act='talk']) .words :is(.when, h2, p, .film) { transition: opacity 0.4s 0.25s, translate 0.6s 0.2s var(--rise); }
-    .has-sky :is([data-act='bug'], [data-act='talk']).is-phone .words :is(.when, h2, p, .film) { opacity: 0; translate: -46vw 0; transition: opacity 0.3s, translate 0.55s ease-in; }
-    .has-sky :is([data-act='bug'], [data-act='talk']).is-phone .words .states { opacity: 1; translate: 0 calc(var(--lift, 0) * -1px); transition: opacity 0.4s 0.25s, translate 0.7s 0.15s var(--rise); }
+    .has-sky :is([data-act='bug'], [data-act='talk']) .states { position: absolute; top: 0; left: 0; right: 0; gap: 3px; margin: 0; opacity: calc(var(--away, 0) * 2 - 1); translate: calc((1 - var(--away, 0)) * 40vw) calc(var(--lift, 0) * -1px); }
 
     .has-sky [data-act='voices'] .words > .picture { height: calc(var(--chart, 0) * 1px); margin: 0; }
     .has-sky .act .says.centre { max-width: 21em; margin: 10px auto 0; text-align: center; }
 
     /* The Mac above, and below it what you are looking at, next to the phone */
     .has-sky .desk-set { position: static; width: 100%; padding: 0; }
-    .has-sky .desk .mac { position: absolute; top: calc(var(--top, 28) * 1px); left: -5vw; width: 110vw; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 90px)); }
+    .has-sky .desk .mac { position: absolute; top: calc(var(--top, 28) * 1px); left: -5vw; width: 110vw; opacity: var(--show, 0); }
     .has-sky .desk .compare-names { display: grid; gap: 6px; position: absolute; top: calc((var(--at) + var(--size) * 0.9) * 1px); left: var(--gutter); width: auto; margin: 0; font-size: 1.5rem; line-height: 1.3; opacity: var(--show, 0); }
     .compare-names span { opacity: 0.4; transition: opacity 0.4s, color 0.4s; }
     .compare-names .is-now { opacity: 1; color: var(--ink); }
 
     .has-sky .dawn .dock { --size: min(48vw, 22svh); top: calc(35svh - var(--size) * 1.0525); left: calc(50% - var(--size) / 2); width: var(--size); }
     .has-sky .dawn .form { top: 35svh; }
-    .has-sky .act.dawn .words { top: calc(35svh + max(42vw, 28svh)); text-align: center; opacity: 0; transition: opacity 0.7s ease; }
-    .has-sky .act.dawn .words.is-up { opacity: var(--show, 0); }
+    .has-sky .act.dawn .words { top: calc(35svh + max(42vw, 28svh)); text-align: center; }
+    .has-sky .dawn .words > * { opacity: 0; transition: opacity 0.7s ease; }
+    .has-sky .dawn .words.is-up > * { opacity: 1; }
 
     /* The turned phone, as wide as the screen */
     .has-sky .visits { text-align: left; }
-    .has-sky .visits > .reveal { position: absolute; bottom: calc(100svh - var(--at) * 1px + 26px); left: var(--gutter); right: var(--gutter); max-width: none; margin: 0; font-size: 1.0625rem; line-height: 1.52; opacity: var(--show, 0); transform: translateY(calc(var(--slide, 0) * 60px)); transition: none; }
+    .has-sky .visits > .reveal { position: absolute; bottom: calc(100svh - var(--at) * 1px + 26px); left: var(--gutter); right: var(--gutter); max-width: none; margin: 0; font-size: 1.0625rem; line-height: 1.52; opacity: var(--show, 0); }
     .has-sky .act .dock.land { right: auto; left: 3vw; width: 94vw; aspect-ratio: 2.105; }
     .has-sky .tally { display: grid; position: absolute; top: calc(var(--at) * 1px + 94vw / 2.105 + 22px); left: 0; right: 0; margin: 0; text-align: center; opacity: var(--show, 0); line-height: 1.2; }
     .tally b { font-size: 3.8rem; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
     .tally span { font-size: 1.0625rem; color: var(--soft); }
 
     .has-sky .fine { padding-bottom: 40px; }
-    .has-sky .ending { margin-bottom: 30px; }
+    .has-sky [data-act='end'] { margin-bottom: 30px; }
     /* No room for the credits at the opening: they move to the small print */
     .is-tight .opening .meta { display: none; }
     .is-tight .fine.credit { display: block; padding-bottom: 14px; }
@@ -405,14 +393,58 @@ html:not(.has-sky) .dawn .words { opacity: 1; transform: none; }
     .has-sky .act .beside > p, .has-sky .act .states { font-size: 0.9375rem; }
 }
 
+/* Low windows on a computer: the pictures give way, so that a scene is whole below the bar */
+@media (min-width: 861px) and (min-height: 521px) and (max-height: 885px) {
+    [data-act='look'] .picture { height: clamp(160px, 100vh - 525px, 360px); }
+    .step .picture { height: clamp(170px, 40vh - 70px, 300px); }
+    .words .picture.round { height: min(560px, 100vh - 215px); }
+    .words .film { height: clamp(90px, 42svh - 150px, 230px); }
+    .states { margin-top: clamp(18px, 10vh - 44px, 44px); }
+    .desk-set { width: min(1200px, 100%, (100vh - var(--bar) - 79px) * 1.734); }
+}
+@media (min-width: 861px) and (min-height: 521px) and (max-height: 700px) {
+    .pin .stage { padding-top: var(--bar); }
+}
+
+/* A phone on its side: the same scenes, each of them whole below the bar. The words take what they need, the picture gets the rest */
 @media (max-height: 520px) and (orientation: landscape) {
-    h1 { font-size: 2.7rem; }
-    h2 { font-size: 1.8rem; }
-    .duo { gap: 40px; }
-    .words p, .words .says { margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
-    .words > .when { margin: 0 0 6px; }
-    .step .picture { height: 150px; margin-top: 12px; }
-    .states { gap: 2px; margin-top: 14px; font-size: 0.95rem; }
+    :root { --room: calc(100svh - var(--bar)); }
+    h1 { font-size: 2.1rem; }
+    h2 { max-width: none; font-size: 1.4rem; }
+    .duo, .duo.wide, .pin .stage, .desk, .visits { padding: calc(var(--bar) + 4px) var(--gutter) 12px; }
+    .duo, .duo.wide { gap: 36px; }
+    .duo > .dock { --size: calc((var(--room) - 26px) / 2.105); top: calc(var(--bar) + 8px); }
+    :where(.duo:not(.opening, .ending)) > .words:where(:not(.stack)), .step { display: flex; flex-direction: column; justify-content: center; height: calc(var(--room) - 16px); }
+    .words p, .words .says, .visits > p { margin-top: 7px; font-size: 0.92rem; line-height: 1.45; }
+    .words > .when { margin: 0 0 4px; font-size: 0.92rem; }
+    .words .picture { flex: 1 1 0; height: 0; min-height: 90px; margin-top: 12px; }
+    .says.reveal { opacity: 1; transform: none; } /* so near the lower edge the script would not call it visible */
+    .words .film { align-self: center; height: clamp(90px, 100svh - 205px, 170px); margin-top: 12px; }
+    .go { margin-top: 18px; padding: 9px 20px; }
+    .opening .meta { display: none; }
+    .fine.credit { display: block; padding-bottom: 14px; }
+
+    /* First the words, then the chart with all that belongs to it */
+    [data-act='courses'] .duo > .words { display: grid; grid-template-columns: 100%; grid-template-rows: calc(var(--room) * 0.34) calc(var(--room) * 0.66) auto minmax(0, 1fr) auto auto; height: calc(var(--room) * 2 - 16px); }
+    [data-act='courses'] h2 { align-self: end; }
+    .sorts { gap: 0 26px; margin: 0; }
+    .sorts button { min-height: 36px; font-size: 0.95rem; }
+    .courses { height: auto; margin-top: 8px; }
+    .labels span { padding-top: 8px; font-size: 0.84rem; }
+    .labels b { font-size: 1rem; }
+    .words .reading { margin-top: 36px; }
+    .key { gap: 0 20px; margin-top: 2px; font-size: 0.92rem; }
+
+    /* What the phone shows, and next to it the figure */
+    :is(.bug, .talk) .duo > .words { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: 20px; }
+    :is(.bug, .talk) .words > :not(.beside) { grid-column: 1 / -1; }
+    :is(.bug, .talk) .film { height: clamp(80px, 100svh - 235px, 150px); }
+    .states { align-self: center; gap: 2px; margin-top: 12px; font-size: 0.95rem; }
+
+    .desk { min-height: 100svh; }
+    .desk-set { width: min(100%, (var(--room) - 62px) * 1.72); }
+    .compare-names { width: min(100%, (var(--room) - 62px) * 1.48); margin-top: 14px; font-size: 0.92rem; }
+    .dock.land { --size: min(100%, (var(--room) - 118px) * 2.105); margin-top: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

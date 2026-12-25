@@ -10,8 +10,30 @@
 html { --run: clamp(150px, 23vh, 220px); --hand: calc(var(--run) * 0.206); } /* --run: his height; --hand: how far in he holds the edge */
 .film.pull, .film.sketch { image-rendering: auto; }
 
-/* Touch screens on the project pages: stops.js moves the page up and down, one stop for each swipe */
-html.paged, .paged body { touch-action: pan-x pinch-zoom; overscroll-behavior-y: none; }
+/* Touch screens on the project pages: the body scrolls, not the window, so the bars of the browser stay as they are (stops.js).
+   .pinned: around what stands still on the screen from one scene to the next and can be touched. It must not be fixed there, or
+   the body would not move with a finger that is put down on it */
+html.paged { height: 100%; overflow: hidden; overscroll-behavior-y: none; }
+.paged body { position: relative; height: 100vh; height: 100svh; overflow: hidden auto; overscroll-behavior-y: contain; }
+.paged .lined::before { bottom: auto; height: calc(var(--deep, 0) * 1px); } /* behind the whole page */
+.paged .pinned { position: absolute; top: 0; left: 0; width: 100%; height: calc(var(--deep, 0) * 1px); pointer-events: none; }
+.paged.paged .pinned > * { position: sticky; margin-bottom: -100vh; }
+
+/* The bar of the project pages stays at the top: the way back, the steps of a case study (.where in scenes.css), the other
+   language. What scrolls goes behind it and fades out there. --bar: how high it is; --sheet: the colour of the page at the top */
+:root { --bar: clamp(44px, 7vh, 64px); }
+.bar { position: fixed; z-index: 6; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 var(--gutter); font-size: 0.98rem; line-height: 1.3; color: var(--soft); pointer-events: none; }
+.bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -12px; background: var(--sheet, #f4f1ec); -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); transition: opacity 0.6s; }
+.bar.clear::before { opacity: 0; } /* nothing scrolls there now */
+.bar > * { pointer-events: auto; }
+.bar :is(a, button) { display: inline-flex; align-items: center; min-height: min(44px, var(--bar)); text-decoration: none; white-space: nowrap; transition: color 0.3s; }
+.bar :is(a, button):hover { color: var(--ink); }
+.bar > a { gap: 10px; margin-right: auto; }
+.bar b { font-weight: 400; }
+.bar i { font-style: normal; white-space: pre; }
+@media (max-width: 860px) and (orientation: portrait) { :root { --bar: 2.75rem; } }
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) { :root { --bar: 40px; } }
+@media (max-height: 520px) and (orientation: landscape) { :root { --bar: 38px; } }
 
 /* Before the script has run, the sheet is already there (html.arriving is set in the head). It goes by itself if nothing comes */
 html.arriving::before { content: ''; position: fixed; inset: 0; z-index: 2147483000; background: #ff8552; animation: ws-give-up 0s 8s forwards; }

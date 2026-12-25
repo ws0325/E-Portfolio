@@ -109,7 +109,9 @@ window.wsLight = (() => {
     };
 
     const shown = (view) => !!(sets[view.name]?.list || sets[view.name]?.plain);
-    return (host, views) => {
+    // What nobody sees is not painted: a light that goes on somewhere above must not slow down the scrolling. Once the room is back it is painted as it is by then
+    const seen = new IntersectionObserver((list) => list.forEach((e) => { const { room } = e.target; room.away = !e.isIntersecting; if (!room.away && room.missed) { room.missed = false; room.paint(); } }), { root: wsStops.paged ? document.body : null, rootMargin: '-1px 0px' });
+    return (host, views, place = host) => { // place: where the picture can be seen, if that is not the host itself
         const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
         canvas.className = 'room'; canvas.setAttribute('aria-hidden', 'true');
         host.prepend(canvas);
@@ -176,11 +178,12 @@ window.wsLight = (() => {
             const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
             last = now;
             for (const t of [...tasks]) if (t(dt) === false) tasks.delete(t);
-            room.paint();
+            if (room.away) room.missed = true; else room.paint();
             if (tasks.size) requestAnimationFrame(frame); else running = false;
         };
         room.run = (task) => { tasks.add(task); if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } return () => tasks.delete(task); };
         room.halt = () => tasks.clear();
+        place.room = room; seen.observe(place);
         room.busy = () => running;
         const goals = new Float32Array(MOST);
         let slow = 1;

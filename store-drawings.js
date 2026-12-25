@@ -62,7 +62,7 @@ window.wsDraw = (() => {
     // x runs along the corridor, y is the height; f says how far away something is (1: the shop fronts, smaller: inside, larger: in the corridor)
     const street = (host, figure, views) => {
         const s = sheet(host), { ctx } = s, SHOP = 8, EYE = 1.5, FRONT = 15.1, HIGH = 2.62, at = (depth) => 7 / (7 + depth);
-        const front = wsLight({ clientWidth: 1510, clientHeight: 262, prepend() {} }, views); // drawn here, shown below
+        const small = () => (innerWidth < 900 ? 2 : 1), front = wsLight({ get clientWidth() { return 1510 / small(); }, get clientHeight() { return 262 / small(); }, prepend() {} }, views, host); // drawn here, shown below
         let cam = 0, Z = 100, ground = 0, store = null, beat = 0;
         const he = { x: 0, f: at(-1.2), t: 0, way: 'walk', n: 4, stop: null }, other = { x: 1e6, t: 0 };
         const X = (x, f = 1) => s.w / 2 + (x - cam) * Z * f, Y = (y, f = 1) => ground - EYE * Z - (y - EYE) * Z * f, { line, area, rect } = pen(ctx, (x, y, f = 1) => [X(x, f), Y(y, f)]);
@@ -216,7 +216,7 @@ window.wsDraw = (() => {
             lay(below) {
                 s.fit();
                 lane = upright.matches ? 0.07 : 0.085;
-                Z = Math.min(s.w / (upright.matches ? 5.1 : 7.4), (s.h - below) / (2.02 + (upright.matches ? 0.12 : 0.3)));
+                Z = Math.max(20, Math.min(s.w / (upright.matches ? 5.1 : 7.4), (s.h - below) / (2.02 + (upright.matches ? 0.12 : 0.3))));
                 foot = Math.max(12, 3.6 * Z * lane); ground = Math.min(s.h - below - foot, s.h - below - foot);
                 zero = upright.matches ? s.w - 1.05 * Z : s.w / 2 + 2.4 * Z;
                 paint();

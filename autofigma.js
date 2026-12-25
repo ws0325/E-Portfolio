@@ -99,7 +99,7 @@
     const stand = (a) => {
         const set = (key, v) => a.el.style.setProperty(key, String(Math.round(v * 10) / 10));
         const words = $('.words', a.el);
-        const top = a.name === 'open' ? 84 : 28;
+        const top = $('.bar').offsetHeight + (a.name === 'open' ? 26 : 8);
         ['--size', '--gap'].forEach((key) => set(key, 0));
         set('--top', top);
         if ('chat' in a.el.dataset) {
@@ -178,8 +178,7 @@
     $$('.live').forEach((el) => {
         const name = el.closest('.act').dataset.scene;
         const set = (e) => Object.assign(pointer, { x: e.clientX, y: e.clientY, at: performance.now(), act: name });
-        el.addEventListener('pointermove', set);
-        el.addEventListener('pointerdown', set);
+        wsStops.hand(el, set, set);
         el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pointer.at = -1e9; });
     });
 
@@ -274,8 +273,7 @@
         split.at = clamp((e.clientX - at(0, 0)[0]) / (BW * now.k));
         split.input.value = Math.round(split.at * 100);
     };
-    again.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') again.setPointerCapture(e.pointerId); drag(e); });
-    again.addEventListener('pointermove', drag);
+    wsStops.hand(again, (e) => { if (e.pointerType === 'mouse') again.setPointerCapture(e.pointerId); drag(e); }, drag);
 
     // Only touch the page when something changes
     const worn = {};
@@ -327,7 +325,7 @@
         { on: 0.66, y: 496, en: '≈ 50', source: 'Femotion, LGrow' },
     ];
     const EDITS = [
-        { from: 0.12, to: 0.24, box: [32, 273, 116, 16], y: 330 },
+        { from: 0.12, to: 0.24, box: [32, 273, 116, 16], y: 302 },
         { from: 0.42, to: 0.54, box: [204, 577, 74, 16], y: 600 },
         { from: 0.72, to: 0.84, box: [88, 703, 152, 13], y: 690 },
     ];
@@ -899,10 +897,13 @@
             const show = calm ? Number(enter > 0.5 && leave < 0.5) : ease(enter) * (1 - ease(leave));
             if (show !== a.show) {
                 a.show = show;
-                a.el.style.setProperty('--show', show.toFixed(3));
-                a.el.style.setProperty('--slide', calm ? 0 : (1 - ease(enter) - ease(leave)).toFixed(3));
-                a.el.classList.toggle('is-live', show > 0.6);
+                if (!wsStops.paged) {
+                    a.el.style.setProperty('--show', show.toFixed(3));
+                    a.el.style.setProperty('--slide', calm ? 0 : (1 - ease(enter) - ease(leave)).toFixed(3));
+                }
             }
+            const live = (wsStops.paged ? wsStops.words(a.el, ...a.stay) : show) > 0.6; // on touch screens the words go with the finger
+            if (live !== a.live) { a.live = live; a.el.classList.toggle('is-live', live); }
         });
 
         // Where the artboard is: in one scene, or on its way to the next

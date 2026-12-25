@@ -152,10 +152,17 @@ html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
 
 /* Phones held sideways */
 @media (max-height: 520px) and (orientation: landscape) {
+    /* The rooms, the plans and the rule stand next to the words, as high as the screen */
+    .told :is(.stand, .rule, .plan, .ways) .hold { display: grid; grid-template-columns: 33vw minmax(0, 1fr); align-items: center; gap: 3vw; }
+    .told .scene:is(.stand, .rule, .plan, .ways) .words { grid-template: none; align-self: center; }
+    .told .scene:is(.stand, .rule, .plan, .ways) .words small ~ p { grid-area: auto; margin-top: 6px; }
+    .told :is(.stand, .rule, .plan, .ways) .picture { height: 100%; margin: 0; }
+    .told .stand .picture { margin-right: calc(var(--gutter) * -1); }
     .visit b, .quiet b, .rule li b { margin-top: 5px; font-size: 0.95rem; line-height: 1.25; }
     .visit span, .quiet span, .rule li span, .rule li em, .heap span, .fine { margin-top: 0; font-size: 0.84rem; line-height: 1.25; }
     .heap b { font-size: 1.6rem; }
     .told .curves :is(b, q, q.under) { font-size: 0.88rem; }
+    html:lang(en).told .curves q { font-size: 0.8rem; }
     .told .plan li, .ways .who span { font-size: 0.88rem; }
     .tip { bottom: 8px; font-size: 0.92rem; }
 }

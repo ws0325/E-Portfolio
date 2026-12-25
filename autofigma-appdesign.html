@@ -117,10 +117,10 @@
     </div>
     <canvas id="over" aria-hidden="true"></canvas>
 
-    <nav class="top">
-        <a href="index.html#figma" class="btn-back" data-chapter="figma"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back to Selected Works</span></a>
+    <header class="bar">
+        <a href="index.html#figma" class="btn-back" data-chapter="figma"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
         <button type="button" id="langToggle">EN / 中文</button>
-    </nav>
+    </header>
 
     <main>
         <!-- Scenes with data-chat happen in the window of the conversation: autofigma.js puts their messages (.talk) into it
@@ -259,11 +259,11 @@
     </main>
 
     <!-- The window of the conversation; autofigma.js fills it with the messages of the scenes -->
-    <section class="chat" aria-label="Conversation with Claude Code">
+    <div class="pinned"><section class="chat" aria-label="Conversation with Claude Code">
         <header><i></i><i></i><i></i><span>Claude Code</span></header>
         <div class="thread"><ol></ol></div>
         <div class="input"><span class="typed"></span><i class="caret"></i><span class="hint" data-i18n="a_input">Say what you want to make</span></div>
-    </section>
+    </section></div>
 
     <footer>
         <p data-i18n="a_note">The conversation is shortened from the records of the example project. The template skill at the start is only an illustration, not a real product. This is an independent project and is not affiliated with or endorsed by Apple, Adobe, Behance, Figma or Nielsen Norman Group. The works on Behance belong to their authors; the skill only studies layout patterns and values that can be measured.</p>

@@ -190,8 +190,7 @@
         const me = { x: null, y: null, down: false, at: -1e9, tap: false };
         play[el.closest('.act').dataset.scene] = me;
         const set = (e) => { me.x = e.clientX; me.y = e.clientY; me.at = performance.now(); };
-        el.addEventListener('pointermove', set);
-        el.addEventListener('pointerdown', (e) => { set(e); me.down = true; me.tap = true; });
+        wsStops.hand(el, (e) => { set(e); me.down = true; me.tap = true; }, set);
         window.addEventListener('pointerup', () => { me.down = false; });
         window.addEventListener('pointercancel', () => { me.down = false; });
         el.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'mouse') e.preventDefault(); });
@@ -578,7 +577,7 @@
     // ------------------------------------------------------------------ one loop
     const trail = [];
     let before = 0;
-    let lastY = window.scrollY;
+    let lastY = wsStops.top();
     const born = performance.now();
 
     const frame = (now) => {
@@ -596,10 +595,13 @@
             const show = calm ? Number(enter > 0.5 && leave < 0.5) : ease(enter) * (1 - ease(leave));
             if (show !== a.show) {
                 a.show = show;
-                a.el.style.setProperty('--show', show.toFixed(3));
-                a.el.style.setProperty('--slide', calm ? 0 : (1 - ease(enter) - ease(leave)).toFixed(3));
-                a.el.classList.toggle('is-live', show > 0.6);
+                if (!wsStops.paged) {
+                    a.el.style.setProperty('--show', show.toFixed(3));
+                    a.el.style.setProperty('--slide', calm ? 0 : (1 - ease(enter) - ease(leave)).toFixed(3));
+                }
             }
+            const live = (wsStops.paged ? wsStops.words(a.el, ...a.stay) : show) > 0.6; // on touch screens the words go with the finger
+            if (live !== a.live) { a.live = live; a.el.classList.toggle('is-live', live); }
         });
 
         // Which two scenes is the rocket between?

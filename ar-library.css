@@ -15,7 +15,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .moving .walk .first { top: 50%; width: min(41vw, 640px); translate: 0 -50%; }
 .moving .walk .words:not(.first) { top: 92px; right: var(--gutter); display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; gap: 0 5vw; }
 .moving .walk .words:not(.first) p { margin: 0 0 0.25em; }
-.paged.moving .walk { height: calc(100svh + 195svh); }
+.paged.moving .walk { height: calc(100svh + 3 * var(--step) * 1svh); }
+.paged.moving .walk .words { opacity: calc(var(--show, 0) * var(--clear, 1)); transform: translateY(var(--pull, 0)); } /* with the finger (stops.js) */
 
 /* What the app says at the bottom of its picture */
 .says { position: absolute; left: 50%; top: calc(var(--foot, 0) * 1px); min-width: 11em; height: 44px; border-radius: 22px; font-weight: 500; font-size: 1.0625rem; line-height: 44px; text-align: center; white-space: nowrap; color: #fff; background: var(--ink); transform: translate(-50%, calc(-100% - 20px)); opacity: var(--show, 0); transition: opacity 0.3s; }
@@ -38,7 +39,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Phones held sideways */
 @media (max-height: 520px) and (orientation: landscape) {
     .walk .first h2, html:lang(zh) .walk .first h2 { font-size: 1.95rem; }
-    .moving .walk .words:not(.first) { top: 48px; }
+    .moving .walk .words:not(.first) { top: calc(var(--bar) + 8px); grid-template-columns: 1fr 1.25fr; gap: 0 3vw; }
     .says { height: 34px; line-height: 34px; font-size: 0.94rem; transform: translate(-50%, calc(-100% - 12px)); }
 }
 html:not(.told) .scene .task { display: block; margin-top: 18px; }
@@ -57,11 +58,11 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
 .asked span { color: var(--soft); }
 
 /* Three places where it goes wrong */
-.told .trouble .picture { display: grid; grid-template: minmax(0, 480px) auto auto / repeat(3, minmax(0, 1fr)); align-content: center; gap: 0 clamp(16px, 4vw, 70px); }
+.told .trouble .picture { display: grid; grid-template: minmax(0, min(480px, 33.4vw)) auto auto / repeat(3, minmax(0, 1fr)); align-content: center; gap: 0 clamp(16px, 4vw, 70px); }
 .told .trouble li { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; justify-items: center; min-height: 0; text-align: center; }
-.trouble .film { height: 100%; max-height: 480px; align-self: end; }
+.trouble .film { height: 100%; max-height: min(480px, 33.4vw); align-self: end; }
 .trouble b { margin-top: 14px; font-size: clamp(1.12rem, 1.4vw, 1.3rem); }
-.trouble span { max-width: 21em; margin-top: 2px; line-height: 1.45; color: var(--soft); text-wrap: balance; }
+.trouble span { width: min(100%, 21em); margin-top: 2px; line-height: 1.45; color: var(--soft); text-wrap: balance; }
 
 /* Emma looks to the other side */
 .persona .film { --flip: -1; }
@@ -268,17 +269,23 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
     .asked b { margin-top: 4px; }
     .told .paper .picture { gap: 4px; }
     .told .journey span, .told .flow li { font-size: 0.84rem; }
+    .told .journey b { bottom: 2.35em; }
+    .told .journey span { width: 18%; height: 2.5em; white-space: normal; text-align: center; text-wrap: balance; }
+    .told .journey li:nth-of-type(n + 2):not(:last-of-type) q { width: max-content; max-width: 7.6em; white-space: normal; text-align: center; text-wrap: balance; translate: -50% -100%; }
     .told .journey em, .told .journey.solved li:not(.first) q { display: none; }
     :is(.trouble, .concepts, .checked, .group) b { margin: 3px 0 0; font-size: 0.92rem; line-height: 1.25; }
     :is(.trouble, .concepts) span, .told .checked p { font-size: 0.84rem; line-height: 1.25; }
+    .told .trouble .picture { grid-template-rows: minmax(0, 1fr) auto auto; } /* 1fr, or Chrome counts a text of two lines as one */
+    .told :is(.concepts, .checked) li > :is(span, p) { width: 100%; text-wrap: balance; }
     .told .grey .picture { --gap: 7px; --apart: 26px; row-gap: 6px; }
     .group b { margin-bottom: 4px; }
     .told .colour .picture { gap: 6px 8px; }
     .told .switch { font-size: 0.95rem; }
     .told .tests .picture { gap: 0 24px; }
     .switch button { min-height: 32px; }
-    .told .checked .picture { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; }
+    .told .checked .picture { grid-template: minmax(0, 1fr) auto auto auto / repeat(4, minmax(0, 1fr)); column-gap: 12px; }
     .told .checked li > p { line-height: 1.2; }
+    html:lang(en).told .checked li > p:last-child { height: 2.5em; }
     .more { min-height: 32px; margin-top: 2px; font-size: 0.95rem; }
     .task b { font-size: 1.7rem; }
 }

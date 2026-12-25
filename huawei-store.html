@@ -21,10 +21,18 @@
 
 <body class="story">
     <script src="transition.js"></script>
-    <nav class="top">
-        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back to Selected Works</span></a>
+    <!-- It stays at the top: the way back, which of the five steps this is, the other language -->
+    <header class="bar">
+        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <nav class="where" aria-label="Steps">
+            <a href="#visit">1 <span data-i18n="hw_pro_1">Research</span></a>
+            <a href="#people">2 <span data-i18n="hw_pro_2">People</span></a>
+            <a href="#rule">3 <span data-i18n="hw_pro_3">Space</span></a>
+            <a href="#answers">4 <span data-i18n="hw_pro_4">Interaction</span></a>
+            <a href="#check">5 <span data-i18n="hw_pro_5">Check</span></a>
+        </nav>
         <button type="button" id="langToggle">EN / 中文</button>
-    </nav>
+    </header>
 
     <main>
         <!-- All scenes are moved by scenes.js and drawn by huawei-store.js; without the scripts everything here is plain text with its pictures. -->
@@ -377,15 +385,6 @@
             </div>
         </section>
     </main>
-
-    <!-- Which of the five steps this is, at the top while the steps go by -->
-    <nav class="where" aria-label="Steps">
-        <a href="#visit">1 <span data-i18n="hw_pro_1">Research</span></a>
-        <a href="#people">2 <span data-i18n="hw_pro_2">People</span></a>
-        <a href="#rule">3 <span data-i18n="hw_pro_3">Space</span></a>
-        <a href="#answers">4 <span data-i18n="hw_pro_4">Interaction</span></a>
-        <a href="#check">5 <span data-i18n="hw_pro_5">Check</span></a>
-    </nav>
 
     <footer class="part">
         <h2 data-i18n="hw_part_t">I made this project on my own</h2>

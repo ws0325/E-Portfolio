@@ -24,10 +24,10 @@
     <canvas id="sky" aria-hidden="true"></canvas>
     <canvas id="lights" aria-hidden="true"></canvas>
 
-    <nav class="top">
-        <a href="index.html#guider"><span aria-hidden="true">←</span> <span data-i18n="p1_back_btn">Back to Selected Works</span></a>
+    <header class="bar">
+        <a href="index.html#guider"><span aria-hidden="true">←</span> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
         <button type="button" id="langToggle">EN / 中文</button>
-    </nav>
+    </header>
 
     <main>
         <!-- Each .dock is a place where the one phone stops, and data-screen is what it shows there -->
@@ -220,7 +220,7 @@
     </main>
 
     <!-- The phone that follows the story. elective-guider.js moves it from dock to dock. -->
-    <div class="traveller iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen">
+    <div class="pinned"><div class="traveller iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen">
         <div class="layer is-on" data-layer="demo"><div class="demo"></div></div>
         <div class="layer" data-layer="chat"><div class="chat" aria-hidden="true"></div></div>
         <div class="layer" data-layer="broken"><img class="shot-en" src="images/elective-guider/broken-en.webp" width="880" height="1912" loading="lazy" alt="A grey screen with no course details">
@@ -236,7 +236,7 @@
                     <img class="shot-zh" src="images/elective-guider/community-3-zh.webp" width="880" height="1912" loading="lazy" alt="现在的版本，细线分隔"></div>
         <div class="layer lock" data-layer="lock" aria-hidden="true"><p></p><b>9:41</b></div>
         <div class="layer paper" data-layer="views"><canvas data-picture="views" role="img" tabindex="0" aria-label="Page views per day, 10 to 26 November 2026: 27 on launch night, 377 on 16 November and 565 on 23 November, the two days on which registration opened. Use the arrow keys to read each day."></canvas></div>
-    </div></div></div>
+    </div></div></div></div>
 
     <script src="app.js"></script>
     <script src="stops.js"></script>

@@ -1,6 +1,6 @@
 // The case studies, scene by scene (ar-library.html, huawei-store.html). Every scene stays in place for a while (.hold is sticky). As soon as
 // it is there its picture plays by itself to the end, so nothing ever stops halfway; a scene with several beats (data-beats) goes on to the
-// next one with the scrolling. In the page: <section class="scene" data-scene="name" data-step="1" data-beats="2" data-tall="3">, with .hold,
+// next one with the scrolling. On touch screens the words of the beats move with the finger, and stops.js says which beat is on. In the page: <section class="scene" data-scene="name" data-step="1" data-beats="2" data-tall="3">, with .hold,
 // .words and .picture in it (data-tall: the beats on upright phones). Without the script everything is plain text.
 // wsScenes(build, { before, keep }): build gets the tools below and returns for each scene make (once), lay (whenever the size or the
 // language changes) and play (when a beat begins); before: the stops of what stands above the scenes; keep: what is not reset when a scene is gone.
@@ -184,17 +184,18 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
             if (s.beat >= 0) { s.beat = Math.min(s.beat, n - 1); plan[s.name].play(s, s.beat); }
         }
         // Where the page rests: at every beat of every scene. On touch screens a scene is as long as its beats, so a swipe turns one page
-        const at = (of) => (y, i, list) => ({ y, u: y, of, k: i / Math.max(1, list.length - 1) });
+        const at = (of) => (y, i, list) => ({ y, u: y, of, k: i / Math.max(1, list.length - 1), beat: i, page: !i });
         wsStops.set([...before().map(at('before')), ...scenes.flatMap((s) => {
             const b = s.el.getBoundingClientRect(), n = beats(s), long = b.height - one('.hold', s.el).offsetHeight;
-            return Array.from({ length: n }, (_, i) => b.top + scrollY + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n)).map(at(s.name));
+            s.rests = Array.from({ length: n }, (_, i) => b.top + wsStops.top() + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n));
+            return s.rests.map(at(s.name));
         }), ...wsStops.cover(one('.part')).map(at('part'))]);
         look();
     };
     const where = one('.where'), ways = all('a', where);
     const look = () => {
-        const vh = innerHeight, mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
-        where.classList.toggle('here', !!step); where.classList.toggle('left', !!mid?.el.classList.contains('side'));
+        const vh = innerHeight, on = wsStops.paged && wsStops.turn(), mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
+        where.classList.toggle('here', !!step);
         if (step) ways.forEach((a, i) => { if (i + 1 === +step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
         for (const s of scenes) {
             const b = s.el.getBoundingClientRect(), n = beats(s);
@@ -202,8 +203,15 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
                 if (s.beat >= 0) { stop(s); s.beat = -1; s.el.classList.remove('on'); all('.here, .grown', s.picture).forEach((el) => { if (!keep || !el.closest(keep)) el.classList.remove('here', 'grown'); }); s.texts.forEach((t) => t.classList.remove('now')); }
                 continue;
             }
-            if (s.beat < 0 && (b.top > vh * 0.55 || b.bottom < vh * 0.45)) continue;
-            const beat = wsStops.paged ? clamp(Math.round(-b.top / (vh * wsStops.STEP)), 0, n - 1) : Math.min(n - 1, Math.floor(clamp(-b.top / (b.height - vh)) * n));
+            if (on) {
+                const last = s.texts.length - 1;
+                s.texts.forEach((t, i) => wsStops.words(t, i ? s.rests[i] : -Infinity, i < last ? s.rests[i] : Infinity));
+                if (on.of !== s.name) continue;
+                // Between two beats the picture gives way a little, too, and comes back when the next one begins
+                const y = wsStops.top(), give = y > s.rests[0] && y < s.rests[n - 1] ? clamp((s.rests[on.beat] - y) * 0.4, -24, 24) : 0;
+                if (give !== s.give) { s.give = give; s.picture.style.translate = `0 ${give.toFixed(1)}px`; }
+            } else if (s.beat < 0 && (b.top > vh * 0.55 || b.bottom < vh * 0.45)) continue;
+            const beat = on ? on.beat : Math.min(n - 1, Math.floor(clamp(-b.top / (b.height - vh)) * n));
             if (beat === s.beat) continue;
             stop(s);
             s.beat = beat;
@@ -214,7 +222,7 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
     };
     for (const s of scenes) plan[s.name].make(s);
     let queued = false, wide = innerWidth, wait;
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; look(); }); } }, { passive: true });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; look(); }); } }, { passive: true, capture: true });
     addEventListener('resize', () => { if (matchMedia('(pointer: coarse)').matches && innerWidth === wide) return; wide = innerWidth; clearTimeout(wait); wait = setTimeout(lay, 120); });
     document.addEventListener('ws:language', lay);
     document.fonts?.ready.then(lay);

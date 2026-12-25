@@ -23,10 +23,18 @@
 
 <body class="story">
     <script src="transition.js"></script>
-    <nav class="top">
-        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back to Selected Works</span></a>
+    <!-- It stays at the top: the way back, which of the five steps this is, the other language -->
+    <header class="bar">
+        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <nav class="where" aria-label="Steps">
+            <a href="#asked">1 <span data-i18n="l_pro_1">Understand</span></a>
+            <a href="#ideas">2 <span data-i18n="l_pro_2">Find ideas</span></a>
+            <a href="#paper">3 <span data-i18n="l_pro_3">On paper</span></a>
+            <a href="#grey">4 <span data-i18n="l_pro_4">Wireframes</span></a>
+            <a href="#colour">5 <span data-i18n="l_pro_5">Final design</span></a>
+        </nav>
         <button type="button" id="langToggle">EN / 中文</button>
-    </nav>
+    </header>
 
     <main>
         <!-- What it is, before anything else. All scenes (.scene) are played by ar-case.js; without the script everything here is plain text. -->
@@ -451,15 +459,6 @@
             </div>
         </section>
     </main>
-
-    <!-- Which of the five steps this is, at the top while the steps go by -->
-    <nav class="where" aria-label="Steps">
-        <a href="#asked">1 <span data-i18n="l_pro_1">Understand</span></a>
-        <a href="#ideas">2 <span data-i18n="l_pro_2">Find ideas</span></a>
-        <a href="#paper">3 <span data-i18n="l_pro_3">On paper</span></a>
-        <a href="#grey">4 <span data-i18n="l_pro_4">Wireframes</span></a>
-        <a href="#colour">5 <span data-i18n="l_pro_5">Final design</span></a>
-    </nav>
 
     <footer class="part">
         <h2 data-i18n="l_part_t">What I took part in</h2>

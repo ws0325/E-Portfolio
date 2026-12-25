@@ -19,10 +19,6 @@ body { font-family: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei UI', 'Noto
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-.top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 26px var(--gutter); font-size: 0.98rem; }
-.top a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); text-decoration: none; transition: color 0.3s; }
-.top button { min-height: 44px; padding: 0 4px; color: var(--soft); transition: color 0.3s; }
-.top a:hover, .top button:hover { color: var(--ink); }
 h1, h2 { font-weight: 500; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.1; letter-spacing: -0.035em; }
 html:lang(zh) h2 { line-height: 1.24; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
@@ -31,7 +27,7 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 .words p { max-width: 32em; margin-top: 18px; font-size: clamp(1.05rem, 1.25vw, 1.18rem); line-height: 1.7; color: var(--soft); text-wrap: pretty; }
 
 /* At the very end: what I took part in */
-.part { display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; gap: 0 5vw; padding: clamp(90px, 16vh, 170px) var(--gutter) 70px; }
+.part { display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; align-content: center; gap: 0 5vw; min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); padding: 60px var(--gutter); }
 .part p { color: var(--soft); text-wrap: pretty; }
 .part ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px clamp(24px, 4vw, 70px); margin: clamp(44px, 8vh, 80px) 0; list-style: none; }
 .part li { font-weight: 500; font-size: clamp(1.12rem, 1.45vw, 1.35rem); line-height: 1.4; text-wrap: balance; }
@@ -40,7 +36,6 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 /* --- Upright screens: the same from top to bottom, first the words, then the picture --- */
 @media (max-width: 860px) and (orientation: portrait) {
     :root { --gutter: 18px; }
-    .top { padding: 10px var(--gutter); }
     h2 { font-size: 1.8rem; line-height: 1.16; }
     html:lang(zh) h2 { font-size: 1.7rem; }
     h1 { font-size: 2.2rem; }
@@ -56,8 +51,7 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 @media (max-height: 520px) and (orientation: landscape) {
     h2, html:lang(zh) h2 { font-size: 1.4rem; }
     h1 { font-size: 1.95rem; }
-    .top { padding-top: 2px; padding-bottom: 0; }
-    .words p { margin-top: 6px; font-size: 0.94rem; line-height: 1.42; }
+    .words p { margin-top: 6px; font-size: 0.9rem; line-height: 1.38; }
 }
 
 /* ===== The scenes (scenes.js) ===== */
@@ -75,10 +69,12 @@ html:not(.told) .scene :is(.film, .again) { display: none; }
 html:not(.told) .scene img { max-width: min(100%, 420px); height: auto; }
 .scene small { display: block; font-size: 1.02rem; line-height: 1.4; color: var(--soft); }
 .told .scene { position: relative; height: calc(100vh + var(--long, 45) * 1vh); height: calc(100svh + var(--long, 45) * 1svh); }
-.told .hold { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; padding: clamp(28px, 7.5vh, 84px) var(--gutter) clamp(20px, 4.5vh, 48px); overflow: hidden; }
+.told .hold { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; padding: max(var(--bar) + 4px, min(7.5vh, 84px)) var(--gutter) clamp(20px, 4.5vh, 48px); overflow: hidden; }
 .told .texts { display: grid; }
 .told .scene .words { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(26px); transition: opacity 0.45s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.45s; }
 .told .scene .words.now { opacity: 1; visibility: visible; transform: none; transition-delay: 0.12s, 0.12s, 0s; }
+.paged.told .scene .words { opacity: var(--show, 1); visibility: visible; transform: translateY(var(--pull, 0)); transition: none; } /* they move with the finger (stops.js) */
+.paged.told .picture { transition: translate 0.2s ease-out; }
 .told .scene:not(.side) .words { display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; gap: 0 5vw; }
 .told .scene:not(.side) .words p { margin: 0 0 0.25em; }
 .told .scene:not(.side) .words small { grid-column: 1 / -1; margin-bottom: 8px; }
@@ -112,11 +108,10 @@ html:lang(zh) .brief dd { word-break: keep-all; }
 
 /* Which step this is */
 html:not(.told) .where { display: none; }
-.where { position: fixed; z-index: 4; top: clamp(8px, 2.2vh, 24px); right: var(--gutter); display: flex; gap: clamp(18px, 2vw, 32px); font-size: 0.98rem; line-height: 1.3; color: var(--soft); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
+.where { display: flex; gap: clamp(18px, 2vw, 32px); margin-right: clamp(26px, 3.4vw, 56px); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
 .where.here { opacity: 1; visibility: visible; transition-delay: 0s; }
-.where a { display: flex; align-items: center; gap: 0.4em; min-height: 32px; text-decoration: none; background: linear-gradient(var(--orange) 0 0) 0 100% / 0 3px no-repeat; transition: color 0.3s, background-size 0.45s; }
-.where a:hover { color: var(--ink); }
-.where [aria-current] { font-weight: 600; color: var(--ink); background-size: 100% 3px; }
+.bar .where a { gap: 0.4em; min-height: 32px; background: linear-gradient(var(--orange) 0 0) 0 100% / 0 3px no-repeat; transition: color 0.3s, background-size 0.45s; }
+.bar .where [aria-current] { font-weight: 600; color: var(--ink); background-size: 100% 3px; }
 
 /* The five steps */
 .told .process li { position: absolute; left: var(--x); top: var(--y); width: var(--room); translate: -50% 0; text-align: center; }
@@ -148,18 +143,20 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
 /* What comes next */
 /* --- The scenes on upright screens, small ones and phones held sideways --- */
 @media (max-width: 860px) and (orientation: portrait) {
-    .told .hold, .told .side .hold { display: flex; padding: 26px var(--gutter) 18px; }
+    .told .hold, .told .side .hold { display: flex; padding: calc(var(--bar) + 6px) var(--gutter) 18px; }
     .told .scene .words, .told .scene:not(.side) .words { display: block; align-self: start; }
     .told .scene:not(.side) .words p { max-width: none; margin-top: 10px; }
     .told .picture, .told .side .picture { width: 100%; height: auto; margin-top: 16px; }
-    .part { display: block; padding-block: 80px 50px; }
+    .part { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-block: 40px; }
     .part p { margin-top: 12px; }
     .part ul { grid-template-columns: 1fr; gap: 14px; margin: 30px 0; }
     .told .brief .hold { padding-top: 60px; }
     .brief dl { gap: 10px 18px; margin-top: 14px; }
     .brief :is(dt, dd) { font-size: 1rem; line-height: 1.32; }
-    .where { top: 21px; gap: 2px; font-size: 1rem; }
-    .where a { min-width: 24px; min-height: 32px; justify-content: center; }
+    .bar i { display: none; } /* room for the steps */
+    .bar .btn-back { margin: 0; }
+    .where { gap: 2px; margin: 0; font-size: 1rem; }
+    .bar .where a { min-width: 24px; justify-content: center; }
     .where a:not([aria-current]) span { display: none; }
     .where [aria-current] { margin-inline: 5px; }
     .told .process li { width: 100%; translate: 0 -50%; text-align: left; }
@@ -182,10 +179,9 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
     html.told { font-size: 125%; }
 }
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
-    .told .hold, .told .side .hold { padding-top: 18px; padding-bottom: 12px; }
+    .told .hold, .told .side .hold { padding-top: calc(var(--bar) + 4px); padding-bottom: 12px; }
     .told .picture, .told .side .picture { margin-top: 10px; }
     .process span { display: none; }
-    .where { top: 12px; }
     .told .brief .hold { padding-top: 50px; }
     .brief h1 { font-size: 1.85rem; }
     .told .note p { font-size: 0.95rem; line-height: 1.24; }
@@ -197,18 +193,20 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
     .where a:not([aria-current]) { display: none; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-    .told .hold { padding: 14px var(--gutter) 10px; }
+    .told .hold { padding: calc(var(--bar) + 3px) var(--gutter) 10px; }
     .told .picture { margin-top: 8px; }
     .told .side .hold { grid-template-columns: 44vw minmax(0, 1fr); gap: 3vw; }
     .told .brief .hold { padding-top: 48px; }
     .brief dl { gap: 6px 18px; margin-top: 10px; }
     .brief :is(dt, dd) { font-size: 0.88rem; line-height: 1.3; }
-    .where { top: 7px; gap: 4px; font-size: 0.92rem; }
-    .where.left { right: auto; left: calc(var(--gutter) - 6px); }
-    .where a { min-width: 24px; min-height: 28px; justify-content: center; }
+    .where { gap: 4px; font-size: 0.92rem; }
+    .bar .where a { min-width: 24px; min-height: 28px; justify-content: center; }
     .where a:not([aria-current]) span { display: none; }
     .where [aria-current] { margin-inline: 5px; }
-    .told .scene:not(.side) .words { grid-template-columns: 1fr 1fr; gap: 0 3vw; }
+    /* The text stands beside both lines of the title, and the picture gets the height */
+    .told .scene:not(.side) .words { grid-template: auto 1fr / 1fr 1.25fr; gap: 0 3vw; }
+    .told .scene:not(.side) .words small { grid-column: 1; }
+    .told .scene:not(.side) .words small ~ p { grid-area: 1 / 2 / span 2; margin: 0; }
     .told .scene small, .told .side .words small { margin: 0; font-size: 0.84rem; }
     .process b { margin: 3px 0 0; font-size: 0.92rem; line-height: 1.25; }
     .process span, .again { font-size: 0.84rem; line-height: 1.25; }
@@ -217,6 +215,10 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
     .told .stuck { margin-top: 4vh; }
     .told .wants { margin-top: 0; }
     .told .persona .picture { gap: 0 44px; }
+    .part { grid-template-columns: 1fr 1.4fr; padding-block: 16px; }
+    .part :is(p, .note-end) { font-size: 0.92rem; line-height: 1.4; }
+    .part ul { gap: 14px 3vw; margin: 22px 0; }
+    .part li { font-size: 1rem; line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }

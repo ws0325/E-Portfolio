@@ -54,9 +54,10 @@
             const k = clamp((t - a[0]) / (b[0] - a[0]));
             return [1, 2].map((n) => a[n].map((v, c) => mix(v, b[n][c], k) / 255));
         };
+        const top = (t) => { const c = `rgb(${colours(t)[0].map((v) => Math.round(v * 255))})`; root.style.setProperty('--sheet', c); return c; }; // the bar is as light as the sky behind it
         if (!gl) {
             canvas.remove();
-            return { size() {}, draw(t) { root.style.background = `rgb(${colours(t)[0].map((v) => Math.round(v * 255))})`; } };
+            return { size() {}, draw(t) { root.style.background = top(t); } };
         }
         const shader = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); return s; };
         const program = gl.createProgram();
@@ -91,6 +92,7 @@
             draw(t) {
                 if (Math.abs(t - last) < 0.0005) return;
                 last = t;
+                top(t);
                 const [high, low] = colours(t);
                 gl.uniform2f(uSize, canvas.width, canvas.height);
                 gl.uniform3fv(uHigh, high);
@@ -182,14 +184,17 @@
     }));
     const forms = $$('[data-form]').map((el) => ({ el, shape: SHAPES[el.dataset.form], places: [], top: 0 }));
     const dawn = $('.dawn');
+    const bar = $('.bar');
     const pointer = { x: -999, y: -999 };
     let picked = -1;
     let morning = 0;
 
     // On an upright phone the page is one stage. Every scene (.act) lies in the same place, the words take turns
-    // there, and the phone never leaves the screen. from/to: the scroll positions between which an act is on.
+    // there, and the phone never leaves the screen. from/to: the scroll positions between which an act is on; beats: what there
+    // is to see, one after the other (measureActs).
     const acts = $$('.act').map((el) => ({ el, stage: el.matches('.hold') ? el.firstElementChild : $('.stage, .dawn-stage', el), from: 0, to: 0, show: -1 }));
     const actOf = (el) => acts.find((a) => a.el === el.closest('.act'));
+    let beats = [];
     let V = 0;
 
     const layout = () => {
@@ -203,7 +208,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         sky.size();
         measure();
-        const y = window.scrollY;
+        const y = wsStops.top();
         forms.forEach((form) => {
             const { el } = form;
             form.places = form.shape(el.clientWidth, el.clientHeight, el);
@@ -225,16 +230,16 @@
     // Where the page rests (stops.js): on an upright phone at every beat, otherwise at every scene, and in the pinned ones at every part
     const PARTS = { steps: 3, bug: 2, talk: 3 };
     const stops = () => {
-        const y = window.scrollY;
-        const list = slim.matches
-            ? acts.flatMap((a, i) => { const n = BEATS[a.el.dataset.act] || 1; return Array.from({ length: n }, (_, k) => (!i ? 0 : wsStops.paged && i === acts.length - 1 ? a.to : mix(a.from, a.to, (k + 0.5) / n))); })
+        const y = wsStops.top();
+        const at = (el) => (top, i, all) => ({ y: top, u: top, of: actOf(el).el.dataset.act, k: i / Math.max(1, all.length - 1) });
+        wsStops.set(slim.matches
+            ? beats.map((b, i) => ({ y: b.y, u: b.y, of: b.act.el.dataset.act, k: b.k, beat: i }))
             : $$('main .duo:not(.stage), main .desk, main .scene:not(.stage), main .pin, main .dawn').flatMap((el) => {
                 const box = el.getBoundingClientRect();
                 const n = el === dawn ? 1 : PARTS[el.dataset.act];
-                if (!n) return wsStops.cover(el);
-                return Array.from({ length: n }, (_, k) => box.top + y + (el === dawn ? (wsStops.paged ? 0.4 : 0.72) : (k + 0.5) / n) * (box.height - V));
-            });
-        wsStops.set(list.map((at) => ({ y: at, u: at })));
+                if (wsStops.paged && el.matches('.wide')) return [box.top + y, box.bottom + y - V].map(at(el)); // first the words, then the chart
+                return (n ? Array.from({ length: n }, (_, k) => box.top + y + (el === dawn ? (wsStops.paged ? 0.4 : 0.72) : (k + 0.5) / n) * (box.height - V)) : wsStops.cover(el)).map(at(el));
+            }));
     };
     if (wsStops.paged) Object.entries(PARTS).forEach(([name, n]) => $(`[data-act='${name}']`).style.setProperty('--long', 100 + n * 100 * wsStops.STEP));
 
@@ -252,17 +257,18 @@
         const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
         before = now;
         const quiet = still.matches;
-        const y = window.scrollY;
+        const y = wsStops.top();
+        const at = slim.matches && where(y);
+        const beat = at && at.on;
 
         // The hour: nothing happens until registration day, when the paper warms up and the sun rises
         const dawnTop = dawn.getBoundingClientRect().top + y;
-        const up = wsStops.paged ? plays('dawn', slim.matches ? Math.sign(beatOf(y).i - acts.findIndex((a) => a.el === dawn)) : y < dawnTop - H * 0.35 ? -1 : 0, dt, 2.6) : progressOf(dawn);
-        morning = y < dawnTop ? 0.3 * clamp(y / dawnTop) : 0.3 + 0.7 * clamp(up / 0.62);
+        const up = wsStops.paged ? plays('dawn', beat ? Math.sign(acts.indexOf(beat.act) - acts.indexOf(actOf(dawn))) : y < dawnTop - H * 0.35 ? -1 : 0, dt, 2.6) : progressOf(dawn);
+        morning = y < dawnTop && !(wsStops.paged && up) ? 0.3 * clamp(y / dawnTop) : 0.3 + 0.7 * clamp(up / 0.62);
         sky.draw(morning);
         $('.words', dawn).classList.toggle('is-up', up > (wsStops.paged ? 0.3 : 0.56));
 
-        if (slim.matches) direct(y, now, dt);
-        const beat = slim.matches && beatOf(y);
+        if (at) direct(y, now, dt, at);
         const active = forms.find((f) => (beat ? beat.act === actOf(f.el) && !(beat.phone && f.shape === chart) : y >= f.from && y <= f.to));
         const box = active && active.el.getBoundingClientRect();
         let shift = 0;
@@ -276,6 +282,7 @@
         const since = active === frame.last ? frame.since + dt : 0;
         frame.last = active;
         frame.since = since;
+        bar.classList.toggle('clear', active?.shape === sun); // its light reaches the upper edge of the screen
 
         ctx.clearRect(0, 0, W, H);
         if (active && active.shape === sun) {
@@ -334,7 +341,7 @@
                 ctx.fill();
             }
         });
-        travel(y, dt, now);
+        travel(y, dt, now, at);
         pictures.forEach((p) => {
             const host = p.step || p.layer;
             if (host ? host.classList.contains(p.step ? 'is-now' : 'is-on') : p.seen && !(slim.matches && p.act.show <= 0)) p.draw(now);
@@ -362,10 +369,9 @@
         const detail = c.type === 'pending' ? typeName('pending') : weight ? say(`exams ${weight}%`, `考试占 ${weight}%`) : say('no exams', '没有考试');
         reading.textContent = `${c.code}  ${courseName(c)}${say(', ', '，')}${detail}${say(`, opened ${c.opens} times`, `，被打开 ${c.opens} 次`)}`;
     };
-    courseBox.addEventListener('pointermove', pick);
-    courseBox.addEventListener('pointerdown', (e) => { pick(e); if (picked >= 0 && !slim.matches) demo.open(courses[picked].code); });
-    // On an upright phone the tap brings the phone; a click, because pointerdown is also the start of a swipe
-    courseBox.addEventListener('click', () => { if (picked >= 0 && slim.matches) { peek = window.scrollY; demo.open(courses[picked].code); } });
+    wsStops.hand(courseBox, (e) => { pick(e); if (picked >= 0 && !slim.matches) demo.open(courses[picked].code); }, pick);
+    // On an upright phone the tap brings the phone
+    courseBox.addEventListener('click', () => { if (picked >= 0 && slim.matches) { demo.open(courses[picked].code); wsStops.next(); } });
     courseBox.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { picked = -1; reading.textContent = hint(); } });
     $$('.sorts button').forEach((button) => button.addEventListener('click', () => {
         sort = button.dataset.sort;
@@ -395,11 +401,13 @@
         x.fillText(text, px, py);
     };
     const count = (n) => Math.round(n).toLocaleString('en-US');
+    const low = matchMedia('(max-height: 520px) and (orientation: landscape)');
+    const LEAST = { filters: 185, share: 165, tidy: 150, voices: 290 }; // a phone on its side leaves less height than that: then the whole drawing gets smaller
     const pictures = [];
     const picture = (name, make) => {
         const canvas = $(`[data-picture="${name}"]`);
         const x = canvas.getContext('2d');
-        const me = { canvas, name, act: actOf(canvas), start: null, seen: false, step: canvas.closest('.step'), layer: canvas.closest('.layer'), at: null };
+        const me = { canvas, name, act: actOf(canvas), start: null, seen: false, step: canvas.closest('.step'), layer: canvas.closest('.layer'), at: null, scale: 1 };
         const draw = make(me);
         me.draw = (now) => {
             const w = canvas.clientWidth;
@@ -409,10 +417,11 @@
                 canvas.width = Math.round(w * dpr);
                 canvas.height = Math.round(h * dpr);
             }
-            x.setTransform(dpr, 0, 0, dpr, 0, 0);
-            x.clearRect(0, 0, w, h);
+            const k = me.scale = low.matches ? Math.min(1, h / (LEAST[name] || 1)) : 1;
+            x.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+            x.clearRect(0, 0, w / k, h / k);
             if (me.start === null) return;
-            draw(x, w, h, still.matches ? 60 : (now - me.start) / 1000);
+            draw(x, w / k, h / k, still.matches ? 60 : (now - me.start) / 1000);
             x.globalAlpha = 1;
         };
         new IntersectionObserver(([entry]) => {
@@ -420,9 +429,8 @@
             if (me.start === null && !slim.matches && !me.step && !me.layer && entry.intersectionRatio >= 0.45) me.start = performance.now();
         }, { threshold: [0, 0.45] }).observe(canvas);
         // offsetX also holds when the phone is turned
-        const point = (e) => { me.at = { x: e.offsetX, y: e.offsetY }; };
-        canvas.addEventListener('pointermove', point);
-        canvas.addEventListener('pointerdown', point);
+        const point = (e) => { me.at = { x: e.offsetX / me.scale, y: e.offsetY / me.scale }; };
+        wsStops.hand(canvas, point, point);
         canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') me.at = null; });
         pictures.push(me);
         return me;
@@ -479,8 +487,9 @@
                 const mid = l.y1 + l.size / 2;
                 const value = over === l ? count(l.n) : `${Math.round((100 * l.n) / total)}%`;
                 if (l.main) {
-                    write(x, value, right + 14, mid + 6, small ? 34 : 52, INK, { weight: 500 });
-                    write(x, typeName(l.type), right + 15, mid + (small ? 27 : 32), 16, SOFT);
+                    const base = me.scale < 1 ? Math.max(mid, 34) : mid;
+                    write(x, value, right + 14, base + 6, small ? 34 : 52, INK, { weight: 500 });
+                    write(x, typeName(l.type), right + 15, base + (small ? 27 : 32), 16, SOFT);
                 } else {
                     write(x, value, right + 14, mid, small ? 17 : 18, INK, { weight: 500, base: 'middle' });
                     write(x, typeName(l.type), right + (small ? 57 : 62), mid, small ? 15 : 15, SOFT, { base: 'middle' });
@@ -539,13 +548,16 @@
     // What people asked: speech bubbles, as large as the number of questions
     picture('questions', (me) => {
         const TOPICS = { course: ['one course', '具体课程'], content: ['course content', '课程内容'], other: ['other', '其他'], exam: ['exams', '考试'], workload: ['workload', '工作量'], group: ['group work', '小组作业'] };
+        const least = () => (low.matches ? 8.4 : 9.5); // smaller type than that does not go into a bubble, but below it
         let bubbles = [];
         let size = '';
         const pack = (w, h) => {
             size = `${w}x${h}`;
+            const edge = low.matches ? w - 74 : w; // there the smallest one has no room above the others, but next to them
             const sum = stats.topics.reduce((s, [, n]) => s + n, 0);
-            const k = Math.sqrt((0.5 * w * h) / (Math.PI * sum));
-            bubbles = stats.topics.map(([key, n], i) => ({ key, n, r: k * Math.sqrt(n), x: w * (0.2 + 0.6 * seeded(i + 3)), y: h * (0.3 + 0.4 * seeded(i + 9)), grow: 1 }));
+            const row = stats.topics.reduce((s, [key, n]) => (key === 'group' ? s : s + Math.sqrt(n)), 0);
+            const k = Math.min(Math.sqrt((0.5 * w * h) / (Math.PI * sum)), (h - 14) / 2 / Math.sqrt(Math.max(...stats.topics.map(([, n]) => n))), low.matches ? (edge - 50) / 2 / row : 1e9);
+            bubbles = stats.topics.map(([key, n], i) => ({ key, n, r: k * Math.sqrt(n), x: low.matches && key === 'group' ? w - 37 : w * (0.2 + 0.6 * seeded(i + 3)), y: h * (0.3 + 0.4 * seeded(i + 9)), grow: 1 }));
             for (let i = 0; i < 700; i++) {
                 bubbles.forEach((a) => {
                     const small = a.key === 'group';
@@ -559,7 +571,7 @@
                         const over = a.r + b.r + 9 - d;
                         if (over > 0) { a.x += (dx / d) * over * 0.4; a.y += (dy / d) * over * 0.4; }
                     });
-                    a.x = clamp(a.x, a.r + 2, w - a.r - 2);
+                    a.x = clamp(a.x, a.r + 2, (small ? w : edge) - a.r - 2);
                     a.y = clamp(a.y, a.r + 2, h - a.r - 10);
                 });
             }
@@ -591,13 +603,13 @@
                 const big = Math.min(38, r * 0.56);
                 x.font = `400 ${15}px ${FONT}`;
                 const fits = Math.min(15, (15 * r * 1.6) / x.measureText(label).width);
-                if (fits >= 9.5) {
+                if (fits >= least()) {
                     write(x, b.n, px, py + big * 0.12, big, ink, { align: 'center', weight: 500 });
                     write(x, label, px, py + big * 0.12 + fits * 1.35, fits, ink, { align: 'center' });
                 } else write(x, b.n, px, py, Math.max(11, big), ink, { align: 'center', base: 'middle' });
                 x.globalAlpha = 1;
             });
-            const lost = bubbles.filter((b) => { x.font = `400 15px ${FONT}`; return (15 * b.r * 1.6) / x.measureText(say(...TOPICS[b.key])).width < 9.5; });
+            const lost = bubbles.filter((b) => { x.font = `400 15px ${FONT}`; return (15 * b.r * 1.6) / x.measureText(say(...TOPICS[b.key])).width < least(); });
             lost.forEach((b) => { x.globalAlpha = out((t - 1.6) / 0.5); x.font = `400 14px ${FONT}`; const half = slim.matches ? x.measureText(say(...TOPICS[b.key])).width / 2 + 2 : 30; write(x, say(...TOPICS[b.key]), clamp(b.x, half, w - half), b.y + b.r + 20, slim.matches ? 14 : 11, SOFT, { align: 'center' }); x.globalAlpha = 1; });
         };
     });
@@ -614,7 +626,7 @@
             const join = inOut((t - 1.5) / 1.2);
             const place = (i, n, home, homes) => mix(((i + 0.5) / n) * w, ((home + 0.5) / homes) * w, join);
             const corners = [[5, 0], [8, 0], [12, 0], [18, 1], [999, 1]];
-            const bw = Math.min(150, w / 5 - (small ? 12 : 34));
+            const bw = Math.min(150, w / 5 - (small ? 12 : 34), h * 0.45);
             const bh = bw * 0.5;
             corners.forEach(([r, home], i) => {
                 const target = home ? 999 : 12;
@@ -628,7 +640,7 @@
             [[400, 0], [500, 0], [600, 1], [700, 1]].forEach(([weight, home], i) => {
                 const last = weight === 400 || weight === 600;
                 x.globalAlpha = out((t - 0.5 - i * 0.1) / 0.6) * (last ? 1 : 1 - inOut((t - 2.2) / 0.5));
-                write(x, 'Aa', place(i, 4, home, 2), h * 0.72, (small ? 38 : 60) * mix(1, 1.2, join), INK, { align: 'center', base: 'middle', weight });
+                write(x, 'Aa', place(i, 4, home, 2), h * 0.72, Math.min(small ? 38 : 60, h * 0.32) * mix(1, 1.2, join), INK, { align: 'center', base: 'middle', weight });
             });
             const swap = inOut((t - 2) / 0.6);
             [['5', '2', say('corner sizes', '种圆角'), h * 0.49], ['4', '2', say('font weights', '种字重'), h * 0.95]].forEach(([a, b, label, y]) => {
@@ -1015,10 +1027,10 @@
     // The scenes in DOUBLE have a wide chart or a phone with a lot to read on it. They are shown one after the other instead:
     // first the words with the chart or the figure, then the phone.
     const DOUBLE = ['courses', 'steps', 'look', 'bug', 'talk', 'voices'];
-    const BEATS = { courses: 2, steps: 6, bug: 3, talk: 4 };
+    const BEATS = { courses: 2, steps: 6, bug: 3, talk: 4 }; // steps: words, phone, words, phone, words, phone; the others: words, then the phone
     const ratioOf = (film) => { const [wide, high] = getComputedStyle(film).aspectRatio.split('/').map(Number); return wide / high; };
     const giveRoom = () => acts.forEach(({ el }) => {
-        const name = el.dataset.act;
+        const name = el.dataset.act, hat = bar.offsetHeight + 8; // everything stands below the bar
         if (name === 'dawn') return;
         const set = (key, v) => el.style.setProperty(key, String(Math.round(v * 10) / 10));
         const place = (top, words, size, tall) => {
@@ -1028,11 +1040,11 @@
             set('--size', size);
         };
         set('--size', 0);
-        if (name === 'views') { place(28, $('.reveal', el).offsetHeight + 26, 0, (W * 0.94) / 2.105 + 120); return; }
+        if (name === 'views') { place(hat, $('.reveal', el).offsetHeight + 26, 0, (W * 0.94) / 2.105 + 120); return; }
         if (name === 'desk') { // the phone stands in front of the lower corner of the Mac
             const mac = $('.mac', el).offsetHeight * 0.86;
-            const size = Math.min(W * 0.47, (V - 48 - mac) / TALL);
-            place(28, mac, size, size * TALL);
+            const size = Math.min(W * 0.47, (V - hat - 20 - mac) / TALL);
+            place(hat, mac, size, size * TALL);
             return;
         }
         if (DOUBLE.includes(name)) {
@@ -1040,22 +1052,22 @@
             const film = $('.film', words);
             if (film) film.style.width = '0';
             set('--chart', 0);
-            const chart = clamp(V - 48 - words.offsetHeight, 120, W * (name === 'voices' ? 0.9 : 0.68)); // the ring is not wide but round
+            const chart = clamp(V - hat - 20 - words.offsetHeight, 120, W * (name === 'voices' ? 0.9 : 0.68)); // the ring is not wide but round
             set('--chart', chart);
             if (film) film.style.width = `${Math.round(chart * ratioOf(film))}px`;
-            const top = 28 + Math.max(0, V - 48 - words.offsetHeight) * 0.4;
+            const top = hat + Math.max(0, V - hat - 20 - words.offsetHeight) * 0.4;
             const list = $('.states', words);
             const title = list ? list.offsetHeight : Math.max(0, ...$$('h2', words).map((h) => h.offsetHeight)); // what stays above the phone
-            const size = Math.min(W * 0.76, (V - 28 - title - 18 - 20) / TALL);
-            const spare = V - 28 - title - 18 - 20 - size * TALL;
+            const size = Math.min(W * 0.76, (V - hat - title - 18 - 20) / TALL);
+            const spare = V - hat - title - 18 - 20 - size * TALL;
             set('--top', top);
-            set('--at', 28 + title + 18 + spare * 0.5);
+            set('--at', hat + title + 18 + spare * 0.5);
             // The title, or the list of what the phone shows, goes up when the phone comes
-            set('--lift', top - 28 - spare * 0.3 + (list ? list.parentElement.offsetTop : 0));
+            set('--lift', top - hat - spare * 0.3 + (list ? list.parentElement.offsetTop : 0));
             set('--size', size);
             return;
         }
-        const [top, gap, most] = { open: [84, 18, (W - 24) / 2.82], end: [28, 18, (W - 36) / 2.46] }[name] || [28, 0, W * 0.5];
+        const [top, gap, most] = { open: [hat + 18, 18, (W - 24) / 2.82], end: [hat, 18, (W - 36) / 2.46] }[name] || [hat, 0, W * 0.5];
         const fits = () => (V - top - $('.words', el).offsetHeight - gap - 20) / TALL;
         if (name === 'open') {
             root.classList.remove('is-tight');
@@ -1075,9 +1087,13 @@
     });
     const measureActs = (y) => {
         giveRoom();
-        if (wsStops.paged) acts.forEach(({ el }, i) => el.style.setProperty('--for', ((BEATS[el.dataset.act] || 1) - (i && i < acts.length - 1 ? 0 : 0.5)) * 100 * wsStops.STEP));
+        const final = acts.length - 1;
+        if (wsStops.paged) acts.forEach(({ el }, i) => el.style.setProperty('--for', ((BEATS[el.dataset.act] || 1) - (i && i < final ? 0 : 0.5)) * 100 * wsStops.STEP));
+        beats = [];
         acts.forEach((a, i) => {
             const box = a.el.getBoundingClientRect();
+            const name = a.el.dataset.act;
+            const n = BEATS[name] || 1;
             a.from = box.top + y;
             a.to = a.from + box.height - V;
             const d = docks.find((dock) => dock.el.closest('.act') === a.el);
@@ -1086,12 +1102,18 @@
             d.act = a;
             d.pin = a.el;
             d.spot = { x: place.left + place.width / 2, y: place.top - stage.top + place.height / 2, w: land ? place.height : place.width, turn: land ? d.turn : 0, tilt: d.tilt };
-            d.from = i ? a.from + V * 0.2 : -Infinity;
-            d.to = i < acts.length - 1 ? a.to - V * 0.24 : Infinity;
+            a.beats = Array.from({ length: n }, (_, k) => {
+                const at = !i ? 0 : wsStops.paged && i === final ? a.to : mix(a.from, a.to, (k + 0.5) / n); // where the page rests for it
+                // from, to: where nothing moves. On touch screens everything goes with the finger, so that is only this one place
+                const [from, to] = wsStops.paged ? [at, at] : [mix(a.from, a.to, k / n) + V * 0.15, mix(a.from, a.to, (k + 1) / n) - V * 0.15];
+                // step: which of the three steps, or which state of the phone
+                return { act: a, k: k / Math.max(1, n - 1), y: at, from, to, dock: d, phone: name === 'steps' ? k % 2 === 1 : n > 1 ? k > 0 : !DOUBLE.includes(name), step: name === 'steps' ? k >> 1 : Math.max(0, k - 1) };
+            });
+            beats.push(...a.beats);
         });
     };
     const measure = () => {
-        const y = window.scrollY;
+        const y = wsStops.top();
         if (slim.matches) { measureActs(y); return; }
         $$('.beside .film').forEach((film) => { film.style.width = ''; }); // set there, if the device was upright before
         docks.forEach((d) => {
@@ -1114,7 +1136,7 @@
     const spot = (d) => {
         if (slim.matches) {
             // The last act scrolls away in the normal way, and the phone goes with it
-            const gone = d.act === acts[acts.length - 1] ? Math.max(0, window.scrollY - d.act.to) : 0;
+            const gone = d.act === acts[acts.length - 1] ? Math.max(0, wsStops.top() - d.act.to) : 0;
             return { ...d.spot, y: d.spot.y - gone };
         }
         const box = d.el.getBoundingClientRect();
@@ -1123,43 +1145,38 @@
     };
     // How far the page-view line has got
     const lineAt = () => clamp(((wsStops.paged ? clocks.views || 0 : progressOf($('[data-act="views"]'))) - 0.12) / 0.7);
-    // Upright phones: the scroll only decides which beat it is. The way there takes its own time and always goes to the end, so
-    // wherever the thumb stops, nothing is left halfway.
+    // Upright phones: between which two beats the page is (a, b), how far (t), and which one is on. The words and the phone go
+    // with the finger; the pictures begin as soon as it is clear where it goes, and always play to their end.
     const tally = $('.tally');
     const total = views.map(([, n]) => n);
-    let peek = null; // a tapped circle brings the phone at once
-    const beatOf = (y) => {
-        let i = 0;
-        while (i < acts.length - 1 && y >= acts[i + 1].from) i++;
-        const act = acts[i];
-        const name = act.el.dataset.act;
-        const run = clamp((y - act.from) / Math.max(1, act.to - act.from));
-        const n = BEATS[name] ? Math.min(BEATS[name] - 1, Math.floor(run * BEATS[name])) : 0;
-        if (peek !== null && (name !== 'courses' || Math.abs(y - peek) > V * 0.2)) peek = null;
-        const phone = name === 'steps' ? n % 2 === 1 : BEATS[name] ? n > 0 || peek !== null : !DOUBLE.includes(name);
-        // step: which of the three steps, or which state of the phone
-        return { i, act, run, step: name === 'steps' ? n >> 1 : Math.max(0, n - 1), phone, order: i * 10 + n, place: phone ? `${i}` : `${i}/${n}` };
+    const where = (y) => {
+        let i = beats.length - 1;
+        while (i && y < beats[i].from) i--;
+        const [a, b] = [beats[i], beats[i + 1] || beats[i]];
+        const t = a === b ? 0 : clamp((y - a.to) / (b.from - a.to));
+        return { a, b, t, on: wsStops.paged ? beats[wsStops.turn().beat] || beats[beats.length - 1] : t < 0.5 ? a : b };
     };
-    const flight = { beat: null, from: null, goal: null, start: 0, last: null };
-    const direct = (y, now, dt) => {
-        const beat = beatOf(y);
-        const moving = now - flight.start < 300;
+    const direct = (y, now, dt, { on }) => {
+        const start = (p) => { if (p && p.start === null) p.start = now; };
+        const between = (first, second) => clamp((y - first.to) / (second.from - first.to));
         acts.forEach((a, i) => {
-            const on = i === beat.i;
-            if (!on) a.side = i > beat.i ? 1 : -1;
-            const goal = Number(on);
-            const raw = a.raw ?? goal;
-            a.raw = still.matches ? goal : on ? (moving && raw === 0 ? 0 : Math.min(1, raw + dt / 0.5)) : Math.max(0, raw - dt / 0.24);
-            const show = inOut(a.raw);
-            a.el.classList.toggle('is-phone', on && beat.phone && DOUBLE.includes(a.el.dataset.act));
-            if (show === a.show) return;
-            a.show = show;
-            a.el.style.setProperty('--show', show.toFixed(3));
-            a.el.style.setProperty('--slide', still.matches ? 0 : ((1 - show) * (a.side || 1)).toFixed(3));
-            a.el.classList.toggle('is-live', on && show > 0.6);
-            if (show > 0.3) pictures.forEach((p) => { if (p.act === a && p.start === null && !p.step && !p.layer) p.start = now; });
+            const name = a.el.dataset.act;
+            const mine = on.act === a;
+            a.show = wsStops.words(a.el, i ? a.beats[0].from : -Infinity, i < acts.length - 1 ? a.beats[a.beats.length - 1].to : Infinity);
+            a.el.classList.toggle('is-live', mine && a.show > 0.6);
+            a.el.classList.toggle('is-phone', mine && on.phone && DOUBLE.includes(name));
+            if (mine && a.show > 0.3) pictures.forEach((p) => { if (p.act === a && !p.step && !p.layer) start(p); });
+            if (name === 'steps') {
+                $$('.step', a.el).forEach((el, n, all) => {
+                    const [first, second] = a.beats.slice(n * 2);
+                    const show = wsStops.words(el, n ? first.from : -Infinity, n < all.length - 1 ? second.to : Infinity);
+                    el.style.setProperty('--away', between(first, second).toFixed(3));
+                    el.classList.toggle('is-now', a.show * show > 0);
+                    if (mine && on.step === n && show > 0.3) start(pictures.find((p) => p.step === el));
+                });
+            } else if (a.beats.length > 1) a.el.style.setProperty('--away', between(a.beats[0], a.beats[1]).toFixed(3)); // how far the phone has pushed the words away
         });
-        const side = (name) => Math.sign(beat.i - acts.findIndex((a) => a.el.dataset.act === name));
+        const side = (name) => Math.sign(acts.indexOf(on.act) - acts.findIndex((a) => a.el.dataset.act === name));
         const desk = wsStops.paged ? plays('desk', side('desk'), dt, 3.2) : progressOf($('[data-act="desk"]'));
         if (wsStops.paged) plays('views', side('views'), dt, 4.4);
         if (!wiped && desk > 0 && desk < 1) wipe(100 - 100 * inOut((desk - 0.24) / 0.42));
@@ -1191,44 +1208,32 @@
         if (d.screen === 'talk') { const i = part(3); mark(i); return `community-${i + 1}`; }
         return { home: 'demo', course: 'demo', steps: 'demo', quiet: 'community-3' }[d.screen] || d.screen;
     };
-    // The beats on an upright phone: the phone comes in from the right, goes on to the left, or swings to its next place
-    const fly = (y, now) => {
-        const beat = beatOf(y);
-        const d = docks.find((k) => k.act === beat.act);
-        const goal = beat.phone ? spot(d) : null;
-        const before = flight.beat;
-        if (before?.place !== beat.place) {
-            const ahead = !before || beat.order > before.order;
-            const away = (side) => ({ x: W / 2 + side * W * 0.95, y: V * 0.56, w: W * 0.6, turn: 0, tilt: side * 40 });
-            const seen = before && (before.phone || now - flight.start < 500);
-            flight.from = !before ? { ...(goal || away(1)), y: V * 1.7 } : seen ? flight.last : away(ahead ? 1 : -1);
-            flight.old = seen ? flight.dock : d;
-            flight.swing = seen && goal ? (beat.i % 2 ? 40 : -40) : 0;
-            flight.goal = goal ? null : away(ahead ? -1 : 1);
-            flight.dock = d;
-            flight.start = now;
-        }
-        flight.beat = beat;
-        const t = clamp((now - flight.start) / (before ? 850 : 1500));
-        const k = still.matches ? 1 : before ? inOut(t) : out(t);
-        const [a, b] = [flight.from, goal || flight.goal];
-        const half = Math.sin(Math.PI * k);
-        const p = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k) * (flight.swing ? 1 - 0.08 * half : 1), turn: mix(a.turn, b.turn, k), tilt: mix(a.tilt, b.tilt, k) + flight.swing * half };
-        flight.last = p;
-        // Never quite still while the page scrolls
-        const sway = goal && !goal.turn && !still.matches ? Math.sin(beat.run * Math.PI * (d.screen === 'steps' ? 6 : 2)) * 7 * k : 0;
-        return { p: { ...p, tilt: p.tilt + sway }, k, d: k >= 0.4 || flight.old === d ? d : flight.old, beat };
+    // Upright phones: from one beat to the next the phone comes in from the right, goes on to the left, or swings to its next place
+    let born = 0;
+    const fly = (now, { a, b, t, on }) => {
+        born ||= now;
+        const beside = (side) => ({ x: W / 2 + side * W * 0.95, y: V * 0.56, w: W * 0.6, turn: 0, tilt: side * 40 });
+        const beat = on.phone ? on : a.phone ? a : b; // whose picture is on it
+        const seen = a.phone || b.phone;
+        const [from, to] = [a.phone ? spot(a.dock) : beside(1), b.phone ? spot(b.dock) : beside(-1)];
+        const half = still.matches ? 0 : Math.sin(Math.PI * t);
+        const swing = !a.phone || !b.phone ? 0 : a.act === b.act ? 9 : acts.indexOf(b.act) % 2 ? 40 : -40;
+        const p = Object.fromEntries(Object.keys(from).map((key) => [key, mix(from[key], to[key], t)]));
+        p.w *= 1 - 0.08 * half * (Math.abs(swing) / 40);
+        p.tilt += swing * half;
+        if (!still.matches) p.y += V * 1.2 * (1 - out((now - born) / 1500)); // at the beginning it comes from below
+        return { p, seen, beat, still: t < 0.02 || t > 0.98 };
     };
-    const travel = (y, dt, now) => {
-        const flown = slim.matches && fly(y, now);
+    const travel = (y, dt, now, at) => {
+        const flown = at && fly(now, at);
         let i = docks.findIndex((d) => y <= d.to);
         if (i < 0) i = docks.length - 1;
         const to = docks[i];
         const from = docks[i - 1];
         const raw = from && y < to.from ? clamp((y - from.to) / (to.from - from.to)) : 1;
-        const k = flown ? flown.k : still.matches ? Math.round(raw) : inOut(inOut(raw));
-        const b = spot(to);
-        let p = flown ? flown.p : b;
+        const k = flown ? Number(flown.still) : still.matches ? Math.round(raw) : inOut(inOut(raw));
+        const b = flown ? flown.p : spot(to);
+        let p = b;
         if (k < 1 && !flown) {
             const a = spot(from);
             p = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), w: mix(a.w, b.w, k), turn: mix(a.turn, b.turn, k), tilt: mix(a.tilt, b.tilt, k) };
@@ -1245,31 +1250,32 @@
         lastY = y;
         const lean = still.matches ? 0 : clamp(speed * 0.09, -5, 5);
         const float = still.matches || p.tilt === 0 ? 0 : Math.sin(performance.now() / 1500) * 5;
-        const show = p.y - (p.w * TALL) / 2 < H + 40 && p.y + (p.w * TALL) / 2 > -40 && (!flown || k < 1 || flown.beat.phone);
+        const show = p.y - (p.w * TALL) / 2 < H + 40 && p.y + (p.w * TALL) / 2 > -40 && (!flown || flown.seen);
         phone.style.transform = `translate3d(${p.x - BASE / 2}px, ${p.y - (BASE * TALL) / 2 + float}px, 0) perspective(1800px) scale(${p.w / BASE}) rotateX(${lean}deg) rotateY(${p.tilt}deg) rotateZ(${p.turn}deg)`;
         phone.style.opacity = show ? 1 : 0;
         phone.classList.toggle('is-docked', k === 1);
-        const d = flown ? flown.d : k >= 0.5 ? to : from;
+        const d = flown ? flown.beat.dock : k >= 0.5 ? to : from;
         phone.classList.toggle('is-turned', spot(d).turn !== 0);
-        const mine = flown && flown.beat.act === d.act && flown.beat;
-        const screen = screenOf(d, mine);
+        const screen = screenOf(d, flown && flown.beat);
         if (d !== scene) {
             scene = d;
             step = -1;
             if (d.screen === 'home') demo.home();
-            if (d.screen === 'course' && peek === null) demo.course();
+            if (d.screen === 'course') demo.course();
         }
-        if (d.screen === 'steps') {
+        if (d.screen === 'steps' && flown) { // the demonstration starts when the phone comes
+            const next = at.on === flown.beat ? flown.beat.step : -1;
+            if (next !== step && next >= 0) demo.step(next);
+            step = next;
+        } else if (d.screen === 'steps') {
             const list = $$('.step');
-            const next = flown ? (mine ? mine.step : step) : Math.min(list.length - 1, Math.floor(progressOf(d.pin) * list.length));
+            const next = Math.min(list.length - 1, Math.floor(progressOf(d.pin) * list.length));
             if (next !== step) {
                 step = next;
                 list.forEach((s, n) => s.classList.toggle('is-now', n === step));
-                if (!flown) demo.step(step);
+                demo.step(step);
                 pictures.find((v) => v.step === list[step]).start = performance.now();
             }
-            // On an upright phone the demonstration starts when the phone is there
-            if (mine && mine.phone && travel.played !== mine.order) { travel.played = mine.order; demo.step(step); }
         }
         if (screen !== shown) {
             if (shown === 'chat') chat.off();

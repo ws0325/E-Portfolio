@@ -11,7 +11,7 @@
 
     const K = '#161412', O = '#ff8552', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', SHADE = '#ebe6de';
     const END = 6.2;
-    const RESTS = [0, 1.9, 3.15, END]; // where the story stands still on a phone; it runs from one to the next by itself
+    const RESTS = [0, 1.9, 3.15, END], SETS = [0.37, 2.15, 3.15]; // where the story stands still on a phone, and where there is something to see again
     const T = { pull: [0.4, 1.5], frame: [2.25, 2.65], route: [2.6, 3.1], dive: [3.2, 3.7], walk: [3.45, 5.6], close: [5.2, 5.8], found: 5.72 };
     const calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-width: 860px) and (orientation: portrait)'), touch = matchMedia('(pointer: coarse)');
     const zh = () => root.lang.startsWith('zh');
@@ -347,7 +347,7 @@
     };
 
     // ---- From scrolling to the time in the story
-    let speed = 0, before = 0;
+    let speed = 0, before = 0, rests;
     const frame = (ms) => {
         const dt = Math.min(0.05, (ms - before) / 1000 || 0.016);
         before = ms;
@@ -356,10 +356,13 @@
         if (box.bottom < -50) return;
         const f = clamp(-box.top / (box.height - vh));
         if (calm.matches || upright.matches || wsStops.paged) {
-            // On a touch screen the picture never stops halfway: it runs on to the next place to rest by itself
-            const to = RESTS[Math.min(3, Math.floor(f * 3 + 0.72))];
+            // On a touch screen the picture goes with the finger. It never stops halfway: when that lets go, it runs on to the next place to rest in its own time
+            const s = f * 3, i = Math.min(2, Math.floor(s)), to = wsStops.paged && !calm.matches ? (s - i < 0.002 ? RESTS[i] : mix(SETS[i], RESTS[i + 1], s - i)) : RESTS[Math.min(3, Math.floor(s + 0.72))];
             if (calm.matches) now = to;
-            else {
+            else if (wsStops.held()) {
+                speed = clamp((to - now) * (1 - Math.exp(-dt * 26)) / dt, -5, 5);
+                now += speed * dt;
+            } else {
                 const way = to - now, most = way < 0 ? 3.4 : now < 1.9 ? 1.25 : now < 3.15 ? 1.05 : now < T.walk[0] ? 0.9 : 0.62;
                 const want = Math.sign(way) * Math.min(most * (f > 0.99 || way > 1.3 && now < 3.15 ? 1.5 : 1), Math.abs(way) * 5 + 0.02);
                 speed += (want - speed) * Math.min(1, dt * 9);
@@ -370,20 +373,27 @@
             const to = f * END;
             now = Math.abs(to - now) < 0.0004 ? to : now + (to - now) * (1 - Math.exp(-dt * 9));
         }
-        for (const w of words) {
+        words.forEach((w, i) => {
+            if (wsStops.paged) { // there the words go with the finger, too
+                rests ??= walk.stops();
+                w.el.classList.toggle('on', wsStops.words(w.el, i ? rests[i] : -Infinity, i < 3 ? rests[i] : Infinity) > 0);
+                const clear = i < 3 ? clamp((now - w.from) / 0.22) : 1; // not before the picture has made room for them
+                if (clear !== w.was) { w.was = clear; w.el.style.setProperty('--clear', clear.toFixed(3)); }
+                return;
+            }
             const inside = Math.min(clamp((now - w.from) / 0.22), clamp((w.to + 0.2 - now) / 0.2));
-            if (inside === w.was) continue;
+            if (inside === w.was) return;
             w.was = inside;
             w.el.classList.toggle('on', inside > 0);
             w.el.style.setProperty('--show', inside.toFixed(3));
             w.el.style.setProperty('--slide', (now > (w.from + w.to) / 2 ? inside - 1 : 1 - inside).toFixed(3));
-        }
+        });
         picture(ms);
     };
 
     let wide = innerWidth;
     // The places where it is complete; ar-case.js hands them to stops.js with all the others
-    walk.stops = () => { const b = walk.getBoundingClientRect(); return RESTS.map((t, i) => b.top + scrollY + (wsStops.paged || upright.matches ? i / 3 : t / END) * (b.height - vh)); };
+    walk.stops = () => { const b = walk.getBoundingClientRect(); return rests = RESTS.map((t, i) => b.top + wsStops.top() + (wsStops.paged || upright.matches ? i / 3 : t / END) * (b.height - vh)); };
     addEventListener('resize', () => { if (touch.matches && innerWidth === wide) return; wide = innerWidth; measure(); if (touch.matches) setTimeout(measure, 350); });
     document.addEventListener('ws:language', measure);
     document.fonts?.ready.then(measure);

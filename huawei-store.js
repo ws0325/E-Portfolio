@@ -100,7 +100,8 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
     const pointed = (s, fn, move) => {
         const at = (e) => { const b = s.picture.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
         s.picture.addEventListener('click', (e) => { if (s.beat >= 0) fn(...at(e)); });
-        if (move) for (const type of ['pointermove', 'pointerdown']) s.picture.addEventListener(type, (e) => { if (s.beat >= 0) move(...at(e)); });
+        const go = (e) => { if (s.beat >= 0) move(...at(e)); };
+        if (move) wsStops.hand(s.picture, go, go);
     };
     const mark = (s, x, y) => { // a ring where somebody tapped
         s.ring ??= (() => { const i = document.createElement('i'); i.className = 'ring flat'; s.picture.append(i); return i; })();
@@ -110,7 +111,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
     };
 
     // The pictures come when their scene is near
-    const near = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); e.target.wake(); } }), { rootMargin: '130% 0px' });
+    const near = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); e.target.wake(); } }), { root: wsStops.paged ? document.body : null, rootMargin: '130% 0px' });
     const wake = (s, ...rooms) => { s.rooms = rooms; s.el.wake = () => { s.awake = true; rooms.forEach((r) => r.load()); }; near.observe(s.el); };
     const lay = (s) => s.rooms.forEach((r) => { r.lay(); if (s.awake) r.load(); });
 
@@ -254,14 +255,15 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                 s.items = all('li', s.picture);
                 s.rule = wsDraw.rule(s.picture, figure, (zone) => s.items.forEach((li, i) => li.classList.toggle('on', i === zone)));
                 const drag = (e) => { if (s.beat < 0 || (e.type === 'pointermove' && !(e.buttons & 1))) return; s.rule.send(e.clientX - s.picture.getBoundingClientRect().left, alive(s)); };
-                for (const type of ['pointerdown', 'pointermove']) s.picture.addEventListener(type, drag);
+                wsStops.hand(s.picture, drag, drag);
             },
             lay(s) {
                 const tall = upright.matches, words = tall ? size(s)[1] - Math.min(...s.items.map((li) => li.offsetTop)) + 8 : 0;
                 if (!tall) s.items.forEach((li) => put(li, { room: 200 }));
                 s.rule.lay(tall ? words : 104);
                 if (tall) return;
-                const Z = s.rule.scale(), zero = s.rule.zero(), room = [zero - 3.6 * Z - 14, 2.4 * Z - 90, 1.3 * Z, 1.45 * Z], x = [(zero - 3.6 * Z) / 2, zero - 2.55 * Z, zero - 0.86 * Z, zero + 0.44 * Z];
+                const Z = s.rule.scale(), zero = s.rule.zero(), w = size(s)[0] / 4, tight = Z < 80; // on a small picture they share the width, in the same order
+                const room = tight ? Array(4).fill(w - 8) : [zero - 3.6 * Z - 14, 2.4 * Z - 90, 1.3 * Z, 1.45 * Z], x = tight ? [0.5, 1.5, 2.5, 3.5].map((n) => n * w) : [(zero - 3.6 * Z) / 2, zero - 2.55 * Z, zero - 0.86 * Z, zero + 0.44 * Z];
                 s.items.forEach((li, i) => put(li, { x: x[i] - room[i] / 2, room: room[i] }));
                 s.rule.lay(Math.max(...s.items.map((li) => li.offsetHeight)) + 14);
             },

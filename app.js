@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             a_aga_p: "输入的都是“帮我设计一个健身 App”。左边直接套用模板，右边先了解目标用户，再参考优秀作品。拖动滑块可以对比。",
             a_end_p: "在 Claude Code 中运行这两行命令，然后描述你的想法。使用前需要连接 Figma，并准备一个能打开 Behance 的浏览器。生成的设计适合作为起点，上线前仍需要人工检查。",
             a_note: "对话根据示例项目的记录整理，有删减。开头套用模板的技能仅为示意，并非真实产品。这是一个独立项目，与 Apple、Adobe、Behance、Figma、Nielsen Norman Group 没有关联，也未获得其认可。Behance 上的作品归原作者所有，这个技能只研究排版规律和可以测量的数值。",
-            p1_back_btn: "返回作品集",
+            p1_back_btn: "返回<i>作品集</i>",
 
             // Elective Guider case study
             g_live: "访问网站",

@@ -140,7 +140,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
                     Object.assign(s.emma.style, { left: 'auto', right: '0px', top: `${h - s.tall}px`, height: `${s.tall}px` });
                 } else {
                     const icon = clamp(h * 0.19, 50, 122), label = 64;
-                    s.tall = Math.min(h * 0.46, 340);
+                    s.tall = Math.min(h * 0.46, 340, h - icon - 72); // on a phone held sideways the two lines at the bottom need the room
                     const rest = h - s.tall - 20 - icon - 24 - label, line = s.tall + clamp(rest / 2, 0, 90), under = line + 20 + icon / 2, low = line + 20 + icon + 2;
                     const inset = Math.max(icon * 0.6, 62), unit = (w - 2 * inset) / 5.9, x = gaps.map((g) => inset + (sum += g) * unit), mid = (x[2] + x[3]) / 2, half = Math.min(unit * 0.62, 118);
                     s.stops.forEach(({ li, icon: el }, i) => { place(el, x[i], under + 6, icon); put(li, { x: x[i], y: line + 20 + icon + 16 }); });
@@ -233,9 +233,8 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
         grey: {
             make(s) { s.groups = all('.group', s.picture); s.phones = s.groups.map((g) => { const p = one('p', g), list = p.dataset.screens.split(' ').map((n) => phone(shot(n, 'grey'))); list.forEach((el) => el.classList.add('in')); p.append(...list); return list; }); s.names = s.groups.map((g) => one('b', g)); s.names.forEach((b) => b.classList.add('in')); },
             lay(s) {
-                const [w, h] = size(s), t = s.names[0].offsetHeight + 10;
-const tall = upright.matches;
-                put(s.picture, { cell: tall ? Math.min((w - 20) / 3, ((h - 2 * t - 14) / 2) * TALL, 190) : Math.min((w - 6 * 12 - 60) / 8, ((h - 2 * t - 24) / 2) * TALL), large: Math.min((w - 10) / 2, ((h - t - 12) / 2) * TALL) });
+                const [w, h] = size(s), t = s.names[0].offsetHeight + 10, tall = upright.matches;
+                put(s.picture, { cell: tall ? Math.min((w - 20) / 3, ((h - 2 * t - 14) / 2) * TALL, 190) : Math.min((w - 6 * 12 - 66) / 8, ((h - 2 * t - 24) / 2) * TALL), large: Math.min((w - 10) / 2, ((h - t - 12) / 2) * TALL) });
             },
             play(s, beat) {
                 const on = upright.matches ? [[0], [1], [2, 3, 4]][beat] : [0, 1, 2, 3, 4];
