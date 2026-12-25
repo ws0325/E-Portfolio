@@ -2,7 +2,7 @@
 -- Every ten minutes it opens the home page and writes down whether it answered; a minute later the answer is there. The second address goes
 -- through the site back to this database: with it the free project is always in use and is not put to sleep.
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 create table folio.asked (id bigint primary key, at timestamptz not null default clock_timestamp());
 alter table folio.asked enable row level security;

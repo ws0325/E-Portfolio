@@ -669,7 +669,14 @@
 
         // What happened, until the visitor takes over: all black, cyan with white text, cyan with dark text
         choose: {
-            pose: (f) => { const at = centred(f, 1); return small ? { ...at, x: at.x + 18 } : at; }, // on a phone the ratio needs the room on the left
+            // The ratio stands on the left of the artboard: beside a wide window of the conversation it needs 150 px
+            pose(f) {
+                const at = centred(f, 1);
+                if (small) return { ...at, x: at.x + 18 };
+                const left = f.x - W * 0.035 + 150;
+                const k = Math.min(at.k, (f.x + f.w - left) / BW);
+                return { x: Math.max(at.x, left + (BW * k) / 2), y: at.y, k };
+            },
             dress(p) {
                 if (!touched) choose('accent', p < 0.44 ? 'ink' : 'cyan');
                 dress({ wire: !touched && p < 0.2, look: chosen, white: !touched && p >= 0.44 && p < 0.62 });

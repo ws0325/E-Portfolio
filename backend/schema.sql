@@ -318,6 +318,14 @@ begin
     return true;
 end $$;
 
+-- As soon as there is an owner, nobody can make another account
+create function folio.one_account() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+    if exists (select 1 from folio.owner) then raise exception 'closed'; end if;
+    return new;
+end $$;
+create trigger one_account before insert on auth.users for each row execute function folio.one_account();
+
 create function public.office_ready() returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from folio.owner) $$;
 
 -- Old things go: senders after an hour, checks after 60 days, visits after 400

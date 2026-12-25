@@ -7,9 +7,10 @@
     const zh = () => { try { return localStorage.getItem('ws-portfolio-lang') === 'zh'; } catch { return root.lang.startsWith('zh'); } };
     const pause = (ms) => new Promise((done) => setTimeout(done, ms));
     // Before the scripts of a page have run, its parts lie in other places and may be in the other language. html.unready, set in the
-    // head, hides them until the last script of the page says so
+    // head, hides them until the last script of the page says so. app.js and works.js begin at ws:built and not at DOMContentLoaded,
+    // which also waits for the scripts that only count: on a slow connection the page would stand there in the wrong language
     const show = () => root.classList.remove('unready');
-    window.wsReady = () => { void document.body.offsetHeight; Promise.race([document.fonts?.ready, pause(400)]).then(show); };
+    window.wsReady = () => { document.dispatchEvent(new Event('ws:built')); void document.body.offsetHeight; Promise.race([document.fonts?.ready, pause(400)]).then(show); };
     setTimeout(show, 2500); // a slow connection: better early than still
 
     const pace = { easing: 'cubic-bezier(0.4, 0.1, 0.45, 0.95)', fill: 'both' };
@@ -69,7 +70,7 @@
         let from = null;
         try { from = JSON.parse(sessionStorage.wsGo || 'null'); delete sessionStorage.wsGo; sessionStorage.wsSeen = 1; } catch { /* nothing to remember */ }
         const el = sheet('is-still', from?.name || (zh() ? '汪塞' : 'Wang Sai'), from ? 0.3 : 0);
-        if (document.readyState === 'loading') await new Promise((done) => document.addEventListener('DOMContentLoaded', done, { once: true })); // this script comes first in the body
+        if (document.readyState === 'loading') await new Promise((done) => ['ws:built', 'DOMContentLoaded'].forEach((name) => document.addEventListener(name, done, { once: true }))); // this script comes first in the body
         const low = innerHeight * 1.1;
         const seen = (e) => { const r = e.getBoundingClientRect(); return r.width && r.top < low && r.bottom > 0; };
         const load = (src) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = done; i.src = src; });

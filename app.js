@@ -1,5 +1,5 @@
 // Every page: the language switch and texts that fade in.
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('ws:built', () => { // transition.js
 
     // --- Texts marked .reveal fade in when they come into view (Elective Guide page) ---
     const revealObserver = new IntersectionObserver((entries) => {
@@ -692,7 +692,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (was.lines < 2 || was.last >= END * em) return;
         const [left, right, share] = textAlign === 'center' ? [parseFloat(paddingLeft), parseFloat(paddingRight), 0.5] : [0, parseFloat(paddingRight), 1];
         const set = (less) => { p.style.paddingRight = less ? `${right + less * share}px` : ''; p.style.paddingLeft = less && share < 1 ? `${left + less * share}px` : ''; };
-        let best = 0, most = was.last + em;
+        let best = 0, most = was.last;
         for (let less = (END * em - was.last) / (was.lines - 1); less < 5 * em; less += em / 2) {
             set(less);
             const now = lineEnd(p);
@@ -700,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (now.last > most) [best, most] = [less, now.last];
             if (most >= END * em) break;
         }
-        set(best);
+        set(most >= END * em || most > was.last + em ? best : 0); // for less than a letter it is not worth it
     };
     const paragraphs = [...document.querySelectorAll('p')].filter((p) => p.matches('[data-i18n]') || p.querySelector('[data-i18n]')), widths = new WeakMap();
     const watch = new ResizeObserver((all) => all.forEach(({ target }) => {

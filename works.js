@@ -1,7 +1,7 @@
 // The works as they are set in the back office (admin/): which ones there are to see, in which order, which are among the selected ones, and other
 // words for their cards. It is for the home page and for the way to the next project. What is written in the pages counts as long as nothing is
 // set or nothing answers. The last answer is kept, so somebody who comes back sees no change happen.
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('ws:built', () => { // transition.js
     const NAMES = { // drawing, Chinese name, English name; ChoraNomad has no page that leads on
         guide: ['guide', 'Taylor’s 选修课指南', 'Taylor’s Free Elective Guide'], figma: ['autofigma', 'AutoFigma', 'AutoFigma'], meter: ['meter', 'AI Meter', 'AI Meter'],
         library: ['library', 'ARchive', 'ARchive'], store: ['store', '华为零售店空间交互设计', 'Huawei store: spatial interaction design'], moon: ['moon', '带我飞向月球', 'Fly Me To The Moon'],
