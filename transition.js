@@ -4,6 +4,13 @@
 (() => {
     const root = document.documentElement;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // A link can ask for a language: ?lang=zh. It counts like a choice made on the page, and the address is short again
+    const here = new URL(location.href), wanted = here.searchParams.get('lang');
+    if (wanted === 'zh' || wanted === 'en') {
+        try { localStorage.setItem('ws-portfolio-lang', wanted); } catch { /* the page stays in English */ }
+        here.searchParams.delete('lang');
+        history.replaceState(history.state, '', here);
+    }
     const zh = () => { try { return localStorage.getItem('ws-portfolio-lang') === 'zh'; } catch { return root.lang.startsWith('zh'); } };
     const pause = (ms) => new Promise((done) => setTimeout(done, ms));
     const pace = { easing: 'cubic-bezier(0.4, 0.1, 0.45, 0.95)', fill: 'both' };
