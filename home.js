@@ -63,13 +63,13 @@
     const things = [...document.querySelectorAll('[data-kind]')];
     const names = links.map((a) => a.hash.slice(1));
     let kind = '';
-    const show = (name) => {
-        if (name === kind) return;
+    const show = (name, again) => {
+        if (name === kind && !again) return;
         kind = name;
         document.querySelector('.still')?.classList.remove('still');
         let n = 0;
         things.forEach((el) => {
-            el.hidden = !el.dataset.kind.split(' ').includes(name);
+            el.hidden = 'off' in el.dataset || !el.dataset.kind.split(' ').includes(name);
             if (!el.hidden) el.style.setProperty('--n', n++);
         });
         const works = document.querySelector('.works');
@@ -104,6 +104,13 @@
     addEventListener('resize', bar);
     go(true);
     addEventListener('hashchange', () => go(false));
+    // The back office has hidden, sorted or renamed something (works.js). A kind with nothing in it is not offered
+    const sort = () => {
+        links.forEach((a) => { a.hidden = !things.some((el) => !('off' in el.dataset) && el.dataset.kind.split(' ').includes(a.hash.slice(1))); });
+        const on = links.find((a) => a.hash === `#${kind}` && !a.hidden) || links.find((a) => !a.hidden);
+        if (on) show(on.hash.slice(1), true);
+    };
+    document.addEventListener('ws:works', sort);
 
     // ---- The address
     const copy = document.getElementById('copyMail');

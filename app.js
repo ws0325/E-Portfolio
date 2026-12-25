@@ -636,10 +636,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    window.wsWords = translations.zh; // visits.js writes down the Chinese name of what was clicked
+
     const LANG_STORAGE_KEY = 'ws-portfolio-lang';
     const langToggleBtn = document.getElementById('langToggle');
-    const i18nElements = document.querySelectorAll('[data-i18n]');
-    const originalMarkup = new Map();
+    const i18nElements = [...document.querySelectorAll('[data-i18n]')];
+    const originalMarkup = new Map(), otherWords = new Map();
     i18nElements.forEach(el => originalMarkup.set(el, el.innerHTML));
     let currentLang = 'en';
 
@@ -658,12 +660,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return needsBreaks ? html.replace(/<[^>]*>|[，。、；：？！](?![，。、；：？！”’）》」』…<&\s]|$)/g, (part) => (part[0] === '<' ? part : `${part}<wbr>`)) : html;
     };
 
+    const say = (el) => {
+        const own = otherWords.get(el), zhText = own?.zh || translations.zh[el.getAttribute('data-i18n')];
+        el.innerHTML = (currentLang === 'zh' && zhText) ? withBreaks(zhText) : own?.en || originalMarkup.get(el);
+    };
+    // Other words for an element than the ones it came with (works.js). Plain text; empty means as before
+    window.wsSay = (el, zh, en) => {
+        const plain = (text) => text && Object.assign(document.createElement('i'), { textContent: text }).innerHTML;
+        if (!originalMarkup.has(el)) { i18nElements.push(el); originalMarkup.set(el, el.innerHTML); }
+        otherWords.set(el, { zh: plain(zh), en: plain(en) });
+        say(el);
+    };
+
     const applyLanguage = (lang) => {
         currentLang = lang;
-        i18nElements.forEach(el => {
-            const zhText = translations.zh[el.getAttribute('data-i18n')];
-            el.innerHTML = (lang === 'zh' && zhText) ? withBreaks(zhText) : originalMarkup.get(el);
-        });
+        i18nElements.forEach(say);
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
         if (langToggleBtn) {
             (langToggleBtn.querySelector('span') || langToggleBtn).textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
