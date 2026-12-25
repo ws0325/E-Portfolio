@@ -1,4 +1,4 @@
-// Every page: the language switch, texts that fade in, and the way back into story mode.
+// Every page: the language switch and texts that fade in.
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- Texts marked .reveal fade in when they come into view (Elective Guide page) ---
@@ -10,15 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Footer year ---
     const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-    // --- Project pages opened from story mode lead back to the chapter they came from ---
-    const backLink = document.querySelector('.btn-back');
-    if (backLink && new URLSearchParams(location.search).get('from') === 'story') {
-        backLink.href = `story.html#${backLink.dataset.chapter}`;
-        const label = backLink.querySelector('[data-i18n]');
-        label.dataset.i18n = 's_back';
-        label.textContent = 'Back to the story';
-    }
 
     // --- Language Switcher ---
     // English lives in the HTML itself. Each element's original markup is remembered on load,
@@ -58,8 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
             h_go_case: "看设计过程",
             h_go_intro: "看项目介绍",
             h_go_try: "打开原型",
-            h_go_play: "开始玩",
-            h_go_story: "打开故事",
             h_nav_work: "作品",
             h_w_t: "我做设计，也写代码",
             h_w_s: "Taylor’s University · Interactive Spatial Design<br>现居马来西亚，2027&nbsp;年&nbsp;4&nbsp;月起可以实习",
@@ -70,20 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
             h_w_2p: "我会先看大量同类作品，总结出常见的做法，再决定自己要在哪里做出不同。",
             h_w_3: "尽早做出可交互的原型",
             h_w_3p: "静态稿很难看出问题，实际操作才知道哪里不顺手。所以我会尽早做出原型，自己先用，也请朋友试用，再根据反馈修改。写代码时会用 Claude Code 协助。",
-            d_home: "返回作品集",
-            d_caught: "接住",
-            d_sound: "声音：关",
-            d_title: "一路<wbr>向下",
-            d_say_1: "他在我的名字上坐了好久。",
-            d_say_2: "带他跳下去，顺路看看我的作品。",
-            d_by: "一分钟的 3D 小游戏，由我独立完成，2026&nbsp;年&nbsp;12&nbsp;月。",
-            d_next: "下一个项目：<b>带我飞向月球</b>",
-            d_mouse: "移动鼠标或按方向键，控制方向。",
-            d_touch: "按住屏幕并拖动，控制方向。",
-            d_go: "跳！",
-            d_without: "当前浏览器不支持 3D 图形（WebGL），无法运行这个游戏。你可以直接查看这四个作品：",
-            d_landed: "落地！",
-            d_again: "再玩一次",
             h_c_best: "精选",
             h_c_products: "产品",
             h_c_tools: "AI 工具",
@@ -92,12 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
             h_b_pod_k: "播客，Apple Podcasts",
             h_b_dy_k: "视频",
             h_b_blog_k: "文章，Blogger",
-            d_title_plain: "一路向下",
-            h_d_p: "从我的名字上跳下去，依次穿过四个作品，一边下落一边接住目标。一局大约一分钟。",
-            h_d_k: "个人 · 3D 小游戏 · 2026",
-            h_s_t: "一个像素",
-            h_s_p: "作品集的故事版，主角是一个像素。一共六章，每一章都要动手操作才能继续。",
-            h_s_k: "个人 · 互动故事 · 2026",
             h_nav_contact: "联系",
             next: "下一个项目",
             k_role: "角色",
@@ -106,53 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             k_team: "团队",
             k_mates: "组员负责的",
             k_tools: "工具",
-            hero_role: "创意开发与设计",
-            hero_desc: "我做设计，也写代码，希望作品既好看又好用。",
             project_4_title: "Taylor’s 选修课指南",
-            contact_submit: "发邮件给我",
-
-            // Story mode (story.html)
-            s_home: "作品集",
-            s5_next: "下一个项目：<b>选修课指南</b>",
-            s_back: "返回故事",
-            s5_home: "返回作品集",
-            s_index: "目录",
-            s_case: "查看完整案例",
-            s0_title: "从前有一个像素。",
-            s0_text: "它想带你看我的作品。<wbr>这里不用滚动，全靠动手。",
-            s_by: "作品集的故事版，由我独立完成，2026&nbsp;年&nbsp;12&nbsp;月",
-            s0_prompt: "长按屏幕，唤醒它",
-            s0_done: "现在，它变成了几千个。",
-            s1_title: "每块屏幕，最初都只是噪点。",
-            s1_text: "设计，就是让每个像素回到它该在的位置。",
-            s1_prompt: "滑动像素，让它们归位",
-            s1_done: "你好，我是汪塞。",
-            s2_title: "如果双手就是手柄呢？",
-            s2_text: "一个人飞向月球，另一个人负责拦截。",
-            s2_prompt: "向后拉动火箭，瞄准后松手",
-            s2_done: "带我飞向月球",
-            s2_desc: "一款双人体感游戏，通过摄像头识别手势，不需要手柄。ISD 60504 课程的小组作品，使用 p5.js 和 ml5.js 开发。",
-            s2_play: "开始游戏",
-            s3_title: "外面下着雨，五分钟后你还有个会。",
-            s3_text: "街角正好有一间玻璃房。",
-            s3_prompt: "滑动解锁，打开门",
-            s3_done: "ChoraNomad",
-            s3_desc: "一间可以走进去的 3D 街边办公间：预约、付款、扫码进门，躲开雨，准时开会。使用 Three.js 制作。",
-            s3_open: "进入体验",
-            s4_title: "让 AI 设计 App，结果往往是一张“平均脸”。",
-            s4_text: "所以我让它先去研究真实的优秀作品。",
-            s4_prompt: "选三个你喜欢的参考作品",
-            s4_done: "AutoFigma-AppDesign",
-            s4_desc: "一个 Claude Code 技能：先研究三个真实的 Behance 作品，由你选定方向，再在 Figma 中设计整个 iOS App。每个数值都有来源。",
-            s5_title: "其实，你就是这次的用户。",
-            s5_text: "这是你的用户旅程图，根据你刚才的操作生成，数据没有离开过你的浏览器。",
-            s5_ask: "下一个项目，要不要一起做？",
-            s5_again: "重新体验",
-            n_about: "关于我",
-            n_contact: "联系我",
-            n_douyin: "抖音",
-            n_podcast: "播客",
-            n_note: "从这里进入会直接显示结果，不需要操作。",
 
             // Project 1 page
             // Fly Me To The Moon page

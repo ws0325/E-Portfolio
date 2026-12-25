@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/elective-guider", "destination": "/elective-guide.html", "permanent": true },
-    { "source": "/elective-guider.html", "destination": "/elective-guide.html", "permanent": true }
+    { "source": "/elective-guider.html", "destination": "/elective-guide.html", "permanent": true },
+    { "source": "/fall", "destination": "/#games", "permanent": false },
+    { "source": "/fall.html", "destination": "/#games", "permanent": false },
+    { "source": "/story", "destination": "/#games", "permanent": false },
+    { "source": "/story.html", "destination": "/#games", "permanent": false }
   ]
 }
