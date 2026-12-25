@@ -41,11 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (works) cards(list); else onward(list);
     };
 
-    let kept = '';
+    let kept = '', tried = false;
+    window.wsTry = (list) => { tried = true; use(JSON.stringify(list)); }; // the back office shows what it would look like (admin/works.js)
     try { kept = localStorage.wsWorks || ''; } catch { /* nothing is kept */ }
     if (kept) use(kept);
     fetch('/api/works').then((r) => (r.ok ? r.text() : '')).then((text) => {
-        if (!text || text === kept || text === '[]') return;
+        if (!text || text === kept || text === '[]' || tried) return;
         try { localStorage.wsWorks = text; } catch { /* asked again next time */ }
         use(text);
     }).catch(() => {});

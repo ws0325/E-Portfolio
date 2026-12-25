@@ -683,6 +683,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));
     };
 
+    window.wsLanguage = applyLanguage; // for the small view of the site in the back office: it changes nothing that is remembered
+
     // Remember the choice across reloads and pages (storage can be blocked, e.g. in private mode)
     const loadSavedLanguage = () => {
         try { return localStorage.getItem(LANG_STORAGE_KEY); } catch (e) { return null; }

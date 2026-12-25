@@ -1,10 +1,11 @@
 -- The back office of the portfolio: who came (without names), what they opened and clicked, and how many seconds they stayed at
 -- each part of a page; the settings of the works on the home page; links that say where somebody comes from; errors and speed.
 --
--- The tables are in a schema of their own that the web cannot reach. Only three functions are open:
+-- The tables are in a schema of their own that the web cannot reach. Only these functions are open:
 --   visit_log(p)     writes what a page has seen (called by api/visit.mjs)
 --   works_public()   which works the home page shows, and in which order (called by api/works.mjs)
---   office(what, p)  everything the back office reads and changes, for the owner only
+--   office(what, p)  everything the back office reads and changes, for the owner only (called by api/office.mjs)
+--   office_ready()   whether the owner's account exists yet
 -- No names, addresses or IP addresses are kept. A visitor is a random number in the browser that made it.
 
 create schema if not exists folio;
@@ -143,26 +144,28 @@ create function public.works_public() returns jsonb language sql stable security
     select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', id, 'page', page, 'shown', shown, 'best', best, 'title_zh', title_zh, 'title_en', title_en, 'text_zh', text_zh, 'text_en', text_en)) order by place, id), '[]')
     from folio.works $$;
 
--- ---- Reading. p: from, to (times), tz (the owner's time zone), device and channel ('' for all, '-' for none); back = 1 is the same stretch of time before
-create function folio.seen(p jsonb, back int default 0)
+-- ---- Reading. p: from, to (times), days (how many), tz (the owner's time zone), device and channel ('' for all, '-' for none). back = 1 is the same
+-- stretch of time before; not whole: only as far as the present one has got, so that half a day is not measured against a whole one
+create function folio.span(p jsonb) returns interval language sql stable set search_path = '' as $$ select coalesce(make_interval(days => (p ->> 'days')::int), (p ->> 'to')::timestamptz - (p ->> 'from')::timestamptz) $$;
+create function folio.seen(p jsonb, back int default 0, whole boolean default true)
 returns table (view uuid, visit uuid, visitor uuid, page text, at timestamptz, seconds real, last text, device text) language sql stable set search_path = '' as $$
     select v.id, v.visit, s.visitor, v.page, v.at, v.seconds, v.last, s.device
-    from folio.views v join folio.visits s on s.id = v.visit, (select (p ->> 'from')::timestamptz a, (p ->> 'to')::timestamptz z) t
-    where v.at >= t.a - back * (t.z - t.a) and v.at < t.z - back * (t.z - t.a)
+    from folio.views v join folio.visits s on s.id = v.visit, (select (p ->> 'from')::timestamptz a, (p ->> 'to')::timestamptz z, back * folio.span(p) ago) t
+    where v.at >= t.a - t.ago and v.at < case when whole then t.z else least(t.z, now()) end - t.ago
         and (coalesce(p ->> 'device', '') = '' or s.device = p ->> 'device') and (coalesce(p ->> 'channel', '') = '' or coalesce(s.channel, '-') = p ->> 'channel') $$;
 
 create function folio.sums(p jsonb, back int) returns jsonb language sql stable set search_path = '' as $$
-    with s as (select * from folio.seen(p, back)), b as (select visit, count(*) n, sum(seconds) sec, bool_or(page <> 'index') deep from s group by visit)
+    with s as (select * from folio.seen(p, back, false)), b as (select visit, count(*) n, sum(seconds) sec, bool_or(page <> 'index') deep from s group by visit)
     select jsonb_build_object('views', (select count(*) from s), 'visitors', (select count(distinct visitor) from s), 'visits', count(*),
         'seconds', round(avg(sec)::numeric, 1), 'opened', count(*) filter (where deep), 'single', count(*) filter (where n = 1)) from b $$;
 
 create function folio.line(p jsonb, back int) returns jsonb language sql stable set search_path = '' as $$
     with t as (select a, z, tz, case when z - a <= interval '49 hours' then 'hour' else 'day' end step from
-            (select (p ->> 'from')::timestamptz - back * ((p ->> 'to')::timestamptz - (p ->> 'from')::timestamptz) a, (p ->> 'to')::timestamptz - back * ((p ->> 'to')::timestamptz - (p ->> 'from')::timestamptz) z, coalesce(p ->> 'tz', 'UTC') tz) x),
+            (select (p ->> 'from')::timestamptz - back * folio.span(p) a, (p ->> 'to')::timestamptz - back * folio.span(p) z, coalesce(p ->> 'tz', 'UTC') tz) x),
         slots as (select generate_series(date_trunc(step, a at time zone tz), date_trunc(step, (z - interval '1 second') at time zone tz), ('1 ' || step)::interval) slot from t),
         s as (select date_trunc(t.step, s.at at time zone t.tz) slot, s.* from folio.seen(p, back) s, t),
-        g as (select slot, count(*) views, count(distinct visitor) visitors, count(distinct visit) visits, sum(seconds) seconds from s group by slot)
-    select jsonb_agg(jsonb_build_object('at', to_char(slots.slot, 'YYYY-MM-DD"T"HH24:MI'), 'views', coalesce(views, 0), 'visitors', coalesce(visitors, 0), 'seconds', coalesce(round((seconds / nullif(visits, 0))::numeric, 1), 0)) order by slots.slot)
+        g as (select slot, count(*) views, count(distinct visitor) visitors, count(distinct visit) visits, count(distinct visit) filter (where page <> 'index') opened, sum(seconds) seconds from s group by slot)
+    select jsonb_agg(jsonb_build_object('at', to_char(slots.slot, 'YYYY-MM-DD"T"HH24:MI'), 'views', coalesce(views, 0), 'visitors', coalesce(visitors, 0), 'visits', coalesce(visits, 0), 'opened', coalesce(opened, 0), 'seconds', coalesce(round((seconds / nullif(visits, 0))::numeric, 1), 0)) order by slots.slot)
     from slots left join g using (slot) $$;
 
 create function folio.source(channel text, referrer text) returns text language sql immutable set search_path = '' as $$ select coalesce('c:' || channel, 'r:' || referrer, 'direct') $$;
@@ -201,7 +204,7 @@ create function folio.r_works(p jsonb) returns jsonb language sql stable set sea
 
 create function folio.r_page(p jsonb) returns jsonb language sql stable set search_path = '' as $$
     with every as (select s.*, lag(page) over w prior, lead(page) over w later from folio.seen(p) s window w as (partition by visit order by at)), s as (select * from every where page = p ->> 'page'),
-        old as (select * from folio.seen(p, 1) where page = p ->> 'page')
+        old as (select * from folio.seen(p, 1, false) where page = p ->> 'page')
     select jsonb_build_object(
         'now', (select jsonb_build_object('views', count(*), 'visitors', count(distinct visitor), 'seconds', round(avg(seconds)::numeric, 1), 'half', round((percentile_cont(0.5) within group (order by seconds))::numeric, 1), 'finished', count(*) filter (where exists (select 1 from folio.parts q where q.view = s.view and q.part = 'onward'))) from s),
         'before', (select jsonb_build_object('views', count(*), 'visitors', count(distinct visitor), 'seconds', round(avg(seconds)::numeric, 1)) from old),
@@ -293,7 +296,7 @@ begin
         when 'keep_works' then return folio.keep_works(p);
         when 'keep_channel' then return folio.keep_channel(p);
         when 'drop_channel' then delete from folio.channels where code = p ->> 'code'; return 'true';
-        when 'keep_visitor' then update folio.visitors set name = folio.cut(p ->> 'name', 40), note = folio.cut(p ->> 'note', 300), star = coalesce((p ->> 'star')::boolean, false) where id = (p ->> 'id')::uuid; return 'true';
+        when 'keep_visitor' then update folio.visitors set name = folio.cut(p ->> 'name', 40), note = nullif(btrim(left(p ->> 'note', 300)), ''), star = coalesce((p ->> 'star')::boolean, false) where id = (p ->> 'id')::uuid; return 'true';
         when 'drop_visitor' then delete from folio.visitors where id = (p ->> 'id')::uuid; return 'true';
         when 'done_fault' then update folio.faults set done = coalesce((p ->> 'done')::boolean, true) where message = p ->> 'message' and page is not distinct from p ->> 'page'; return 'true';
         else raise exception 'unknown';
@@ -315,6 +318,8 @@ begin
     return true;
 end $$;
 
+create function public.office_ready() returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from folio.owner) $$;
+
 -- Old things go: senders after an hour, checks after 60 days, visits after 400
 create function folio.tidy() returns void language sql set search_path = '' as $$
     delete from folio.knocks where minute < now() - interval '1 hour'; delete from folio.salt where day < current_date - 1; delete from folio.pings where at < now() - interval '60 days';
@@ -322,7 +327,7 @@ create function folio.tidy() returns void language sql set search_path = '' as $
     delete from folio.visitors r where not exists (select 1 from folio.visits v where v.visitor = r.id) $$;
 
 revoke execute on all functions in schema folio from public, anon, authenticated;
-revoke execute on function public.visit_log(jsonb), public.works_public(), public.office(text, jsonb), public.office_open(text), public.office_own(uuid) from public, anon, authenticated;
-grant execute on function public.visit_log(jsonb), public.works_public() to anon, authenticated, service_role;
+revoke execute on function public.visit_log(jsonb), public.works_public(), public.office(text, jsonb), public.office_ready(), public.office_open(text), public.office_own(uuid) from public, anon, authenticated;
+grant execute on function public.visit_log(jsonb), public.works_public(), public.office_ready() to anon, authenticated, service_role;
 grant execute on function public.office(text, jsonb) to authenticated;
 grant execute on function public.office_open(text), public.office_own(uuid) to service_role;

@@ -86,7 +86,9 @@
         const chinese = (el) => {
             const c = el.cloneNode(true);
             [c, ...c.querySelectorAll('[data-i18n]')].forEach((x) => { const zh = window.wsWords?.[x.dataset?.i18n]; if (zh) x.innerHTML = zh; });
-            return c.textContent.trim().replace(/\s+/g, ' ');
+            const texts = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), words = [];
+            while (texts.nextNode()) words.push(texts.currentNode.data);
+            return words.join(c.childElementCount ? ' ' : '').trim().replace(/\s+/g, ' ');
         };
         addEventListener('click', (e) => {
             const t = e.target;
