@@ -108,6 +108,7 @@ html:not(.told) .scene img { max-width: min(100%, 420px); height: auto; }
 .brief dd { font-weight: 500; font-size: clamp(1.02rem, 1.2vw, 1.12rem); line-height: 1.4; text-wrap: balance; }
 .told .brief .picture p { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; max-width: none; margin: 0; }
 html:lang(zh) .brief dd { word-break: keep-all; }
+.brief .whole { display: inline-block; } /* goes to the next line as a whole */
 
 /* Which step this is */
 html:not(.told) .where { display: none; }
