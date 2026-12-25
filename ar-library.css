@@ -179,11 +179,6 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
 .page .next::after { content: ''; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border: 4px solid var(--orange); border-radius: 50%; opacity: 0; pointer-events: none; }
 .scene.on .page.here .next::after { animation: ring 1.5s 0.7s infinite; }
 
-/* What comes next */
-.told .ahead .picture { display: grid; place-items: center; }
-.ahead figure { display: grid; justify-items: center; gap: 16px; height: 100%; align-content: center; margin: 0; }
-.ahead figure img { display: block; width: auto; height: min(calc(100svh - 230px), 660px); max-width: 100%; object-fit: contain; border-radius: 4px; box-shadow: 0 1px 0 #d5cec2, 0 22px 50px -18px rgba(60, 44, 26, 0.42); rotate: 1.2deg; }
-figcaption { color: var(--soft); }
 
 /* The ten */
 .result .film { position: absolute; left: 0; top: 0; width: var(--w); transform: translate(var(--x, 0), var(--y, 0)); transition: transform 1.1s cubic-bezier(0.4, 0.1, 0.2, 1) var(--wait, 0s), opacity 0.4s; }
@@ -255,8 +250,6 @@ figcaption { color: var(--soft); }
     .colour .phone:not(.main) { display: none; }
     .told .app [data-screens] { gap: 12px 10px; }
     .told .app .four { inset: 0 calc(50% - var(--cell) - 5px); }
-    .ahead figure { height: auto; }
-    .ahead figure img { height: auto; max-height: calc(100svh - 440px); }
     .more { margin-top: 6px; }
     .told .task { font-size: 1rem; }
     .task b { display: block; font-size: 2.1rem; }
@@ -284,10 +277,8 @@ figcaption { color: var(--soft); }
     .told .switch { font-size: 0.95rem; }
     .told .tests .picture { gap: 0 24px; }
     .switch button { min-height: 32px; }
-    .ahead figure { gap: 6px; }
     .told .checked .picture { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; }
     .told .checked li > p { line-height: 1.2; }
-    .ahead figure img { height: calc(100svh - 70px); }
     .more { min-height: 32px; margin-top: 2px; font-size: 0.95rem; }
     .task b { font-size: 1.7rem; }
 }

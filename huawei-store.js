@@ -11,7 +11,6 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
         chen: { front: strip('chen', 320, 8, 160), walk: strip('chen-walk', 320, 6, 160), back: strip('chen-back', 320, 8, 160) },
         lin: { front: strip('lin', 330, 9, 165), walk: strip('lin-walk', 320, 6, 160), back: strip('lin-back', 320, 8, 160) },
         wheels: { front: strip('wheels', 330, 3, 150, 440, 425) },
-        me: { front: strip('check', 400, 7, 312, 470, 455) },
     };
     const figure = (ctx, who, how, n, x, y, k, flip) => {
         const f = CAST[who][how], z = k / 246, w = f.img.naturalWidth / f.count;
@@ -511,7 +510,6 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             },
         },
         reach: { make(s) { s.draw = wsDraw.measured(s.picture, figure); }, lay(s) { s.draw.lay(); }, play(s) { s.draw.go(alive(s)); } },
-        open: { make(s) { s.draw = wsDraw.cardboard(s.picture, figure); }, lay(s) { s.draw.lay(); }, play(s) { s.draw.go(alive(s)); } },
         think: { // the first version and this one, at the same place: a line between them that can be moved
             make(s) {
                 s.host = one('.turn', s.picture); s.was = one('img', s.host); s.edge = one('.edge', s.host);

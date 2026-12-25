@@ -379,10 +379,6 @@ const tall = upright.matches;
             lay(s) { const [w, h] = size(s); put(s.phone, { cell: Math.min(w * 0.86, (h - 56) * TALL, 350) }); },
             play(s) { s.go(s.page || 'home'); },
         },
-        ahead: {
-            make(s) { s.poster = one('figure', s.picture); s.items = all('.next-steps li', s.el); [s.poster, ...s.items].forEach((el) => el.classList.add('in')); },
-            play(s) { after(s, 200, () => show(s.poster)); hide(s.items); row(s, s.items, 700, 420); },
-        },
         think: {
             make(s) { s.team = one('.film', s.picture); s.team.classList.add('in'); },
             lay(s) {

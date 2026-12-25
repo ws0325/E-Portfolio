@@ -113,7 +113,7 @@ html:not(.told) :is(.edge, .years span + span) { display: none; }
 
 /* --- Upright screens: the same, with its own pictures --- */
 @media (max-width: 860px) and (orientation: portrait) {
-    .told :is(.stand, .street, .rule, .reach, .open) .picture { width: auto; align-self: stretch; margin-inline: calc(var(--gutter) * -1); }
+    .told :is(.stand, .street, .rule, .reach) .picture { width: auto; align-self: stretch; margin-inline: calc(var(--gutter) * -1); }
     .brief .three { gap: 7px; }
     .three [data-view] { height: 100%; }
     .told .visit .picture { grid-template: repeat(2, minmax(0, auto)) / 1fr 1fr; align-content: space-evenly; gap: 10px 14px; }

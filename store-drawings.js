@@ -1,6 +1,6 @@
-// What the store page draws by hand, on canvases and to scale (metres): the mall where all stores look the same, the rule of the four distances, what
-// was measured, and the cardboard model for the next test. figure(ctx, who, way, n, x, y, k, flip) puts somebody there (huawei-store.js), views is the
-// picture of the shop front. Every drawing has lay (whenever the size changes) and go(alive): it plays as long as alive() says so.
+// What the store page draws by hand, on canvases and to scale (metres): the mall where all stores look the same, the rule of the four distances and
+// what was measured. figure(ctx, who, way, n, x, y, k, flip) puts somebody there (huawei-store.js), views is the picture of the shop front.
+// Every drawing has lay (whenever the size changes) and go(alive): it plays as long as alive() says so.
 window.wsDraw = (() => {
     'use strict';
     const K = '#161412', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', GLOW = '255, 133, 82', ORANGE = '#ff8552';
@@ -47,17 +47,15 @@ window.wsDraw = (() => {
         g.addColorStop(0, `rgba(${GLOW}, ${strength})`); g.addColorStop(0.45, `rgba(${GLOW}, ${strength * 0.42})`); g.addColorStop(1, `rgba(${GLOW}, 0)`);
         ctx.save(); ctx.translate(x, y); ctx.scale(1, flat); ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.restore();
     };
-    // One of the sixteen prisms with its phone: 0.97 m high, narrow at the foot. light and screen: 0 to 1; paper: made of cardboard, with tape
-    const prism = (ctx, to, Z, { light = 0, screen = 0, paper = false, width = 1 } = {}) => {
+    // One of the sixteen prisms with its phone: 0.97 m high, narrow at the foot. light and screen: 0 to 1
+    const prism = (ctx, to, Z, { light = 0, screen = 0, width = 1 } = {}) => {
         const p = pen(ctx, to, width);
         glow(ctx, to(0, 0.03), 0.95 * Z, light * 0.62, 0.2); glow(ctx, to(0, 0.95), 0.62 * Z, light * 0.7);
-        p.area([[-0.05, 0], [0.03, 0], [0.06, 0.93], [-0.17, 0.97]], paper ? G : light > 0 ? `rgb(255, ${mix(255, 206, light)}, ${mix(255, 178, light)})` : W);
-        p.area([[0.03, 0], [0.07, 0.01], [0.18, 0.97], [0.06, 0.93]], paper ? '#c9c1b4' : light > 0 ? `rgb(${mix(220, 255, light)}, ${mix(215, 160, light)}, ${mix(207, 118, light)})` : G);
-        p.area([[-0.17, 0.97], [0.06, 0.93], [0.18, 0.97], [-0.02, 1.005]], paper ? '#e9e4dc' : W);
-        if (light > 0.02 && !paper) { ctx.globalAlpha = light; p.line([[-0.165, 0.965], [0.06, 0.928], [0.175, 0.965]], 4.2, ORANGE); ctx.globalAlpha = 1; }
-        if (paper) for (const [x, y, r] of [[-0.05, 0.62, 0.5], [0.03, 0.24, -0.4]]) { const c = Math.cos(r) * 0.075, s = Math.sin(r) * 0.075; p.area([[x - c, y - s], [x + c, y + s], [x + c - 0.014, y + s + 0.04], [x - c - 0.014, y - s + 0.04]], W, 1.5); }
-        p.area([[-0.05, 1.0], [0.045, 1.0], [0.075, 1.2], [-0.02, 1.2]], paper ? W : screen > 0 ? `rgb(255, ${mix(255, 220, screen)}, ${mix(255, 196, screen)})` : K, 2.2);
-        if (paper) p.line([[-0.01, 1.05], [0.03, 1.15]], 1.6);
+        p.area([[-0.05, 0], [0.03, 0], [0.06, 0.93], [-0.17, 0.97]], light > 0 ? `rgb(255, ${mix(255, 206, light)}, ${mix(255, 178, light)})` : W);
+        p.area([[0.03, 0], [0.07, 0.01], [0.18, 0.97], [0.06, 0.93]], light > 0 ? `rgb(${mix(220, 255, light)}, ${mix(215, 160, light)}, ${mix(207, 118, light)})` : G);
+        p.area([[-0.17, 0.97], [0.06, 0.93], [0.18, 0.97], [-0.02, 1.005]], W);
+        if (light > 0.02) { ctx.globalAlpha = light; p.line([[-0.165, 0.965], [0.06, 0.928], [0.175, 0.965]], 4.2, ORANGE); ctx.globalAlpha = 1; }
+        p.area([[-0.05, 1.0], [0.045, 1.0], [0.075, 1.2], [-0.02, 1.2]], screen > 0 ? `rgb(255, ${mix(255, 220, screen)}, ${mix(255, 196, screen)})` : K, 2.2);
     };
 
     // ---- Shop after shop. The stores are drawn; only the last one is the 3D model seen from the front, first as a drawing, then in its own light.
@@ -300,34 +298,5 @@ window.wsDraw = (() => {
             go(alive) { if (calm.matches) { t = 9; return paint(); } t = 0; play(alive, (dt) => { t += dt; paint(); return t < 5.2; }); },
         };
     };
-
-    // ---- What comes next: the window and two prisms made of cardboard, and somebody with an empty list
-    const cardboard = (host, figure) => {
-        const s = sheet(host), { ctx } = s;
-        let Z = 100, zero = 0, ground = 0, t = 9;
-        const paint = () => {
-            if (!s.w) return;
-            s.wipe();
-            const to = (x, y) => [zero + x * Z, ground - y * Z], { line, area, ring, path, ink } = pen(ctx, to);
-            line([[-zero / Z - 0.2, 0], [(s.w - zero) / Z + 0.2, 0]]);
-            // the wall with its round hole, and paper crystals behind it
-            for (const x of [-1.62, 1.35]) area([[x, 0], [x + 0.3, 0], [x + 0.15, 1.1]], '#c9c1b4', 2.2);
-            const hole = ring(0, 1.42, 1.0), p = path([[-1.35, 0], [1.35, 0], [1.35, 2.72], [-1.35, 2.72]], true), h = path(hole, true); p.addPath(h);
-            for (const [x, w, y] of [[-0.55, 0.13, 1.35], [-0.32, 0.12, 1.75], [0.02, 0.15, 2.18], [0.36, 0.13, 1.6], [0.6, 0.11, 1.2]]) area([[x - w, 0.45], [x + w, 0.45], [x, y]], x === 0.02 ? ORANGE : W, 2.2);
-            ctx.fillStyle = G; ctx.fill(p, 'evenodd'); ink(path([[-1.35, 0], [1.35, 0], [1.35, 2.72], [-1.35, 2.72]], true), null, 2.6); ink(h, null, 2.6);
-            line([[-1.35, 1.02], [-0.92, 1.02]], 1.5); line([[0.92, 1.02], [1.35, 1.02]], 1.5); line([[0, 2.42], [0, 2.72]], 1.5); line([[0, 0], [0, 0.42]], 1.5);
-            for (const [x, y, r] of [[-1.2, 2.62, 0.78], [1.2, 2.62, -0.78], [0, 2.57, 0], [1.13, 1.02, 1.57], [-1.13, 1.02, 1.57]]) { const c = Math.cos(r) * 0.15, d = Math.sin(r) * 0.15, a = -Math.sin(r) * 0.045, b = Math.cos(r) * 0.045; area([[x - c - a, y - d - b], [x + c - a, y + d - b], [x + c + a, y + d + b], [x - c + a, y - d + b]], W, 1.6); }
-            // Chen Yu comes along, stops and looks through; Lin Wei tries a prism
-            const k = clamp(t / 2.6), x = mix(-3.2, -0.82, k);
-            prism(ctx, (a, b) => to(2.1 + a, b - 0.05), Z, { paper: true });
-            figure(ctx, 'lin', 'front', t > 1.2 ? 8 : 0, ...to(1.46, -0.07), Z);
-            figure(ctx, 'chen', k < 1 ? 'walk' : 'front', k < 1 ? Math.floor(t / 0.15) % 4 : t < 3.4 ? 2 : t < 3.9 ? 6 : 2, ...to(x, -0.09), Z);
-            figure(ctx, 'me', 'front', 1, ...to(3.72, -0.02), Z);
-        };
-        return {
-            lay() { s.fit(); const [a, b] = upright.matches ? [-1.55, 4.1] : [-1.7, 4.15]; Z = Math.min(s.w / (b - a), (s.h - 16) / 2.95); zero = (s.w - (b - a) * Z) / 2 - a * Z; ground = Math.min(s.h - 14, s.h / 2 + 1.5 * Z); paint(); },
-            go(alive) { if (calm.matches) { t = 9; return paint(); } t = 0; play(alive, (dt) => { t += dt; paint(); return t < 4.6; }); },
-        };
-    };
-    return { street, rule, measured, cardboard, sheet, pen, glow };
+    return { street, rule, measured, sheet, pen, glow };
 })();
