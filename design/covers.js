@@ -2,7 +2,7 @@
 // To draw them again, or a new one:  node design/covers.js [name]   (needs Playwright; writes images/covers/<name>.webp)
 // The moving figures of the pages are drawn in design/figures.js with the same parts.
 // The small orange pixel is not in the pictures. It stands on them in index.html (.pixel), because it can hop.
-const K = '#161412', O = '#ff8552', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', LW = 5;
+const K = '#161412', O = '#ff8552', W = '#ffffff', P = '#f4f1ec', G = '#dcd7cf', CARD = '#efe7d9', LW = 5; // CARD: the ground, the same as --card in home.css; whatever is white is painted white
 
 // ---- Parts
 const at = (x, y, s, body, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
@@ -114,7 +114,7 @@ const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} 
 const scenes = {
     guider: (m = {}) => `${ground()}
         ${at(300, 540, 1, `${box(-128, -470, 256, 470, 40, K)}${flat(-114, -456, 228, 442, 28, W)}${flat(-34, -446, 68, 17, 9, K)}${bars(-92, -404, 96)}
-            ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : P, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
+            ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : W, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
         ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
 
     // The library app: he holds up his phone, the line runs along the floor and up to the book. way: how far it has come (0 to 3)
@@ -207,7 +207,7 @@ const moves = {
 };
 const HAND = `${INKS}<clipPath id="shirt"><path d="${TORSO}"/></clipPath><clipPath id="side"><path d="${SIDE}"/></clipPath><filter id="hand" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`;
 const draw = (name, m) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs>${HAND}</defs>
-    <rect width="800" height="600" fill="${W}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
+    <rect width="800" height="600" fill="${CARD}"/><g filter="url(#hand)">${scenes[name](m)}</g></svg>`;
 module.exports = { scenes, moves, draw, man, seated, head, glass, REST, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G };
 
 if (require.main === module) (async () => {
