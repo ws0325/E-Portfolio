@@ -117,6 +117,23 @@ const scenes = {
             ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : W, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
         ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
 
+    // AI Meter: the needle climbs and the bill grows; then he tears it off, and the meter starts again. used: how far the needle
+    // has come (0 to 1), out: how much paper hangs there, torn: he has it in his hand, glow: which of the two stars is the large one
+    meter: (m = {}) => {
+        const used = m.used ?? 0.62, out = m.out ?? 104, [cx, cy] = [294, 238];
+        const on = (t, r) => { const a = ((150 + 240 * t) * Math.PI) / 180; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; };
+        const arc = (t) => `M${on(0, 90)} A90 90 0 ${t > 0.75 ? 1 : 0} 1 ${on(t, 90)}`;
+        // The paper comes out at the top, so what is printed on it moves down with its end
+        const bill = (x, top, end) => shape(`M${x} ${top} V${end} ${'l8.5 10 l8.5-10 '.repeat(4)}V${top}Z`)
+            + [46, 30, 46, 22, 38, 46, 28].map((w, i) => [w, end - 18 - i * 23]).filter(([, y]) => y > top + 12).map(([w, y], i) => line(`M${x + 11} ${y} h${w}`, i ? 5 : 9, i ? K : O)).join('');
+        const spark = (x, y, k, f) => at(x, y, k, shape('M0-30 Q4-4 30 0 Q4 4 0 30 Q-4 4-30 0 Q-4-4 0-30Z', f, LW / k));
+        return `${ground()}${spark(474, 92, m.glow ? 0.7 : 1, O)}${spark(432, 62, m.glow ? 0.66 : 0.42, W)}
+        ${m.torn ? '' : bill(cx + 72, cy + 40, cy + 114 + out)}${box(cx - 18, cy + 134, 36, 150, 0, G)}${box(cx - 66, 512, 132, 28, 9, K)}
+        ${dot(cx, cy, 148, K)}${dot(cx, cy, 128, W, 0)}${tube(arc(1), 26, G)}${line(arc(used), 26, O)}
+        ${line(`M${cx} ${cy} L${on(used, 62)}`, 10)}${dot(cx, cy, 12, K)}${at(cx, cy, 1, line('M-26 80 l11-24 M-5 82 l15-33 M21 80 l8-17', 9))}
+        ${at(566, 540, 1.06, man({ l: m.torn ? [-104, -190, -84, -254] : [-70, -170, -124, -204 + out * 0.12], hold: m.torn ? at(-84, -254, 1, bill(-64, -70, 44), -5) : '', tilt: m.tilt ?? -3, blink: m.blink, mouth: m.mouth }))}`;
+    },
+
     // The library app: he holds up his phone, the line runs along the floor and up to the book. way: how far it has come (0 to 3)
     library: (m = {}) => {
         const widths = [27, 20, 32, 23, 29, 19, 34, 24, 28, 21, 30], fills = [W, W, G, W, K, W, W, G, W, W, K];
@@ -194,6 +211,7 @@ const scenes = {
 // ---- What moves on a cover: the drawings of a flip book and how long each one stays (design/figures.js makes the strips)
 const moves = {
     guider: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
+    meter: { drawings: [{}, { used: 0.16, out: 44, glow: 1 }, { used: 0.38, out: 74 }, { used: 0.88, out: 134, tilt: 3, mouth: 'open', glow: 1 }, { blink: true }, { used: 0.02, torn: true, tilt: -7 }], play: [[1, 620], [2, 460], [0, 900], [4, 130], [0, 420], [3, 1100], [5, 1700]] },
     library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
     store: { drawings: [{}, { lit: 0, down: true }, { lit: 1 }, { lit: 6 }, { lit: 8, rays: true, tilt: -5 }, { blink: true }], play: [[1, 900], [2, 220], [0, 260], [5, 130], [0, 500], [3, 200], [4, 1500], [3, 200], [0, 500], [2, 200]] },
     autofigma: { drawings: [{}, { turn: 1, y: -10, tilt: 0 }, { turn: -6, y: -20, tilt: 4 }, { arm: [104, -250, 116, -308], tilt: -7 }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [1, 150], [2, 900], [1, 150], [0, 400], [3, 190], [0, 190], [3, 190], [0, 190], [3, 190], [0, 700]] },
