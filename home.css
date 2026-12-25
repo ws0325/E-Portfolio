@@ -127,6 +127,9 @@ html:lang(zh) .kinds a { letter-spacing: 0; }
 .both { display: grid; grid-template-columns: 1fr 31%; gap: 12px; }
 .both .cover { margin-block: -1.6%; }
 .real { display: block; width: 100%; height: 100%; object-fit: cover; border: 2px solid var(--ink); border-radius: 12px; } /* 5:9, as high as the drawing beside it */
+.both:has(.phone) { grid-template-columns: 1fr calc(24.84% + 13px); gap: 14px; } /* so that a phone is as high as the drawing at every width */
+.real.phone { align-self: center; height: auto; border-width: 4px; border-radius: 16% / 7.6%; } /* an app for phones: its whole screen in the shape of a real phone, never cut */
+html:lang(en) .shot-zh, html:lang(zh) .shot-en { display: none; }
 .cover img { display: block; width: 100%; height: 100%; }
 .cover .film { position: absolute; inset: 0; } /* the same picture, moving (design/figures.js) */
 .says { padding-right: clamp(4px, 2vw, 20px); }
@@ -204,7 +207,8 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
 
 @media (max-width: 968px) {
     .works article { --pic: 322px; gap: 28px; }
-    .both { gap: 8px; }
+    .both, .both:has(.phone) { gap: 8px; }
+    .real.phone { border-width: 3px; }
     .both .field { padding: 6px 10px; font-size: clamp(0.75rem, 3.35vw, 0.8125rem); letter-spacing: -0.01em; }
 }
 @media (min-width: 701px) and (max-width: 860px) { .how li { --pic: 300px; } }

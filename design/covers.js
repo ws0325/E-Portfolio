@@ -112,10 +112,16 @@ const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} 
 
 // ---- The scenes, 800 x 600 each
 const scenes = {
-    guide: (m = {}) => `${ground()}
-        ${at(300, 540, 1, `${box(-128, -470, 256, 470, 40, K)}${flat(-114, -456, 228, 442, 28, W)}${flat(-34, -446, 68, 17, 9, K)}${bars(-92, -404, 96)}
-            ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : W, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
-        ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
+    // The guide: he goes down the list with the magnifier, and what he looks at is a course without an exam. The phone has the shape
+    // of a real one and stands on the line. on: the orange row, y: how far the lens has moved (79 is one row), way: it is between two rows
+    guide: (m = {}) => {
+        const up = -262 + (m.y ?? 0), tick = (x, y, k) => line(`M${x - 17 * k} ${y} l${12 * k} ${13 * k} l${22 * k}-${27 * k}`, 8 * k);
+        const row = (i) => { const y = -396 + i * 84, on = i === (m.on ?? 1); return box(-88, y, 176, 68, 14, on ? O : W, on ? LW : 3) + bars(-72, y + 26, 50) + (on ? tick(36, y + 34, 1) : line(`M48 ${y + 34} h22`)); };
+        return `${ground()}
+        ${at(285, 540, 1, `${box(-114, -480, 228, 480, 40, K)}${flat(-102, -468, 204, 456, 29, W)}${flat(-30, -455, 60, 17, 9, K)}${line('M-84-418 h72', 6)}${[0, 1, 2, 3].map(row).join('')}
+            ${box(-88, -58, 176, 32, 16, W, 3)}${flat(-84, -54, 64, 24, 12, K)}${line('M6-42 h16 M52-42 h16')}`)}
+        ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, up], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, up, 1, m.way ? glass : `<circle cx="-92" cy="0" r="50" fill="${O}"/>${glass}${tick(-92, 1, 1.5)}`) }))}`;
+    },
 
     // AI Meter: the needle climbs and the bill grows; then he tears it off, and the meter starts again. used: how far the needle
     // has come (0 to 1), out: how much paper hangs there, torn: he has it in his hand, glow: which of the two stars is the large one
@@ -210,7 +216,7 @@ const scenes = {
 
 // ---- What moves on a cover: the drawings of a flip book and how long each one stays (design/figures.js makes the strips)
 const moves = {
-    guide: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
+    guide: { drawings: [{}, { blink: true }, { y: 40, way: true }, { y: 79, on: 2 }, { y: -40, way: true }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
     meter: { drawings: [{}, { used: 0.16, out: 44, glow: 1 }, { used: 0.38, out: 74 }, { used: 0.88, out: 134, tilt: 3, mouth: 'open', glow: 1 }, { blink: true }, { used: 0.02, torn: true, tilt: -7 }], play: [[1, 620], [2, 460], [0, 900], [4, 130], [0, 420], [3, 1100], [5, 1700]] },
     library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
     store: { drawings: [{}, { lit: 0, down: true }, { lit: 1 }, { lit: 6 }, { lit: 8, rays: true, tilt: -5 }, { blink: true }], play: [[1, 900], [2, 220], [0, 260], [5, 130], [0, 500], [3, 200], [4, 1500], [3, 200], [0, 500], [2, 200]] },
