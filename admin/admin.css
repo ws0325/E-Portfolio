@@ -109,7 +109,7 @@ textarea { line-height: 1.5; resize: vertical; }
 .numbers span { padding: 0 0 5px; font-size: 0.875rem; font-weight: 600; color: var(--soft); background: url('/images/figures/stroke.svg') left bottom / 0 6px no-repeat; transition: background-size 0.3s; }
 .numbers [aria-pressed='true'] span { color: var(--ink); background-size: 100% 6px; }
 .numbers b { font-size: 2rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.numbers b i { margin: 0 0.12em 0 0.14em; font-style: normal; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
+.numbers b i { margin: 0 0.22em 0 0.18em; font-style: normal; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; }
 .numbers small { font-size: 0.8125rem; }
 .above { display: flex; align-items: center; gap: 8px 22px; padding: 10px 16px 6px; }
 .above > :first-child { margin-right: auto; }

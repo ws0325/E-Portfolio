@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
   "redirects": [
     { "source": "/elective-guider", "destination": "/elective-guide.html", "permanent": true },
     { "source": "/elective-guider.html", "destination": "/elective-guide.html", "permanent": true },
@@ -7,5 +8,16 @@
     { "source": "/fall.html", "destination": "/#games", "permanent": false },
     { "source": "/story", "destination": "/#games", "permanent": false },
     { "source": "/story.html", "destination": "/#games", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/admin/:path*",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
   ]
 }

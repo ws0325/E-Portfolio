@@ -33,7 +33,8 @@ export const icon = (name, size = 22) => {
 export const film = (name) => h('i', { class: `film ${name}`, 'aria-hidden': 'true' });
 
 /** Chinese and Latin letters or numbers stand a little apart: after('看过', 'AutoFigma') → 看过 AutoFigma */
-export const after = (a, b) => (/^[\x21-\x7e]/.test(b) ? `${a} ${b}` : a + b);
+export const lead = (a, b) => (/^[\x21-\x7e]/.test(b) ? `${a} ` : a);
+export const after = (a, b) => lead(a, b) + b;
 
 // ---- Numbers
 export const count = (n) => (n >= 1e5 ? `${(n / 1e4).toFixed(1)} 万` : Number(n || 0).toLocaleString('en-US'));

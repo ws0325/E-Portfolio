@@ -20,7 +20,7 @@
     const channel = (query.get('from') || query.get('utm_source') || (query.get('lang') === 'zh' ? 'poster' : '')).toLowerCase(); // the code on the Chinese poster says ?lang=zh
     if (channel) {
         ['from', 'lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => query.delete(k));
-        history.replaceState(history.state, '', location.pathname + (query.size ? `?${query}` : '') + location.hash);
+        history.replaceState(history.state, '', location.pathname + (String(query) && `?${query}`) + location.hash);
     }
     let from = '';
     try { from = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./, ''); } catch { /* opened directly */ }

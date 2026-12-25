@@ -1,5 +1,5 @@
 // 概览: what has happened in one sentence, four numbers with their line over time, and where, from where and when people come.
-import { h, fill, office, film, after, count, secs, percent, part, change, ago } from './base.js';
+import { h, fill, office, film, lead, after, count, secs, percent, part, change, ago } from './base.js';
 import { lines, legend, bars, split, week } from './charts.js';
 import { PAGES, page, partName, source, country, city, device, LANGS, place } from './names.js';
 import { live } from './live.js';
@@ -25,9 +25,9 @@ const story = (d, p) => {
     if (d.now.visits >= 5) {
         const from = (d.sources || [])[0], work = (d.pages || []).find((x) => x.page !== 'index'), { longest, leave } = d.notes || {};
         if (from) out.push(from.id === 'direct' ? `直接打开网址的最多，占 ${percent(part(from.visits, d.now.visits))}。` : `从“${source(from.id)}”来的最多，占 ${percent(part(from.visits, d.now.visits))}。`);
-        if (work) out.push('作品里看得最多的是', link(work.page, page(work.page).name), `，${count(work.visitors)} 人打开过，平均看 ${secs(work.seconds)}。`);
+        if (work) out.push(lead('作品里看得最多的是', page(work.page).name), link(work.page, page(work.page).name), `，${count(work.visitors)} 人打开过，平均看 ${secs(work.seconds)}。`);
         if (longest && PAGES[longest.page]) out.push('大家停得最久的一段是', link(longest.page, `“${partName(longest.page, longest.part).replace(/^“|”$/g, '')}”`), `，平均 ${secs(longest.seconds)}。`);
-        if (leave && PAGES[leave.page] && leave.part !== 'open' && leave.part !== 'brief') out.push('最多人停下来不再往下看的地方，是', link(leave.page, page(leave.page).name), `的“${partName(leave.page, leave.part).replace(/^“|”$/g, '')}”。`);
+        if (leave && PAGES[leave.page] && leave.part !== 'open' && leave.part !== 'brief') out.push(lead('最多人停下来不再往下看的地方，是', page(leave.page).name), link(leave.page, page(leave.page).name), `的“${partName(leave.page, leave.part).replace(/^“|”$/g, '')}”。`);
     } else if (d.now.visits) out.push('来的人还不多，多等几天再看趋势会更准。');
     return h('header.story', h('div', h('h1', head), out.length > 0 && h('p', out)), film('study'));
 };

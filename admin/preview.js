@@ -20,7 +20,7 @@ export const siteView = (path, { ready, at, size = 'phone', over } = {}) => {
         el.dispatchEvent(new Event('fit'));
     };
     const el = h('div.site-view', pick, box);
-    const watch = new ResizeObserver(fit);
+    const watch = new ResizeObserver(() => requestAnimationFrame(fit));
     watch.observe(el);
     frame.addEventListener('load', () => {
         const { contentDocument: doc, contentWindow: win } = frame;
