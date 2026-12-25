@@ -133,7 +133,7 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
 
     return {
         brief: {
-            make(s) { s.views = all('[data-view]', s.picture).map((el) => wsLight(el, same(`${el.dataset.view}-u`, { look: [0.5, { arch: 0.42, forest: 0.6, prism: 0.6 }[el.dataset.view]] }))); wake(s, ...s.views); },
+            make(s) { s.views = all('[data-view]', s.picture).map((el) => wsLight(el, same(`${el.dataset.view}-u`, { look: [el.dataset.view === 'forest' ? 0.17 : 0.5, { arch: 0.42, forest: 0.6, prism: 0.6 }[el.dataset.view]] }))); wake(s, ...s.views); },
             lay,
             play(s) { s.views.forEach((room, i) => { const on = alive(s); room.halt(); room.grow = 0; room.lamps.fill(0); room.light([...room.lamps].map(() => 0)); room.paint(); room.load().then(() => on() && after(s, 500 + [420, 0, 840][i], () => { room.colour(1, 2000); after(s, 1100, () => room.light([...room.lamps].map(() => [0.8, 0.45, 0.9][i]), 3)); })); }); },
         },
@@ -510,21 +510,6 @@ wsScenes(({ all, one, calm, upright, clamp, mix, curve, corners, wire, way, afte
             },
         },
         reach: { make(s) { s.draw = wsDraw.measured(s.picture, figure); }, lay(s) { s.draw.lay(); }, play(s) { s.draw.go(alive(s)); } },
-        think: { // the first version and this one, at the same place: a line between them that can be moved
-            make(s) {
-                s.host = one('.turn', s.picture); s.was = one('img', s.host); s.edge = one('.edge', s.host);
-                s.room = wsLight(s.host, { l: { ...V['arch-l'], zoom: 1.33, look: [0.5, 0.8] }, u: { ...V['arch-l'], zoom: 1.33, look: [0.5, 0.8] } });
-                s.he = guest(s.room, 'chen', [...LEGS, GLOBE]); s.room.over = people([s.he]); wake(s, s.room);
-                s.cut = (k) => { s.k = clamp(k, 0.03, 0.97); s.host.style.setProperty('--cut', `${s.k * 100}%`); };
-                const drag = (e) => { if (s.beat < 0 || (e.type === 'pointermove' && !(e.buttons & 1))) return; const b = s.host.getBoundingClientRect(); s.held = true; s.cut((e.clientX - b.left) / b.width); };
-                for (const type of ['pointerdown', 'pointermove']) s.host.addEventListener(type, drag);
-            },
-            lay,
-            play(s) {
-                s.held = false; s.cut(0.97); s.room.halt(); s.room.grow = 1; s.he.set(-4.72, 3.1, 'front', 0);
-                s.room.load().then(() => { s.room.light([1, 0.6, 1]); idle(s, s.room, s.he); });
-                after(s, 700, () => during(s, 2000, (t) => { if (!s.held) s.cut(mix(0.97, 0.5, smooth(0, 1, t))); }));
-            },
-        },
+        think: { make(s) { s.shot = one('figure', s.picture); s.shot.classList.add('in'); }, play(s) { after(s, 200, () => show(s.shot)); } },
     };
 });

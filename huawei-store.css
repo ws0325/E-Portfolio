@@ -97,19 +97,13 @@ html:not(.told) .ways .who { display: none; }
 .quiet b { margin-top: 14px; font-size: clamp(1.12rem, 1.4vw, 1.3rem); line-height: 1.35; }
 .quiet span { margin-top: 2px; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
 
-/* The first version and this one, at the same place */
-.told .think .picture { display: flex; flex-direction: column; justify-content: center; }
-.turn { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; cursor: ew-resize; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; }
-.turn img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
-.edge { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 0; border-left: 4px solid var(--ink); translate: -2px 0; }
-.edge::after { content: ''; position: absolute; top: 50%; left: -2px; width: 40px; height: 40px; margin: -20px; border: 4px solid var(--ink); border-radius: 50%; background: var(--orange); }
-.years { display: flex; justify-content: space-between; margin-top: 12px; font-weight: 500; }
+/* The render of 2025 */
+.told .think .picture { display: grid; align-content: center; }
+.think img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .more { text-underline-offset: 6px; text-decoration-thickness: 2px; color: var(--ink); }
 
 html:not(.told) .scene :is(.tip, .room) { display: none; }
-html:not(.told) .turn { aspect-ratio: auto; max-width: 420px; margin-top: 30px; cursor: auto; }
-html:not(.told) .turn img { position: static; clip-path: none; }
-html:not(.told) :is(.edge, .years span + span) { display: none; }
+html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
 
 /* --- Upright screens: the same, with its own pictures --- */
 @media (max-width: 860px) and (orientation: portrait) {

@@ -2,7 +2,7 @@
 // and with all lamps on (-on). -map says how far every place is from where somebody comes in, and which share of the light comes from which lamp.
 // WebGL mixes them, so a drawing can turn into a lit room around somebody who walks in, and every lamp can answer on its own.
 // wsLight(host, view): puts a canvas into host. view = { l, u } for wide and for upright screens: the numbers of store-views.js, look: [x, y] (which part
-// stays when the picture is cut), zoom, whole (not cut), line (how much of the drawing stays in the lit room).
+// stays when the picture is cut), whole (not cut), line (how much of the drawing stays in the lit room).
 window.wsLight = (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)'), upright = matchMedia('(max-width: 860px) and (orientation: portrait)');
     const PAPER = [244 / 255, 241 / 255, 236 / 255], INK = [22 / 255, 20 / 255, 18 / 255], MOST = 24;
@@ -120,7 +120,7 @@ window.wsLight = (() => {
                 const view = views[upright.matches ? 'u' : 'l'] || views.l || views.u, [w, h] = [host.clientWidth, host.clientHeight];
                 if (view !== room.view) { room.view = view; room.cam = view.cam && camera(view); }
                 if (!w || !h) return;
-                const [pw, ph] = view.size, s = (view.whole ? Math.min(w / pw, h / ph) : Math.max(w / pw, h / ph)) * (view.zoom || 1), [lx, ly] = view.look || [0.5, 0.5];
+                const [pw, ph] = view.size, s = (view.whole ? Math.min(w / pw, h / ph) : Math.max(w / pw, h / ph)), [lx, ly] = view.look || [0.5, 0.5];
                 room.box = { w, h, s, x: (w - pw * s) * lx, y: (h - ph * s) * ly };
                 const dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, 1.3 / s));
                 room.dpr = dpr;
