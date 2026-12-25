@@ -105,6 +105,13 @@ html:not(.told) .ways .who { display: none; }
 html:not(.told) .scene :is(.tip, .room) { display: none; }
 html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
 
+/* Near the end: what I did */
+.part { display: grid; grid-template-columns: 1fr minmax(0, 33em); align-items: end; align-content: center; gap: 0 5vw; min-height: 78vh; padding: 60px var(--gutter); }
+.part p { color: var(--soft); text-wrap: pretty; }
+.part ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px clamp(24px, 4vw, 70px); margin: clamp(44px, 8vh, 80px) 0; list-style: none; }
+.part li { font-weight: 500; font-size: clamp(1.12rem, 1.45vw, 1.35rem); line-height: 1.4; text-wrap: balance; }
+.part .note-end { grid-column: 1 / -1; font-size: 1rem; }
+
 /* --- Upright screens: the same, with its own pictures --- */
 @media (max-width: 860px) and (orientation: portrait) {
     .told :is(.stand, .street, .rule, .reach) .picture { width: auto; align-self: stretch; margin-inline: calc(var(--gutter) * -1); }
@@ -142,6 +149,9 @@ html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
     .quiet b { grid-row: 2; margin: 0; }
     .quiet span { grid-row: 3; font-size: 1rem; line-height: 1.35; }
     .tip { bottom: 12px; font-size: 1rem; }
+    .part { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-block: 40px; }
+    .part p { margin-top: 12px; }
+    .part ul { grid-template-columns: 1fr; gap: 14px; margin: 30px 0; }
 }
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
     .visit span { font-size: 0.95rem; line-height: 1.25; }
@@ -165,4 +175,8 @@ html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
     html:lang(en).told .curves q { font-size: 0.8rem; }
     .told .plan li, .ways .who span { font-size: 0.88rem; }
     .tip { bottom: 8px; font-size: 0.92rem; }
+    .part { grid-template-columns: 1fr 1.4fr; padding-block: 16px; }
+    .part :is(p, .note-end) { font-size: 0.92rem; line-height: 1.4; }
+    .part ul { gap: 14px 3vw; margin: 22px 0; }
+    .part li { font-size: 1rem; line-height: 1.3; }
 }

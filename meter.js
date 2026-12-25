@@ -407,7 +407,8 @@
         let t = again ? ms % whole : Math.min(ms, whole - 1);
         return list.find(([, d]) => (t -= d) < 0)[0];
     };
-    const PULL = [[0, 350], [1, 280], [2, 130], [3, 130], [4, 330], [1, 280], [2, 130], [3, 130], [4, 380]], pulled = (t) => ease((t - 0.62) / 0.36) * 0.5 + ease((t - 1.5) / 0.36) * 0.5;
+    // At the opening he waits until the question has been read (LATE), then he pulls the panel down
+    const PULL = [[0, 350], [1, 280], [2, 130], [3, 130], [4, 330], [1, 280], [2, 130], [3, 130], [4, 380]], LATE = 0.9, pulled = (t) => ease((t - 0.62) / 0.36) * 0.5 + ease((t - 1.5) / 0.36) * 0.5;
     const REST = [[0, 2600], [5, 130], [0, 1900], [5, 130]], WAVE = [[0, 300], [6, 210], [7, 210], [6, 210], [7, 210], [6, 210], [7, 210], [6, 900], [0, 2600], [5, 130], [0, 1200]];
     const [SIP, ALARM] = [[[0, 1400], [1, 500], [0, 900], [2, 900], [0, 500], [1, 600], [5, 130], [1, 500]], [[3, 420], [4, 420]]];
     const LOGS = [['06:05:31', 'claude-opus-5-6', 'Bigger login button', '把登录按钮做大一点', 2810, 96210, 1153], ['06:06:04', 'claude-sonnet-5-6', 'Why does this fail?', '这个测试为什么没通过', 1940, 88470, 864], ['06:06:47', 'gpt-6.1-sol', 'One page of settings', '把设置合并到一页', 7360, 74120, 1532]];
@@ -437,7 +438,7 @@
         });
     };
     const play = {
-        open: (t, a) => film($('.blind', a.el), at(t < 2.14 ? PULL : REST, (t < 2.14 ? t : t - 2.14) * 1000)),
+        open: (t, a) => film($('.blind', a.el), at(t < LATE || t > LATE + 2.14 ? REST : PULL, (t < LATE ? t : t < LATE + 2.14 ? t - LATE : t - LATE - 2.14) * 1000)),
         end: (t, a) => film($('.blind', a.el), at(t < 2.14 ? PULL : WAVE, (t < 2.14 ? t : t - 2.14) * 1000)),
         stuck: (t, a) => {
             const rows = $$('.term p', a.el), typed = $('[data-type]', a.el);
@@ -502,16 +503,17 @@
 
         const k = still ? Math.round(raw) : ease(raw), [p, q] = [from.pose, to.pose];
         dress((k < 0.5 && i ? from : to).name);
-        const down = (a) => a.pose.roll * (a.pose.man && !still ? pulled(a.t) : 1), [r0, r1] = [down(from), down(to)];
+        const down = (a) => a.pose.roll * (a.pose.man && !still ? pulled(a.name === 'open' ? a.t - LATE : a.t) : 1), [r0, r1] = [down(from), down(to)];
         const roll = still ? r1 : mix(r0, r1, r1 < r0 ? ease(raw / 0.5) : ease((raw - 0.45) / 0.55));
         const lift = still ? k : p.roll > q.roll && q.y < 0 ? ease((raw - 0.35) / 0.65) : p.y < 0 ? ease(raw / 0.7) : k;
-        const [x, top, size] = [mix(p.x, q.x, p.y < 0 ? 1 : q.y < 0 ? 0 : k), mix(p.y, q.y, lift) - wsStops.gone(), p.y < 0 ? q.k : q.y < 0 && raw < 1 ? p.k : mix(p.k, q.k, k)];
+        const up = wsStops.gone(); // the page goes on after the last scene and takes it along
+        const [x, top, size] = [mix(p.x, q.x, p.y < 0 ? 1 : q.y < 0 ? 0 : k), mix(p.y, q.y, lift) - up, p.y < 0 ? q.k : q.y < 0 && raw < 1 ? p.k : mix(p.k, q.k, k)];
         mac.style.transform = `translate(${x.toFixed(2)}px, ${top.toFixed(2)}px) scale(${size.toFixed(4)})`;
         mac.style.setProperty('--wide', `${mix(p.wide, q.wide, p.y < 0 ? 1 : k).toFixed(1)}px`);
         const open = mac.wsOpen = still ? Number(ui.open) : clamp((mac.wsOpen ?? 1) + (ui.open ? dt : -dt) * 4);
         panel.style.setProperty('--roll', (roll * ease(open)).toFixed(4));
         panel.style.visibility = roll * open < 0.002 ? 'hidden' : '';
-        mac.classList.toggle('is-there', top > -34 * size - 2 && top < V);
+        mac.classList.toggle('is-there', top + up > -34 * size - 2 && up < V && top < V);
         mac.classList.toggle('bare', here === 'stuck'); // the Mac before there was AI Meter
         mac.classList.toggle('slim', mix(p.wide, q.wide, k) < 420);
         flag($('.tap', mac), 'aria-expanded', roll * open > 0.5);

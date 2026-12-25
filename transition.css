@@ -35,6 +35,45 @@ html.paged { height: 100%; overflow: hidden; overscroll-behavior-y: none; }
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) { :root { --bar: 40px; } }
 @media (max-height: 520px) and (orientation: landscape) { :root { --bar: 38px; } }
 
+/* A project page opens with a scene: two short lines, each comes when the picture has got there (--at), and below them, small, what it is */
+.say > span, .by { animation: say 0.8s var(--at, 0.35s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+p.say { max-width: 21em; margin-top: clamp(18px, 3.6vh, 34px); font-weight: 500; font-size: clamp(1.35rem, 2.15vw, 2.1rem); line-height: 1.38; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
+html:lang(zh) p.say { letter-spacing: 0; line-height: 1.55; }
+html:lang(zh) :is(p.say, p.by) { word-break: keep-all; overflow-wrap: anywhere; } /* new lines begin after a comma */
+.say > span, .say b { display: block; font-weight: inherit; }
+p.by { --at: 0.9s; max-width: 30em; margin-top: clamp(16px, 2.8vh, 26px); font-size: 1rem; line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+@keyframes say { from { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .say > span, .by { animation: none; } }
+
+/* The end of a project page: the card of the next one, as on the home page but smaller, and below it the small print */
+.onward { position: relative; z-index: 4; display: grid; justify-items: center; gap: 34px; padding: clamp(28px, 6vh, 60px) var(--gutter) 46px; }
+.onward a { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 36px; width: min(100%, 720px); padding: 16px; border-radius: 20px; text-decoration: none; color: #161412; background: #fff; box-shadow: 0 3px 0 #d8d0c2, 0 6px 10px -2px rgba(74, 54, 32, 0.08), 0 20px 30px -12px rgba(74, 54, 32, 0.18); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.onward .pic { position: relative; overflow: hidden; border-radius: 12px; }
+.onward img { display: block; width: 100%; height: auto; }
+.onward .film { position: absolute; inset: 0; }
+.onward:not(.near) .film { background-image: none; } /* fetched when somebody gets there (transition.js) */
+.onward small { display: block; margin-bottom: 6px; font-size: 1rem; line-height: 1.4; color: #57524c; }
+.onward b { display: block; font-size: clamp(1.6rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.22; letter-spacing: -0.02em; text-wrap: balance; }
+html:lang(zh) .onward b { letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.onward b::after { content: '\00a0→'; display: inline-block; font-size: 0.8em; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.onward p { max-width: 62em; font-size: 0.92rem; line-height: 1.6; color: var(--soft); text-align: center; text-wrap: pretty; }
+@media (hover: hover) { .onward a:hover { transform: translateY(-4px); } .onward a:hover b::after { transform: translateX(6px); } }
+@media (max-width: 860px) and (orientation: portrait) {
+    p.say { margin-top: 12px; font-size: 1.32rem; }
+    p.by { margin-top: 10px; line-height: 1.5; }
+    /* a page of its own: the card in the middle, the small print at the bottom */
+    .onward { grid-template-rows: 1fr auto; gap: 18px; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar) + 12px) var(--gutter) 26px; }
+    .onward a { grid-template-columns: minmax(0, 1fr); align-self: center; gap: 18px; width: min(100%, 34rem, 58svh); padding: 12px; }
+    .onward a > :last-child { padding: 0 8px 12px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+    p.say { margin-top: 8px; font-size: 1.12rem; }
+    p.by { margin-top: 8px; font-size: 0.92rem; line-height: 1.45; }
+    .onward { gap: 14px; padding-block: 22px 18px; }
+    .onward a { grid-template-columns: 170px 1fr; gap: 24px; width: min(100%, 520px); padding: 10px; }
+    .onward p { font-size: 0.86rem; line-height: 1.45; }
+}
+
 /* Before the script has run, the sheet is already there (html.arriving is set in the head). It goes by itself if nothing comes */
 html.arriving::before { content: ''; position: fixed; inset: 0; z-index: 2147483000; background: #ff8552; animation: ws-give-up 0s 8s forwards; }
 html.arriving:has(.ws-sheet)::before { content: none; }

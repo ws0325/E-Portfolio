@@ -172,11 +172,11 @@
     };
     // Words keep to the page: they go up with the finger and fade out over FADE px, and on the rest of the way the next ones come, though
     // not from so far below, where the picture is. from, to: where the page is while they stand still. Tells how much of them there is
-    // to see (0 to 1)
+    // to see (0 to 1). short: the way they have at most to come and to go, where something else moves in between
     const FADE = 120;
-    const words = (el, from, to) => {
-        const y = top(), come = Math.max(FADE * 0.8, STEP * tall() - FADE), d = clamp(y < from ? from - y : y > to ? to - y : 0, -FADE, come);
-        const far = d > 0 ? d / come : -d / FADE, show = calm.matches ? Number(far < 0.5) : 1 - far ** 1.4;
+    const words = (el, from, to, short = Infinity) => {
+        const y = top(), come = Math.min(short, Math.max(FADE * 0.8, STEP * tall() - FADE)), fade = Math.min(short, FADE), d = clamp(y < from ? from - y : y > to ? to - y : 0, -fade, come);
+        const far = d > 0 ? d / come : -d / fade, show = calm.matches ? Number(far < 0.5) : 1 - far ** 1.4;
         if (d === el.wsAway) return show;
         el.wsAway = d;
         el.style.setProperty('--pull', calm.matches ? '0px' : `${(d > 0 ? 40 * (1 - Math.exp(-d / 40)) : d).toFixed(1)}px`);

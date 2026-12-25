@@ -22,9 +22,11 @@ const wave = (q, t) => {
     q.headZ = 0.07;
 };
 export const poses = {
-    sit(t) {
-        const q = Object.assign(stand(), { yaw: 0.12, up: -0.4, tl: -1.42, tr: -1.42, kl: 1.3 + sin(t * 2.1) * 0.28, kr: 1.3 - sin(t * 2.1) * 0.28, wide: 0.07, chestX: -0.06, feet: 0 });
+    sit(t, bored = 0, waves = 0) { // bored: he hangs his head and hardly moves his legs (0 to 1)
+        const swing = sin(t * 2.1) * 0.28 * (1 - bored * 0.85);
+        const q = Object.assign(stand(), { yaw: 0.12, up: -0.4, tl: -1.42, tr: -1.42, kl: 1.3 + swing, kr: 1.3 - swing, wide: 0.07, chestX: -0.06 + bored * 0.16, headX: bored * 0.42, headZ: bored * 0.1, look: 1 - bored, feet: 0 });
         hands(q, [0.2, 0.5, -0.06], [-0.2, 0.5, -0.06]);
+        if (waves) wave(q, t);
         return q;
     },
     fall(t) {

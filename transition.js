@@ -32,7 +32,7 @@
     const inside = (a) => a && a.origin === location.origin && !a.target && !a.hasAttribute('download') && a.pathname !== location.pathname && /(\.html|\/)$/.test(a.pathname);
     const nameOf = (a) => {
         if (/(^|\/)(index\.html)?$/.test(a.pathname) && !a.pathname.includes('projects/')) return zh() ? '汪塞' : 'Wang Sai';
-        const work = a.closest('article')?.querySelector('h2');
+        const work = a.closest('article')?.querySelector('h2') || a.querySelector('b:not([aria-hidden])');
         return (work || a).textContent.trim();
     };
     document.addEventListener('click', (e) => {
@@ -40,6 +40,11 @@
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !inside(a) || calm.matches || leaving) return;
         e.preventDefault();
         go(a.href, nameOf(a));
+    });
+    // The drawing on the card of the next project moves; it is fetched when somebody gets there
+    document.addEventListener('DOMContentLoaded', () => {
+        const end = document.querySelector('.onward');
+        if (end) new IntersectionObserver(([e], eye) => { if (e.isIntersecting) { end.classList.add('near'); eye.disconnect(); } }, { rootMargin: '400px' }).observe(end);
     });
     // The next page is fetched as soon as somebody reaches for it
     const reach = (e) => {

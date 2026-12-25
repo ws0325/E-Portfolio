@@ -1,9 +1,9 @@
-// Data for elective-guider.html, taken from Taylor's Free Elective Guider on 24 December 2026.
+// Data for elective-guide.html, taken from Taylor's Free Elective Guide on 24 December 2026.
 // courses: every elective, sorted by type (A no exams, B tests only, C final exam, pending unverified). tasks are
 //          [name, weight in %, is it an exam]; opens is how often its details were opened
 // views:   [day, page views]
 // stats:   the site's own anonymous statistics, 10 November to 23 December 2026. A question can have several topics.
-window.GUIDER = {
+window.GUIDE = {
     courses: [
         {"code":"ADV61704","en":"Strategic Copywriting","zh":"战略文案写作","type":"A","field":"Arts, Humanities and Social Sciences","opens":106,"tasks":[["Conceptual Copywriting & Visual Narrative",60.0,false],["Copywriting Art Direction",30.0,false],["Peer Assessment",10.0,false]]},
         {"code":"ARC60604","en":"Computer Applications","zh":"计算机应用","type":"A","field":"Science, Technology and Society","opens":74,"tasks":[["Building Modelling and Documentation",40.0,false],["Architectural Visualization",40.0,false],["E-Portfolio Submission",20.0,false]]},

@@ -115,8 +115,6 @@ html:lang(zh) .on p i { transition-delay: calc(var(--n) * 24ms); }
 .picks [data-mode='dark'] { --c: #000; }
 .picks [data-mode='dark']::before { box-shadow: 0 0 0 1px #6b6e79; }
 
-footer { position: relative; padding: 34px var(--gutter) 60px; }
-footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--soft); text-align: center; text-wrap: pretty; }
 
 /* --- The artboard. All sizes in here are the ones of the design. --- */
 .board { display: none; }
@@ -243,6 +241,10 @@ html:not(.moving) .me { font-weight: 500; }
 .moving .words > :nth-child(n + 2), .moving .beside > * { transform: translateY(calc(var(--slide, 0) * 64px)); }
 .moving .field { display: block; position: absolute; top: 9%; bottom: 8%; left: calc(var(--gutter) + min(43vw, 640px) + 3.5vw); right: var(--gutter); touch-action: pan-y; }
 
+/* The first line is typed, as everything here begins with a sentence in Claude Code */
+@media (prefers-reduced-motion: no-preference) { .say .typed { width: fit-content; animation: typed 1.2s 0.3s steps(16) backwards; } }
+@keyframes typed { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+
 /* What stands beside the artboard on an upright screen; elsewhere it simply follows the words */
 .beside { display: contents; }
 
@@ -279,7 +281,6 @@ html:not(.moving) .me { font-weight: 500; }
     .words p { max-width: none; margin-top: 10px; font-size: 1.0625rem; line-height: 1.52; }
     .words pre { margin-top: 12px; font-size: 0.8125rem; line-height: 1.55; }
     .split { width: 100%; margin: 8px 0 0; }
-    footer { padding-bottom: 40px; }
 }
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
     h1 { font-size: 2.3rem; }

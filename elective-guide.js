@@ -1,4 +1,4 @@
-// Case study page for Taylor's Free Elective Guider.
+// Case study page for Taylor's Free Elective Guide.
 //
 //   sky        a small WebGL picture: the paper of the page, which warms up on registration morning
 //   lights     152 small squares, one per course. They float over the paper, gather into a chart of all courses,
@@ -7,11 +7,11 @@
 //   demo       a small working copy of the guide, using the real course data
 //   traveller  the one iPhone on the page. It moves from .dock to .dock and changes its screen on the way
 //
-// The course list and the statistics are in elective-guider-data.js.
+// The course list and the statistics are in elective-guide-data.js.
 (() => {
-    const { courses, stats } = window.GUIDER;
+    const { courses, stats } = window.GUIDE;
     // The chart shows the time around the two openings of course registration; the data file goes on to 23 December
-    const views = window.GUIDER.views.filter(([day]) => day <= '2026-11-26');
+    const views = window.GUIDE.views.filter(([day]) => day <= '2026-11-26');
     const root = document.documentElement;
     const $ = (selector, from = document) => from.querySelector(selector);
     const $$ = (selector, from = document) => Array.from(from.querySelectorAll(selector));
@@ -951,7 +951,7 @@
                 b.setAttribute('aria-pressed', String(b.dataset.view === state.view));
                 b.textContent = b.dataset.view === 'list' ? say('Courses', '选课指南') : say('Ask AI', '问 AI');
             });
-            $('.d-title', el).textContent = say('Taylor’s Free Elective Guider', 'Taylor’s 选修课指南');
+            $('.d-title', el).textContent = say('Taylor’s Free Elective Guide', 'Taylor’s 选修课指南');
         };
         el.addEventListener('click', (e) => {
             const b = e.target.closest('button');
@@ -1147,6 +1147,8 @@
     const lineAt = () => clamp(((wsStops.paged ? clocks.views || 0 : progressOf($('[data-act="views"]'))) - 0.12) / 0.7);
     // Upright phones: between which two beats the page is (a, b), how far (t), and which one is on. The words and the phone go
     // with the finger; the pictures begin as soon as it is clear where it goes, and always play to their end.
+    // They take turns, so that the phone never lies over the words: first the words go (up to OUT), then it flies, then the next ones come (from IN)
+    const [OUT, IN] = [0.28, 0.72];
     const tally = $('.tally');
     const total = views.map(([, n]) => n);
     const where = (y) => {
@@ -1154,22 +1156,25 @@
         while (i && y < beats[i].from) i--;
         const [a, b] = [beats[i], beats[i + 1] || beats[i]];
         const t = a === b ? 0 : clamp((y - a.to) / (b.from - a.to));
-        return { a, b, t, on: wsStops.paged ? beats[wsStops.turn().beat] || beats[beats.length - 1] : t < 0.5 ? a : b };
+        const flight = still.matches ? Number(t >= 0.5) : clamp((t - OUT - 0.04) / (IN - OUT - 0.04));
+        return { a, b, t, flight, on: wsStops.paged ? beats[wsStops.turn().beat] || beats[beats.length - 1] : t < 0.5 ? a : b };
     };
     const direct = (y, now, dt, { on }) => {
         const start = (p) => { if (p && p.start === null) p.start = now; };
-        const between = (first, second) => clamp((y - first.to) / (second.from - first.to));
+        const between = (first, second) => { const t = clamp((y - first.to) / (second.from - first.to)); return t < OUT ? (t / OUT) * 0.46 : 0.46 + 0.54 * clamp((t - OUT) / 0.2); };
+        const near = (last, next) => (last && next ? (next.from - last.to) * OUT : Infinity); // the way that the words have to come and to go
         acts.forEach((a, i) => {
             const name = a.el.dataset.act;
             const mine = on.act === a;
-            a.show = wsStops.words(a.el, i ? a.beats[0].from : -Infinity, i < acts.length - 1 ? a.beats[a.beats.length - 1].to : Infinity);
+            const [first, final] = [a.beats[0], a.beats[a.beats.length - 1]];
+            a.show = wsStops.words(a.el, i ? first.from : -Infinity, i < acts.length - 1 ? final.to : Infinity, Math.min(near(acts[i - 1]?.beats.at(-1), first), near(final, acts[i + 1]?.beats[0])));
             a.el.classList.toggle('is-live', mine && a.show > 0.6);
             a.el.classList.toggle('is-phone', mine && on.phone && DOUBLE.includes(name));
             if (mine && a.show > 0.3) pictures.forEach((p) => { if (p.act === a && !p.step && !p.layer) start(p); });
             if (name === 'steps') {
                 $$('.step', a.el).forEach((el, n, all) => {
                     const [first, second] = a.beats.slice(n * 2);
-                    const show = wsStops.words(el, n ? first.from : -Infinity, n < all.length - 1 ? second.to : Infinity);
+                    const show = wsStops.words(el, n ? first.from : -Infinity, n < all.length - 1 ? second.to : Infinity, near(a.beats[0], a.beats[1]));
                     el.style.setProperty('--away', between(first, second).toFixed(3));
                     el.classList.toggle('is-now', a.show * show > 0);
                     if (mine && on.step === n && show > 0.3) start(pictures.find((p) => p.step === el));
@@ -1210,7 +1215,7 @@
     };
     // Upright phones: from one beat to the next the phone comes in from the right, goes on to the left, or swings to its next place
     let born = 0;
-    const fly = (now, { a, b, t, on }) => {
+    const fly = (now, { a, b, flight: t, on }) => {
         born ||= now;
         const beside = (side) => ({ x: W / 2 + side * W * 0.95, y: V * 0.56, w: W * 0.6, turn: 0, tilt: side * 40 });
         const beat = on.phone ? on : a.phone ? a : b; // whose picture is on it

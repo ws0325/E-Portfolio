@@ -10,6 +10,9 @@
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
     <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <!-- The page is the game from the first moment; if it cannot start (below), it is a short page with the four works -->
+    <script>if ('noModule' in HTMLScriptElement.prototype) document.documentElement.classList.add('game');</script>
+    <link rel="modulepreload" href="fall.js">
     <link rel="stylesheet" href="fall.css">
     <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="transition.css">
@@ -18,9 +21,8 @@
     <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
-<body>
+<body data-is="start">
     <script src="transition.js"></script>
-    <!-- fall.js turns this into the game. Without it (or without WebGL) it is a short page that leads to the four works. -->
     <div class="sky" aria-hidden="true"></div>
     <div class="sky next" aria-hidden="true"></div>
 
@@ -36,10 +38,11 @@
     <main>
         <section class="start">
             <h1 data-i18n="d_title">All the Way Down</h1>
-            <p data-i18n="d_lead">Jump off my name and fall through four of my works.</p>
-            <p class="quiet mouse" data-i18n="d_mouse">Steer with the mouse or the arrow keys.</p>
-            <p class="quiet touch" data-i18n="d_touch">Steer with a finger, anywhere on the screen.</p>
+            <p class="say"><span data-i18n="d_say_1">He’s been up there for ages.</span> <span style="--at: 2.6s" data-i18n="d_say_2">Jump with him, past my works.</span></p>
             <button type="button" class="go" id="go" disabled data-i18n="d_go">Jump</button>
+            <p class="quiet mouse" data-i18n="d_mouse">Steer with the mouse or the arrow keys.</p>
+            <p class="quiet touch" data-i18n="d_touch">Drag anywhere to steer.</p>
+            <p class="by" data-i18n="d_by">A one-minute 3D game, made on my own, December&nbsp;2026.</p>
             <p class="without" data-i18n="d_without">The game needs a browser with 3D graphics (WebGL). The works are here:</p>
         </section>
 
@@ -52,19 +55,20 @@
         <section class="end">
             <h2 id="landed" tabindex="-1" data-i18n="d_landed">Landed!</h2>
             <ol>
-                <li><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a> <span></span></li>
+                <li><a href="elective-guide.html" data-i18n="h_g_t">Taylor’s Free Elective Guide</a> <span></span></li>
                 <li><a href="autofigma-appdesign.html">AutoFigma</a> <span></span></li>
                 <li><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a> <span></span></li>
                 <li><a href="projects/choranomad-3d/index.html">ChoraNomad</a> <span></span></li>
             </ol>
             <p class="quiet" id="best"></p>
             <button type="button" class="go" id="again" data-i18n="d_again">Fall again</button>
+            <a class="on" href="lighting-design.html" data-i18n="d_next">Next project: <b>Fly Me To The Moon</b></a>
         </section>
     </main>
 
     <script src="app.js"></script>
-    <script src="elective-guider-data.js"></script>
-    <script type="module" src="fall.js"></script>
+    <script src="elective-guide-data.js"></script>
+    <script type="module">import('./fall.js').catch((e) => { document.documentElement.classList.remove('game'); throw e; });</script>
 </body>
 
 </html>

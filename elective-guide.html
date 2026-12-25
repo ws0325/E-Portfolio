@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taylor's Free Elective Guider: UX case study | Wang Sai</title>
+    <title>Taylor's Free Elective Guide: UX case study | Wang Sai</title>
     <meta name="description" content="152 electives and one question every student asks first: is there an exam? A UX case study told by one phone and the site's own numbers.">
     <meta name="theme-color" content="#f4f1ec">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
     <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="figures.css">
-    <link rel="stylesheet" href="elective-guider.css">
+    <link rel="stylesheet" href="elective-guide.css">
     <link rel="stylesheet" href="transition.css">
     <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -25,7 +25,7 @@
     <canvas id="lights" aria-hidden="true"></canvas>
 
     <header class="bar">
-        <a href="index.html#guider"><span aria-hidden="true">←</span> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <a href="index.html#guide"><span aria-hidden="true">←</span> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
         <button type="button" id="langToggle">EN / 中文</button>
     </header>
 
@@ -34,12 +34,12 @@
         <div class="hold act" data-act="open" style="--for: 60">
         <header class="duo night opening">
             <div class="words">
-                <h1 data-i18n="project_4_title">Taylor's Free Elective Guider</h1>
+                <h1 data-i18n="project_4_title">Taylor's Free Elective Guide</h1>
                 <p data-i18n="g_lead">The worst part of choosing an elective is finding out afterwards that the exam counts for half the grade. Taylor’s has 152 of them, and each one explains its exams in its own syllabus. I brought them together, so you can check before you choose.</p>
                 <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="go" data-i18n="g_live">Open the site</a>
                 <p class="meta" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
             </div>
-            <div class="dock " data-screen="home" data-tilt="-7"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+            <div class="dock " data-screen="home" data-tilt="-7"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             <div class="who" aria-hidden="true"><i class="film look"></i><i class="cube"></i></div>
         </header>
         </div>
@@ -101,7 +101,7 @@
                         <p class="says" data-i18n="g_s3_d">527 questions so far, some asking several things at once. A quarter mention exams; more ask what a course is actually about.</p></div>
                     </div>
                 </div>
-                <div class="dock " data-screen="steps"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+                <div class="dock " data-screen="steps"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             </div>
         </section>
 
@@ -114,7 +114,7 @@
                 <div class="beside"><canvas class="picture " data-picture="tidy" role="img" aria-label="Five corner sizes became two, and four font weights became two."></canvas><b class="plain">5 → 2</b>
                 <p class="says reveal" data-i18n="g_look_d">Now there are two of each, and blue is only used where it matters.</p></div>
             </div>
-            <div class="dock " data-screen="home"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+            <div class="dock " data-screen="home"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
         </div>
 
@@ -122,11 +122,11 @@
         <figure class="desk night">
             <div class="desk-set">
                 <div class="mac"><div class="mac-lid"><div class="mac-screen compare" data-compare>
-                    <img class="shot-en" src="images/elective-guider/first-version-en.webp" width="1890" height="1228" loading="lazy" alt="First version: outlined boxes around every filter, course and task">
-                    <img class="shot-zh" src="images/elective-guider/first-version-zh.webp" width="1890" height="1228" loading="lazy" alt="第一版：筛选、课程和考核项都有边框">
+                    <img class="shot-en" src="images/elective-guide/first-version-en.webp" width="1890" height="1228" loading="lazy" alt="First version: outlined boxes around every filter, course and task">
+                    <img class="shot-zh" src="images/elective-guide/first-version-zh.webp" width="1890" height="1228" loading="lazy" alt="第一版：筛选、课程和考核项都有边框">
                     <div class="compare-top">
-                    <img class="shot-en" src="images/elective-guider/redesign-en.webp" width="1890" height="1228" loading="lazy" alt="Redesign: white panels on grey, no outlines">
-                    <img class="shot-zh" src="images/elective-guider/redesign-zh.webp" width="1890" height="1228" loading="lazy" alt="改版后：浅灰底上放白色面板，没有边框">
+                    <img class="shot-en" src="images/elective-guide/redesign-en.webp" width="1890" height="1228" loading="lazy" alt="Redesign: white panels on grey, no outlines">
+                    <img class="shot-zh" src="images/elective-guide/redesign-zh.webp" width="1890" height="1228" loading="lazy" alt="改版后：浅灰底上放白色面板，没有边框">
                     </div>
                     <input type="range" min="0" max="100" value="50" aria-label="Compare the first version with the redesign">
                     <div class="compare-line" aria-hidden="true"></div>
@@ -139,7 +139,7 @@
 
         <section class="pin act bug night" data-act="bug" style="--long: 250; --for: 170">
             <div class="duo flip stage">
-                <div class="dock " data-screen="bug"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+                <div class="dock " data-screen="bug"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
                 <div class="words">
                     <p class="when" data-i18n="g_bug_w">12 November, four days before registration</p>
                     <h2 data-i18n="g_bug_t">A friend tapped a course and got a grey screen</h2>
@@ -152,7 +152,7 @@
 
         <div class="hold act" data-act="water" style="--for: 110">
         <section class="duo flip night">
-            <div class="dock " data-screen="water"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+            <div class="dock " data-screen="water"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/detail-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             <div class="words">
                 <h2 class="reveal" data-i18n="g_dev_t">Four days later it would have been bad</h2>
                 <p class="reveal" data-i18n="g_bug_d">87% of the 2,464 page views came from phones. Had nobody noticed until registration day, students with an iPhone would most likely have been looking at the same grey screen.</p>
@@ -170,7 +170,7 @@
                     <div class="beside"><ol class="states"><li data-i18n="g_com_1">First: rules and a form</li><li data-i18n="g_com_2">Then: posts, but crowded</li><li data-i18n="g_com_3">Now: just the conversation</li></ol>
                     <i class="film pair" aria-hidden="true"></i></div>
                 </div>
-                <div class="dock " data-screen="talk"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+                <div class="dock " data-screen="talk"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             </div>
         </section>
 
@@ -180,7 +180,7 @@
                 <canvas class="picture round" data-picture="voices" role="img" aria-label="The community was opened 286 times and 6 posts were written."></canvas><b class="plain">286</b>
                 <div class="beside"><p class="says centre reveal" data-i18n="g_com_d">Each line is one time somebody opened the community. The long orange ones left a post.</p></div>
             </div>
-            <div class="dock " data-screen="quiet"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+            <div class="dock " data-screen="quiet"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/community-3-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
         </section>
         </div>
 
@@ -209,39 +209,45 @@
                 <h2 class="reveal" data-i18n="g_end_t">Let people try it first, then polish</h2>
                 <p class="reveal" data-i18n="g_end_p">I went through eight rounds on the community before a single student had used it. Then it was opened 286 times and got 6 posts, while course details were opened 3,772 times. People came to look something up, not to write. Next time I’ll give a rough version to a few students first.</p>
                 <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="go" data-i18n="g_live">Open the site</a>
-                <a href="index.html#guider" class="more" data-i18n="g_more">More projects</a>
+                <a href="index.html#guide" class="more" data-i18n="g_more">More projects</a>
             </div>
-            <div class="dock " data-screen="home" data-tilt="-7"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guider/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
+            <div class="dock " data-screen="home" data-tilt="-7"><noscript><div class="iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen"><img src="images/elective-guide/filter-en.webp" width="880" height="1912" alt=""></div></div></div></noscript></div>
             <div class="who" aria-hidden="true"><i class="film wave"></i><i class="cube"></i></div>
         </section>
         </div>
-        <p class="fine day credit" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
-        <p class="fine day" data-i18n="g_note">Numbers come from the site’s own anonymous statistics, 10 November to 23 December 2026, and may include my own visits. The people, messages, posts and AI answers shown here are samples; the course information is real. This is a student project of my own, not an official Taylor’s University service.</p>
+        <footer class="onward day">
+            <a href="autofigma-appdesign.html">
+                <span class="pic"><img src="images/covers/autofigma.webp" alt="" width="1600" height="1200" loading="lazy"><i class="film cover-autofigma"></i></span>
+                <span><small data-i18n="next">Next project</small> <b>AutoFigma</b></span>
+            </a>
+            <p class="credit" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
+            <p data-i18n="g_note">Numbers come from the site’s own anonymous statistics, 10 November to 23 December 2026, and may include my own visits. The people, messages, posts and AI answers shown here are samples; the course information is real. This is a student project of my own, not an official Taylor’s University service.</p>
+        </footer>
     </main>
 
-    <!-- The phone that follows the story. elective-guider.js moves it from dock to dock. -->
+    <!-- The phone that follows the story. elective-guide.js moves it from dock to dock. -->
     <div class="pinned"><div class="traveller iphone"><div class="iphone-body"><i></i><i></i><i></i><i></i><div class="iphone-screen">
         <div class="layer is-on" data-layer="demo"><div class="demo"></div></div>
         <div class="layer" data-layer="chat"><div class="chat" aria-hidden="true"></div></div>
-        <div class="layer" data-layer="broken"><img class="shot-en" src="images/elective-guider/broken-en.webp" width="880" height="1912" loading="lazy" alt="A grey screen with no course details">
-                    <img class="shot-zh" src="images/elective-guider/broken-zh.webp" width="880" height="1912" loading="lazy" alt="页面变灰，没有显示课程详情"></div>
-        <div class="layer" data-layer="detail"><img class="shot-en" src="images/elective-guider/detail-en.webp" width="880" height="1912" loading="lazy" alt="Course details open normally">
-                    <img class="shot-zh" src="images/elective-guider/detail-zh.webp" width="880" height="1912" loading="lazy" alt="课程详情正常显示"></div>
+        <div class="layer" data-layer="broken"><img class="shot-en" src="images/elective-guide/broken-en.webp" width="880" height="1912" loading="lazy" alt="A grey screen with no course details">
+                    <img class="shot-zh" src="images/elective-guide/broken-zh.webp" width="880" height="1912" loading="lazy" alt="页面变灰，没有显示课程详情"></div>
+        <div class="layer" data-layer="detail"><img class="shot-en" src="images/elective-guide/detail-en.webp" width="880" height="1912" loading="lazy" alt="Course details open normally">
+                    <img class="shot-zh" src="images/elective-guide/detail-zh.webp" width="880" height="1912" loading="lazy" alt="课程详情正常显示"></div>
         <div class="layer dark" data-layer="water"><canvas data-picture="water" role="img" aria-label="87% of page views come from phones"></canvas></div>
-        <div class="layer" data-layer="community-1"><img class="shot-en" src="images/elective-guider/community-1-en.webp" width="880" height="1912" loading="lazy" alt="First version of the community, with rules and a form on top">
-                    <img class="shot-zh" src="images/elective-guider/community-1-zh.webp" width="880" height="1912" loading="lazy" alt="社区第一版，顶部是规则和表单"></div>
-        <div class="layer" data-layer="community-2"><img class="shot-en" src="images/elective-guider/community-2-en.webp" width="880" height="1912" loading="lazy" alt="Second version, with posts in grey cards">
-                    <img class="shot-zh" src="images/elective-guider/community-2-zh.webp" width="880" height="1912" loading="lazy" alt="中间版本，帖子放在灰色卡片里"></div>
-        <div class="layer" data-layer="community-3"><img class="shot-en" src="images/elective-guider/community-3-en.webp" width="880" height="1912" loading="lazy" alt="Current version, with thin dividers">
-                    <img class="shot-zh" src="images/elective-guider/community-3-zh.webp" width="880" height="1912" loading="lazy" alt="现在的版本，细线分隔"></div>
+        <div class="layer" data-layer="community-1"><img class="shot-en" src="images/elective-guide/community-1-en.webp" width="880" height="1912" loading="lazy" alt="First version of the community, with rules and a form on top">
+                    <img class="shot-zh" src="images/elective-guide/community-1-zh.webp" width="880" height="1912" loading="lazy" alt="社区第一版，顶部是规则和表单"></div>
+        <div class="layer" data-layer="community-2"><img class="shot-en" src="images/elective-guide/community-2-en.webp" width="880" height="1912" loading="lazy" alt="Second version, with posts in grey cards">
+                    <img class="shot-zh" src="images/elective-guide/community-2-zh.webp" width="880" height="1912" loading="lazy" alt="中间版本，帖子放在灰色卡片里"></div>
+        <div class="layer" data-layer="community-3"><img class="shot-en" src="images/elective-guide/community-3-en.webp" width="880" height="1912" loading="lazy" alt="Current version, with thin dividers">
+                    <img class="shot-zh" src="images/elective-guide/community-3-zh.webp" width="880" height="1912" loading="lazy" alt="现在的版本，细线分隔"></div>
         <div class="layer lock" data-layer="lock" aria-hidden="true"><p></p><b>9:41</b></div>
         <div class="layer paper" data-layer="views"><canvas data-picture="views" role="img" tabindex="0" aria-label="Page views per day, 10 to 26 November 2026: 27 on launch night, 377 on 16 November and 565 on 23 November, the two days on which registration opened. Use the arrow keys to read each day."></canvas></div>
     </div></div></div></div>
 
     <script src="app.js"></script>
     <script src="stops.js"></script>
-    <script src="elective-guider-data.js"></script>
-    <script src="elective-guider.js"></script>
+    <script src="elective-guide-data.js"></script>
+    <script src="elective-guide.js"></script>
 </body>
 
 </html>

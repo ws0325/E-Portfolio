@@ -330,8 +330,8 @@
         { from: 0.72, to: 0.84, box: [88, 703, 152, 13], y: 690 },
     ];
 
-    // At the opening and at the end the artboard leaves room for the figure
-    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * 0.2 }; };
+    // At the opening and at the end the artboard leaves room for the figure; upright it is never wider than its three fifths
+    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * 0.2, k: small ? Math.min(at.k, (f.w * 0.6) / BW) : at.k }; };
     const scenes = {
         // The frame is drawn once, when the page opens
         open: {
@@ -340,7 +340,7 @@
             // The finished design comes first: what this is about can be seen at once
             dress() {
                 const t = still.matches ? 9999 : performance.now() - born;
-                dress({ app: t > 1500, wire: t < 2300 });
+                dress({ app: t > 1500, wire: t < 2600 });
             },
         },
 
@@ -882,7 +882,9 @@
     };
 
     // ------------------------------------------------------------------ one loop
-    const born = performance.now();
+    // The first line is typed first, then the frame is drawn; none of it behind the sheet between two pages
+    let born = $('.ws-sheet') ? Infinity : performance.now() + 1300;
+    document.addEventListener('ws:shown', () => { born = performance.now() + 1300; }, { once: true });
     let there = 1; // the artboard steps aside for the wall of candidates
     const items = $$('.states li');
 
@@ -979,7 +981,7 @@
             scene.draw(a.f, a.run, time);
             [under, over].forEach((c) => c.restore());
         });
-        if (i === 0 && !calm && time - born < 2600) {
+        if (i === 0 && !calm && time > born && time - born < 2600) {
             const [cx, cy] = at(BW * now.w, BH * now.h);
             over.save();
             over.globalAlpha = 1 - ease((time - born - 2000) / 500);

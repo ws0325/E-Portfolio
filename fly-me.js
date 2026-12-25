@@ -227,15 +227,39 @@
         return [f.x + f.w * axis(0), f.y + f.h * axis(1)];
     };
 
+    // The hand as the game sees it
+    const bones = (points, big) => {
+        ctx.lineJoin = 'round';
+        BONES.forEach((bone) => {
+            ctx.beginPath();
+            bone.forEach((n) => ctx.lineTo(...points[n]));
+            ctx.strokeStyle = 'rgba(238,241,251,.62)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        });
+        points.forEach(([x, y], i) => dot(x, y, i === 4 || i === 8 ? big : big * 0.53, i === 4 || i === 8 ? FLAME : INK));
+        line(...points[4], ...points[8], FLAME, 2.5);
+    };
+
     const scenes = {
+        // It stands on the earth until the hand opens, then it takes off
         open: {
-            pose: (f, p, now) => ({ x: f.cx + f.m * 0.02, y: f.y + f.h * 0.3 - p * f.h * 0.1 + (still.matches ? 0 : Math.sin(now / 1300) * 6), a: 0.42, s: L * 1.25, v: 0.35 + 0.5 * p, far: L * 1.6 }),
+            pose(f, p, now) {
+                const air = { x: f.cx + f.m * 0.02, y: f.y + f.h * 0.3 - p * f.h * 0.1 + (still.matches ? 0 : Math.sin(now / 1300) * 6), a: 0.42, s: L * 1.25, v: 0.35 + 0.5 * p, far: L * 1.6 };
+                const t = still.matches ? 1 : clamp((now - born - 1900) / 1700), k = ease(t);
+                return t === 1 ? air : { ...air, x: mix(f.cx - f.m * 0.1, air.x, k), y: mix(f.y + f.h * 0.5 - L * 0.34, air.y, k * k), a: air.a * k, v: t ? mix(1, air.v, k) : 0, far: air.far * Math.min(1, t * 3) };
+            },
             draw(f, p, now) {
                 const r = f.m * 0.4;
                 const [x, y] = [f.cx - f.m * 0.1, f.y + f.h * 0.5 + r];
                 halo(x, y, r, '90,150,255', 0.35);
                 globe(earth, x, y, r, still.matches ? 0 : now * 0.00003);
                 globe(moon, f.x + f.w * 0.9, f.y + f.h * 0.08, f.m * 0.06);
+                const t = (now - born) / 1000, seen = still.matches ? 0 : ease((t - 0.6) / 0.5) * (1 - ease((t - 3.6) / 0.7));
+                if (seen <= 0) return;
+                const open = ease((t - 1.5) / 0.35), size = f.m * 0.2, [hx, hy] = [f.x + f.w * 0.2, f.y + f.h * 0.42];
+                ctx.globalAlpha *= seen;
+                bones(OPEN.map((q, i) => [hx + mix(PINCH[i][0], q[0], open) * size, hy + mix(PINCH[i][1], q[1], open) * size]), Math.max(4, size * 0.045));
             },
         },
 
@@ -284,16 +308,7 @@
                 ring(cx, cy, reach, 'rgba(179,188,220,.4)', 2);
                 line(cx, cy, hx, hy, 'rgba(179,188,220,.55)', 2);
                 ctx.setLineDash([]);
-                ctx.lineJoin = 'round';
-                BONES.forEach((bone) => {
-                    ctx.beginPath();
-                    bone.forEach((n) => ctx.lineTo(...points[n]));
-                    ctx.strokeStyle = 'rgba(238,241,251,.62)';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                });
-                points.forEach(([x, y], i) => dot(x, y, i === 4 || i === 8 ? 6 : 3.2, i === 4 || i === 8 ? FLAME : INK));
-                line(...points[4], ...points[8], FLAME, 2.5);
+                bones(points, 6);
                 const [mx, my] = [(points[4][0] + points[8][0]) / 2, (points[4][1] + points[8][1]) / 2];
                 if (slim.matches) write(thrust ? say('thrust', '加速') : say('drift', '滑行'), hx, hy - size * 1.2 - 14, 17, { colour: FLAME, align: 'center', weight: 500 });
                 else write(thrust ? say('thrust', '加速') : say('drift', '滑行'), Math.min(mx + size * 0.16, W - 58), my, 15, { colour: FLAME, base: 'middle', weight: 500 });
@@ -578,7 +593,8 @@
     const trail = [];
     let before = 0;
     let lastY = wsStops.top();
-    const born = performance.now();
+    let born = $('.ws-sheet') ? Infinity : performance.now(); // not behind the sheet between two pages
+    document.addEventListener('ws:shown', () => { born = performance.now(); }, { once: true });
 
     const frame = (now) => {
         const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
@@ -630,7 +646,6 @@
         }
         blue = i && k < 1 ? mix(BLUE[acts[i - 1].name], BLUE[acts[i].name], k) : BLUE[acts[i].name];
         root.style.setProperty('--blue', blue.toFixed(3));
-        if (!calm && y < V) { const up = (1 - Math.min(1, (now - born - 100) / 1500)) ** 3; if (up > 0) { rocket.y += up * V * 0.5; rocket.v = 1; } }
 
         const hits = $$('.states li');
         const done = scenes.hits.health(acts[2].run);

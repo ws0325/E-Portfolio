@@ -120,7 +120,7 @@ h1, h2 { font-weight: 400; font-size: 48px; line-height: 1.12; text-wrap: balanc
 .links .strong::after { content: "→"; position: absolute; left: calc(100% + 10px); }
 
 /* Text arrives in steps, like a screen being drawn */
-.js .is-active:not(.is-done) .ask > *, .js .is-active.is-done .tell > * { animation: draw 0.5s steps(10) both; animation-delay: calc(var(--wait, 0.35s) + var(--i, 0) * 0.16s); }
+.js .is-active:not(.is-done) .ask > *, .js .is-active.is-done .tell > * { animation: draw 0.5s steps(10) backwards; animation-delay: calc(var(--wait, 0.35s) + var(--i, 0) * 0.16s); }
 .scene :is(.ask, .tell) > :nth-child(2) { --i: 1; }
 .scene :is(.ask, .tell) > :nth-child(3) { --i: 2; }
 .scene :is(.ask, .tell) > :nth-child(4) { --i: 3; }
@@ -140,6 +140,12 @@ h1, h2 { font-weight: 400; font-size: 48px; line-height: 1.12; text-wrap: balanc
 .js #start { grid-template-columns: 1fr; text-align: center; }
 .js #start :is(.ask, .tell) { align-self: end; margin-bottom: 6vh; justify-self: center; }
 .js #start .figure { grid-area: 1 / 1; }
+.js #start .ask { display: grid; justify-items: center; }
+:lang(zh) #start p { word-break: keep-all; }
+.js #start .ask p { margin-top: 18px; animation-delay: 1.7s; } /* one line after the other, as somebody tells it */
+.js #start .ask .prompt { animation-delay: 3.6s; }
+.js #start .ask .by { margin-top: 28px; font-size: inherit; line-height: inherit; animation-delay: 0.9s; }
+.links b { font-weight: 400; }
 
 /* 3: the lock */
 .unlock { display: block; max-width: 420px; margin-top: 24px; }
@@ -244,6 +250,10 @@ h1, h2 { font-weight: 400; font-size: 48px; line-height: 1.12; text-wrap: balanc
 /* --- Small or short screens: one size down (the font is drawn on a 12px grid) --- */
 @media (max-width: 1100px) and (orientation: landscape), (max-height: 620px) {
     h1, h2 { font-size: 36px; }
+}
+@media (max-height: 620px) {
+    .js #start .ask p { margin-top: 10px; }
+    .js #start .ask .by { margin-top: 16px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
     h1, h2 { font-size: 24px; }

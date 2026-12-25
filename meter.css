@@ -33,8 +33,6 @@ html:not(.moving) :is(.pinned, .field, .film, .cord, .chips, figure, .copy, .try
 .try::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 10px; vertical-align: 0.06em; background: var(--orange); }
 .cord { width: 3px; margin-left: -1.5px; background: var(--ink); }
 .stage > .coffee { left: calc(var(--gutter) - 8px); bottom: 5%; height: min(27vh, 260px); }
-footer { position: relative; padding: 34px var(--gutter) 60px; }
-footer p { max-width: 62em; margin: 0 auto; font-size: 0.92rem; color: var(--soft); text-align: center; text-wrap: pretty; }
 
 .words .link { margin-top: clamp(8px, 2.4vh, 22px); }
 
@@ -228,7 +226,6 @@ figure svg { display: block; width: 100%; overflow: visible; }
     .moving .field { top: calc(var(--from, 300) * 1px); bottom: 18px; left: var(--gutter); right: var(--gutter); }
     .stage > .coffee { display: none; }
     .words .try { font-size: 1rem; }
-    .brief dl { gap: 8px 18px; }
     .term { padding: 14px 16px 15px; font-size: 1rem; }
     .term p + p { margin-top: 7px; }
     .field > .stuck { height: min(calc(100% - var(--below, 48) * 1px - 124px), 380px); }
@@ -251,7 +248,6 @@ figure svg { display: block; width: 100%; overflow: visible; }
     .words .links { gap: 0 14px; margin-top: 8px; font-size: 1rem; }
     .copy { padding: 0 14px; }
     .win { border-radius: 14px; }
-    footer { padding-bottom: 40px; }
 }
 @media (min-width: 600px) and (max-width: 860px) and (orientation: portrait) { /* tablets */
     .term { width: min(100%, 640px); padding: 24px 28px 26px; font-size: 1.25rem; }

@@ -246,7 +246,7 @@
             enter() {
                 this.hold = 0;
                 this.x = W / 2;
-                this.y = H * 0.4;
+                this.y = Math.min(H * 0.4, (56 + boxOf($('#start .ask')).y) / 2); // above the words, on short screens too
                 assign([{ x: this.x, y: this.y, s: 18, c: '#ffffff', k: 0.4 }], 1);
             },
             down() { this.holding = true; },

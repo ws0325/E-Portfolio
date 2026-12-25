@@ -112,7 +112,7 @@ const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} 
 
 // ---- The scenes, 800 x 600 each
 const scenes = {
-    guider: (m = {}) => `${ground()}
+    guide: (m = {}) => `${ground()}
         ${at(300, 540, 1, `${box(-128, -470, 256, 470, 40, K)}${flat(-114, -456, 228, 442, 28, W)}${flat(-34, -446, 68, 17, 9, K)}${bars(-92, -404, 96)}
             ${[0, 1, 2, 3].map((i) => { const y = -356 + i * 84, on = i === (m.on ?? 1); return box(-98, y, 196, 68, 14, on ? O : W, on ? LW : 3) + bars(-80, y + 26, 84) + (on ? line(`M52 ${y + 34} l12 13 l22-27`, 8) : line(`M58 ${y + 34} h22`)); }).join('')}`, -3)}
         ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, -262 + (m.y ?? 0)], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, -262 + (m.y ?? 0), 1, glass) }))}`,
@@ -210,7 +210,7 @@ const scenes = {
 
 // ---- What moves on a cover: the drawings of a flip book and how long each one stays (design/figures.js makes the strips)
 const moves = {
-    guider: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
+    guide: { drawings: [{}, { blink: true }, { y: 40 }, { y: 79, on: 2 }, { y: -40 }, { y: -79, on: 0 }], play: [[0, 1600], [1, 130], [0, 700], [2, 130], [3, 1300], [2, 130], [0, 700], [4, 130], [5, 1300], [4, 130]] },
     meter: { drawings: [{}, { used: 0.16, out: 44, glow: 1 }, { used: 0.38, out: 74 }, { used: 0.88, out: 134, tilt: 3, mouth: 'open', glow: 1 }, { blink: true }, { used: 0.02, torn: true, tilt: -7 }], play: [[1, 620], [2, 460], [0, 900], [4, 130], [0, 420], [3, 1100], [5, 1700]] },
     library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
     store: { drawings: [{}, { lit: 0, down: true }, { lit: 1 }, { lit: 6 }, { lit: 8, rays: true, tilt: -5 }, { blink: true }], play: [[1, 900], [2, 220], [0, 260], [5, 130], [0, 500], [3, 200], [4, 1500], [3, 200], [0, 500], [2, 200]] },

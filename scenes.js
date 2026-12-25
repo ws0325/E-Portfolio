@@ -189,7 +189,7 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
             const b = s.el.getBoundingClientRect(), n = beats(s), long = b.height - one('.hold', s.el).offsetHeight;
             s.rests = Array.from({ length: n }, (_, i) => b.top + wsStops.top() + long * (wsStops.paged ? i / Math.max(1, n - 1) : (i + 0.5) / n));
             return s.rests.map(at(s.name));
-        }), ...wsStops.cover(one('.part')).map(at('part'))]);
+        }), ...all('.part, .onward').flatMap((el) => wsStops.cover(el).map(at(el.className)))]);
         look();
     };
     const where = one('.where'), ways = all('a', where);

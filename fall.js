@@ -18,7 +18,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------------------------------------------------------------- Words
 const WORKS = [
-    { name: { en: 'Taylor’s Free Elective Guider', zh: 'Taylor’s 选修课指南' }, task: { en: 'Catch the courses with no exam. Mind the exams.', zh: '接住没有考试的课，躲开考卷' },
+    { name: { en: 'Taylor’s Free Elective Guide', zh: 'Taylor’s 选修课指南' }, task: { en: 'Catch the courses with no exam. Mind the exams.', zh: '接住没有考试的课，躲开考卷' },
         got: { en: (n, m) => `${n} of ${m} courses with no exam`, zh: (n, m) => `接住 ${n} / ${m} 门没有考试的课` } },
     { name: { en: 'AutoFigma', zh: 'AutoFigma' }, task: { en: 'Catch the real designs. Avoid the templates that all look the same.', zh: '接住真正的设计，躲开千篇一律的模板' },
         got: { en: (n, m) => `${n} of ${m} real designs`, zh: (n, m) => `接住 ${n} / ${m} 个真正的设计` } },
@@ -64,8 +64,6 @@ const camera = new PerspectiveCamera(30, 1, 0.1, 60);
 const me = await createMe();
 scene.add(me.root);
 await Promise.all([document.fonts?.load('600 40px "Hanken Grotesk"')]).catch(() => {});
-document.documentElement.classList.add('game');
-page.dataset.is = 'start';
 page.prepend(canvas);
 
 let [W, V, high, wide, side, tall] = [0, 0, 0, 0, 0, false];
@@ -112,7 +110,7 @@ const load = (url) => { const t = loader.load(url); t.colorSpace = SRGBColorSpac
 const images = { designs: ['blue', 'light', 'dark'].map((n) => load(`images/fall/autofigma-${n}.webp`)), moon: load('images/fall/moon.webp') };
 images.templates = [...Array(8)].map((_, i) => { const t = load('images/autofigma-template.webp'); t.repeat.set(1 / 8, 1); t.offset.set(i / 8, 0); return t; });
 
-const free = (window.GUIDER?.courses || []).filter((o) => o.type === 'A').sort((a, b) => b.opens - a.opens).slice(0, 30);
+const free = (window.GUIDE?.courses || []).filter((o) => o.type === 'A').sort((a, b) => b.opens - a.opens).slice(0, 30);
 const course = () => {
     const o = free[Math.floor(random() * free.length)] || { en: 'Narrative Writing', zh: '叙事写作' };
     return draw(480, 264, (c) => {
@@ -426,6 +424,8 @@ const now = document.querySelector('.now');
 const count = document.querySelector('.count');
 const AIR = 0.5; // the height of his feet while he falls
 const view = { x: 0, y: 0 };
+let shown = document.querySelector('.ws-sheet') ? Infinity : performance.now(); // not behind the sheet between two pages
+document.addEventListener('ws:shown', () => { shown = performance.now(); }, { once: true });
 
 const sitting = () => { he.x = letters.userData.x; he.y = SEAT; };
 const words = () => {
@@ -678,7 +678,10 @@ const frame = (ms) => {
     he.squash = max(0, he.squash - dt * 1.6);
     let q;
     let wears = '';
-    if (game.is === 'start') q = poses.sit(t);
+    if (game.is === 'start') { // bored, until the second line has come; then he looks up and waves
+        const since = calm.matches ? 9 : (ms - shown) / 1000;
+        q = poses.sit(t, 1 - ease(clamp((since - 2.6) / 0.5)), since > 3 && since < 5.2 ? 1 : 0);
+    }
     else if (landing) { q = game.mat && game.landed < 1.6 && game.landed > 0.5 ? poses.cheer(t) : poses.hello(t); if (game.landed < 0.5) q = poses.glide(t); q.bend = he.squash; q.feet = 1; if (game.landed < 0.5) { q.tl = q.tr = q.kl = q.kr = q.roll = 0; wears = 'umbrella'; } } else if (space) { q = poses.float(t); wears = 'helmet'; } else if (wet && game.t > 0.5) { q = poses.glide(t); wears = 'umbrella'; } else q = poses.fall(t);
     if (falling && !landing) {
         q.roll += clamp(-he.vx * (space ? 0.16 : 0.11), -0.6, 0.6);
@@ -716,4 +719,5 @@ view.y = tall ? high * 0.21 : 0;
 addEventListener('resize', () => { if (game.is === 'start') { write(); sitting(); letters.position.y = SEAT - letters.userData.h / 2; } });
 label();
 $('go').disabled = false;
+document.documentElement.classList.add('ready');
 requestAnimationFrame(frame);

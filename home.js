@@ -1,4 +1,4 @@
-// Home page: the photo puts itself together from pixels once, one kind of work is shown at a time, and the mail address
+// Home page: the photo puts itself together from pixels once in a visit, one kind of work is shown at a time, and the mail address
 // can be copied. Without this script the page is complete and simply stands still.
 (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,7 +44,9 @@
         };
         requestAnimationFrame(step);
     };
-    const begin = () => { if (!calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {}); };
+    let seen = false; // somebody who comes back from a project finds the photo as it is
+    try { seen = sessionStorage.wsBuilt; sessionStorage.wsBuilt = 1; } catch { /* then it is built every time */ }
+    const begin = () => { if (!seen && !calm.matches && window.scrollY < 200 && !location.hash) img.decode().then(build).catch(() => {}); };
     if (document.documentElement.classList.contains('arriving')) document.addEventListener('ws:shown', begin, { once: true }); // not behind the sheet
     else begin();
 
@@ -79,7 +81,7 @@
         });
     };
     const go = (first) => {
-        const id = decodeURIComponent(location.hash.slice(1));
+        const id = decodeURIComponent(location.hash.slice(1)).replace(/^guider$/, 'guide'); // its name until December 2026
         const place = id && document.getElementById(id), work = place?.closest?.('[data-kind]');
         if (names.includes(id)) show(id);
         else if (work) { // a link to one work, as the back links of the project pages are, or to a part of "About"

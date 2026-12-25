@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wang Sai | Portfolio</title>
-    <meta name="description" content="Selected work by Wang Sai, who designs interfaces and writes the code that makes them move.">
+    <meta name="description" content="Wang Sai, interaction designer building with AI. Apps, AI tools and games, from the first sketch to the code.">
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
@@ -29,8 +29,8 @@
         </nav>
         <div class="intro">
             <div class="name"><h1 data-i18n="h_name">Wang Sai</h1><i class="film fish" aria-hidden="true"></i></div>
-            <p data-i18n="h_lead">Independent AI developer, interaction designer and UI/UX designer.</p>
-            <p class="quiet" data-i18n="h_open">Available for work</p>
+            <p data-i18n="h_lead">Interaction designer building with AI.</p>
+            <p class="quiet" data-i18n="h_open">Open to AI design engineering and UX internships from April&nbsp;2027</p>
         </div>
         <!-- One walks along the line with a bucket of paint, waves to the one on the ladder and walks back. Their shirts say who
              they are: the one who fishes is Codex, the one with the bucket Gemini, the one on the ladder Claude Code -->
@@ -59,35 +59,42 @@
             <a href="#about"><i class="film kind-about" aria-hidden="true"></i><span data-i18n="h_c_about">About</span></a>
         </nav>
 
-        <!-- One work, one card, and in it a small card with its cover; the whole card is the link. To add a work: copy an <article>, give it a cover, a name, a line
-             or two and its field, and say in data-kind where it belongs (several kinds are fine; "best" is what is seen first,
-             so keep it to a few). All covers are drawn in the same style by design/covers.js; the orange pixel stands on them
-             where its style says. -->
+        <!-- One work, one card, and in it two small ones: its cover and, just as high, a real screen of it (images/screens, 5:9);
+             the whole card is the link. To add a work: copy an <article>, give it a cover, a screen, a name, a line or two and
+             its label (Solo or Team · what it is · year), and say in data-kind where it belongs (several kinds are fine; "best"
+             is what is seen first, so keep it to a few). All covers are drawn in the same style by design/covers.js; the orange
+             pixel stands on them where its style says. -->
         <section class="works">
-            <article id="guider" data-kind="best products">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_g_k">UX design, front end, 2,464 page views</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/guider.webp" alt="" width="1600" height="1200">
-                        <i class="film cover-guider"></i>
-                        <i class="pixel" style="left: 82%; bottom: 10%"></i>
+            <article id="guide" data-kind="best products">
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_g_k">Solo · Web app · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/guide.webp" alt="" width="1600" height="1200">
+                            <i class="film cover-guide"></i>
+                            <i class="pixel" style="left: 82%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/guide.webp" alt="" width="480" height="864">
                 </div>
                 <div class="says">
-                    <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
-                    <p><span data-i18n="h_g_p">Chosen a course, and then you find out that the exam counts for half the grade? I sorted all 152 syllabi, so you can see before you choose which courses have exams and how much they count.</span></p>
+                    <h2><a href="elective-guide.html" data-i18n="h_g_t">Taylor’s Free Elective Guide</a></h2>
+                    <p><span data-i18n="h_g_p">Chosen a course, and then the exam turns out to count for half the grade? I sorted all 152 syllabi, so you know before you choose. 2,464 page views in its first six weeks.</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span></p>
                 </div>
             </article>
 
             <article id="figma" data-kind="best tools">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_f_k">Claude Code skill, open source</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/autofigma.webp" alt="" width="1600" height="1200">
-                        <i class="film cover-autofigma"></i>
-                        <i class="pixel" style="left: 83%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_f_k">Solo · Claude Code skill · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/autofigma.webp" alt="" width="1600" height="1200">
+                            <i class="film cover-autofigma"></i>
+                            <i class="pixel" style="left: 83%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/autofigma.webp" alt="" width="480" height="864">
                 </div>
                 <div class="says">
                     <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
@@ -97,13 +104,16 @@
             </article>
 
             <article id="meter" data-kind="products">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_a_k">macOS app, solo project</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/meter.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-meter"></i>
-                        <i class="pixel" style="left: 81.5%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_a_k">Solo · macOS app · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/meter.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-meter"></i>
+                            <i class="pixel" style="left: 81.5%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/meter.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="ai-meter.html">AI Meter</a></h2>
@@ -113,13 +123,16 @@
             </article>
 
             <article id="library" data-kind="best products">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_l_k">UX design, team project</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-library"></i>
-                        <i class="pixel" style="left: 10.5%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_l_k">Team · UX design · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-library"></i>
+                            <i class="pixel" style="left: 10.5%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/library.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="ar-library.html">ARchive</a></h2>
@@ -129,13 +142,16 @@
             </article>
 
             <article id="store" data-kind="products">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_h_k">UX research, spatial interaction, 3D</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/store.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-store"></i>
-                        <i class="pixel" style="left: 85%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_h_k">Solo · Spatial interaction · 2025</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/store.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-store"></i>
+                            <i class="pixel" style="left: 85%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/store.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="huawei-store.html" data-i18n="h_h_t">Huawei store: spatial interaction design</a></h2>
@@ -145,13 +161,16 @@
             </article>
 
             <article id="room" data-kind="products">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_c_k">3D prototype</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/choranomad.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-choranomad"></i>
-                        <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_c_k">3D prototype · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/choranomad.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-choranomad"></i>
+                            <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/choranomad.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
@@ -161,13 +180,16 @@
             </article>
 
             <article id="fall" data-kind="games">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_d_k">3D game</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/fall.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-fall"></i>
-                        <i class="pixel" style="left: 43%; bottom: 46%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_d_k">Solo · 3D game · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/fall.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-fall"></i>
+                            <i class="pixel" style="left: 43%; bottom: 46%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/fall.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="fall.html" data-i18n="d_title_plain">All the Way Down</a></h2>
@@ -177,13 +199,16 @@
             </article>
 
             <article id="moon" data-kind="games">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_m_k">Game, team project</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/moon.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-moon"></i>
-                        <i class="pixel" style="left: 84%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_m_k">Team · Motion game · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/moon.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-moon"></i>
+                            <i class="pixel" style="left: 84%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/moon.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
@@ -193,13 +218,16 @@
             </article>
 
             <article id="story" data-kind="games">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_s_k">Interactive story</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/story.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-story"></i>
-                        <i class="pixel big" style="left: 16%; bottom: 10%"></i>
+                <div class="both">
+                    <div class="card">
+                        <p class="field"><span data-i18n="h_s_k">Solo · Interactive story · 2026</span></p>
+                        <div class="cover" aria-hidden="true">
+                            <img src="images/covers/story.webp" alt="" width="1600" height="1200" loading="lazy">
+                            <i class="film cover-story"></i>
+                            <i class="pixel big" style="left: 16%; bottom: 10%"></i>
+                        </div>
                     </div>
+                    <img class="real" src="images/screens/story.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="story.html" data-i18n="h_s_t">One Pixel</a></h2>
@@ -210,7 +238,10 @@
         </section>
 
         <section class="how" id="how" data-kind="about">
-            <h2 data-i18n="h_w_t">I design, and I write the code too</h2>
+            <div>
+                <h2 data-i18n="h_w_t">I design, and I write the code too</h2>
+                <p class="quiet" data-i18n="h_w_s">Taylor’s University · Interactive Spatial Design<br>Based in Malaysia, available for internships from April&nbsp;2027</p>
+            </div>
             <p data-i18n="h_w_p">I like to take an idea all the way myself, from the first sketch to something you can open and use. When I draw a screen, I already know which part will be hard to build. When I build it, I know which details have to stay.</p>
             <ol>
                 <li><div class="card"><i class="film pair" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_1">I listen for the question people repeat</h3><p data-i18n="h_w_1p">If I hear the same question three times, its answer belongs in the first thing you see. The rest can wait further down.</p></div></li>

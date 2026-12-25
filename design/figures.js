@@ -1,5 +1,5 @@
 // Draws the moving figures of the pages: a few drawings each, like a flip book, in one strip next to each other.
-// It also makes the moving versions of the covers (moves in design/covers.js): node design/figures.js cover-guider
+// It also makes the moving versions of the covers (moves in design/covers.js): node design/figures.js cover-guide
 // To draw them again:  node design/figures.js [name]   (needs Playwright; writes images/figures/<name>.webp and figures.css)
 // In the page:  <i class="film look"></i>   The first drawing is the one that stands still with reduced motion.
 const { moves, draw: drawCover, man, seated, head, glass, at, line, shape, box, flat, dot, bars, HAND, K, O, W, G } = require('./covers.js');
