@@ -60,160 +60,182 @@
             <a href="#about"><i class="film kind-about" aria-hidden="true"></i><span data-i18n="h_c_about">About</span></a>
         </nav>
 
-        <!-- One work, one card; the whole card is the link. To add a work: copy an <article>, give it a cover, a name, a line
+        <!-- One work, one card, and in it a small card with its cover; the whole card is the link. To add a work: copy an <article>, give it a cover, a name, a line
              or two and its field, and say in data-kind where it belongs (several kinds are fine; "best" is what is seen first,
              so keep it to a few). All covers are drawn in the same style by design/covers.js; the orange pixel stands on them
              where its style says. -->
         <section class="works">
             <article id="guider" data-kind="best products">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/guider.webp" alt="" width="1600" height="1200">
-                    <i class="film cover-guider"></i>
-                    <i class="pixel" style="left: 82%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_g_k">UX design, front end, 2,464 page views</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/guider.webp" alt="" width="1600" height="1200">
+                        <i class="film cover-guider"></i>
+                        <i class="pixel" style="left: 82%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="elective-guider.html" data-i18n="h_g_t">Taylor’s Free Elective Guider</a></h2>
                     <p><span data-i18n="h_g_p">Chosen a course, and then you find out that the exam counts for half the grade? I sorted all 152 syllabi, so you can see before you choose which courses have exams and how much they count.</span></p>
-                    <p class="field"><span data-i18n="h_g_k">UX design, front end, 2,464 page views</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span></p>
                 </div>
             </article>
 
             <article id="figma" data-kind="best tools">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/autofigma.webp" alt="" width="1600" height="1200">
-                    <i class="film cover-autofigma"></i>
-                    <i class="pixel" style="left: 83%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_f_k">Claude Code skill, open source</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/autofigma.webp" alt="" width="1600" height="1200">
+                        <i class="film cover-autofigma"></i>
+                        <i class="pixel" style="left: 83%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="autofigma-appdesign.html">AutoFigma</a></h2>
                     <p><span data-i18n="h_f_p">When AI designs apps, they all tend to look the same. AutoFigma has no template: it studies three good designs, lets you pick the direction, and draws all the screens in Figma.</span></p>
-                    <p class="field"><span data-i18n="h_f_k">Claude Code skill, open source</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span></p>
                 </div>
             </article>
 
             <article id="library" data-kind="products">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-library"></i>
-                    <i class="pixel" style="left: 10.5%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_l_k">UX design, team project</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-library"></i>
+                        <i class="pixel" style="left: 10.5%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="ar-library.html">ARchive</a></h2>
                     <p><span data-i18n="h_l_p">You find a book online in seconds, and then you can’t find it in the library. ARchive draws a line on the floor that leads you to the shelf.</span></p>
-                    <p class="field"><span data-i18n="h_l_k">UX design, team project</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span></p>
                 </div>
             </article>
 
             <article id="store" data-kind="products">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/store.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-store"></i>
-                    <i class="pixel" style="left: 85%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_h_k">UX research, spatial interaction, 3D</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/store.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-store"></i>
+                        <i class="pixel" style="left: 85%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="huawei-store.html" data-i18n="h_h_t">Huawei store: spatial interaction design</a></h2>
                     <p><span data-i18n="h_h_p">In a mall, one technology store looks like the next. I redesigned one as a room that answers people: the closer they come, the more its light responds.</span></p>
-                    <p class="field"><span data-i18n="h_h_k">UX research, spatial interaction, 3D</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span></p>
                 </div>
             </article>
 
             <article id="room" data-kind="products">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/choranomad.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-choranomad"></i>
-                    <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_c_k">3D prototype</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/choranomad.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-choranomad"></i>
+                        <i class="pixel" style="left: 37.5%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="projects/choranomad-3d/index.html">ChoraNomad</a></h2>
                     <p><span data-i18n="h_c_p">A video call is about to start, and there is nowhere quiet to sit. ChoraNomad is a glass work room on the street: book it on your phone, scan the code and walk in.</span></p>
-                    <p class="field"><span data-i18n="h_c_k">3D prototype</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_try">Open the prototype</span></p>
                 </div>
             </article>
 
             <article id="fall" data-kind="games">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/fall.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-fall"></i>
-                    <i class="pixel" style="left: 43%; bottom: 46%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_d_k">3D game</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/fall.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-fall"></i>
+                        <i class="pixel" style="left: 43%; bottom: 46%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="fall.html" data-i18n="d_title_plain">All the Way Down</a></h2>
                     <p><span data-i18n="h_d_p">Jump off my name, fall through four of my works and catch things on the way. One round takes about a minute.</span></p>
-                    <p class="field"><span data-i18n="h_d_k">3D game</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_play">Play</span></p>
                 </div>
             </article>
 
             <article id="moon" data-kind="games">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/moon.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-moon"></i>
-                    <i class="pixel" style="left: 84%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_m_k">Game, team project</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/moon.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-moon"></i>
+                        <i class="pixel" style="left: 84%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="lighting-design.html" data-i18n="h_m_t">Fly Me To The Moon</a></h2>
                     <p><span data-i18n="h_m_p">A game for two, played with bare hands in front of a camera. One flies a rocket to the moon and back, the other tries to stop it with a UFO. A mouse works too.</span></p>
-                    <p class="field"><span data-i18n="h_m_k">Game, team project</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_case">See how it was designed</span> <a href="projects/lighting-design/index.html" data-i18n="h_m_play">Play it</a></p>
                 </div>
             </article>
 
             <article id="story" data-kind="games">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/story.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-story"></i>
-                    <i class="pixel big" style="left: 16%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_s_k">Interactive story</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/story.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-story"></i>
+                        <i class="pixel big" style="left: 16%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="story.html" data-i18n="h_s_t">One Pixel</a></h2>
                     <p><span data-i18n="h_s_p">An earlier version of this portfolio, told as a story about one pixel. It has six chapters, and in each one you have to do something before it goes on.</span></p>
-                    <p class="field"><span data-i18n="h_s_k">Interactive story</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_story">Open the story</span></p>
                 </div>
             </article>
 
             <article id="podcast" data-kind="media">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/podcast.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-podcast"></i>
-                    <i class="pixel" style="left: 68%; bottom: 31.4%"></i>
+                <div class="card">
+                    <p class="field">Apple Podcasts</p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/podcast.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-podcast"></i>
+                        <i class="pixel" style="left: 68%; bottom: 31.4%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" data-i18n="h_b_pod">Random Bubbles</a></h2>
                     <p><span data-i18n="h_b_pod_k">Podcast</span></p>
-                    <p class="field">Apple Podcasts</p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_hear">Listen</span></p>
                 </div>
             </article>
 
             <article id="video" data-kind="media">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/video.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-video"></i>
-                    <i class="pixel" style="left: 21%; bottom: 28.2%"></i>
+                <div class="card">
+                    <p class="field"><span data-i18n="h_b_dy_k">Videos</span></p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/video.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-video"></i>
+                        <i class="pixel" style="left: 21%; bottom: 28.2%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" data-i18n="h_b_dy">Douyin</a></h2>
-                    <p><span data-i18n="h_b_dy_k">Videos</span></p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_watch">Watch</span></p>
                 </div>
             </article>
 
             <article id="blog" data-kind="media">
-                <div class="cover" aria-hidden="true">
-                    <img src="images/covers/blog.webp" alt="" width="1600" height="1200" loading="lazy">
-                    <i class="film cover-blog"></i>
-                    <i class="pixel" style="left: 22%; bottom: 10%"></i>
+                <div class="card">
+                    <p class="field">Blogger</p>
+                    <div class="cover" aria-hidden="true">
+                        <img src="images/covers/blog.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-blog"></i>
+                        <i class="pixel" style="left: 22%; bottom: 10%"></i>
+                    </div>
                 </div>
                 <div class="says">
                     <h2><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" data-i18n="h_b_blog">Learning blog</a></h2>
                     <p><span data-i18n="h_b_blog_k">Articles</span></p>
-                    <p class="field">Blogger</p>
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_read">Read</span></p>
                 </div>
             </article>
@@ -223,9 +245,9 @@
             <h2 data-i18n="h_w_t">I design, and I write the code too</h2>
             <p data-i18n="h_w_p">I like to take an idea all the way myself, from the first sketch to something you can open and use. When I draw a screen, I already know which part will be hard to build. When I build it, I know which details have to stay.</p>
             <ol>
-                <li><i class="film pair" aria-hidden="true"></i><div class="says"><h3 data-i18n="h_w_1">I listen for the question people repeat</h3><p data-i18n="h_w_1p">If I hear the same question three times, its answer belongs in the first thing you see. The rest can wait further down.</p></div></li>
-                <li><i class="film study" aria-hidden="true"></i><div class="says"><h3 data-i18n="h_w_2">I look at a lot before I draw</h3><p data-i18n="h_w_2p">Other people’s work first, plenty of it, until I can tell what everyone does the same way. Then I decide what to do differently.</p></div></li>
-                <li><i class="film type" aria-hidden="true"></i><div class="says"><h3 data-i18n="h_w_3">I make it clickable early</h3><p data-i18n="h_w_3p">A still picture nearly always looks fine. Where it feels wrong only shows when you tap it, so I build early, use it myself, hand it to friends, and change what gets in the way. Claude Code helps me with the code.</p></div></li>
+                <li><div class="card"><i class="film pair" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_1">I listen for the question people repeat</h3><p data-i18n="h_w_1p">If I hear the same question three times, its answer belongs in the first thing you see. The rest can wait further down.</p></div></li>
+                <li><div class="card"><i class="film study" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_2">I look at a lot before I draw</h3><p data-i18n="h_w_2p">Other people’s work first, plenty of it, until I can tell what everyone does the same way. Then I decide what to do differently.</p></div></li>
+                <li><div class="card"><i class="film type" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_3">I make it clickable early</h3><p data-i18n="h_w_3p">A still picture nearly always looks fine. Where it feels wrong only shows when you tap it, so I build early, use it myself, hand it to friends, and change what gets in the way. Claude Code helps me with the code.</p></div></li>
             </ol>
         </section>
     </main>
