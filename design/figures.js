@@ -227,12 +227,6 @@ const films = {
         drawings: [{ on: 0 }, {}, { x: -34 }, { x: 34 }],
         play: [[1, 90], [2, 170], [3, 170], [2, 170], [3, 170], [1, 400]],
     },
-    'kind-media': {
-        size: [150, 240], foot: [75, 120], small: true,
-        draw: ({ on = 1, up = 0, r = 0 }) => at(0, 0, 1, line('M-48-14 V-6 Q-48 42 0 42 Q48 42 48-6 V-14 M0 42 V72 M-30 73 H30', 10) + box(-27, -73 - up, 54, 90, 27, on ? O : W, 10) + line(`M-10 ${-46 - up} H10 M-10 ${-24 - up} H10`, 7), r),
-        drawings: [{ on: 0 }, {}, { r: -9 }, { r: 9 }],
-        play: [[1, 90], [2, 150], [3, 150], [2, 150], [3, 150], [1, 400]],
-    },
     'kind-about': {
         size: [146, 240], foot: [73, 120], small: true,
         draw: ({ on = 1, ...m }) => at(0, 445.5, 1.21, on ? head(m.dx || -10, m.tilt || 0, m.mouth, m.blink) : head(-10, 0).replace(/(<path d="M-47 6[^>]*?fill=")[^"]*("[^>]*stroke-width=")4/, `$1${W}$26`)),

@@ -56,7 +56,6 @@
             <a href="#products"><i class="film kind-products" aria-hidden="true"></i><span data-i18n="h_c_products">Products</span></a>
             <a href="#tools"><i class="film kind-tools" aria-hidden="true"></i><span data-i18n="h_c_tools">AI tools</span></a>
             <a href="#games"><i class="film kind-games" aria-hidden="true"></i><span data-i18n="h_c_games">Games</span></a>
-            <a href="#media"><i class="film kind-media" aria-hidden="true"></i><span data-i18n="h_c_media">Media</span></a>
             <a href="#about"><i class="film kind-about" aria-hidden="true"></i><span data-i18n="h_c_about">About</span></a>
         </nav>
 
@@ -192,53 +191,6 @@
                     <p class="more"><span aria-hidden="true" data-i18n="h_go_story">Open the story</span></p>
                 </div>
             </article>
-
-            <article id="podcast" data-kind="media">
-                <div class="card">
-                    <p class="field">Apple Podcasts</p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/podcast.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-podcast"></i>
-                        <i class="pixel" style="left: 68%; bottom: 31.4%"></i>
-                    </div>
-                </div>
-                <div class="says">
-                    <h2><a href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener" data-i18n="h_b_pod">Random Bubbles</a></h2>
-                    <p><span data-i18n="h_b_pod_k">Podcast</span></p>
-                    <p class="more"><span aria-hidden="true" data-i18n="h_go_hear">Listen</span></p>
-                </div>
-            </article>
-
-            <article id="video" data-kind="media">
-                <div class="card">
-                    <p class="field"><span data-i18n="h_b_dy_k">Videos</span></p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/video.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-video"></i>
-                        <i class="pixel" style="left: 21%; bottom: 28.2%"></i>
-                    </div>
-                </div>
-                <div class="says">
-                    <h2><a href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener" data-i18n="h_b_dy">Douyin</a></h2>
-                    <p class="more"><span aria-hidden="true" data-i18n="h_go_watch">Watch</span></p>
-                </div>
-            </article>
-
-            <article id="blog" data-kind="media">
-                <div class="card">
-                    <p class="field">Blogger</p>
-                    <div class="cover" aria-hidden="true">
-                        <img src="images/covers/blog.webp" alt="" width="1600" height="1200" loading="lazy">
-                        <i class="film cover-blog"></i>
-                        <i class="pixel" style="left: 22%; bottom: 10%"></i>
-                    </div>
-                </div>
-                <div class="says">
-                    <h2><a href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener" data-i18n="h_b_blog">Learning blog</a></h2>
-                    <p><span data-i18n="h_b_blog_k">Articles</span></p>
-                    <p class="more"><span aria-hidden="true" data-i18n="h_go_read">Read</span></p>
-                </div>
-            </article>
         </section>
 
         <section class="how" id="how" data-kind="about">
@@ -249,6 +201,34 @@
                 <li><div class="card"><i class="film study" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_2">I look at a lot before I draw</h3><p data-i18n="h_w_2p">Other people’s work first, plenty of it, until I can tell what everyone does the same way. Then I decide what to do differently.</p></div></li>
                 <li><div class="card"><i class="film type" aria-hidden="true"></i></div><div class="says"><h3 data-i18n="h_w_3">I make it clickable early</h3><p data-i18n="h_w_3p">A still picture nearly always looks fine. Where it feels wrong only shows when you tap it, so I build early, use it myself, hand it to friends, and change what gets in the way. Claude Code helps me with the code.</p></div></li>
             </ol>
+            <!-- Not works, but also him: the podcast, the videos and the blog -->
+            <div class="places" id="media">
+                <h3 data-i18n="h_b_t">You can also find me here</h3>
+                <a id="podcast" href="https://podcasts.apple.com/my/podcast/%E9%9A%8F%E6%9C%BA%E6%B0%94%E6%B3%A1/id1885720664" target="_blank" rel="noopener">
+                    <div class="card"><div class="cover" aria-hidden="true">
+                        <img src="images/covers/podcast.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-podcast"></i>
+                        <i class="pixel" style="left: 68%; bottom: 31.4%"></i>
+                    </div></div>
+                    <p><b data-i18n="h_b_pod">Random Bubbles</b> <span data-i18n="h_b_pod_k">Apple Podcasts</span></p>
+                </a>
+                <a id="video" href="https://v.douyin.com/lZBfBaUolt0/" target="_blank" rel="noopener">
+                    <div class="card"><div class="cover" aria-hidden="true">
+                        <img src="images/covers/video.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-video"></i>
+                        <i class="pixel" style="left: 21%; bottom: 28.2%"></i>
+                    </div></div>
+                    <p><b data-i18n="h_b_dy">Douyin</b> <span data-i18n="h_b_dy_k">Videos</span></p>
+                </a>
+                <a id="blog" href="https://wangsai0367388.blogspot.com/" target="_blank" rel="noopener">
+                    <div class="card"><div class="cover" aria-hidden="true">
+                        <img src="images/covers/blog.webp" alt="" width="1600" height="1200" loading="lazy">
+                        <i class="film cover-blog"></i>
+                        <i class="pixel" style="left: 22%; bottom: 10%"></i>
+                    </div></div>
+                    <p><b data-i18n="h_b_blog">Learning blog</b> <span data-i18n="h_b_blog_k">Articles on Blogger</span></p>
+                </a>
+            </div>
         </section>
     </main>
 

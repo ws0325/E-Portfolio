@@ -80,13 +80,13 @@
     };
     const go = (first) => {
         const id = decodeURIComponent(location.hash.slice(1));
-        const work = id && document.getElementById(id)?.closest('[data-kind]');
+        const place = id && document.getElementById(id), work = place?.closest?.('[data-kind]');
         if (names.includes(id)) show(id);
-        else if (work) { // a link to one work, as the back links of the project pages are
+        else if (work) { // a link to one work, as the back links of the project pages are, or to a part of "About"
             show(work.dataset.kind.split(' ')[0]);
             // The browser goes to the work by itself once more when the page has loaded, so nothing may be sliding in then
             work.classList.add('still');
-            work.scrollIntoView();
+            place.scrollIntoView();
             return;
         } else if (first || !id) show(names[0]);
         else return;
