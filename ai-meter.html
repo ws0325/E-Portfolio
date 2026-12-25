@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meter | Wang Sai</title>
+    <meta name="description" content="A Mac menu bar app for people who code with AI: how much quota is left, when it resets, and what all those tokens would have cost.">
+    <meta name="theme-color" content="#f4f1ec">
+    <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="scenes.css">
+    <link rel="stylesheet" href="meter.css">
+    <link rel="stylesheet" href="transition.css">
+    <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+
+<body class="lined">
+    <script src="transition.js"></script>
+
+    <header class="bar">
+        <a href="index.html#meter" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <button type="button" id="langToggle">EN / 中文</button>
+    </header>
+
+    <main>
+        <!-- One stage: all scenes (.act) lie in the same place. The menu bar with its panel (.mac) goes through all of them, and in one of them the
+             main window (.win) opens; meter.js moves both. A .field says where a scene has its picture. -->
+        <header class="act" data-scene="open" data-rest="0" style="--for: 60">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="cord" aria-hidden="true"></div>
+                <i class="film blind" aria-hidden="true"></i>
+                <div class="words brief">
+                    <h1>AI Meter</h1>
+                    <p data-i18n="m_lead">In the middle of coding with AI, the quota runs out. AI Meter sits in the Mac menu bar: one click shows how much is left, when it resets, and what all those tokens would have cost.</p>
+                    <dl>
+                        <div><dt data-i18n="m_f1">Kind</dt><dd data-i18n="m_f1v">macOS app</dd></div>
+                        <div><dt data-i18n="m_f2">Role</dt><dd data-i18n="m_f2v">Solo project</dd></div>
+                        <div><dt data-i18n="m_f3">Date</dt><dd data-i18n="m_f3v">December 2026</dd></div>
+                        <div><dt data-i18n="m_f4">Built with</dt><dd data-i18n="m_f4v">Swift, React, <span class="whole">TypeScript, SQLite</span></dd></div>
+                    </dl>
+                    <p class="link"><a href="https://github.com/ws0325/ai-meter" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                </div>
+            </div>
+        </header>
+
+        <section class="act" data-scene="stuck" data-rest="0.5" style="--for: 90">
+            <div class="stage">
+                <div class="field">
+                    <div class="term" aria-hidden="true"><p><b>›</b> <span data-type data-i18n="m_s1">Restyle the login page too</span></p><p><i></i><span data-i18n="m_s2">Editing LoginForm.tsx …</span></p><p class="out"><i></i><span data-i18n="m_s3">Limit reached until 4:10 pm</span></p></div>
+                    <i class="film stuck" aria-hidden="true"></i>
+                </div>
+                <div class="words">
+                    <h2 data-i18n="m_stu_t">Halfway through, the quota is gone</h2>
+                    <p data-i18n="m_stu_p">Claude Code and Codex each have two limits, one for five hours and one for the week. To find out how much is left, you have to stop working and ask each tool in turn.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="glance" data-rest="0.5" style="--for: 100">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="words">
+                    <h2 data-i18n="m_gla_t">One click, and it is all there</h2>
+                    <p data-i18n="m_gla_p">Both tools side by side: how much of the five hours and of the week is used, and when each resets. The official clients are asked every five minutes.</p>
+                    <p class="try" data-i18n="m_gla_h">The panel works. Try “Left” or “Month”.</p>
+                </div>
+                <i class="film coffee" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <section class="act" data-scene="warn" data-rest="0.5" style="--for: 100">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="words">
+                    <h2 data-i18n="m_war_t">Before it runs out, it tells you</h2>
+                    <p data-i18n="m_war_p">Past the share you have set, the bar turns orange and a dot appears next to the icon in the menu bar. You see it without opening anything.</p>
+                </div>
+                <i class="film coffee" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <section class="act" data-scene="cost" data-rest="0.5" style="--for: 110">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="words">
+                    <h2 data-i18n="m_cos_t">A token is not just a token</h2>
+                    <p data-i18n="m_cos_p">Over nine tenths of a request like this is cache being read again, at a fraction of the price. Counted as plain input, it would look several times as expensive. So AI Meter prices four kinds separately.</p>
+                    <div class="chips" role="group" aria-label="Model" data-zh="模型"></div>
+                    <figure class="split"></figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="worth" data-rest="0.5" style="--for: 100">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="words">
+                    <h2 data-i18n="m_wor_t">Is it worth $20 a month?</h2>
+                    <p data-i18n="m_wor_p">It adds up what this period’s usage would cost at API prices and puts it next to what was really paid. Past the dashed line, the same usage would have cost more by the token. Short of it, think twice before the next renewal.</p>
+                    <figure class="paid"></figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="window" data-rest="0.5" style="--for: 110">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="words">
+                    <h2 data-i18n="m_win_t">The details are in the main window</h2>
+                    <p data-i18n="m_win_p">Trends, models, projects, subscriptions and bills each have a page. This is the app itself, in Chinese and with sample data. Click around.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="private" data-rest="0.5" style="--for: 100">
+            <div class="stage">
+                <div class="field"><pre class="log" aria-hidden="true"></pre></div>
+                <div class="words">
+                    <h2 data-i18n="m_pri_t">It keeps the numbers, not your words</h2>
+                    <p data-i18n="m_pri_p">The tools write their logs to the Mac anyway. AI Meter takes the time, the model and the token counts from them. What was said is not saved, and the ledger stays on this Mac.</p>
+                    <p class="try" data-i18n="m_pri_h">Tested on a real Mac with Claude Code, Codex, OpenCode and ZCode.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="light" data-rest="0.5" style="--for: 100">
+            <div class="stage">
+                <div class="field"><i class="film boxes" aria-hidden="true"></i><p class="load" aria-hidden="true"><s>300 MB</s><b><span>300</span> MB</b><small data-i18n="m_lig_n">in memory, main window closed</small></p></div>
+                <div class="words">
+                    <h2 data-i18n="m_lig_t">Always on, so it has to be light</h2>
+                    <p data-i18n="m_lig_p">Closing the main window used to leave its web page in memory. Now it goes with the window: about 300 MB became 125, and the average CPU load fell from 1.31% to 0.28%, measured on the same Mac.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="act" data-scene="end" data-rest="1" style="--for: 90">
+            <div class="stage">
+                <div class="field"></div>
+                <div class="cord" aria-hidden="true"></div>
+                <i class="film blind" aria-hidden="true"></i>
+                <div class="words">
+                    <h2 data-i18n="m_end_t">Try it on your own Mac</h2>
+                    <p data-i18n="m_end_p">It needs Apple silicon and macOS 14 or later. With the Xcode command line tools and Node.js 24 installed, these four lines build it.</p>
+                    <pre><code>git clone https://github.com/ws0325/ai-meter
+cd ai-meter
+npm ci
+npm run mac</code></pre>
+                    <p class="links"><button type="button" class="copy" data-done-en="Copied" data-done-zh="已复制" data-i18n="a_copy">Copy</button> <a href="https://github.com/ws0325/ai-meter" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a> <a href="index.html#meter" data-i18n="a_more">More projects</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- The menu bar and the panel below it: rebuilt from mac/Status.swift of the app; meter.js fills them -->
+    <div class="pinned"><section class="mac" aria-label="AI Meter in the menu bar" data-zh="菜单栏里的 AI Meter"></section></div>
+    <!-- The main window: the app's own front end (meter-app/), loaded when it is near -->
+    <div class="pinned"><section class="win" aria-label="The main window of AI Meter" data-zh="AI Meter 主窗口"><p><i></i><i></i><i></i><b>AI Meter</b></p><div></div><button type="button" data-i18n="m_win_h">Tap to try it</button></section></div>
+
+    <footer>
+        <p data-i18n="m_note">All usage on this page is sample data. The panel is rebuilt here from the app’s SwiftUI code and translated; the main window is the app’s own front end. Reference prices as of 24 December 2026. An independent project, not affiliated with Anthropic, OpenAI or the other companies named here.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="stops.js"></script>
+    <script src="meter.js"></script>
+</body>
+
+</html>

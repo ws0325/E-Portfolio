@@ -469,6 +469,41 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
     },
+    // The page of AI Meter (meter.js says which drawing is there). Opening and end: he pulls the panel down from the menu bar like a blind (the page
+    // draws the cord on above him), and at the end he waves
+    blind: {
+        size: [340, 500], foot: [186, 485], still: true,
+        draw: ({ y = -262, elbow = -214, r, ...m }) => line(`M-92-500 V${y + 20}`, 4.5) + dot(-92, y + 32, 12, O)
+            + man({ l: [-106, elbow, -92, y], r, ...m }),
+        drawings: [{ tilt: -2 }, { y: -376, elbow: -312, tilt: -6 }, { y: -318, elbow: -272, tilt: -1 }, { y: -250, tilt: 3 }, { y: -192, tilt: 6, up: -8 }, { tilt: -2, blink: true }, { r: [104, -240, 122, -318], tilt: 3 }, { r: [98, -240, 84, -326], tilt: 0 }],
+    },
+    // In the middle of the work the quota is used up: the light on the laptop goes out, and he with it
+    stuck: {
+        size: [420, 500], foot: [0, 485], still: true,
+        draw: ({ gone, tilt = 2, blink }) => `${at(210, 0, 1, man({ legs: [], tilt, blink, ...(gone ? { l: [-112, -306, -48, -376], r: [112, -306, 48, -376], both: true, mouth: 'open', brows: brow(-12, 'sad') } : { l: [-70, -220, -30, -170], r: [70, -220, 30, -170] }) }))}
+            ${gone ? line('M112-440 l-16-13 M98-404 l-21-5 M308-440 l16-13 M322-404 l21-5') : ''}
+            ${box(32, -140, 356, 139, 0, W)}${box(8, -156, 404, 20, 6, W)}${at(210, -154, 1, `${box(-84, -108, 168, 104, 12, W)}${box(-15, -72, 30, 30, 2, gone ? G : O, 4)}${line('M-92-2 H92', 6)}`)}`,
+        drawings: [{}, { tilt: -2 }, { blink: true }, { gone: true, tilt: 0 }, { gone: true, tilt: -6 }, { gone: true, tilt: 6 }, { gone: true, tilt: 0, blink: true }],
+    },
+    // One look at the menu bar, and he can go on with his coffee; then it tells him that there is not much left
+    coffee: {
+        size: [330, 510], foot: [130, 495], still: true,
+        draw: ({ sip, warm = 0, hail, ...m }) => {
+            const [x, y] = sip ? [40, -318] : [84, -224];
+            return `${box(-58, -88, 116, 88, 5, W)}${line('M-58-62 h116', 4)}
+                ${at(0, 46, 1, man({ sits: true, both: true, dx: 12, d: 1, legs: [[104, -148, 112, -60], [84, -140, 76, -60]], l: [-104, -212, -60, -166], r: sip ? [110, -262, x + 8, y] : [96, -206, x, y], mouth: hail ? 'open' : '', ...m,
+                    hold: at(x, y, 1, shape('M-17-24 H19 L15 16 H-13Z', O) + (sip ? '' : line(`M-5 ${-38 - warm} q-7-8 0-16 q7-8 0-16 M9 ${-40 - warm} q-7-8 0-16`, 3.6)), sip ? -34 : 0) }))}
+                ${hail ? line('M2-478 V-440', 10, O) + line('M2-419 V-418', 11, O) : ''}`;
+        },
+        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { hail: true, tilt: -4 }, { hail: true, tilt: -1, warm: 5 }, { blink: true }],
+    },
+    // What is always open has to be light. Every box is 25 MB: first twelve of them, then five
+    boxes: {
+        size: [360, 720], foot: [180, 705], still: true,
+        draw: ({ n = 5, sway = 0, ...m }) => Array.from({ length: n }, (_, i) => at(sway * (i + 1) ** 1.35 * 0.9, -430 - i * 21, 1, box(-54, -11, 108, 21, 4, [W, G, W, O][i % 4], 4) + line('M-36 0 h24', 3.6), sway * 0.7)).join('')
+            + man({ ...(n > 6 ? { l: [-100, -290, -152, -286 + sway * 9], r: [100, -290, 152, -286 - sway * 9], both: true, up: -9, mouth: n > 8 ? 'cross' : '', brows: brow(-12, 'sad'), dx: -12 } : { l: [-104, -212, -56, -172], r: [104, -212, 56, -172], both: true }), tilt: sway * -1.6, ...m }),
+        drawings: [{ n: 12 }, { n: 12, sway: 1.6 }, { n: 12, sway: -1.6 }, { n: 9, sway: 1 }, { n: 7, sway: -0.6 }, {}, { sway: 1 }, { blink: true }],
+    },
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it
 for (const [name, move] of Object.entries(moves)) films[`cover-${name}`] = { size: [800, 600], scale: 1.2, cover: name, ...move };

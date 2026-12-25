@@ -97,10 +97,13 @@
         fresh = true;
         go(to, true);
     };
-    const next = () => { // something was tapped that shows the next stop
-        home = Math.min(list.length - 1, nearest(top()) + 1);
+    const to = (y) => { // something was tapped that shows another stop
+        const i = nearest(y);
+        hurry = Math.abs(i - nearest(top())) > 1 ? 1 : 0;
+        home = i;
         if (paged) lead(0); else { pos = top(); go(list[home].y); }
     };
+    const next = () => to(list[Math.min(list.length - 1, nearest(top()) + 1)].y);
     if (paged) {
         const FAST = 2.2, SLOW = 0.35; // px per ms from which a swipe counts as fast, and below which its swing has run out
         let left = -1e9; // when the last swipe let go
@@ -301,5 +304,5 @@
     addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') quit(); });
     addEventListener('pageshow', (e) => { if (e.persisted) { at = null; quit(); } });
 
-    window.wsStops = { paged, STEP, top, next, hand, held: () => finger !== null, turn, words, set, view, acts, gone, cover, all: () => list.map((s) => s.y) };
+    window.wsStops = { paged, STEP, top, to, next, hand, held: () => finger !== null, turn, words, set, view, acts, gone, cover, all: () => list.map((s) => s.y) };
 })();
