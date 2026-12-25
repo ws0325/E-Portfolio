@@ -68,7 +68,6 @@ figure svg { display: block; width: 100%; overflow: visible; }
 .split .sum > :nth-child(3) { margin-left: auto; }
 .split .sum b { font-size: clamp(1.5rem, 2.1vw, 1.9rem); letter-spacing: -0.02em; }
 .split .sum s { font-weight: 500; font-size: 1.15rem; font-variant-numeric: tabular-nums; background: linear-gradient(var(--orange) 0 0) 0 54% / 100% 3px no-repeat; }
-.split .hit { cursor: default; }
 
 /* Two subscriptions, and the line of what was paid */
 .paid { --row: 112px; height: calc(var(--row) * 2 + 34px); }
