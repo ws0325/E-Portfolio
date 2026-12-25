@@ -109,7 +109,7 @@ const lines = (c, text, width) => { // breaks a text into lines
 const flat = (map, w, h, more) => new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map, transparent: true, side: DoubleSide, ...more }));
 const loader = new TextureLoader();
 const load = (url) => { const t = loader.load(url); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
-const images = { designs: ['blue', 'light', 'dark'].map((n) => load(`images/covers/autofigma-${n}.webp`)), moon: load('images/fall/moon.webp') };
+const images = { designs: ['blue', 'light', 'dark'].map((n) => load(`images/fall/autofigma-${n}.webp`)), moon: load('images/fall/moon.webp') };
 images.templates = [...Array(8)].map((_, i) => { const t = load('images/autofigma-template.webp'); t.repeat.set(1 / 8, 1); t.offset.set(i / 8, 0); return t; });
 
 const free = (window.GUIDER?.courses || []).filter((o) => o.type === 'A').sort((a, b) => b.opens - a.opens).slice(0, 30);
