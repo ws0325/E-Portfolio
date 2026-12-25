@@ -146,7 +146,7 @@ html:not(.told) .scene .note { display: block; margin-top: 18px; }
     .brief dl { grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin-top: 18px; }
     .brief dl > div { display: contents; }
     .brief :is(dt, dd) { font-size: 1.0625rem; line-height: 1.45; }
-    .bar i { display: none; } /* room for the steps */
+    .bar .btn-back:nth-last-child(n + 3) i { display: none; } /* room for the steps, where a page has them */
     .bar .btn-back { margin: 0; }
     .where { gap: 2px; margin: 0; font-size: 1rem; }
     .bar .where a { min-width: 24px; justify-content: center; }

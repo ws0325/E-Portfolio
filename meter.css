@@ -11,7 +11,6 @@
     --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', monospace;
     --app: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif;
 }
-h1, h2 { font-weight: 600; }
 .lined { --behind: -3; }
 .film { animation: none; }
 s { text-decoration: none; }
@@ -268,6 +267,10 @@ figure svg { display: block; width: 100%; overflow: visible; }
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 640px) {
     .chips button { min-height: 32px; font-size: 0.875rem; }
     .split .sum { margin-top: 0; }
+}
+@media (max-width: 339px) {
+    .log { font-size: 0.655rem; }
+    .chips button { padding: 0 9px; font-size: 0.8125rem; }
 }
 
 /* Phones held sideways */

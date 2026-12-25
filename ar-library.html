@@ -11,7 +11,7 @@
     <link rel="preload" href="images/figures/seek.webp" as="image">
     <link rel="preload" href="images/figures/follow.webp" as="image">
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
-    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <script>document.documentElement.classList.add('unready'); try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="scenes.css">
     <link rel="stylesheet" href="ar-library.css">
@@ -475,6 +475,7 @@
     <script src="scenes.js"></script>
     <script src="ar-library.js"></script>
     <script src="ar-case.js"></script>
+    <script>window.wsReady?.();</script>
 </body>
 
 </html>

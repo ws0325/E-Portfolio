@@ -207,7 +207,7 @@ html:lang(zh) footer h2 { letter-spacing: -0.01em; }
     .works article { --pic: 322px; gap: 28px; }
     .both, .both:has(.phone) { gap: 8px; }
     .real.phone { border-width: 3px; }
-    .both .field { padding: 6px 10px; font-size: clamp(0.75rem, 3.35vw, 0.8125rem); letter-spacing: -0.01em; }
+    .both .field { padding: 6px 8px; font-size: clamp(0.75rem, 3.35vw, 0.8125rem); letter-spacing: -0.01em; }
 }
 @media (min-width: 701px) and (max-width: 860px) { .how li { --pic: 300px; } }
 

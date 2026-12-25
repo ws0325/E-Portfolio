@@ -79,6 +79,10 @@ html.arriving::before { content: ''; position: fixed; inset: 0; z-index: 2147483
 html.arriving:has(.ws-sheet)::before { content: none; }
 html.arriving body > :not(.ws-sheet), html.arriving body > :not(.ws-sheet) * { animation-play-state: paused !important; }
 @keyframes ws-give-up { to { visibility: hidden; } }
+/* Not shown before the page's scripts have put everything in its place (transition.js), but never longer than this */
+html.unready body > :not(.ws-sheet) { opacity: 0; animation: ws-give-in 0s 4s forwards; }
+html.unready body > :not(.ws-sheet) * { animation-play-state: paused !important; }
+@keyframes ws-give-in { to { opacity: 1; } }
 
 .ws-sheet { position: fixed; z-index: 2147483001; inset: 0 -40px 0 calc(var(--run) * -1); background: #ff8552; border: solid #161412; border-width: 0 3px; color: #161412; }
 .ws-sheet > .pull { position: absolute; bottom: 7vh; height: var(--run); }

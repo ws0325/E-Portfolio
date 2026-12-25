@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#ffffff">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
-    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((!g && !sessionStorage.wsSeen && !location.hash) || (g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <script>document.documentElement.classList.add('unready'); try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((!g && !sessionStorage.wsSeen && !location.hash) || (g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="transition.css">
@@ -115,7 +115,8 @@
                             <i class="pixel" style="left: 81.5%; bottom: 10%"></i>
                         </div>
                     </div>
-                    <img class="real" src="images/screens/meter.webp" alt="" width="480" height="864" loading="lazy">
+                    <img class="real shot-en" src="images/screens/meter-en.webp" alt="" width="480" height="864" loading="lazy">
+                    <img class="real shot-zh" src="images/screens/meter-zh.webp" alt="" width="480" height="864" loading="lazy">
                 </div>
                 <div class="says">
                     <h2><a href="ai-meter.html">AI Meter</a></h2>
@@ -258,6 +259,7 @@
     <script src="app.js"></script>
     <script src="works.js"></script>
     <script src="home.js"></script>
+    <script>window.wsReady?.();</script>
 </body>
 
 </html>

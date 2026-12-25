@@ -259,7 +259,7 @@ html:not(.moving) .me { font-weight: 500; }
     .moving .beside > * { transform: none; }
     .moving .beside > .film { height: auto; margin: auto auto 0; }
     .moving [data-scene='pages'] .words > .film { position: absolute; top: calc(var(--y, 0) * 1px); left: calc(var(--x, 0) * 1px); height: calc(var(--high, 0) * 1px); margin: 0; translate: -50% 0; }
-    .states { gap: 12px; margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.35; }
+    .states { gap: 12px; margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
     .states li { padding-left: 22px; }
 
     .moving .chat { top: calc(var(--at) * 1px); left: var(--gutter); width: calc(100vw - 2 * var(--gutter)); height: calc(var(--high) * 1px); }
@@ -287,6 +287,11 @@ html:not(.moving) .me { font-weight: 500; }
     h2, html:lang(zh) h2 { font-size: 1.5rem; }
     .words p, .thread ol > li { font-size: 1rem; line-height: 1.42; }
     .thread ol > li, .states { font-size: 0.9375rem; }
+}
+
+@media (max-width: 339px) { /* no room beside the colours: their name goes below */
+    .picks > div { flex-wrap: wrap; }
+    .picks span { flex: 1 0 100%; margin-left: 10px; }
 }
 
 /* Phones held sideways */

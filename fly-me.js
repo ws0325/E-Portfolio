@@ -309,9 +309,7 @@
                 line(cx, cy, hx, hy, 'rgba(179,188,220,.55)', 2);
                 ctx.setLineDash([]);
                 bones(points, 6);
-                const [mx, my] = [(points[4][0] + points[8][0]) / 2, (points[4][1] + points[8][1]) / 2];
-                if (slim.matches) write(thrust ? say('thrust', '加速') : say('drift', '滑行'), hx, hy - size * 1.2 - 14, 17, { colour: FLAME, align: 'center', weight: 500 });
-                else write(thrust ? say('thrust', '加速') : say('drift', '滑行'), Math.min(mx + size * 0.16, W - 58), my, 15, { colour: FLAME, base: 'middle', weight: 500 });
+                write(thrust ? say('thrust', '加速') : say('drift', '滑行'), hx, hy - size * 1.2 - 14, 17, { colour: FLAME, align: 'center', weight: 500 });
             },
         },
 

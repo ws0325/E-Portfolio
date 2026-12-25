@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taylor's Free Elective Guide: UX case study | Wang Sai</title>
+    <title>Taylor’s Free Elective Guide: UX case study | Wang Sai</title>
     <meta name="description" content="152 electives and one question every student asks first: is there an exam? A UX case study told by one phone and the site's own numbers.">
     <meta name="theme-color" content="#f4f1ec">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
-    <script>try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <script>document.documentElement.classList.add('unready'); try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
     <link rel="stylesheet" href="figures.css">
     <link rel="stylesheet" href="elective-guide.css">
     <link rel="stylesheet" href="transition.css">
@@ -35,7 +35,7 @@
         <div class="hold act" data-act="open" style="--for: 60">
         <header class="duo night opening">
             <div class="words">
-                <h1 data-i18n="project_4_title">Taylor's Free Elective Guide</h1>
+                <h1 data-i18n="project_4_title">Taylor’s Free Elective Guide</h1>
                 <p data-i18n="g_lead">The worst part of choosing an elective is finding out afterwards that the exam counts for half the grade. Taylor’s has 152 of them, and each one explains its exams in its own syllabus. I brought them together, so you can check before you choose.</p>
                 <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="go" data-i18n="g_live">Open the site</a>
                 <p class="meta" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
@@ -250,6 +250,7 @@
     <script src="stops.js"></script>
     <script src="elective-guide-data.js"></script>
     <script src="elective-guide.js"></script>
+    <script>window.wsReady?.();</script>
 </body>
 
 </html>

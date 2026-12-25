@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
             l_1_p: "查一本书只要几秒钟，真正费时间的是进馆以后：楼层多，书架也多，看起来都差不多。",
             l_2_t: "能查到的，<wbr>只有一串索书号",
             l_2_p: "我们访谈了 4 名学生，其中 3 人觉得索书号很难看懂。有人只能去问馆员，也有人直接放弃了。",
-            l_3_t: "所以我们用 AR<wbr>把路线画在地上",
+            l_3_t: "所以我们用&nbsp;AR 把路线画在地上",
             l_3_p: "打开相机就能看到路线。该往哪边走、上几楼、在哪排书架停下，跟着它走就可以。",
             l_4_t: "到了书架前，<wbr>要找的书会亮起来",
             l_4_p: "不用再拿着索书号，一本一本地核对。",
@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
             l_flow_6: "找到图书",
             l_pad_t: "先用纸和笔<wbr>把流程走通",
             l_pad_p: "每个页面都是手绘的，装在纸板做的手机里，点一下就翻到下一页。这里用的是当时的原稿，可以直接点击体验。",
-            l_pad_1: "点击 “Find a Book”",
+            l_pad_1: "点击“Find a Book”",
             l_pad_2: "输入书名",
             l_pad_3: "选择第一本",
             l_pad_4: "开始导航",
@@ -616,10 +616,10 @@ document.addEventListener('DOMContentLoaded', () => {
             l_app_5p: "书已借出时，系统会推荐内容相近的图书。想找地方自习的学生，也可以查看哪些空间有空位。",
             l_go_t: "体验完整流程",
             l_go_p: "这是我们在 Figma 中完成的最终界面，可以直接点击操作，一步步找到目标书。不操作时会自动播放。",
-            l_go_home: "点击 “Find a Book”",
+            l_go_home: "点击“Find a Book”",
             l_go_search: "选择 “Flashlight”",
             l_go_results: "在架，点击查看详情",
-            l_go_book: "点击 “Go Now” 开始导航",
+            l_go_book: "点击“Go Now”开始导航",
             l_go_map: "打开 AR 相机",
             l_go_g1: "先扫描周围环境",
             l_go_g2: "跟随蓝色箭头",
@@ -672,6 +672,46 @@ document.addEventListener('DOMContentLoaded', () => {
         say(el);
     };
 
+    // A paragraph does not end with two or three characters on a line of their own: it is set a little narrower, so that the lines
+    // before give the last one some of theirs. It never gets longer by that
+    const END = 5; // em
+    const lineEnd = (p) => {
+        const range = document.createRange(), lines = [];
+        range.selectNodeContents(p);
+        for (const r of range.getClientRects()) {
+            if (r.width < 1) continue;
+            const line = lines.find((l) => r.top < l.bottom - 3 && r.bottom > l.top + 3);
+            if (line) { line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right); } else lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+        }
+        const last = lines.sort((a, b) => a.top - b.top).at(-1);
+        return { lines: lines.length, last: last ? last.right - last.left : 0 };
+    };
+    const tidyEnd = (p) => {
+        p.style.paddingRight = p.style.paddingLeft = '';
+        const { fontSize, textAlign, paddingLeft, paddingRight } = getComputedStyle(p), em = parseFloat(fontSize), was = lineEnd(p);
+        if (was.lines < 2 || was.last >= END * em) return;
+        const [left, right, share] = textAlign === 'center' ? [parseFloat(paddingLeft), parseFloat(paddingRight), 0.5] : [0, parseFloat(paddingRight), 1];
+        const set = (less) => { p.style.paddingRight = less ? `${right + less * share}px` : ''; p.style.paddingLeft = less && share < 1 ? `${left + less * share}px` : ''; };
+        let best = 0, most = was.last + em;
+        for (let less = (END * em - was.last) / (was.lines - 1); less < 5 * em; less += em / 2) {
+            set(less);
+            const now = lineEnd(p);
+            if (now.lines > was.lines) break;
+            if (now.last > most) [best, most] = [less, now.last];
+            if (most >= END * em) break;
+        }
+        set(best);
+    };
+    const paragraphs = [...document.querySelectorAll('p')].filter((p) => p.matches('[data-i18n]') || p.querySelector('[data-i18n]')), widths = new WeakMap();
+    const watch = new ResizeObserver((all) => all.forEach(({ target }) => {
+        if (widths.get(target) === target.offsetWidth) return;
+        widths.set(target, target.offsetWidth);
+        tidyEnd(target);
+    }));
+    const tidyEnds = () => paragraphs.forEach((p) => { if (widths.has(p)) tidyEnd(p); }); // in another language, or in another typeface
+    paragraphs.forEach((p) => watch.observe(p));
+    if (document.fonts?.status === 'loading') document.fonts.ready.then(tidyEnds);
+
     const applyLanguage = (lang) => {
         currentLang = lang;
         i18nElements.forEach(say);
@@ -679,6 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (langToggleBtn) {
             (langToggleBtn.querySelector('span') || langToggleBtn).textContent = lang === 'zh' ? '中文 / EN' : 'EN / 中文';
         }
+        tidyEnds();
         // The pages measure their texts again
         document.dispatchEvent(new CustomEvent('ws:language', { detail: lang }));
     };

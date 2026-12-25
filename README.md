@@ -2,7 +2,7 @@
 
 The personal portfolio site of **Wang Sai**, live at **https://www.silaswang.space**.
 
-It is a small static site: plain HTML, CSS and JavaScript, with no build step. Every push to the `main` branch is deployed automatically by [Vercel](https://vercel.com).
+It is a small static site: plain HTML, CSS and JavaScript, with no build step. Every push to the `main` branch is deployed automatically by [Vercel](https://vercel.com). Behind it is a [back office](#back-office) for the owner.
 
 ## What is on the site
 
@@ -23,7 +23,8 @@ It is a small static site: plain HTML, CSS and JavaScript, with no build step. E
   - On computers a page scrolls as always between two stops, and one push of a wheel or trackpad, with all its momentum, goes to the next stop at most. Going back is free.
 - **Phones** (upright, up to 860px) get the computer's version fitted to the screen, not a squeezed one: the same order everywhere, words first and the picture below, with larger type. Charts and the chat window keep their wide shape. Where one screen is too small there are two beats, first the words with the whole chart, then the whole iPhone. Its flights run to their end by themselves, so it never stops half on screen. The scripts measure the places (`giveRoom` in `elective-guide.js`, `stand` in `autofigma.js`, `--under` in `fly-me.js`). `<div class="beside">` holds what stands beside the phone there; on wide screens it is `display: contents` and changes nothing. Phones held sideways (up to 520px high) have an arrangement of their own, in which every screen is whole below the bar.
 - **Old addresses**: the guide was called *Guider* until December 2026. `vercel.json` sends `/elective-guider.html` to the new page, `home.js` does the same for `index.html#guider`. Two small games, *All the Way Down* and *One Pixel*, were on the site until December 2026; their addresses lead to “Games”.
-- **Visitor stats**: [Vercel Web Analytics](https://vercel.com/docs/analytics) is added to every page with two script tags. It also has to be switched on once in the Vercel dashboard (project → Analytics → Enable), otherwise nothing is counted.
+- **Visitor stats**: the site's own ones are in the [back office](#back-office). [Vercel Web Analytics](https://vercel.com/docs/analytics) is on every page as well, with two script tags; it also has to be switched on once in the Vercel dashboard (project → Analytics → Enable).
+- **Nothing jumps while a page loads**: `html.unready`, set in the head of a page, hides it until its last script has put everything in its place (`wsReady` in `transition.js`), but for two and a half seconds at most. `app.js` also sees to it that no paragraph ends with two or three characters on a line of their own.
 
 ## Project: Lighting Design
 
@@ -71,6 +72,23 @@ The rooms in `huawei-store.html` are pictures from a 3D model (Blender), but the
 - **`scenes.js` and `scenes.css`** are shared with ARchive: a scene stays in place while its picture plays, starts when it is half visible and plays to the end by itself.
 - **The numbers**: the survey ran from 28 May to 10 June 2025 with 30 answers, 27 of them from people between 18 and 25. `ANSWERS` in `huawei-store.js` holds only the group each person belongs to, no names or texts. Widths and heights are measured in the model. The distances in the design principle come from Edward T. Hall, *The Hidden Dimension* (1966).
 
+## Back office
+
+`/admin/` is for the owner only: who came to the site, and the site's settings. It is in Chinese and works on phones.
+
+- **What it shows**: views and visitors over time; for every page how many people get to each part, how many seconds they stay there and what they click, with the clicks drawn on the page itself; every single visit from start to end; where people come from; who is on the site right now; whether the site answers, how fast it is and which errors visitors ran into.
+- **What it changes**: which works the home page shows, in which order, which are among the selected ones, and the words on their cards. It also makes links with a name (`/?from=…`) and a QR code, so a visit says which CV or post it came from.
+- **What is counted** (`visits.js`, on every page): the pages opened, the seconds at each part (`data-scene`, `data-act` and the like), clicks, errors and loading times. No names, no cookies, no IP addresses: a visitor is a random number in the browser. Not counted: the owner's devices, robots, browsers that ask not to be tracked, and every address other than the real one, so nothing is counted while you work on your own computer (`localStorage.wsTest = 1` switches it on there).
+
+How it is put together:
+
+- **`api/`**: three functions at Vercel. `visit.mjs` takes what `visits.js` sends, `works.mjs` gives the home page its settings, `office.mjs` signs the owner in and passes on what the pages of the back office ask. The session is in cookies that scripts cannot read.
+- **`backend/`**: the database at [Supabase](https://supabase.com). `schema.sql` makes the tables and the few functions that are open to the web; the tables themselves are not. `clock.sql` looks every ten minutes whether the site answers, tidies up, and so also keeps the free project awake. `owner.ts` is an Edge Function that makes the one account, once, with a code.
+- **`admin/`**: the pages, one file each, plain modules without a library. `names.js` says what the short names in the data mean: when a heading on a page changes, change it there too.
+- **To set it up again**: make a Supabase project, run `schema.sql` and `clock.sql`, deploy `owner.ts` as the function `owner` without JWT check, write the address and the publishable key of the project into `api/_base.mjs`, and put the SHA-256 of a code of your own (capital letters and digits) into `folio.setup`. The first visit to `/admin/` then asks for that code, an email address and a password.
+
+If the database does not answer, visitors do not notice: the pages stay as they are written.
+
 ## Folder structure
 
 ```text
@@ -87,8 +105,11 @@ E-Portfolio/
 ├── transition.css, .js     Every page: the way from page to page, loading, changing the language; the drawing behind the pages
 ├── stops.js                Project pages: where scrolling comes to rest
 ├── home.css, home.js       Home page: layout and covers; the photo, the drift and the copy button
-├── app.js                  Every page: Chinese texts, language switch, fade-in
-├── vercel.json             Where old addresses lead
+├── app.js                  Every page: Chinese texts, language switch, fade-in, the ends of paragraphs
+├── works.js, visits.js     Every page: the settings from the back office; what is counted for it
+├── admin/, api/, backend/  The back office: its pages, its functions, its database
+├── design/                 Scripts that draw the covers and figures (not part of the site)
+├── vercel.json             Where old addresses lead, and the headers of the back office
 ├── fonts/                  Hanken Grotesk, used by all pages, and Inter, used in the example apps of
 │                           AutoFigma and AI Meter (both SIL OFL)
 ├── images/                 Pictures used by the pages
@@ -102,7 +123,7 @@ Folder and file names are lowercase, with hyphens and no spaces. Windows treats 
 
 ## Changing the home page
 
-- **Add a work**: copy an `<article>` in `index.html`, keep its text to one or two sentences, write its label (Solo or Team · what it is · year), put a real screen of it into `images/screens/` (upright, 480 × 864; of an app for phones the whole screen, 480 × 1043, with `class="real phone"`: it stands there in the shape of a real phone. `shot-en` and `shot-zh` for one in each language), choose the words of its link (`h_go_…`) and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. The Chinese texts are in `app.js`.
+- **Add a work**: copy an `<article>` in `index.html`, keep its text to one or two sentences, write its label (Solo or Team · what it is · year), put a real screen of it into `images/screens/` (upright, 480 × 864; of an app for phones the whole screen, 480 × 1043, with `class="real phone"`: it stands there in the shape of a real phone. `shot-en` and `shot-zh` for one in each language; nothing in it may be cut off), choose the words of its link (`h_go_…`) and say in `data-kind` where it belongs (`best`, `products`, `tools`, `games`; several are fine). `best` is what visitors see first, so keep it to two or three. The Chinese texts are in `app.js`. To hide a work, move it or change its words, use the back office; for that a new work also needs a line in `NAMES` (`works.js`) and in `WORKS` and `PAGES` (`admin/names.js`).
 - **Add a kind**: a link in `.kinds` with its name as the address (`href="#films"`), and that name in `data-kind`.
 - **Figures**: the moving figures (home page, guide, AutoFigma, ARchive, Huawei store, AI Meter) are drawn frame by frame in `design/figures.js`. `node design/figures.js [name]` writes `images/figures/` and `figures.css`; in a page they are `<i class="film look"></i>`. Every kind of work in the row of the home page has a sign, `kind-…`: an outline first, then coloured in, then two for its small move. The three in the opening of the home page wear the signs of Codex, Claude Code and Gemini (`logo` of `man` and `seated`). The covers move too: what moves is in `moves` in `design/covers.js`, and `node design/figures.js cover-guide` writes `images/covers/guide-moving.webp`. A film with `still: true` does not play by itself: the page chooses the drawing with `--n`.
 - **Line drawing behind the pages**: `design/backdrop.js` draws one long line with the figure, a designer's tools and the signs of DeepSeek, Gemini, Claude Code and ChatGPT on it, in outline only and see-through, once for wide screens and once for phones. A page gets it with `<body class="lined">`; how strong it is stands in `--faint` (`transition.css`). The four signs come from `@lobehub/icons-static-svg` (MIT); the marks belong to their owners.

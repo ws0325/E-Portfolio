@@ -625,7 +625,7 @@
             const t = time - 0.3;
             const small = w < 560;
             const join = inOut((t - 1.5) / 1.2);
-            const place = (i, n, home, homes) => mix(((i + 0.5) / n) * w, ((home + 0.5) / homes) * w, join);
+            const place = (i, n, home, homes, own) => mix(own / 2 + (i / (n - 1)) * (w - own), ((home + 0.5) / homes) * w, join); // from edge to edge of the text above, then in halves
             const corners = [[5, 0], [8, 0], [12, 0], [18, 1], [999, 1]];
             const bw = Math.min(150, w / 5 - (small ? 12 : 34), h * 0.45);
             const bh = bw * 0.5;
@@ -636,12 +636,13 @@
                 x.lineWidth = 2.4;
                 x.strokeStyle = last && join > 0 ? `rgb(${[0, 1, 2].map((n) => Math.round(mix([106, 102, 97][n], [255, 133, 82][n], join))).join()})` : SOFT;
                 const scale = mix(1, 1.25, join);
-                box(x, place(i, 5, home, 2), h * 0.26, bw * scale, bh * scale, mix(Math.min(r, bh / 2) * (bw / 110), Math.min(target, bh / 2) * scale, join));
+                box(x, place(i, 5, home, 2, bw + 2), h * 0.26, bw * scale, bh * scale, mix(Math.min(r, bh / 2) * (bw / 110), Math.min(target, bh / 2) * scale, join));
             });
             [[400, 0], [500, 0], [600, 1], [700, 1]].forEach(([weight, home], i) => {
                 const last = weight === 400 || weight === 600;
                 x.globalAlpha = out((t - 0.5 - i * 0.1) / 0.6) * (last ? 1 : 1 - inOut((t - 2.2) / 0.5));
-                write(x, 'Aa', place(i, 4, home, 2), h * 0.72, Math.min(small ? 38 : 60, h * 0.32) * mix(1, 1.2, join), INK, { align: 'center', base: 'middle', weight });
+                const size = Math.min(small ? 38 : 60, h * 0.32);
+                write(x, 'Aa', place(i, 4, home, 2, size * 1.2), h * 0.72, size * mix(1, 1.2, join), INK, { align: 'center', base: 'middle', weight });
             });
             const swap = inOut((t - 2) / 0.6);
             [['5', '2', say('corner sizes', '种圆角'), h * 0.49], ['4', '2', say('font weights', '种字重'), h * 0.95]].forEach(([a, b, label, y]) => {

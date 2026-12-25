@@ -6,6 +6,12 @@
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const zh = () => { try { return localStorage.getItem('ws-portfolio-lang') === 'zh'; } catch { return root.lang.startsWith('zh'); } };
     const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+    // Before the scripts of a page have run, its parts lie in other places and may be in the other language. html.unready, set in the
+    // head, hides them until the last script of the page says so
+    const show = () => root.classList.remove('unready');
+    window.wsReady = () => { void document.body.offsetHeight; Promise.race([document.fonts?.ready, pause(400)]).then(show); };
+    setTimeout(show, 2500); // a slow connection: better early than still
+
     const pace = { easing: 'cubic-bezier(0.4, 0.1, 0.45, 0.95)', fill: 'both' };
 
     const sheet = (state, name, p) => {

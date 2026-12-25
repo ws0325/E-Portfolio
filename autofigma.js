@@ -669,7 +669,7 @@
 
         // What happened, until the visitor takes over: all black, cyan with white text, cyan with dark text
         choose: {
-            pose: (f) => centred(f, 1),
+            pose: (f) => { const at = centred(f, 1); return small ? { ...at, x: at.x + 18 } : at; }, // on a phone the ratio needs the room on the left
             dress(p) {
                 if (!touched) choose('accent', p < 0.44 ? 'ink' : 'cyan');
                 dress({ wire: !touched && p < 0.2, look: chosen, white: !touched && p >= 0.44 && p < 0.62 });

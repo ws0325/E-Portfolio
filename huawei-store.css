@@ -123,10 +123,10 @@ html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
     .visit img { height: 100%; }
     .visit li > :is(b, span) { display: block; flex: none; }
     .visit b { margin-top: 8px; font-size: 1.12rem; }
-    .visit span { font-size: 1rem; line-height: 1.35; }
+    .visit span { font-size: 1rem; line-height: 1.35; text-wrap: balance; }
     .visit figure .wires path { stroke-width: 4.5; }
     .heap b { font-size: 2.3rem; }
-    .heap span { margin-top: 2px; font-size: 1rem; line-height: 1.2; white-space: normal; }
+    .heap span { margin-top: 2px; font-size: 1rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
     html:lang(zh) .heap span { word-break: keep-all; overflow-wrap: anywhere; }
     .told .heap { width: var(--room); }
     .fine { font-size: 0.94rem; }
@@ -147,7 +147,7 @@ html:not(.told) .think img { max-width: 420px; margin-top: 30px; }
     .told .quiet li { flex: 1; display: grid; grid-template: 1fr auto auto 1fr / 44% 1fr; gap: 0 16px; }
     .quiet [data-view] { grid-row: 1 / 5; }
     .quiet b { grid-row: 2; margin: 0; }
-    .quiet span { grid-row: 3; font-size: 1rem; line-height: 1.35; }
+    .quiet span { grid-row: 3; font-size: 1rem; line-height: 1.35; text-wrap: balance; }
     .tip { bottom: 12px; font-size: 1rem; }
     .part { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-block: 40px; }
     .part p { margin-top: 12px; }
