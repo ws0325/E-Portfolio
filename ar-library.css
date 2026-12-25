@@ -229,9 +229,10 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
     .told .concepts .picture, .told .checked .picture { display: block; }
     .told .concepts li, .told .checked li { position: absolute; inset: 0; opacity: 0; transform: translateX(30px); transition: opacity 0.35s, transform 0.5s; }
     .told .concepts li.here, .told .checked li.here { opacity: 1; transform: none; }
-    .told .concepts li { grid-template-rows: minmax(0, auto) auto auto; align-content: center; }
+    .told .concepts .picture { container-type: size; }
+    .told .concepts li { grid-template-rows: repeat(3, auto); align-content: center; }
     .told .checked li { grid-template-rows: minmax(0, 1fr) auto auto auto; }
-    .concepts img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .concepts img { height: auto; max-width: 100%; max-height: calc(100cqh - 5.4rem); } /* above two lines of text. Not in %: Safari takes those from another height */
     .told .boards ol { bottom: 56px; }
     .boards li { position: absolute; cursor: default; }
     .boards li.big { scale: 1; }

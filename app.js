@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Home page
             h_name: "汪塞",
             h_lead: "用 AI 做产品的交互设计师。",
-            h_open: "正在找 AI 设计工程师或 UX 实习，<wbr>2027&nbsp;年&nbsp;4&nbsp;月起可以开始",
+            h_open: "正在找 AI 设计工程师或 UX&nbsp;实习，<wbr>2027&nbsp;年&nbsp;4&nbsp;月起可以开始",
             h_g_t: "Taylor’s <wbr>选修课指南",
             h_g_p: "选完课才发现，考试占了一半的成绩？我整理了泰莱 152 门选修课的大纲，选课前就能查到有没有考试、占比多少。上线六周，访问量 2,464。",
             h_f_p: "让 AI 设计 App，做出来常常都是同一个样子。AutoFigma 不套模板：先研究三个优秀作品，由你选定风格，再在 Figma 里生成整套界面。",
@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // The Huawei store (huawei-store.html)
             hw_p_brief: "课程概念设计，与华为公司没有关联",
             hw_bri_t: "华为零售店<wbr>空间交互设计",
-            hw_bri_p: "从用户调研和消费旅程出发，重新设计门店的空间体验，让人愿意走进来、动手试，离开后还记得。",
+            hw_bri_p: "从用户调研和消费旅程出发，重新设计门店的空间体验，让人愿意走进来、动&NoBreak;手&NoBreak;试，离开后还记得。",
             hw_bri_r: "用户研究、空间与交互设计、三维建模",
             hw_bri_g: "独立完成，<span class='whole'>泰莱大学<wbr>空间设计课程</span>",
             hw_bri_w: "2025&nbsp;年&nbsp;4&nbsp;月到&nbsp;7&nbsp;月",
@@ -516,7 +516,7 @@ document.addEventListener('DOMContentLoaded', () => {
             l_s_4: "就是这本",
             l_p_brief: "泰莱大学人机交互课程，4 人小组",
             l_bri_t: "ARchive，<wbr>图书馆里的&nbsp;AR&nbsp;导航",
-            l_bri_p: "查到书以后打开相机，跟着地面上的 AR 路线，就能走到对应的书架。",
+            l_bri_p: "查到书以后打开相机，跟着地面上的 AR&nbsp;路&NoBreak;线，就能走到对应的书架。",
             l_bri_rd: "UX 设计：问题定义、用户画像、信息架构、低保真原型和测试后的迭代",
             l_bri_m: "用户访谈、用户旅程图、高保真界面",
             l_bri_wd: "2026 年 4 月到 7 月",
@@ -720,11 +720,26 @@ document.addEventListener('DOMContentLoaded', () => {
     i18nElements.forEach(el => originalMarkup.set(el, el.innerHTML));
     let currentLang = 'en';
 
+    // Where words are kept whole (word-break: keep-all) Chrome begins a new line after Chinese punctuation, Safari only at a
+    // space or a <wbr>. There every mark that is not the last of its row gets one, outside of tags
+    let needsBreaks;
+    const withBreaks = (html) => {
+        if (needsBreaks === undefined) {
+            const probe = document.createElement('div');
+            probe.style.cssText = 'position: absolute; visibility: hidden; width: 0; font: 10px/10px sans-serif; word-break: keep-all; overflow-wrap: normal';
+            probe.textContent = '字，字';
+            document.body.append(probe);
+            needsBreaks = probe.offsetHeight < 15; // one line
+            probe.remove();
+        }
+        return needsBreaks ? html.replace(/<[^>]*>|[，。、；：？！](?![，。、；：？！”’）》」』…<&\s]|$)/g, (part) => (part[0] === '<' ? part : `${part}<wbr>`)) : html;
+    };
+
     const applyLanguage = (lang) => {
         currentLang = lang;
         i18nElements.forEach(el => {
             const zhText = translations.zh[el.getAttribute('data-i18n')];
-            el.innerHTML = (lang === 'zh' && zhText) ? zhText : originalMarkup.get(el);
+            el.innerHTML = (lang === 'zh' && zhText) ? withBreaks(zhText) : originalMarkup.get(el);
         });
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
         if (langToggleBtn) {

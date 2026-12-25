@@ -47,7 +47,8 @@
     ];
     const sky = (() => {
         const canvas = $('#sky');
-        const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+        // See-through: Safari now and then drops a picture that is drawn only once, then the paper of the page is seen, not black
+        const gl = canvas.getContext('webgl', { antialias: false });
         const colours = (t) => {
             const i = Math.max(1, HOURS.findIndex(([at]) => at >= t));
             const [a, b] = [HOURS[i - 1], HOURS[i]];
