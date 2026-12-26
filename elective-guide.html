@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taylor’s Free Elective Guide: UX case study | Wang Sai</title>
-    <meta name="description" content="152 electives and one question every student asks first: is there an exam? A UX case study about finding the answer at a glance.">
+    <meta name="description" content="152 electives and one question every student asks first: is there an exam? A UX case study: why the guide exists, what went wrong on the way, how students used it, and its eight versions.">
     <meta name="theme-color" content="#f4f1ec">
     <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
@@ -23,38 +23,47 @@
 <body class="lined">
     <script src="transition.js"></script>
     <header class="bar">
-        <a href="index.html#guide"><span aria-hidden="true">←</span> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <a href="index.html#guide" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <nav class="where" aria-label="Chapters">
+            <a href="#why">1 <span data-i18n="g_ch_1">Why</span></a>
+            <a href="#trouble">2 <span data-i18n="g_ch_2">Trouble</span></a>
+            <a href="#reaction">3 <span data-i18n="g_ch_3">Reaction</span></a>
+            <a href="#versions">4 <span data-i18n="g_ch_4">Versions</span></a>
+        </nav>
         <button type="button" id="langToggle">EN / 中文</button>
     </header>
 
     <main>
-        <!-- Every scene stays in its place while its picture plays once (scenes.js), and nothing goes from one scene to the next. elective-guide.js
-             has what moves in the pictures; without the scripts everything here is plain text with its pictures. -->
+        <!-- The story in four chapters: why there is a site, what went wrong on the way, what people did with it, and its versions. Every scene stays in its
+             place while its picture plays once (scenes.js). elective-guide.js has what moves in the pictures; without the scripts everything here is plain text
+             with its pictures. -->
         <section class="scene side opening" data-scene="open">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
                         <h1 data-i18n="project_4_title">Taylor’s Free Elective Guide</h1>
-                        <p data-i18n="g_lead">The worst part of choosing an elective is finding out afterwards that exams count for half the grade. I brought the assessments of all 152 electives at Taylor’s together, so you can check before you choose.</p>
+                        <p data-i18n="g_lead">The worst part of choosing an elective is finding out afterwards that exams count for half the grade. I put the assessments of all 152 electives at Taylor’s on one website, so you can check before you choose.</p>
                         <a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="go" data-i18n="g_live">Open the site</a>
                         <p class="meta" data-i18n="g_meta">I sorted the syllabi, designed the interface and built the front end with help from Claude Code. Live since 10 November 2026.</p>
                     </div>
                 </div>
                 <div class="picture">
                     <div class="set">
-                        <div class="phone stand"><img class="body" src="images/elective-guide/phone-stand.webp" width="1536" height="2160" alt=""><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/list-en.webp" width="880" height="1912" alt="The guide on a phone: the list of courses without exams"><img class="shot-zh" src="images/elective-guide/list-zh.webp" width="880" height="1912" alt="手机上的选修课指南：没有考试的课程列表"></div></div></div>
+                        <div class="phone"><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/list-en.webp" width="880" height="1912" alt="The guide on a phone: the list of courses without exams"><img class="shot-zh" src="images/elective-guide/list-zh.webp" width="880" height="1912" alt="手机上的选修课指南：没有考试的课程列表"></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" alt=""></div>
                         <div class="who" aria-hidden="true"><i class="film look"></i><i class="cube"></i></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="scene side" data-scene="ask">
+        <!-- ===== 1 Why ===== -->
+        <section class="scene side" id="why" data-scene="ask" data-step="1">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
+                        <small data-i18n="g_ask_w">10 November, six days before registration</small>
                         <h2 data-i18n="g_ask_t">“Does this course have an exam?”</h2>
-                        <p data-i18n="g_ask_p">There was no single place to look this up. The answer was scattered over syllabi, notices, group chats and whatever older students remembered, so every new group of students had to ask around again.</p>
+                        <p data-i18n="g_ask_p">Say you study at Taylor’s, and on Monday you have to choose one of 152 electives. You only want to know one thing first: is there an exam? Somebody asks it in every group chat, yet there is no place to look it up, so every new group of students asks around again.</p>
                     </div>
                 </div>
                 <div class="picture">
@@ -70,13 +79,71 @@
             </div>
         </section>
 
-        <!-- 152 courses, first in a heap, then in order -->
-        <section class="scene" data-scene="courses">
+        <!-- One real syllabus, then all 152 of them. Every small bar is a word -->
+        <section class="scene side" data-scene="paper" data-step="1" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
+                        <h2 data-i18n="g_pap_t">The answer is in the syllabus, somewhere</h2>
+                        <p data-i18n="g_pap_p">You open the syllabus of an accounting course: more than 4,000 words. What the exams count for stands in one small table, and once you have found it you still have to add it up, 15% plus 50%.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="g_all_t">And there are 152 of them</h2>
+                        <p data-i18n="g_all_p">That makes about 400,000 words, with the table in a different place every time. Nobody can read all this in the few days before registration. So I went through it and kept what matters for the choice: how each course is assessed.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="papers" role="img" aria-label="The pages of one syllabus, with the few lines about the assessments among them. Then the syllabi of all 152 courses side by side."><canvas></canvas></div>
+                    <table class="cut">
+                        <tr class="exam"><td>Online Mid-Semester Test</td><td>15%</td></tr>
+                        <tr><td>Group Assignment</td><td>35%</td></tr>
+                        <tr class="exam"><td>Final Examination</td><td>50%</td></tr>
+                    </table>
+                    <p class="caption"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- One phone that stands still. What the words are about rises from its screen -->
+        <section class="scene side" data-scene="steps" data-step="1" data-beats="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="g_s1_t">One bar for every course</h2>
+                        <p data-i18n="g_s1_p">That became this site. Here is the accounting course again: the wider a part, the more it counts, and blue is exams. It took more than 4,000 words before; now one look is enough.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="g_s2_t">One tap for the courses without exams</h2>
+                        <p data-i18n="g_s2_p">The question everybody asks comes first. Choose “No exam”, and 152 courses become 52. The filters work here, too: try one.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="g_s3_t">When you don’t know the course name</h2>
+                        <p data-i18n="g_s3_p">“Something with writing, but no exam” is more than a filter can do, so I added an AI. Type a sentence or send a screenshot of your options, and it looks through the syllabi. It also says that it can be wrong.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="phone"><div class="plane"><div class="glass">
+                            <div class="page on"><img class="shot-en" src="images/elective-guide/list-en.webp" width="880" height="1912" loading="lazy" alt="The list of courses"><img class="shot-zh" src="images/elective-guide/list-zh.webp" width="880" height="1912" loading="lazy" alt="课程列表"><div class="rows"></div></div>
+                            <div class="page"><img class="shot-en" src="images/elective-guide/ask-en.webp" width="880" height="1912" loading="lazy" alt="The AI answers with three courses that fit"><img class="shot-zh" src="images/elective-guide/ask-zh.webp" width="880" height="1912" loading="lazy" alt="AI 回答了三门符合条件的课"></div>
+                        </div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane">
+                        <div class="lift strip" role="group" aria-label="Filter the courses"></div>
+                        <div class="lift share" aria-hidden="true"></div>
+                        <div class="lift found" aria-hidden="true"></div>
+                        <div class="lift asked" aria-hidden="true"></div>
+                    </div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 2 Trouble ===== -->
+        <!-- 152 courses, first in a heap, then in order -->
+        <section class="scene" id="trouble" data-scene="courses" data-step="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="g_data_w">While sorting the syllabi</small>
                         <h2 data-i18n="g_data_t">“No final” doesn’t mean no exam</h2>
-                        <p data-i18n="g_data_p">17 of the 152 courses have no final but still test you during the semester. “No final” alone would mislead people, so these got a group of their own. <span class="aside">One course has no assessment information at all, so it is marked as unverified.</span> The bigger a circle, the more often that course was opened.</p>
+                        <p data-i18n="g_data_p">Exams go by more than twenty names in the syllabi, and 17 courses have no final but test you during the semester. So I set a rule: whatever is done against the clock counts as an exam, and these 17 got a group of their own. <span class="aside">One course says nothing about its assessment, so it is marked as unverified, not guessed.</span></p>
                     </div>
                 </div>
                 <div class="picture">
@@ -98,88 +165,76 @@
             </div>
         </section>
 
-        <!-- One phone that stands still. What the words are about rises from its screen -->
-        <section class="scene side" data-scene="steps" data-beats="3">
-            <div class="hold">
-                <div class="texts">
-                    <div class="words">
-                        <h2 data-i18n="g_s1_t">The first question comes first</h2>
-                        <p data-i18n="g_s1_p">Looking for a course without exams? One tap leaves just those 52. The filters work here, too: try one.</p>
-                        <p class="says" data-i18n="g_s1_d">They were tapped 1,409 times, four in ten for “No exam”.</p>
-                    </div>
-                    <div class="words">
-                        <h2 data-i18n="g_s2_t">Don’t make people add it up</h2>
-                        <p data-i18n="g_s2_p">A syllabus lists the midterm, the tests and the final separately, and you had to add them up. Now every course has one bar: the wider a part, the more it counts, and blue is exams.</p>
-                    </div>
-                    <div class="words">
-                        <h2 data-i18n="g_s3_t">When you don’t know the course name</h2>
-                        <p data-i18n="g_s3_p">“Something with writing, but no exam” is more than a filter can do, so I added an AI. Type a sentence or send a screenshot of your options, and it looks through the syllabi. It also says that it can be wrong.</p>
-                        <p class="says" data-i18n="g_s3_d">527 questions so far. More of them are about what you learn than about exams.</p>
-                    </div>
-                </div>
-                <div class="picture">
-                    <div class="phone lie" data-beat="0"><img class="body" src="images/elective-guide/phone-lie.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane">
-                        <div class="glass">
-                            <div class="page" data-page="0"><img class="shot-en" src="images/elective-guide/list-en.webp" width="880" height="1912" loading="lazy" alt="The list of courses"><img class="shot-zh" src="images/elective-guide/list-zh.webp" width="880" height="1912" loading="lazy" alt="课程列表"><div class="rows"></div></div>
-                            <div class="page" data-page="1"><img class="shot-en" src="images/elective-guide/sheet-en.webp" width="880" height="1912" loading="lazy" alt="The details of a course: one bar shows how much of the grade is exams"><img class="shot-zh" src="images/elective-guide/sheet-zh.webp" width="880" height="1912" loading="lazy" alt="课程详情：一条横条显示考试占多少"></div>
-                            <div class="page" data-page="2"><img class="shot-en" src="images/elective-guide/ask-en.webp" width="880" height="1912" loading="lazy" alt="The AI answers with three courses that fit"><img class="shot-zh" src="images/elective-guide/ask-zh.webp" width="880" height="1912" loading="lazy" alt="AI 回答了三门符合条件的课"></div>
-                        </div>
-                        <div class="lift strip" role="group" aria-label="Filter the courses"></div>
-                        <div class="lift share" aria-hidden="true"></div>
-                        <div class="lift found" aria-hidden="true"></div>
-                        <div class="lift asked" aria-hidden="true"></div>
-                    </div></div>
-                </div>
-            </div>
-        </section>
-
-        <section class="scene side" data-scene="bug">
+        <section class="scene side" data-scene="bug" data-step="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
                         <small data-i18n="g_bug_w">12 November, four days before registration</small>
                         <h2 data-i18n="g_bug_t">A friend tapped a course and got a grey screen</h2>
                         <p data-i18n="g_bug_p">On their iPhone the details never came up. The mistake was mine: after changing the design I had only tested in Chrome, and in Safari the window with the details had a height of zero. I fixed it the same evening, and they tried again on the same phone.</p>
-                        <p class="says" data-i18n="g_bug_d">87% of the page views came from phones. Found only on registration day, this would have hit far more people.</p>
                     </div>
                 </div>
                 <div class="picture">
                     <div class="two">
-                        <figure><div class="phone lie"><img class="body" src="images/elective-guide/phone-lie.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/bug-list-en.webp" width="880" height="1912" loading="lazy" alt="The list turns grey and nothing opens"><img class="shot-zh" src="images/elective-guide/bug-list-zh.webp" width="880" height="1912" loading="lazy" alt="点击后列表变灰，没有打开详情"><i class="shade"></i></div><i class="tap"></i></div></div><figcaption data-i18n="g_bug_a">What my friend saw (recreated)</figcaption></figure>
-                        <figure class="fixed"><div class="phone lie"><img class="body" src="images/elective-guide/phone-lie.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/bug-list-en.webp" width="880" height="1912" loading="lazy" alt=""><img class="shot-zh" src="images/elective-guide/bug-list-zh.webp" width="880" height="1912" loading="lazy" alt=""><i class="shade"></i><div class="sheet"><img class="shot-en" src="images/elective-guide/bug-detail-en.webp" width="880" height="1912" loading="lazy" alt="The details of the course open"><img class="shot-zh" src="images/elective-guide/bug-detail-zh.webp" width="880" height="1912" loading="lazy" alt="课程详情正常打开"></div></div><i class="tap"></i></div></div><figcaption data-i18n="g_bug_b">After the fix</figcaption></figure>
+                        <figure><div class="phone"><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/bug-list-en.webp" width="880" height="1912" loading="lazy" alt="The list turns grey and nothing opens"><img class="shot-zh" src="images/elective-guide/bug-list-zh.webp" width="880" height="1912" loading="lazy" alt="点击后列表变灰，没有打开详情"><i class="shade"></i></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><i class="tap"></i></div></div><figcaption data-i18n="g_bug_a">What my friend saw (recreated)</figcaption></figure>
+                        <figure><div class="phone"><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/bug-list-en.webp" width="880" height="1912" loading="lazy" alt=""><img class="shot-zh" src="images/elective-guide/bug-list-zh.webp" width="880" height="1912" loading="lazy" alt=""><i class="shade"></i><div class="sheet"><img class="shot-en" src="images/elective-guide/bug-detail-en.webp" width="880" height="1912" loading="lazy" alt="The details of the course open"><img class="shot-zh" src="images/elective-guide/bug-detail-zh.webp" width="880" height="1912" loading="lazy" alt="课程详情正常打开"></div></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><i class="tap"></i></div></div><figcaption data-i18n="g_bug_b">After the fix</figcaption></figure>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- The rules and the form leave the first version and become a button -->
-        <section class="scene side" data-scene="talk">
+        <section class="scene side" data-scene="talk" data-step="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <small data-i18n="g_com_w">14 November</small>
+                        <small data-i18n="g_com_w">14 November, two days before registration</small>
                         <h2 data-i18n="g_com_t">Some things only former students know</h2>
                         <p data-i18n="g_com_p">Is it a lot of work? Is it worth taking? Neither the syllabus nor the AI knows, so I added a community. The first version opened with rules and a form, with the posts further down. After eight rounds both sit behind one button, and the posts come first.</p>
                     </div>
                 </div>
                 <div class="picture">
-                    <div class="phone lie"><img class="body" src="images/elective-guide/phone-lie.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><div class="glass">
+                    <div class="phone"><div class="plane"><div class="glass">
                         <div class="earlier"><img class="shot-en" src="images/elective-guide/community-1-en.webp" width="880" height="1912" loading="lazy" alt="First version of the community, with rules and a form on top"><img class="shot-zh" src="images/elective-guide/community-1-zh.webp" width="880" height="1912" loading="lazy" alt="社区第一版，顶部是规则和表单"></div>
                         <div class="posts"><img class="shot-en" src="images/elective-guide/community-1-en.webp" width="880" height="1912" loading="lazy" alt=""><img class="shot-zh" src="images/elective-guide/community-1-zh.webp" width="880" height="1912" loading="lazy" alt=""></div>
-                        <div class="latest"><img class="shot-en" src="images/elective-guide/community-now-en.webp" width="880" height="1912" loading="lazy" alt="The community now: the posts come first"><img class="shot-zh" src="images/elective-guide/community-now-zh.webp" width="880" height="1912" loading="lazy" alt="现在的社区：打开就是帖子"></div>
-                    </div><div class="lift form"><div><img class="shot-en" src="images/elective-guide/community-1-en.webp" width="880" height="1912" loading="lazy" alt=""><img class="shot-zh" src="images/elective-guide/community-1-zh.webp" width="880" height="1912" loading="lazy" alt=""></div></div></div></div>
-                    <div class="turns" role="group" aria-label="Versions"><button type="button" aria-pressed="false" data-i18n="g_com_1">First version</button><button type="button" aria-pressed="true" data-i18n="g_com_3">Now</button></div>
+                        <div class="latest"><img class="shot-en" src="images/elective-guide/v4-en.webp" width="660" height="1434" loading="lazy" alt="The community after eight rounds: the posts come first"><img class="shot-zh" src="images/elective-guide/v4-zh.webp" width="660" height="1434" loading="lazy" alt="改了八轮后的社区：打开就是帖子"></div>
+                    </div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""><div class="plane"><div class="lift form"><div><img class="shot-en" src="images/elective-guide/community-1-en.webp" width="880" height="1912" loading="lazy" alt=""><img class="shot-zh" src="images/elective-guide/community-1-zh.webp" width="880" height="1912" loading="lazy" alt=""></div></div></div></div>
+                    <div class="turns" role="group" aria-label="Versions"><button type="button" aria-pressed="false" data-i18n="g_com_1">First version</button><button type="button" aria-pressed="true" data-i18n="g_com_3">After eight rounds</button></div>
                 </div>
             </div>
         </section>
 
-        <section class="scene" data-scene="views">
+        <!-- The evening the AI was down, on a line that is as long as it took -->
+        <section class="scene side" data-scene="down" data-step="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <small data-i18n="g_mon_w">16 November</small>
-                        <h2 data-i18n="g_mon_t">Registration opens</h2>
-                        <p data-i18n="g_mon_p">Free electives opened on 16 and 23 November. Those two days had the most page views, 38% of the total. People came exactly when they had to choose.</p>
+                        <small data-i18n="g_dwn_w">17 November, the day after registration opened</small>
+                        <h2 data-i18n="g_dwn_t">One update stopped the AI for 27 minutes</h2>
+                        <p data-i18n="g_dwn_p">Answers took more than ten seconds, so I wanted people to read along while the AI writes. Once that was live, every question got “Something went wrong.” The first fix failed, so I went back to the last version. I had only tested with a simulated AI. Now the real one has to work in a preview first.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="beside">
+                        <div class="phone"><div class="plane"><div class="glass"><div class="page"><img class="shot-en" src="images/elective-guide/down-1-en.webp" width="660" height="1434" loading="lazy" alt="The AI replies: something went wrong"><img class="shot-zh" src="images/elective-guide/down-1-zh.webp" width="660" height="1434" loading="lazy" alt="AI 只回复：出了点问题"></div><div class="page"><img class="shot-en" src="images/elective-guide/down-2-en.webp" width="660" height="1434" loading="lazy" alt="After the first fix the AI still gives no answer"><img class="shot-zh" src="images/elective-guide/down-2-zh.webp" width="660" height="1434" loading="lazy" alt="第一次修复后，AI 还是没有回答"></div><div class="page on"><img class="shot-en" src="images/elective-guide/down-3-en.webp" width="660" height="1434" loading="lazy" alt="The AI answers again"><img class="shot-zh" src="images/elective-guide/down-3-zh.webp" width="660" height="1434" loading="lazy" alt="AI 恢复回答"></div></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""></div>
+                        <ol class="clock">
+                            <li><button type="button" aria-pressed="false"><b>21:35</b> <span data-i18n="g_dwn_1">Update goes live</span></button></li>
+                            <li><button type="button" aria-pressed="false"><b>22:00</b> <span data-i18n="g_dwn_2">First fix fails</span></button></li>
+                            <li><button type="button" aria-pressed="true"><b>22:02</b> <span data-i18n="g_dwn_3">Rolled back</span></button></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 3 Reaction ===== -->
+        <section class="scene" id="reaction" data-scene="views" data-step="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="g_mon_w">Six weeks after launch</small>
+                        <h2 data-i18n="g_mon_t">Most people came on registration day</h2>
+                        <p data-i18n="g_mon_p">The site had 2,464 page views in six weeks. Free electives opened on 16 and 23 November, and those two days alone make up 38% of them. People came exactly when they had to choose.</p>
                     </div>
                 </div>
                 <div class="picture">
@@ -188,14 +243,67 @@
             </div>
         </section>
 
-        <!-- The words of the old list become the bars of the new one -->
-        <section class="scene" data-scene="look">
+        <!-- Where they tapped: the larger a circle, the more often -->
+        <section class="scene side" data-scene="used" data-step="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <small data-i18n="g_look_w">December, after registration</small>
+                        <h2 data-i18n="g_use_t">They came to look things up, not to chat</h2>
+                        <p data-i18n="g_use_p">Searching and opening courses is most of what people did. The community I had worked on for eight rounds got 6 posts. And 87% of the page views came from phones, so the next version started with the phone.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="beside">
+                        <div class="phone"><div class="plane"><div class="glass"><img class="shot-en" src="images/elective-guide/v6-en.webp" width="660" height="1434" loading="lazy" alt="The list as it was in these six weeks"><img class="shot-zh" src="images/elective-guide/v6-zh.webp" width="660" height="1434" loading="lazy" alt="这六周里的课程列表"><i class="hit" data-hit="search"></i><i class="hit" data-hit="filter"></i><i class="hit" data-hit="saved"></i><i class="hit" data-hit="open"></i><i class="hit" data-hit="asked"></i><i class="hit" data-hit="talk"></i></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""></div>
+                        <ul class="uses">
+                            <li data-of="search"><b>3,950</b> <span data-i18n="g_use_search">searches</span></li>
+                            <li data-of="filter"><b>1,409</b> <span data-i18n="g_use_filter">filters</span></li>
+                            <li data-of="saved"><b>188</b> <span data-i18n="g_use_saved">courses saved</span></li>
+                            <li data-of="open"><b>3,772</b> <span data-i18n="g_use_open">courses opened</span></li>
+                            <li data-of="asked"><b>527</b> <span data-i18n="g_use_asked">AI questions</span></li>
+                            <li data-of="talk"><b>286</b> <span data-i18n="g_use_talk">community visits</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 4 Versions ===== -->
+        <section class="scene side" id="versions" data-scene="versions" data-step="4">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="g_ver_w">10 November to 26 December</small>
+                        <h2 data-i18n="g_ver_t">Eight versions in six and a half weeks</h2>
+                        <p data-i18n="g_ver_p">The first four went out before registration opened. Most of the later ones began with something people ran into while using the site. Tap a version to see how it looked.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="beside">
+                        <div class="phone"><div class="plane"><div class="glass"><div class="page"><img class="shot-en" src="images/elective-guide/v1-en.webp" width="660" height="1434" loading="lazy" alt="The first version: every course in a grey box with coloured tags"><img class="shot-zh" src="images/elective-guide/v1-zh.webp" width="660" height="1434" loading="lazy" alt="第一版：每门课一个方框，标签五颜六色"></div><div class="page"><img class="shot-en" src="images/elective-guide/v2-en.webp" width="660" height="1434" loading="lazy" alt="The list after the first redesign, with saved courses"><img class="shot-zh" src="images/elective-guide/v2-zh.webp" width="660" height="1434" loading="lazy" alt="第一次改版后的列表，可以收藏课程"></div><div class="page"><img class="shot-en" src="images/elective-guide/v3-en.webp" width="660" height="1434" loading="lazy" alt="The details of a course open on an iPhone"><img class="shot-zh" src="images/elective-guide/v3-zh.webp" width="660" height="1434" loading="lazy" alt="iPhone 上正常打开的课程详情"></div><div class="page"><img class="shot-en" src="images/elective-guide/v4-en.webp" width="660" height="1434" loading="lazy" alt="The community: a list of posts"><img class="shot-zh" src="images/elective-guide/v4-zh.webp" width="660" height="1434" loading="lazy" alt="社区：帖子列表"></div><div class="page"><img class="shot-en" src="images/elective-guide/v5-en.webp" width="660" height="1434" loading="lazy" alt="A tour points at the filters"><img class="shot-zh" src="images/elective-guide/v5-zh.webp" width="660" height="1434" loading="lazy" alt="引导框指着筛选按钮"></div><div class="page"><img class="shot-en" src="images/elective-guide/v6-en.webp" width="660" height="1434" loading="lazy" alt="The list sorted by popularity"><img class="shot-zh" src="images/elective-guide/v6-zh.webp" width="660" height="1434" loading="lazy" alt="按热门排序的课程列表"></div><div class="page"><img class="shot-en" src="images/elective-guide/v7-en.webp" width="660" height="1434" loading="lazy" alt="A page of your own with new replies"><img class="shot-zh" src="images/elective-guide/v7-zh.webp" width="660" height="1434" loading="lazy" alt="个人中心里的新回复"></div><div class="page on"><img class="shot-en" src="images/elective-guide/v8-en.webp" width="660" height="1434" loading="lazy" alt="The new list: one bar per course"><img class="shot-zh" src="images/elective-guide/v8-zh.webp" width="660" height="1434" loading="lazy" alt="新的列表：一门课一条横条"></div></div></div><img class="body" src="images/elective-guide/phone.webp" width="1536" height="2160" loading="lazy" alt=""></div>
+                        <ol class="record">
+                            <li><button type="button" aria-pressed="false"><b>1.0</b> <span data-i18n="g_v1_d">10&nbsp;Nov</span><em data-i18n="g_v1">Look up exams, ask the AI</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>1.1</b> <span data-i18n="g_v2_d">11&nbsp;Nov</span><em data-i18n="g_v2">A new look, saving and sharing</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>1.2</b> <span data-i18n="g_v3_d">12&nbsp;Nov</span><em data-i18n="g_v3">iPhone repaired, full syllabi</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>2.0</b> <span data-i18n="g_v4_d">14&nbsp;Nov</span><em data-i18n="g_v4">A community</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>2.1</b> <span data-i18n="g_v5_d">16&nbsp;Nov</span><em data-i18n="g_v5">A short tour for newcomers</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>2.2</b> <span data-i18n="g_v6_d">10&nbsp;Dec</span><em data-i18n="g_v6">Sorting, a friend’s idea</em></button></li>
+                            <li><button type="button" aria-pressed="false"><b>2.3</b> <span data-i18n="g_v7_d">20&nbsp;Dec</span><em data-i18n="g_v7">A note when somebody replies</em></button></li>
+                            <li><button type="button" aria-pressed="true"><b>3.0</b> <span data-i18n="g_v8_d">26&nbsp;Dec</span><em data-i18n="g_v8">One bar for every course</em></button></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The words of the old list become the bars of the new one -->
+        <section class="scene" data-scene="look" data-step="4">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="g_look_w">26 December, version 3.0</small>
                         <h2 data-i18n="g_look_t">The answer was there, but hard to see</h2>
-                        <p data-i18n="g_look_p">After registration I went through the list on a phone again. Every course was a long line of words, and you had to read it all to find the exam. Now each course has one bar, and the whole interface uses a single blue.</p>
+                        <p data-i18n="g_look_p">The new list took three drafts. The first tidied colours and spacing and was still a mess. The second gave every assessment its own line and still had too many words. Only then did I see that the list doesn’t need them: one bar per course, and a single blue for the whole interface.</p>
                     </div>
                 </div>
                 <div class="picture">
@@ -210,7 +318,7 @@
                 <div class="texts">
                     <div class="words">
                         <h2 data-i18n="g_end_t">Let people try it first, then polish</h2>
-                        <p data-i18n="g_end_p">I went through eight rounds on the community before a single student had used it. Then it was opened 286 times and got 6 posts, while course details were opened 3,772 times: people came to look something up. Next time I’ll give a rough version to a few students first.</p>
+                        <p data-i18n="g_end_p">I went through eight rounds on the community before a single student had used it, and it got 6 posts. A friend tapped one course and found the worst bug of all. Next time I’ll hand a rough version to a few students first, and then decide what is worth polishing.</p>
                         <p><a href="https://taylor-free-elective-guider.vercel.app" target="_blank" rel="noopener" class="go" data-i18n="g_live">Open the site</a> <a href="index.html#guide" class="more" data-i18n="g_more">More projects</a></p>
                     </div>
                 </div>

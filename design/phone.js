@@ -1,85 +1,89 @@
-// Renders the body of the phones in elective-guide.html: metal, glass and the shadow behind it, exactly as a browser shows a plane with the same
-// perspective and turns (.phone and .plane in elective-guide.css). Its screen stays black, because on the page the real one lies there.
-// To render it again:  npm i three@0.170 --no-save && node design/phone.js [lie|stand]   (needs Playwright; writes images/elective-guide/phone-<pose>.webp)
-const POSES = { lie: [20, -24, 9], stand: [8, -24, 3] }; // rotateX, rotateY and rotateZ, in degrees
+// Models the phone of elective-guide.html in Three.js and renders its body: glass, metal and the shadow on the paper. Where the screen is there is a
+// hole, so on the page the real screen lies behind the picture and the glass covers its edge. Everything grows out of one line, the outline of the
+// screen: the black edge and the metal are that line moved outwards by the same distance all around, so they are equally wide at the sides and corners.
+// To render it again:  npm i three@0.170 --no-save && node design/phone.js   (needs Playwright; writes images/elective-guide/phone.webp)
+const [TILT, TURN] = [3, -20]; // rotateX and rotateY in degrees, the same as .plane in elective-guide.css
+const OUT = process.env.OUT || `${__dirname}/../images/elective-guide/phone.webp`;
 
-const scene = ([rx, ry, rz]) => `<!DOCTYPE html><meta charset="utf-8">
-<style>html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; } canvas { position: absolute; inset: 0; } .set { position: absolute; left: 50%; top: 50%; width: 300px; height: 630px; margin: -315px 0 0 -150px; } .set div { position: absolute; inset: 0; border-radius: 49px; }</style>
-<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+const scene = `<!DOCTYPE html><meta charset="utf-8"><style>html, body { margin: 0; background: transparent; }</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script>
 <script type="module">
 import * as T from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-const W = 300, H = W * 2.1005, D = 30, P = W * 6.7, [rx, ry, rz] = [${rx}, ${ry}, ${rz}]; // one unit is one px: the phone is 300 wide and 30 deep
-const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight); R.setClearColor(0, 0); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-document.body.append(R.domElement);
-const all = new T.Scene(), eye = new T.PerspectiveCamera(T.MathUtils.radToDeg(2 * Math.atan(innerHeight / 2 / P)), innerWidth / innerHeight, 10, 8000);
-eye.position.z = P;
+// One unit is one px of a phone that is 300 wide. The screen has the shape of the screenshots, 440 by 956
+const W = 300, RIM = 9, SW = W - 2 * RIM, SH = (SW * 956) / 440, H = SH + 2 * RIM, D = 31, FAR = W * 20, ROUND = (SW * 62) / 440, VIEW = [640, 900];
+const paint = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+paint.setPixelRatio(6); paint.setSize(...VIEW); paint.setClearColor(0, 0); paint.toneMapping = T.ACESFilmicToneMapping; paint.toneMappingExposure = 1.02;
+const all = new T.Scene(), eye = new T.PerspectiveCamera(T.MathUtils.radToDeg(2 * Math.atan(VIEW[1] / 2 / FAR)), VIEW[0] / VIEW[1], 100, 20000);
+eye.position.z = FAR; // far away, like a long lens: both sides of the phone look the same
 
-// Light: a bright studio with long soft lamps and a few dark walls, so the metal gets bands
+// Light: a studio with long soft lamps and dark walls between them, so the metal gets bands
 const room = new T.Scene();
-room.background = new T.Color(0xb9b2a8);
-const wall = (w, h, x, y, z, color) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
-[[6, 14, 16, 4, 6, 9], [3, 16, 14, -2, -7, 3], [14, 5, 0, 15, 4, 8], [5, 14, -16, 3, 5, 5], [16, 5, 0, -15, 6, 1.6], [3, 10, 12, 0, 14, 4]].forEach(([w, h, x, y, z, v]) => wall(w, h, x, y, z, new T.Color(v, v * 0.985, v * 0.95)));
-[[5, 18, 17, 0, -3], [3, 18, -16, 0, -5], [18, 3, 0, -16, 0]].forEach((at) => wall(...at, new T.Color(0x37322c)));
-all.environment = new T.PMREMGenerator(R).fromScene(room, 0.03).texture;
+room.background = new T.Color(0x8f8a83);
+const wall = (w, h, x, y, z, v) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(v, v * 0.985, v * 0.955), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+[[7, 16, 16, 3, 5, 7], [3, 18, 14, -1, -8, 2.4], [16, 5, 0, 15, 5, 7], [5, 16, -16, 2, 6, 4], [16, 5, 0, -15, 6, 1.5], [3, 9, 9, 0, 15, 3], [5, 18, 17, 0, -2.5, 0.05], [3, 18, -16, 0, -5, 0.05], [18, 3, 0, -16, 0, 0.05]].forEach((at) => wall(...at));
+all.environment = new T.PMREMGenerator(paint).fromScene(room, 0.025).texture;
 
-// The phone turns like in CSS, where y points down
-const phone = new T.Group(), flip = new T.Matrix4().makeScale(1, -1, 1), rad = T.MathUtils.degToRad;
+// The outline of the screen, with corners that begin softly like those of the real thing
+const CORNER = [[[1.52866, 0]], [[1.08849, 0], [0.86841, 0], [0.66993, 0.0655]], [[0.65, 0.0701], [0.65, 0.0701], [0.63149, 0.07491]], [[0.37282, 0.16906], [0.16906, 0.37282], [0.07491, 0.63149]], [[0, 0.86841], [0, 1.08849], [0, 1.52866]]];
+const corner = CORNER.flatMap((c, i) => { if (!i) return c; const a = CORNER[i - 1].at(-1), n = i === 2 ? 2 : 26; return Array.from({ length: n }, (_, k) => { const t = (k + 1) / n, u = 1 - t; return [0, 1].map((j) => u ** 3 * a[j] + 3 * u * u * t * c[0][j] + 3 * u * t * t * c[1][j] + t ** 3 * c[2][j]); }); }).map(([x, y]) => [x * ROUND, y * ROUND]);
+const x = SW / 2, y = SH / 2, mirrored = [...corner].reverse();
+const line = [...corner.map(([a, b]) => [x - a, y - b]), ...mirrored.map(([a, b]) => [x - a, b - y]), ...corner.map(([a, b]) => [a - x, b - y]), ...mirrored.map(([a, b]) => [a - x, y - b])]; // clockwise from the top right
+const N = line.length, normal = line.map((_, i) => { const a = line[(i + N - 1) % N], b = line[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; });
+const wider = (by) => line.map(([px, py], i) => [px + normal[i][0] * by, py + normal[i][1] * by]);
+
+const phone = new T.Group(), flip = new T.Matrix4().makeScale(1, -1, 1), rad = T.MathUtils.degToRad; // turned like in CSS, where y points down
 phone.matrixAutoUpdate = false;
-phone.matrix.copy(flip).multiply(new T.Matrix4().makeRotationX(rad(rx))).multiply(new T.Matrix4().makeRotationY(rad(ry))).multiply(new T.Matrix4().makeRotationZ(rad(rz))).multiply(flip);
+phone.matrix.copy(flip).multiply(new T.Matrix4().makeRotationX(rad(${TILT}))).multiply(new T.Matrix4().makeRotationY(rad(${TURN}))).multiply(flip);
 all.add(phone);
-const add = (geometry, material, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geometry, material); m.position.set(x, y, z); phone.add(m); };
-const outline = (w, h, r) => { // the corners of a phone are not quite circles
-    const s = new T.Shape(), x = w / 2, y = h / 2, k = r * 1.28, c = k * 0.36;
-    s.moveTo(-x + k, -y);
-    s.lineTo(x - k, -y); s.bezierCurveTo(x - c, -y, x, -y + c, x, -y + k);
-    s.lineTo(x, y - k); s.bezierCurveTo(x, y - c, x - c, y, x - k, y);
-    s.lineTo(-x + k, y); s.bezierCurveTo(-x + c, y, -x, y - c, -x, y - k);
-    s.lineTo(-x, -y + k); s.bezierCurveTo(-x, -y + c, -x + c, -y, -x + k, -y);
-    return s;
+// A skin over outlines: [how much wider than the screen, how deep]
+const skin = (profile, material) => {
+    const rings = profile.map(([by]) => wider(by)), at = [], index = [];
+    rings.forEach((ring, k) => ring.forEach(([px, py]) => at.push(px, py, profile[k][1])));
+    for (let k = 1; k < rings.length; k++) for (let i = 0; i < N; i++) { const a = (k - 1) * N + i, b = (k - 1) * N + ((i + 1) % N), c = k * N + i, d = k * N + ((i + 1) % N); index.push(a, b, c, b, d, c); }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(at, 3)); g.setIndex(index); g.computeVertexNormals();
+    phone.add(new T.Mesh(g, material));
 };
-const EDGE = 5.2, metal = new T.MeshPhysicalMaterial({ color: 0xb7afa3, metalness: 1, roughness: 0.24 }), band = new T.MeshPhysicalMaterial({ color: 0x8d867b, metalness: 0.5, roughness: 0.5 });
-const black = new T.MeshPhysicalMaterial({ color: 0x020203, metalness: 0, roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.12, envMapIntensity: 0.12 });
-add(new T.ExtrudeGeometry(outline(W - 2 * EDGE, H - 2 * EDGE, W * 0.163 - EDGE), { depth: D - 2 * EDGE, bevelEnabled: true, bevelThickness: EDGE, bevelSize: EDGE, bevelSegments: 10, curveSegments: 40 }), metal, 0, 0, -D + EDGE);
-add(new T.ExtrudeGeometry(outline(W - 5.2, H - 5.2, W * 0.163 - 2.4), { depth: 0.5, bevelEnabled: true, bevelThickness: 0.9, bevelSize: 0.9, bevelSegments: 5, curveSegments: 40 }), black, 0, 0, -0.9);
-[[1, 0.16, 74], [-1, 0.305, 24], [-1, 0.215, 45], [-1, 0.125, 45]].forEach(([side, y, h]) => add(new RoundedBoxGeometry(4.4, h, D * 0.3, 6, 2.1), metal, side * (W / 2 + 0.6), H * y, -D / 2)); // the buttons
-[[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([x, y]) => add(new T.BoxGeometry(1.2, 3.4, D - 2.2 * EDGE), band, (x * W) / 2, y * (H / 2 - 66), -D / 2)); // and the lines of the antennas
+const METAL = 0xb4afa7, metal = new T.MeshPhysicalMaterial({ color: METAL, metalness: 1, roughness: 0.25, side: T.DoubleSide });
+const black = new T.MeshPhysicalMaterial({ color: 0x030304, metalness: 0, roughness: 0.32, clearcoat: 0.3, clearcoatRoughness: 0.15, envMapIntensity: 0.1, side: T.DoubleSide });
+const GLASS = 5.6, bend = 3.4, turn = (n, f) => Array.from({ length: n + 1 }, (_, i) => f((i / n) * Math.PI / 2));
+skin([[-0.01, 0], [GLASS - 0.5, 0], ...turn(5, (a) => [GLASS - 0.5 + 0.5 * Math.sin(a), -0.5 + 0.5 * Math.cos(a)]), [GLASS, -1.2]], black);
+skin([[GLASS, -0.55], ...turn(14, (a) => [GLASS + (RIM - GLASS) * Math.sin(a), -0.55 - bend + bend * Math.cos(a)]), [RIM, -D / 2], ...turn(14, (a) => [GLASS + (RIM - GLASS) * Math.cos(a), -D + 0.55 + bend - bend * Math.sin(a)])], metal);
+const shape = new T.Shape(line.map(([a, b]) => new T.Vector2(a, b))), hole = new T.Mesh(new T.ShapeGeometry(shape), new T.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: T.NoBlending }));
+hole.renderOrder = 9; phone.add(hole);
+const back = new T.Mesh(new T.ShapeGeometry(new T.Shape(wider(GLASS).map(([a, b]) => new T.Vector2(a, b)))), new T.MeshBasicMaterial({ color: 0x111111, side: T.DoubleSide })); back.position.z = -D + 0.6; phone.add(back);
+// The buttons: rounded bars half in the metal, with a dark gap around them
+const gap = new T.MeshBasicMaterial({ color: 0x3a3630 });
+const button = (side, up, h) => [[4.3, h + 1.6, 0.1, gap], [3.6, h, 0.46, metal]].forEach(([r, long, out, material]) => { const m = new T.Mesh(new T.CapsuleGeometry(r, long - 2 * r, 8, 20), material); m.scale.set(out, 1, 1); m.position.set(side * (W / 2 + 0.05), up * H, -D / 2); phone.add(m); });
+button(1, 0.165, 72); button(-1, 0.3, 24); button(-1, 0.215, 44); button(-1, 0.13, 44);
+// And the lines of the antennas, flush with the metal
+const band = new T.MeshPhysicalMaterial({ color: 0x6f6a62, metalness: 0.2, roughness: 0.7, envMapIntensity: 0.55 });
+[[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sy]) => { const m = new T.Mesh(new T.BoxGeometry(0.16, 2.6, D - 8.4), band); m.position.set(sx * (W / 2 + 0.01), sy * (H / 2 - 66), -D / 2); phone.add(m); });
+all.updateMatrixWorld(true); eye.updateMatrixWorld(true);
+paint.render(all, eye);
 
-// Its shadow on the paper: two soft planes behind it
-const set = Object.assign(document.createElement('div'), { className: 'set' });
-set.style.perspective = P + 'px';
-[[-D * 1.6, 30, 40, 24, 0.3], [-D * 1.1, 8, 14, 9, 0.34]].forEach(([z, x, y, blur, a]) => {
-    const el = document.createElement('div');
-    el.style.cssText = \`background: rgba(66, 46, 26, \${a}); filter: blur(\${blur}px); transform: rotateX(\${rx}deg) rotateY(\${ry}deg) rotateZ(\${rz}deg) translateZ(\${z}px) translate(\${x}px, \${y}px)\`;
-    set.append(el);
-});
-document.body.prepend(set);
-R.render(all, eye);
-window.ready = true;
+// The shadow behind it, and then the phone on top
+const S = 2.4, c = Object.assign(document.createElement('canvas'), { width: VIEW[0] * S, height: VIEW[1] * S }), g = c.getContext('2d');
+const trace = (points, z, dx = 0, dy = 0) => { g.beginPath(); points.forEach(([a, b], i) => { const v = new T.Vector3(a, b, z).applyMatrix4(phone.matrix).project(eye); g[i ? 'lineTo' : 'moveTo'](((v.x + 1) / 2) * VIEW[0] * S + dx * S, ((1 - v.y) / 2) * VIEW[1] * S + dy * S); }); g.closePath(); };
+[[34, 30, 26, 0.2], [16, 13, 11, 0.24], [5, 5, 4, 0.2]].forEach(([dx, dy, blur, a]) => { g.filter = \`blur(\${blur * S}px)\`; g.fillStyle = \`rgba(66, 46, 26, \${a})\`; trace(wider(RIM), -D, dx, dy); g.fill(); });
+g.filter = 'none'; g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; trace(wider(2), 0); g.fill();
+g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high'; g.drawImage(paint.domElement, 0, 0, c.width, c.height);
+window.picture = c.toDataURL('image/webp', 0.86);
 </script>`;
 
 (async () => {
     const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
     const three = path.join(path.dirname(require.resolve('three')), '..');
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-    const page = await browser.newPage({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2.4 }); // room for the shadow
-    for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(POSES)) {
-        await page.unrouteAll();
-        await page.route('http://phone/**', (route) => {
-            const file = new URL(route.request().url()).pathname;
-            if (file.startsWith('/three/')) route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(three, file.slice(7))) });
-            else route.fulfill({ contentType: 'text/html', body: scene(POSES[name]) });
-        });
-        await page.goto('http://phone/');
-        await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
-        const webp = await page.evaluate(async (png) => { // the browser is also the webp encoder
-            const img = await createImageBitmap(await (await fetch(png)).blob());
-            const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
-            c.getContext('2d').drawImage(img, 0, 0);
-            return c.toDataURL('image/webp', 0.8);
-        }, `data:image/png;base64,${(await page.screenshot({ omitBackground: true })).toString('base64')}`);
-        fs.writeFileSync(`${__dirname}/../images/elective-guide/phone-${name}.webp`, Buffer.from(webp.split(',')[1], 'base64'));
-    }
+    const page = await browser.newPage(); page.on('pageerror', (e) => console.log(e.message)); page.on('console', (m) => m.type() === 'error' && console.log(m.text()));
+    await page.route('http://phone/**', (route) => {
+        const file = new URL(route.request().url()).pathname;
+        if (file.startsWith('/three/')) route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(three, file.slice(7))) });
+        else route.fulfill({ contentType: 'text/html', body: scene });
+    });
+    await page.goto('http://phone/');
+    await page.waitForFunction(() => window.picture, null, { timeout: 60000 });
+    fs.writeFileSync(OUT, Buffer.from((await page.evaluate(() => window.picture)).split(',')[1], 'base64'));
+    console.log(OUT, fs.statSync(OUT).size);
     await browser.close();
 })();
