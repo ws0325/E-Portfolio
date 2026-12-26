@@ -55,6 +55,7 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 .scene b, .scene h3 { font-weight: 600; }
 .scene .film { flex: none; animation: none; }
 .told .scene:not(.near) .film { background-image: none; } /* fetched when somebody gets there (scenes.js) */
+.told .scene .film.coming { opacity: 0 !important; } /* still on its way */
 html:not(.told) .scene { padding: 90px var(--gutter) 0; }
 html:not(.told) .words + .words { margin-top: 44px; }
 html:not(.told) .scene li { display: block; margin-top: 18px; }

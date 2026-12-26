@@ -195,11 +195,19 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
     };
     const where = one('.where'), ways = where ? all('a', where) : []; // not every page has steps
     // A browser asks for a lazy picture when it shows. For one that is still cut away that is too late on a slow connection, so a scene gets all of its own (in this language) a little earlier
+    const whole = (el) => { // and nobody comes in slices: whoever is not there yet fades in when his drawing has arrived
+        const src = /url\("?(.+?)"?\)/.exec(getComputedStyle(el).backgroundImage)?.[1], i = new Image();
+        if (!src) return;
+        i.onload = i.onerror = () => { if (!el.classList.contains('coming')) return; el.classList.remove('coming'); el.animate([{ opacity: 0 }, {}], 300); };
+        i.src = src;
+        if (!i.complete) el.classList.add('coming');
+    };
     const bring = (s) => {
         if (s.got === document.documentElement.lang) return;
         s.got = document.documentElement.lang;
         all('img[loading="lazy"]', s.el).forEach((m) => { if (m.getClientRects().length) m.loading = 'eager'; });
         s.el.classList.add('near'); // and only now its drawings: those of the first scene come first
+        all('.film', s.el).forEach(whole);
     };
     const look = () => {
         const vh = innerHeight, on = wsStops.paged && wsStops.turn(), mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;

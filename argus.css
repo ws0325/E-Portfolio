@@ -141,7 +141,7 @@ body { transition: color 0.5s; }
 .told .scene .who, .told .scene .mark, .told .scene .tally { max-width: none; margin: 0; font-size: 1.02rem; line-height: 1.4; white-space: nowrap; color: var(--soft); }
 html:not(.told) :is(.crew, .term, .mark, .clock, .win, .shot, .try, .sun, .moon, .tally, canvas, .log, .lamp, .eyes) { display: none; }
 @media (min-width: 861px) { .mid .say b { display: inline; } }
-@media (max-width: 1200px) { .btn-back i { display: none; } } /* room for the opened panel */
+@media (max-width: 1200px) and (orientation: landscape), (min-width: 861px) and (max-width: 1200px) { .btn-back i { display: none; } } /* room for the opened panel, where it hangs beside the words of the bar */
 
 /* Who gets it */
 .told .scene .who { left: var(--x); top: calc(var(--floor) + 7px); translate: -50% 0; }

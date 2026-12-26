@@ -111,7 +111,7 @@ window.wsNotch = (() => {
     };
     const place = () => { skin.style.clipPath = `path('${cut(at)}')`; skin.style.transform = `scale(${at.k.toFixed(4)})`; skin.style.setProperty('--low', `${at.h.toFixed(1)}px`); };
     const tick = (t) => {
-        const dt = clamp((t - last) / 1000, 0.001, 0.05);
+        const dt = clamp((t - last) / 1000, 0.001, 0.2); // the springs are solved exactly, so it arrives in time on a slow device as well
         let moving = false;
         last = t;
         for (const p of PARTS) {
