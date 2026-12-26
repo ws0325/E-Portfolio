@@ -92,6 +92,7 @@ figure svg { display: block; width: 100%; overflow: visible; }
 /* What it takes to stay open */
 .field > .boxes { position: absolute; bottom: 0; left: 4%; height: min(96%, 700px); }
 .load { position: absolute; right: 0; bottom: 12%; width: 46%; line-height: 1.2; }
+@media (min-width: 861px) and (orientation: portrait) { .field > .boxes { left: 0; height: 42vw; } } /* a large tablet held upright: beside the number, not on it */
 .load > * { display: block; }
 .load s { width: max-content; font-weight: 500; font-size: clamp(1.2rem, 1.9vw, 1.7rem); color: var(--soft); background: linear-gradient(var(--orange) 0 0) 0 54% / var(--cut, 0%) 4px no-repeat; opacity: 0; transition: opacity 0.3s, background-size 0.4s 0.15s; }
 .load b { margin-top: 2px; font-weight: 600; font-size: clamp(2.6rem, 4.9vw, 4.6rem); line-height: 1.05; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }

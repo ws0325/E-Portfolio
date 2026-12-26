@@ -139,6 +139,12 @@ html:not(.told) .scene :is(.pad, .phone, .hint, .switch, .group p, .count, ol[da
 .told .changes .picture { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: clamp(30px, 6vw, 110px); }
 .told .changes li { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 14px; min-height: 0; text-align: center; }
 .changes b { max-width: 16em; min-height: 2.7em; font-size: 1.06rem; line-height: 1.35; text-wrap: balance; }
+@media (min-width: 861px) and (orientation: portrait) { /* a large tablet held upright: the sheets are as wide as their columns, not as high as the screen */
+    .told .checked .picture { grid-template-rows: minmax(0, 37vw) auto auto auto; }
+    .told .changes .picture { grid-template-rows: auto; align-content: center; }
+    .told .changes li { grid-template-rows: auto auto; }
+    .changes .pad { height: 48vw; }
+}
 
 /* A phone with a screen of the app in it; how wide it is: --cell */
 .phone { position: relative; display: block; flex: none; width: var(--cell); aspect-ratio: 402 / 874; overflow: hidden; border: max(2.5px, calc(var(--cell) * 0.026)) solid var(--ink); border-radius: calc(var(--cell) * 0.135); background: #f5f5f5; }

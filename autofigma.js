@@ -331,7 +331,7 @@
     ];
 
     // At the opening and at the end the artboard leaves room for the figure; upright it is never wider than its three fifths
-    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * 0.2, k: small ? Math.min(at.k, (f.w * 0.6) / BW) : at.k }; };
+    const beside = (f, share) => { const at = centred(f, share); return { ...at, x: at.x - f.w * 0.2, k: H > W ? Math.min(at.k, (f.w * 0.6) / BW) : at.k }; };
     const scenes = {
         // The frame is drawn once, when the page opens
         open: {
