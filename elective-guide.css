@@ -262,11 +262,13 @@ html:lang(en) .phone:has(.form) { --tall: 307; }
 .record button::before { content: ''; position: absolute; top: calc(0.55em + 0.27em); left: 0; width: 17px; height: 17px; border: 2.6px solid var(--ink); border-radius: 50%; background: #f4f1ec; transition: background-color 0.3s, scale 0.3s; }
 .record b { font-size: clamp(1.1rem, 1.4vw, 1.3rem); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
 .scene .record em { grid-column: 1 / -1; line-height: 1.45; transition: color 0.3s; }
+html:lang(zh) .record em { word-break: keep-all; overflow-wrap: anywhere; } /* new lines begin after a comma */
 .record button:hover { color: var(--ink); }
 .record [aria-pressed='true']::before { background: var(--orange); scale: 1.18; }
 .scene .record [aria-pressed='true'] em { color: var(--ink); }
 .record [aria-pressed='true'] b { font-weight: 600; }
-@container (max-height: 570px) or (max-width: 480px) { /* no room for all of it: only the version that is on says what was new */
+@container (min-width: 531px) and (max-width: 640px) { [data-scene='versions'] .beside { --w: min(46cqh, 45cqw); } } /* a little more room for the notes */
+@container (max-height: 570px) or (max-width: 530px) { /* no room for all of it: only the version that is on says what was new */
     .record { width: 100%; }
     .record button { min-height: clamp(33px, calc(var(--w) * 0.232), 48px); padding-left: 30px; padding-block: 0.3em; }
     .record button::before { top: calc(0.3em + 0.26em); width: 15px; height: 15px; }
