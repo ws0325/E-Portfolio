@@ -13,14 +13,14 @@ const SPEED = [['lcp', '看到内容', ms, 2500, 4000], ['inp', '点击反应', 
 const mark = (n, a, z) => (n === null || n === undefined ? null : n <= a ? h('i.state', { title: '好' }, icon('check', 16), h('span.unseen', '好')) : h('i', { class: `state ${n > z ? 'bad' : 'so'}`, title: n > z ? '慢' : '一般' }, icon(n > z ? 'close' : 'more', 16), h('span', n > z ? '慢' : '一般')));
 
 export const draw = (d, { again, period: p }) => {
-    const last = d.pings.at(-1), up = d.pings.filter((x) => good(x[2])), stale = !last || Date.now() - new Date(last[0]) > 35 * 6e4, slow = up.reduce((a, x) => a + (x[3] || 0), 0) / (up.length || 1);
+    const last = d.pings.at(-1), up = d.pings.filter((x) => good(x[2])), timed = up.filter((x) => x[3]), stale = !last || Date.now() - new Date(last[0]) > 35 * 6e4, slow = timed.reduce((a, x) => a + x[3], 0) / (timed.length || 1);
     let since = d.pings.length;
     while (since && !good(d.pings[since - 1][2])) since--;
     const open = d.faults.filter((f) => !f.done);
     const head = !last ? ['还没有检查过', '每 10 分钟会自动打开一次网站，看看能不能用。第一次检查完，这里就会有结果。'] : stale ? ['检查停了', `最后一次是${ago(last[0])}。可能是数据库暂停了，去 Supabase 看一下。`]
-        : good(last[2]) ? ['网站正常', `过去 24 小时检查了 ${d.pings.length} 次，${up.length === d.pings.length ? '每次都打得开' : `有 ${d.pings.length - up.length} 次打不开`}，平均 ${ms(Math.round(slow))}就有回应。`] : ['网站打不开', `从${dayOf(d.pings[since][0])} ${clock(d.pings[since][0])}开始就没有正常回应。`];
+        : good(last[2]) ? ['网站正常', `过去 24 小时检查了 ${d.pings.length} 次，${up.length === d.pings.length ? '每次都打得开' : `有 ${d.pings.length - up.length} 次打不开`}${timed.length ? `，平均 ${ms(Math.round(slow))}就有回应` : ''}。`] : ['网站打不开', `从${dayOf(d.pings[since][0])} ${clock(d.pings[since][0])}开始就没有正常回应。`];
 
-    const strip = h('div.strip', d.pings.map(([at, , status, t]) => tipped(h('i', { class: good(status) ? '' : 'bad', style: { height: good(status) ? `${Math.round(30 + 70 * Math.min(1, (t || 0) / 1000))}%` : '100%' } }), () => [h('b', good(status) ? '正常' : status ? `出错（${status}）` : '没有回应'), `${dayOf(at)} ${clock(at)}${good(status) ? `，${ms(t)}` : ''}`])));
+    const strip = h('div.strip', d.pings.map(([at, , status, t]) => tipped(h('i', { class: good(status) ? '' : 'bad', style: { height: good(status) ? `${Math.round(30 + 70 * Math.min(1, (t || 0) / 1000))}%` : '100%' } }), () => [h('b', good(status) ? '正常' : status ? `出错（${status}）` : '没有回应'), `${dayOf(at)} ${clock(at)}${good(status) && t ? `，${ms(t)}` : ''}`])));
     const days = h('div.days', d.days.map(([day, n, fine]) => tipped(h('i', { class: fine === n ? '' : fine / n > 0.98 ? 'so' : 'bad' }), () => [h('b', percent(part(fine, n))), `${dayOf(`${day}T00:00`)}，检查 ${n} 次，${n - fine ? `${n - fine} 次打不开` : '都正常'}`])));
 
     const rows = new Map();
