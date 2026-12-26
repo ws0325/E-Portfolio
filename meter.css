@@ -241,7 +241,7 @@ figure svg { display: block; width: 100%; overflow: visible; }
     .paid strong { font-size: 1.75rem; }
     .log { width: 100%; padding: 14px 16px; font-size: 0.8125rem; line-height: 1.6; }
     .fly { font-size: 0.875rem; }
-    .field > .boxes { left: -3%; height: min(100%, 560px); }
+    .field > .boxes { left: -3%; height: min(100%, 560px, 128vw); }
     .load { width: 47%; bottom: 8%; }
     .load b { font-size: 2.6rem; }
     .words pre { margin-top: 12px; font-size: 0.8125rem; line-height: 1.6; }
