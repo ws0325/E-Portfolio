@@ -1,4 +1,4 @@
-/* What the case studies share (ar-library.html, huawei-store.html, elective-guide.html): paper, ink and one orange, like the covers of the home page. The type, the
+/* What the case studies and GM3 share (ar-library.html, huawei-store.html, elective-guide.html, gm3-design-skill.html): paper, ink and one orange, like the covers of the home page. The type, the
    scenes that stay in place while their picture plays (scenes.js), the overview and the steps of the project.
    What a page draws itself is in its own file. */
 @font-face {
@@ -54,6 +54,7 @@ html:lang(zh) h1 { line-height: 1.16; letter-spacing: -0.02em; word-break: keep-
 .scene em { font-style: normal; color: var(--soft); }
 .scene b, .scene h3 { font-weight: 600; }
 .scene .film { flex: none; animation: none; }
+.told .scene:not(.near) .film { background-image: none; } /* fetched when somebody gets there (scenes.js) */
 html:not(.told) .scene { padding: 90px var(--gutter) 0; }
 html:not(.told) .words + .words { margin-top: 44px; }
 html:not(.told) .scene li { display: block; margin-top: 18px; }

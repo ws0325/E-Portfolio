@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GM3 Design Skill | Wang Sai</title>
+    <meta name="description" content="A skill that has AI agents design by Google’s Material Design 3: 266 official pages condensed into 155 short notes, of which it opens only the few that a question needs.">
+    <meta name="theme-color" content="#f4f1ec">
+    <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The sheet between two pages is there before anything else is drawn (transition.js) -->
+    <script>document.documentElement.classList.add('unready'); try { const g = JSON.parse(sessionStorage.wsGo || 'null'); if ((g && Date.now() - g.at < 15000)) document.documentElement.classList.add('arriving'); } catch { /* no storage, no sheet */ }</script>
+    <link rel="stylesheet" href="figures.css">
+    <link rel="stylesheet" href="scenes.css">
+    <link rel="stylesheet" href="gm3.css">
+    <link rel="stylesheet" href="transition.css">
+    <!-- Vercel Web Analytics (visitor and page-view counts). The script only exists on Vercel, so it does nothing locally. -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script defer src="visits.js"></script>
+</head>
+
+<body class="lined">
+    <script src="transition.js"></script>
+    <!-- The plants of the journal, from the drawing in the skill's README (art/continuity.svg, CC BY 4.0) -->
+    <svg class="stock" aria-hidden="true" width="0" height="0">
+        <symbol id="leaf" viewBox="-46 -104 92 108"><path d="M0 0C-7-6-19-6-29-14Q-43-26-38-39L-16-27Q-29-39-33-48Q-36-66-26-75L-13-54Q-21-76-11-89L0-102Q12-90 16-76L11-55L24-72Q40-60 35-45L17-27L39-39Q44-16 23-10Q12-7 0 0Z" fill="currentColor"/><path d="M0 2V-92M0-16L-26-30M0-33L-23-59M0-19L26-34M0-36L26-58" fill="none" stroke="#e9efa8" stroke-width="1.8" opacity=".64"/></symbol>
+        <symbol id="plant" viewBox="-122 -122 244 212">
+            <circle cx="34" cy="-52" r="58" fill="#ffe0a1"/><ellipse cy="80" rx="73" ry="7" fill="#c27555" opacity=".5"/>
+            <path d="M0 51Q8-39-22-75M4 52Q-2 12 55-36M-6 44Q-17-1-56-15M0 38Q-12 3 13-53" fill="none" stroke="#164b40" stroke-width="4" stroke-linecap="round"/>
+            <g transform="translate(-13 -46) rotate(-22) scale(.8)" color="#326b4e"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g>
+            <g transform="translate(5 -26) rotate(28) scale(.87)" color="#688b48"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g>
+            <g transform="translate(-24 3) rotate(-64) scale(.96)" color="#235947"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g>
+            <g transform="translate(25 -4) rotate(60) scale(.93)" color="#124840"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g>
+            <g transform="translate(5 12) rotate(-10) scale(.69)" color="#45845c"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g>
+            <path d="M-38 27H38L28 74Q0 84-28 74Z" fill="#bb563b"/><path d="M-38 27H7Q1 60 19 77Q-3 83-28 74Z" fill="#d86943"/><rect x="-43" y="22" width="86" height="14" rx="5" fill="#8f412e"/><rect x="-43" y="21" width="86" height="12" rx="5" fill="#e78653"/>
+        </symbol>
+        <symbol id="ficus" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="#d5d9b1"/><path d="M22 36Q-6 14 23 4Q47 21 22 36" fill="#527349"/><path d="M23 39V14" stroke="#e1edbc" stroke-width="2"/></symbol>
+        <symbol id="aloe" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="#e6cfaa"/><path d="M24 38Q2 27 3 10L18 24L23 3L27 25L41 12Q39 31 24 38" fill="#416d52"/></symbol>
+        <symbol id="monstera" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="#ffc895"/><g transform="translate(18 39) rotate(16) scale(.34)" color="#185440"><use href="#leaf" x="-46" y="-104" width="92" height="108"/></g></symbol>
+        <symbol id="pilea" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="#d3e0ce"/><path d="M23 43V21" stroke="#386547" stroke-width="3"/><circle cx="23" cy="19" r="15" fill="#6b8954"/><circle cx="23" cy="19" r="3" fill="#dce8ac"/></symbol>
+    </svg>
+
+    <header class="bar">
+        <a href="index.html#gm3" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <button type="button" id="langToggle">EN / 中文</button>
+    </header>
+
+    <main>
+        <!-- Half a sentence in a plant journal goes through the whole page: it stays, it gets lost, the answer is looked for, found and tried out. Every
+             scene stays in its place while its picture plays once (scenes.js); gm3.js has what moves in the pictures. The journal, the box with the notes
+             and all numbers are those of the skill itself. -->
+        <section class="scene side opening" data-scene="open">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h1>GM3 Design Skill</h1>
+                        <p class="say"><span data-i18n="n_say_1">Halfway through a sentence, <b>you unfold your phone.</b></span> <span style="--at: 3.9s" data-i18n="n_say_2">It is still where you left it.</span></p>
+                        <p class="by" data-i18n="n_by">A skill that has AI agents design by Google’s Material&nbsp;Design&nbsp;3. Put together on my own, open source since December&nbsp;2026.</p>
+                        <p class="link"><a href="https://github.com/ws0325/gm3-design-skill" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                    </div>
+                </div>
+                <div class="picture"><div class="set" aria-hidden="true"><div class="fold"></div><i class="film water"></i><i class="cube"></i></div></div>
+            </div>
+        </section>
+
+        <section class="scene side" data-scene="lost">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_los_t">Unless nobody thought of it</h2>
+                        <p data-i18n="n_los_p">You ask an AI for a plant journal and get one in no time. You never mentioned that phones unfold, and it never asked. So when you open yours, the page starts over and half a sentence is gone.</p>
+                    </div>
+                </div>
+                <div class="picture"><div class="set" aria-hidden="true"><div class="fold"></div><i class="film gone"></i></div></div>
+            </div>
+        </section>
+
+        <section class="scene side" data-scene="pages">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_pag_t">The answer is there, spread over 266 pages</h2>
+                        <p data-i18n="n_pag_p">Material Design 3, Google’s design guidelines, even says what has to stay when a phone unfolds. But who reads 266 pages for half a sentence? I condensed them into 155 short notes, each linked to its source.</p>
+                    </div>
+                </div>
+                <div class="picture"><div class="desk" aria-hidden="true"><canvas></canvas><i class="film clerk"></i></div></div>
+            </div>
+        </section>
+
+        <section class="scene" data-scene="ask">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_ask_t">One question, a few notes</h2>
+                        <p data-i18n="n_ask_p">The skill looks at what you are making and for which device, and then takes out only the notes it can use. The others stay in the box.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="desk">
+                        <div class="asked"><p></p><button type="button" aria-label="Another question" data-zh="换个问题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.6 13.2a6.9 6.9 0 1 1-1.8-6.1M17.6 3.4v4.2h-4.2"/></svg></button></div>
+                        <canvas aria-hidden="true"></canvas>
+                        <i class="film clerk" aria-hidden="true"></i>
+                    </div>
+                    <ul class="found"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene" data-scene="window">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_win_t">The list waits until 840</h2>
+                        <p data-i18n="n_win_p">In a narrow window, the note you are writing gets all the room. From 840&nbsp;dp on, the list fits beside it. Pull the edge yourself: whichever way it goes, your draft stays.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="pull">
+                        <div class="win" aria-hidden="true"></div>
+                        <button type="button" class="grip" role="slider" aria-label="Width of the window" data-zh="窗口宽度" aria-valuemin="393" aria-valuemax="870"><i></i></button>
+                        <i class="film edge" aria-hidden="true"></i>
+                        <output aria-hidden="true"></output>
+                        <ol class="marks" aria-hidden="true"><li>600</li><li>840 dp</li></ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene side" data-scene="differ">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_dif_t">Sometimes Google disagrees with itself</h2>
+                        <p data-i18n="n_dif_p">A two-line message at the bottom of the screen: 64&nbsp;dp high in the guidelines, 68&nbsp;dp in the specs. The note keeps both numbers. It doesn’t guess, it tells you to measure what you have built.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="set" aria-hidden="true">
+                        <div class="page"><small data-i18n="n_dif_a">Guidelines</small><b>64<i>dp</i></b></div>
+                        <div class="page"><small data-i18n="n_dif_b">Specs</small><b>68<i>dp</i></b></div>
+                        <div class="toast"><p data-i18n="n_dif_m">Aloe moved to the bin,<br>emptied after 30 days</p><b data-i18n="n_dif_u">Undo</b></div>
+                        <i class="film tape"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene side" data-scene="end">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <h2 data-i18n="n_end_t">Add the folder, and it’s ready</h2>
+                        <p data-i18n="n_end_p">Nothing to install, no account, and it works offline. Next time you ask an AI for an interface, it looks things up by itself. If it doesn’t, just call it by name: gm3-design-skill.</p>
+                        <p class="link"><a href="https://github.com/ws0325/gm3-design-skill" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a> <a href="index.html#gm3" data-i18n="a_more">More projects</a></p>
+                    </div>
+                </div>
+                <div class="picture"><div class="set" aria-hidden="true"><i class="film bloom"></i><i class="cube"></i></div></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="onward">
+        <a href="ai-meter.html">
+            <span class="pic"><img src="images/covers/meter.webp" alt="" width="1600" height="1200" loading="lazy"><i class="film cover-meter"></i></span>
+            <span><small data-i18n="next">Next project</small> <b>AI Meter</b></span>
+        </a>
+        <p data-i18n="n_note">An independent project, not endorsed by Google. The notes are adapted from Google’s Material Design 3 guidance (CC BY 4.0) and were checked on 26 December 2026. The plant journal is an example, not a real product.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="works.js"></script>
+    <script src="stops.js"></script>
+    <script src="scenes.js"></script>
+    <script src="gm3.js"></script>
+    <script>window.wsReady?.();</script>
+</body>
+
+</html>

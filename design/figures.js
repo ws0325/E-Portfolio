@@ -30,6 +30,17 @@ const away = ({ step, hair, hairBack, over = '', hold = '', wear, l, r }) => {
     const leg = (x, i) => { const y = -13 - lift[i], d = `M${x * 0.85} ${-160 - up} L${x} ${y}`; return line(d, 39) + line(d, 30, G) + shape(`M${x - 17} ${y - 2} q17-9 34 0 l3 ${lift[i] > 14 ? 24 : 13} q-20 7-40 0Z`, W, 6); };
     return leg(-23, 0) + leg(23, 1) + man({ hair, wear, legs: [], up, dx: 0, tilt: 0, l: l || [-90, -212 + swing[0], -66, -156 + swing[0]], r: r || [90, -212 + swing[1], 66, -156 + swing[1]], brows: hairBack, over, hold });
 };
+// The plant journal of the GM3 page: a monstera in its pot, whose newest leaf is still rolled up (new: 0), half open or open, and a watering can
+const LEAF = 'M0 0C-7-6-19-6-29-14Q-43-26-38-39L-16-27Q-29-39-33-48Q-36-66-26-75L-13-54Q-21-76-11-89L0-102Q12-90 16-76L11-55L24-72Q40-60 35-45L17-27L39-39Q44-16 23-10Q12-7 0 0Z';
+const leaf = (x, y, s, r, f = W, open = 1) => at(x, y, s, open ? `<g transform="scale(${open < 1 ? 0.5 : 1} 1)">${shape(LEAF, f, 5 / s)}${line('M0-2 V-78', 3.4 / s)}</g>` : shape('M0 0 C-13-26-10-70 1-104 C11-70 12-26 0 0Z', f, 5 / s) + line('M-6-22 Q4-52 1-88', 3.4 / s), r);
+const plant = (x, now = 0, more = 0, droop = 0) => {
+    const stem = (a, b, c, d) => line(`M0-80 Q${a} ${b} ${c} ${d}`, 6), [tx, ty] = droop ? [44, -196] : [10, -208];
+    return at(x, 0, 1, stem(-6, -130, -46, -152) + stem(-2, -140, -24, -200) + (droop ? line(`M0-80 C2-150 18-214 ${tx} ${ty}`, 6) : stem(6, -150, tx, ty)) + stem(12, -106, 44, -116) + (more ? stem(-14, -108, -70, -108) + stem(16, -124, 62, -158) : '')
+        + (more ? leaf(-70, -108, 0.7, -80, G) + leaf(62, -158, 0.86, 48, G) : '') + leaf(-24, -200, 0.86, -26, G) + leaf(-46, -152, 0.92, -60, W) + leaf(44, -116, 0.62, 74, W) + leaf(tx, ty, more ? 1.12 : 1, droop ? 132 : 6, O, [0, 0.5, 1][now])
+        + shape('M-40-70 H40 L30 0 H-30Z', W) + box(-48, -90, 96, 22, 6, G));
+};
+const can = (x, y, r = 0) => at(x, y, 1, shape('M-28 42 L-78 6 L-90 20 L-28 62Z', W) + line('M-92 2 L-74 28', 9) + line('M-24 16 Q-20-4 0-4 T24 16', 8) + line('M27 24 Q54 26 26 56', 7) + shape('M-31 14 H31 L27 66 H-27Z', G), r);
+const drops = (x, y, k) => [[0, 0], [-15, 24], [5, 42], [-10, 66], [3, 86]].map(([a, b], i) => line(`M${x + a - (k ? 3 : 0)} ${y + b + (k ? 11 : 0)} v${i % 2 ? 9 : 13}`, 4.4)).join('');
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
     look: {
@@ -503,6 +514,51 @@ const films = {
         draw: ({ n = 5, sway = 0, ...m }) => Array.from({ length: n }, (_, i) => at(sway * (i + 1) ** 1.35 * 0.9, -430 - i * 21, 1, box(-54, -11, 108, 21, 4, [W, G, W, O][i % 4], 4) + line('M-36 0 h24', 3.6), sway * 0.7)).join('')
             + man({ ...(n > 6 ? { l: [-100, -290, -152, -286 + sway * 9], r: [100, -290, 152, -286 - sway * 9], both: true, up: -9, mouth: n > 8 ? 'cross' : '', brows: brow(-12, 'sad'), dx: -12 } : { l: [-104, -212, -56, -172], r: [104, -212, 56, -172], both: true }), tilt: sway * -1.6, ...m }),
         drawings: [{ n: 12 }, { n: 12, sway: 1.6 }, { n: 12, sway: -1.6 }, { n: 9, sway: 1 }, { n: 7, sway: -0.6 }, {}, { sway: 1 }, { blink: true }],
+    },
+    // The GM3 page (gm3.js says which drawing is there). Opening: he waters his monstera, and its new leaf opens
+    water: {
+        size: [504, 480], foot: [402, 465], small: true, still: true,
+        draw: ({ pour, now = 0, blink, tilt = 0 }) => `${plant(-252, now)}${pour ? drops(-214, -184, pour > 1) : ''}
+            ${man({ l: pour ? [-110, -300, -142, -252] : [-104, -196, -92, -202], tilt: pour ? -5 : tilt, blink, hold: pour ? can(-142, -252, -30) : can(-92, -202, -4) })}`,
+        drawings: [{}, { pour: 1 }, { pour: 2 }, { pour: 1, now: 1 }, { now: 2, tilt: -4 }, { now: 2, tilt: -4, blink: true }],
+    },
+    // The other way: the note is gone, and the can falls over
+    gone: {
+        size: [504, 480], foot: [402, 465], small: true, still: true,
+        draw: ({ pour, shock, blink }) => `${plant(-252, 0, 0, shock ? 1 : 0)}${pour ? drops(-214, -184, pour > 1) : ''}
+            ${shock ? shape('M-196 1 Q-184-13-150-9 Q-128-15-112 1Z', W, 4) + can(-84, -69, -36) + man({ l: [-112, -306, -48, -376], r: [112, -306, 48, -376], both: true, dx: 12, d: 1, mouth: 'open', brows: brow(12, 'sad'), tilt: shock > 1 ? 6 : 1, blink })
+        : man({ l: pour ? [-110, -300, -142, -252] : [-104, -196, -92, -202], tilt: pour ? -5 : 0, blink, hold: pour ? can(-142, -252, -30) : can(-92, -202, -4) })}`,
+        drawings: [{}, { pour: 1 }, { pour: 2 }, { shock: 1 }, { shock: 2 }, { shock: 1, blink: true }],
+    },
+    // The box with the notes. He looks up at the pile of pages, puts them in, thinks of a question, takes a note out
+    clerk: {
+        size: [370, 480], foot: [130, 465], still: true,
+        draw: ({ r = [96, -236, 128, -196], card, up, think, blink, tilt = 3, mouth }) => man({ r, l: think ? [-104, -300, -52, -372] : undefined, dx: 12, d: 1, back: 'l', both: !!think, tilt, blink, mouth, hold: card ? at(r[2], r[3], 1, box(-20, -66, 92, 62, 6, card > 1 ? O : W) + bars(-6, -48, 52), up ? 6 : 0) : '' }),
+        drawings: [{}, { r: [100, -250, 126, -222], card: 1, tilt: 1 }, { r: undefined, tilt: -9, mouth: 'open', dx: 12 }, { think: true, tilt: 4 }, { r: [104, -262, 122, -300], card: 2, up: true, tilt: -4 }, { blink: true }, { think: true, tilt: 4, blink: true }],
+    },
+    // He pulls the edge of the window to the right, or pushes it back; his hand is always at the same place
+    edge: {
+        size: [360, 480], foot: [200, 465], small: true, still: true,
+        draw: ({ step, back, blink }) => {
+            const [dx, d] = back ? [-12, -1] : [12, 1], go = step === undefined ? {} : stride(step), flip = (a) => a && a.map((v, i) => (i % 2 ? v : -v));
+            const legs = go.legs && (back ? [flip(go.legs[1]), flip(go.legs[0])] : go.legs), shoes = go.shoes && (back ? [-go.shoes[1], -go.shoes[0]] : go.shoes);
+            return man({ dx: step === undefined ? -12 : dx, d, both: true, blink, tilt: step === undefined ? -2 : back ? -5 : 7, up: go.up, hips: go.hips ?? 20, ...(legs ? { legs, shoes } : {}), l: back ? [-104, -196, -118, -240] : [-88, -200, -118, -240], r: back ? [20, -180, -72, -224] : step === undefined ? undefined : [96, -206, [84, 74, 64, 74][step], [-168, -158, -162, -158][step]] });
+        },
+        drawings: [{}, { step: 0 }, { step: 1 }, { step: 2 }, { step: 3 }, { step: 0, back: true }, { step: 1, back: true }, { step: 2, back: true }, { step: 3, back: true }, { blink: true }],
+    },
+    // Two pages, two numbers: he measures how high the message is, twice, and shrugs
+    tape: {
+        size: [330, 480], foot: [190, 465], small: true, still: true,
+        draw: ({ high = 128, shrug, blink }) => shrug ? man({ l: [-110, -190, -118, -262], r: [110, -190, 118, -262], both: true, tilt: 7, mouth: 'doubt', brows: brow(-12, 'odd'), blink })
+            : man({ l: [-104, -216, -104, -high - 30], r: [104, -212, 52, -176], tilt: -6, blink, both: true, hold: `${box(-114, -high, 20, high, 0, W, 4)}${Array.from({ length: Math.floor(high / 14) }, (_, i) => line(`M-112 ${-9 - i * 14} h${i % 3 ? 7 : 13}`, 3)).join('')}${box(-132, -high - 54, 56, 54, 12, O)}${dot(-104, -high - 27, 9)}` }),
+        drawings: [{}, { high: 136 }, { shrug: true }, { shrug: true, blink: true }],
+    },
+    // The end: the plant has grown, and he waves
+    bloom: {
+        size: [584, 480], foot: [422, 465],
+        draw: ({ hand = [104, -240, 122, -318], blink, tilt = 3 }) => `${plant(-262, 2, 1)}${man({ l: [-92, -206, -66, -166], r: hand, dx: 10, d: 1, tilt, blink, both: true, hold: can(-66, -166, -3) })}`,
+        drawings: [{}, { hand: [98, -240, 88, -326], tilt: 0 }, { blink: true }],
+        play: [[0, 1300], [1, 210], [0, 210], [1, 210], [0, 210], [1, 210], [0, 1900], [2, 130], [0, 1500]],
     },
 };
 // The covers move as well: the whole picture, a little coarser than the still one that lies below it

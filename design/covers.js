@@ -177,6 +177,19 @@ const scenes = {
         ${at(391, 357 + (m.y ?? 0), 1, `${box(-49, -89, 98, 178, 18, O)}${dot(0, -34, 24)}${bars(-32, 18, 58)}${flat(-35, 52, 70, 22, 11, K)}`, m.turn ?? 7)}
         ${at(560, 540, 1.06, man({ l: [-72, -208, -112, -206 + (m.y ?? 0)], r: m.arm ?? [86, -262, 74, -330], tilt: m.tilt ?? -4, blink: m.blink }))}`,
 
+    // GM3 Design Skill: a long box of index cards, and he takes out the one he needs. up: how far it is out of the box
+    gm3: (m = {}) => {
+        const [x, y, w, h, dx, dy, n] = [300, 540, 180, 100, 204, -142, 11], up = m.up ?? 86, mine = 2;
+        const card = (i) => {
+            const cx = x + 8 + (i / (n - 1)) * dx, cy = y - 6 + (i / (n - 1)) * dy - 128 - (i === mine ? up : 0);
+            return `${i % 4 === 3 ? shape(`M${cx + 14 + i * 9} ${cy + 2} l5-20 h34 l5 20Z`, W) : ''}${box(cx, cy, 164, 128, 7, i === mine ? O : W)}${i === mine ? bars(cx + 44, cy + 26, 92) : i ? '' : line(`M${cx + 18} ${cy + 16} h70`, 5, G)}`;
+        };
+        return `${ground()}${shape(`M${x} ${y - h} L${x + dx} ${y - h + dy} V${y + dy} L${x} ${y}Z`, G)}${shape(`M${x + dx} ${y - h + dy} h${w} v${h} h${-w}Z`, W)}
+        ${Array.from({ length: n }, (_, i) => card(n - 1 - i)).join('')}
+        ${shape(`M${x + w} ${y - h} l${dx} ${dy} v${h} L${x + w} ${y}Z`, G)}${box(x, y - h, w, h, 5)}${box(x + 45, y - 70, 90, 40, 6, W, 4)}${line(`M${x + 62} ${y - 50} h56`, 5)}
+        ${at(222, 540, 1, man({ r: [104, -236, 126, -266 - up + 102], dx: 12, d: 1, back: 'l', tilt: m.tilt ?? 3, blink: m.blink }))}`;
+    },
+
     choranomad: (m = {}) => `${[[70, 96], [150, 60], [322, 74], [372, 150], [66, 250], [352, 300], [396, 40], [300, 34], [46, 380], [748, 84], [756, 250], [744, 400], [230, 28], [380, 420]].map(([x, y], i) => { const d = (((m.rain ?? 0) + i) % 3) * 13 - 13; return line(`M${x - d * 0.26} ${y + d} l-9 34`, 4); }).join('')}${ground(70, 740)}
         ${at(576, 540, 1, `${box(-138, -384, 276, 384, 6, W)}${flat(-112, -30, 224, 26, 0, G)}${line('M-112-4 V-350 M112-4 V-350')}${box(-160, -412, 320, 40, 10, K)}${box(-46, -404, 92, 24, 8, O, 0)}
             ${line('M20-322 l-44 60 M58-322 l-90 124', 4, G)}
@@ -218,6 +231,7 @@ const moves = {
     library: { drawings: [{}, { way: 0, tilt: 4 }, { way: 1, tilt: 4 }, { way: 2 }, { hop: true }, { blink: true }], play: [[1, 700], [2, 260], [3, 260], [0, 300], [4, 200], [0, 300], [4, 200], [0, 1600], [5, 130], [0, 900]] },
     store: { drawings: [{}, { lit: 0, down: true }, { lit: 1 }, { lit: 6 }, { lit: 8, rays: true, tilt: -5 }, { blink: true }], play: [[1, 900], [2, 220], [0, 260], [5, 130], [0, 500], [3, 200], [4, 1500], [3, 200], [0, 500], [2, 200]] },
     autofigma: { drawings: [{}, { turn: 1, y: -10, tilt: 0 }, { turn: -6, y: -20, tilt: 4 }, { arm: [104, -250, 116, -308], tilt: -7 }, { blink: true }], play: [[0, 900], [4, 130], [0, 400], [1, 150], [2, 900], [1, 150], [0, 400], [3, 190], [0, 190], [3, 190], [0, 190], [3, 190], [0, 700]] },
+    gm3: { drawings: [{}, { up: 50, tilt: 5 }, { up: 68, tilt: 4 }, { up: 94, tilt: 0 }, { blink: true }], play: [[0, 1500], [4, 130], [0, 900], [2, 160], [1, 620], [2, 130], [0, 130], [3, 190]] },
     choranomad: { drawings: [{}, { rain: 1 }, { rain: 2 }, { blink: true }, { rain: 1, tilt: -3 }, { rain: 2, tilt: -3 }], play: [[0, 190], [1, 190], [2, 190], [0, 190], [1, 190], [2, 190], [3, 150], [4, 190], [5, 190], [0, 190], [4, 190], [5, 190], [0, 190], [1, 190], [2, 190]] },
     moon: { drawings: [{}, { fly: -9 }, { fly: -17, star: 1 }, { fly: 8, star: 1 }, { fly: 15 }, { blink: true, star: 1 }], play: [[0, 700], [5, 130], [0, 400], [1, 260], [2, 700], [1, 260], [0, 260], [3, 260], [4, 700], [3, 260]] },
     podcast: { drawings: [{ up: 0 }, { up: 1, shut: true }, { up: 2, tilt: -3 }, { up: 3, shut: true, tilt: -2 }, { up: 1, tilt: 2 }, { up: 3, shut: true, blink: true }], play: [[0, 260], [1, 200], [2, 260], [3, 200], [0, 260], [1, 200], [4, 260], [1, 900], [2, 260], [5, 130], [3, 600]] },
