@@ -276,6 +276,12 @@ html:lang(zh) .record em { word-break: keep-all; overflow-wrap: anywhere; } /* n
     .scene .record em { max-height: 0; font-size: 0.97rem; line-height: 1.38; opacity: 0; overflow: hidden; transition: max-height 0.35s, opacity 0.25s; }
     .scene .record [aria-pressed='true'] em { max-height: 4.2em; opacity: 1; }
 }
+@container (max-width: 340px) { /* narrow phones: the dates have to fit beside the phone */
+    [data-scene='versions'] .beside { --w: min(46.4cqh, 46cqw); --gap: 16px; }
+    .record button { grid-template-columns: 1.7em minmax(0, 1fr); column-gap: 0.4em; padding-left: 26px; }
+}
+@container (max-width: 300px) { .scene[data-scene='used'] .beside { --w: min(46.4cqh, 40cqw); } }
+@container (max-height: 312px) { .record button { min-height: 27px; padding-block: 0.1em; } .record button::before { top: calc(0.1em + 0.26em); } }
 
 /* --- Page views --- */
 .chart { position: relative; width: 100%; height: 100%; touch-action: pan-y; cursor: default; }
@@ -349,7 +355,7 @@ html:lang(zh) .record em { word-break: keep-all; overflow-wrap: anywhere; } /* n
     .caption { font-size: 1rem; line-height: 1.4; }
     [data-scene='paper'] .picture { gap: 12px; }
     .beside { --w: min(46.4cqh, 52cqw); --gap: 26px; }
-    .clock { margin: calc(var(--w) * 0.16) 0 calc(var(--w) * 0.3); }
+    .clock { margin: calc(var(--w) * 0.16) 0 max(calc(var(--w) * 0.3), 48px); }
     .clock button { padding-left: 32px; }
     [data-scene='used'] .beside { --w: min(46.4cqh, 46cqw); --gap: 20px; }
     .uses { width: calc(100cqw - var(--w) - var(--gap)); }

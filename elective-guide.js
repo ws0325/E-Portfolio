@@ -90,7 +90,7 @@
         return points.slice(1).reduce((path, [x, y], i) => { const [a, b] = points[i], k = (x - a) / 3; return `${path}C${a + k} ${b + m[i] * k} ${x - k} ${y - m[i + 1] * k} ${x} ${y}`; }, `M${points[0]}`);
     };
     const EVENTS = { '2026-11-10': ['launch', '上线'], '2026-11-11': ['first redesign', '第一次改版'], '2026-11-12': ['details fixed', '详情修复'], '2026-11-14': ['community', '社区上线'], '2026-11-16': ['registration opens', '开放选课'], '2026-11-23': ['opens again', '再次开放'] };
-    const dateName = (day) => new Date(`${day}T00:00:00`).toLocaleDateString(say('en-GB', 'zh-CN'), { day: 'numeric', month: say('short', 'long') });
+    const dateName = (day) => { const d = new Date(`${day}T00:00:00`); return zh() ? `${d.getMonth() + 1} 月 ${d.getDate()} 日`.replace(/ /g, '\u00a0') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 
     const low = matchMedia('(max-height: 520px), (max-width: 860px) and (orientation: portrait) and (max-height: 740px)'); // little room: one course is enough to compare
 
@@ -152,7 +152,7 @@
                     let cell = 0, across = 0;
                     for (let c = 8; c <= 60; c++) { const v = Math.min(w / c, h / rowsOf(c).reduce((a, b) => a + b, -0.36)); if (v > cell) [cell, across] = [v, c]; }
                     const deep = rowsOf(across), x0 = (w - (across - 0.28) * cell) / 2, y0 = (h - (deep.reduce((a, b) => a + b, 0) - 0.36) * cell) / 2;
-                    s.strips = LENGTHS.map(({ i, v, at, many }, n) => { const [c, r] = [n % across, Math.floor(n / across)], high = (v / long) * cell * 2.3; return { i, x: x0 + c * cell, y: y0 + deep.slice(0, r).reduce((a, b) => a + b, 0) * cell, w: cell * 0.72, h: high, at: (at / v) * high, many: many ? Math.max(2.2, (many / v) * high) : 0, late: Math.hypot(c / across, r / deep.length) / 1.42 }; });
+                    s.strips = LENGTHS.map(({ i, v, at, many }, n) => { const [c, r] = [n % across, Math.floor(n / across)], high = Math.max(v / long * 2.3, 0.2) * cell; return { i, x: x0 + c * cell, y: y0 + deep.slice(0, r).reduce((a, b) => a + b, 0) * cell, w: cell * 0.72, h: high, at: (at / v) * high, many: many ? Math.max(2.2, (many / v) * high) : 0, late: Math.hypot(c / across, r / deep.length) / 1.42 }; });
                     s.own = s.strips.find((r) => byCode[r.i].code === 'ACC60104');
                     // The table that is found, and where it is shown large
                     const t = s.doc.table, sheet = s.sheets[t.page], k = sheet.w / SHEET, b = [s.box.offsetLeft, s.box.offsetTop], from = { x: b[0] + sheet.x + t.x * k, y: b[1] + sheet.y + t.y * k, w: t.w * k, h: t.h * k };
@@ -452,7 +452,7 @@
                     s.box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">
                         <defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff8552" stop-opacity=".42"/><stop offset="1" stop-color="#ff8552" stop-opacity=".03"/></linearGradient></defs>
                         ${[0, 200, 400, 600].map((v) => `<path class="rule${v ? '' : ' base'}" d="M${L} ${Math.round(y(v)) + 0.5}H${w - R}"/>${text(L - 10, y(v) + 5, v, '', 'end')}`).join('')}
-                        ${named.map(([day, i]) => text(x(i), h - B + 26, dateName(day), '', i === 0 ? 'start' : 'middle')).join('')}
+                        ${named.map(([day, i]) => text(x(i), h - B + 26, dateName(day))).join('')}
                         <path class="wash" d="${line}L${x(n - 1)} ${y(0)}L${x(0)} ${y(0)}Z"/><path class="line" pathLength="1" d="${line}"/>
                         ${peaks.map(([day, v, i]) => `<g class="peak" style="--late:${(0.25 + (i / n) * 2).toFixed(2)}s"><circle cx="${x(i)}" cy="${y(v)}" r="7"/>${text(x(i), y(v) - (small ? 40 : 46), v, 'big')}${text(x(i), y(v) - 20, say(...EVENTS[day]))}</g>`).join('')}
                         <g class="read"><path/><circle r="7"/><text class="big"></text><text></text></g></svg>`;
