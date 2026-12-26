@@ -4,6 +4,8 @@
   "redirects": [
     { "source": "/elective-guider", "destination": "/elective-guide.html", "permanent": true },
     { "source": "/elective-guider.html", "destination": "/elective-guide.html", "permanent": true },
+    { "source": "/ai-meter", "destination": "/argus-ai-usage.html", "permanent": true },
+    { "source": "/ai-meter.html", "destination": "/argus-ai-usage.html", "permanent": true },
     { "source": "/fall", "destination": "/#games", "permanent": false },
     { "source": "/fall.html", "destination": "/#games", "permanent": false },
     { "source": "/story", "destination": "/#games", "permanent": false },

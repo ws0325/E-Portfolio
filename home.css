@@ -128,6 +128,8 @@ html:lang(zh) .kinds a { letter-spacing: 0; }
 .both .cover { margin-block: -1.6%; }
 .real { display: block; width: 100%; height: 100%; object-fit: cover; border: 2px solid var(--ink); border-radius: 12px; } /* 5:9, as high as the drawing beside it */
 .both:has(.phone) { grid-template-columns: 1fr calc(24.84% + 13px); gap: 14px; } /* so that a phone is as high as the drawing at every width */
+.both:not(:has(.real)) { grid-template-columns: 1fr; } /* a work that has no upright screen to show: the drawing alone, as large as beside one */
+.both:not(:has(.real)) .cover { width: calc(69% - 12px); margin-inline: auto; }
 .real.phone { align-self: center; height: auto; border-width: 4px; border-radius: 16% / 7.6%; } /* an app for phones: its whole screen in the shape of a real phone, never cut */
 html:lang(en) .shot-zh, html:lang(zh) .shot-en { display: none; }
 .cover img { display: block; width: 100%; height: 100%; }

@@ -41,6 +41,26 @@ const plant = (x, now = 0, more = 0, droop = 0) => {
 };
 const can = (x, y, r = 0) => at(x, y, 1, shape('M-28 42 L-78 6 L-90 20 L-28 62Z', W) + line('M-92 2 L-74 28', 9) + line('M-24 16 Q-20-4 0-4 T24 16', 8) + line('M27 24 Q54 26 26 56', 7) + shape('M-31 14 H31 L27 66 H-27Z', G), r);
 const drops = (x, y, k) => [[0, 0], [-15, 24], [5, 42], [-10, 66], [3, 86]].map(([a, b], i) => line(`M${x + a - (k ? 3 : 0)} ${y + b + (k ? 11 : 0)} v${i % 2 ? 9 : 13}`, 4.4)).join('');
+// The Argus page: the two who do the work, Codex on the left and Claude Code on the right, as beside the notch. What they have finished lies there in
+// boxes: fresh they stand next to a small pile, tired they sit on a high one. Everything is written for the one who looks to the right; side -1 turns it round
+const JOB = box(-54, -44, 108, 88, 7, O) + line('M-19-15 l-15 15 l15 15 M19-15 l15 15 l-15 15 M6-19 l-12 38', 6.5);
+const finished = (x, n) => Array.from({ length: n }, (_, i) => at(x + [0, 6, -4, 3, -6, 2][i], -(i + 1) * 36, 1, box(-68, 0, 136, 36, 3, i % 3 === 1 ? G : W, 4.6) + line('M-11 18 l8 8 l15-16', 4.6))).join('');
+const mate = (side, logo) => ({ pile = 0, tired, inner, outer, zz, sweat, hold = '', dx = 12, tilt = 0, ...m }) => {
+    const turned = ([ex, ey, hx, hy]) => [ex * side, ey, hx * side, hy], [near, far] = side > 0 ? ['r', 'l'] : ['l', 'r'], high = 134 - pile * 36;
+    const body = man({ logo, dx: dx * side, d: side, back: far, tilt: tilt * side, ...(inner && { [near]: turned(inner) }), ...(outer && { [far]: turned(outer) }), ...(tired && { sits: true, legs: [[104, -148, 112, -58], [84, -140, 76, -56]].map(turned) }), ...m, hold: hold && at(0, -206, 1, hold) });
+    return finished(tired ? -16 * side : -104 * side, pile) + at(tired ? 0 : 34 * side, tired ? high : 0, 1, body + (zz ? word(72 * side, -396 - zz * 6, 'z', 40) + word(108 * side, -428 - zz * 10, 'z', 54) : '') + (sweat ? line(`M${-72 * side} -396 l${-13 * side} -9 M${-76 * side} -366 l${-17 * side} 1`, 4.6) : ''));
+};
+const WORKER = (side, logo) => ({
+    size: [400, 590], foot: [200, 575], small: true, still: true, draw: mate(side, logo),
+    // 0 fresh, 1 blinks, 2 and 3 a hand up, 4 catches, 5 has it, 6 blinks; 7 tired, 8 breathes, 9 and 10 no more, 11 and 12 asleep, 13 awake again; 14 to 17 like 0 to 3, and nothing used yet
+    drawings: [{ pile: 3 }, { pile: 3, blink: true }, { pile: 3, inner: [100, -250, 116, -330] }, { pile: 3, inner: [100, -250, 88, -338], tilt: 4 }, { pile: 3, inner: [100, -240, 122, -278], outer: [10, -230, 58, -262], both: true, high: 5 }, { pile: 3, inner: [100, -206, 62, -200], outer: [-100, -206, -62, -200], both: true, hold: JOB },
+        { pile: 3, inner: [100, -206, 62, -200], outer: [-100, -206, -62, -200], both: true, hold: JOB, blink: true },
+        ...[{ tilt: 13, sweat: 1 }, { tilt: 9 }].map((m) => ({ pile: 6, tired: true, inner: [100, -200, 84, -168], outer: [-60, -190, 20, -164], both: true, mouth: 'down', brows: brow(12 * side, 'sad'), ...m })),
+        ...[[104, -286, 116, -330], [104, -286, 84, -340]].map((inner) => ({ pile: 6, tired: true, inner, outer: [-60, -190, 20, -164], tilt: 6, mouth: 'cross', brows: brow(12 * side, 'sad') })),
+        ...[1, 2].map((zz) => ({ pile: 6, tired: true, inner: [100, -200, 84, -168], outer: [-60, -190, 20, -164], both: true, blink: true, mouth: 'flat', tilt: 15 + zz * 2, zz })),
+        { pile: 6, tired: true, inner: [112, -300, 112, -364], outer: [-112, -300, -112, -364], both: true, mouth: 'open', tilt: -4 },
+        {}, { blink: true }, { inner: [100, -250, 116, -330] }, { inner: [100, -250, 88, -338], tilt: 4 }],
+});
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
     look: {
@@ -480,13 +500,12 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
     },
-    // The page of AI Meter (meter.js says which drawing is there). Opening and end: he pulls the panel down from the menu bar like a blind (the page
-    // draws the cord on above him), and at the end he waves
+    // The Argus page (argus.js says which drawing is there). In the evening he pulls the cord of the lamp; the page draws the cord on above him
     blind: {
         size: [340, 500], foot: [186, 485], still: true,
         draw: ({ y = -262, elbow = -214, r, ...m }) => line(`M-92-500 V${y + 20}`, 4.5) + dot(-92, y + 32, 12, O)
             + man({ l: [-106, elbow, -92, y], r, ...m }),
-        drawings: [{ tilt: -2 }, { y: -376, elbow: -312, tilt: -6 }, { y: -318, elbow: -272, tilt: -1 }, { y: -250, tilt: 3 }, { y: -192, tilt: 6, up: -8 }, { tilt: -2, blink: true }, { r: [104, -240, 122, -318], tilt: 3 }, { r: [98, -240, 84, -326], tilt: 0 }],
+        drawings: [{ tilt: -2 }, { y: -376, elbow: -312, tilt: -6 }, { y: -318, elbow: -272, tilt: -1 }, { y: -250, tilt: 3 }, { y: -192, tilt: 6, up: -8 }, { tilt: -2, blink: true }],
     },
     // In the middle of the work the quota is used up: the light on the laptop goes out, and he with it
     stuck: {
@@ -506,14 +525,40 @@ const films = {
                     hold: at(x, y, 1, shape('M-17-24 H19 L15 16 H-13Z', O) + (sip ? '' : line(`M-5 ${-38 - warm} q-7-8 0-16 q7-8 0-16 M9 ${-40 - warm} q-7-8 0-16`, 3.6)), sip ? -34 : 0) }))}
                 ${hail ? line('M2-478 V-440', 10, O) + line('M2-419 V-418', 11, O) : ''}`;
         },
-        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { hail: true, tilt: -4 }, { hail: true, tilt: -1, warm: 5 }, { blink: true }],
+        // 0 and 1 the coffee steams, 2 he drinks, 3 and 4 he looks up, 5 and 6 he looks up: there is something
+        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { high: 10, tilt: -4 }, { high: 10, tilt: -4, warm: 5, blink: true }, { hail: true, high: 10, tilt: -5 }, { hail: true, high: 10, tilt: -2, warm: 5 }],
     },
-    // What is always open has to be light. Every box is 25 MB: first twelve of them, then five
-    boxes: {
-        size: [360, 720], foot: [180, 705], still: true,
-        draw: ({ n = 5, sway = 0, ...m }) => Array.from({ length: n }, (_, i) => at(sway * (i + 1) ** 1.35 * 0.9, -430 - i * 21, 1, box(-54, -11, 108, 21, 4, [W, G, W, O][i % 4], 4) + line('M-36 0 h24', 3.6), sway * 0.7)).join('')
-            + man({ ...(n > 6 ? { l: [-100, -290, -152, -286 + sway * 9], r: [100, -290, 152, -286 - sway * 9], both: true, up: -9, mouth: n > 8 ? 'cross' : '', brows: brow(-12, 'sad'), dx: -12 } : { l: [-104, -212, -56, -172], r: [104, -212, 56, -172], both: true }), tilt: sway * -1.6, ...m }),
-        drawings: [{ n: 12 }, { n: 12, sway: 1.6 }, { n: 12, sway: -1.6 }, { n: 9, sway: 1 }, { n: 7, sway: -0.6 }, {}, { sway: 1 }, { blink: true }],
+    // Codex and Claude Code, the one who has the work, and the box on its way through the air
+    codex: WORKER(1, 'codex'),
+    claude: WORKER(-1, 'claudecode'),
+    giver: {
+        size: [330, 460], foot: [165, 445], small: true, still: true,
+        draw: ({ empty, ...m }) => man({ ...(empty ? {} : { l: [-100, -206, -62, -200], r: [100, -206, 62, -200], both: true, hold: at(0, -206, 1, JOB) }), ...m }),
+        // 0 looks left, 1 right, 2 up, 3 throws to the left, 4 empty hands, 5 blinks, 6 throws to the right, 7 empty hands, 8 blinks, 9 has it and blinks
+        drawings: [{}, { dx: 12, d: 1 }, { dx: 0, high: 10, mouth: 'open' }, { empty: true, l: [-100, -262, -118, -318], r: [0, -250, -58, -318], both: true, tilt: -5 }, { empty: true }, { empty: true, blink: true }, { empty: true, dx: 12, d: 1, l: [0, -250, 58, -318], r: [100, -262, 118, -318], both: true, tilt: 5 }, { empty: true, dx: 12, d: 1 }, { empty: true, dx: 12, d: 1, blink: true }, { blink: true }],
+    },
+    job: { size: [130, 110], foot: [65, 55], still: true, draw: () => JOB, drawings: [{}, {}] },
+    // He points at the notch with a cursor on a pole. The page draws the rest of the pole: from the top of the drawing, at 76 % of its width, up to where the notch ends
+    pointer: {
+        size: [260, 480], foot: [130, 465], small: true, still: true,
+        draw: ({ y = 0, ...m }) => man({ l: [-10, -170, 68, -214 - y], r: [106, -262, 68, -312 - y], both: true, dx: 12, d: 1, high: 9, ...m, hold: line(`M68 ${-150 - y} V-500`, 10) }),
+        // 0 holds it there, 1 blinks, 2 taps, 3 looks to the side
+        drawings: [{}, { blink: true }, { y: 20, up: 7, tilt: -4 }, { high: 0, tilt: 3 }],
+    },
+    // By day at the Mac, in the evening at the Windows computer: 0 and 1 he types, 2 blinks, 3 nobody there; 4 to 7 the same at the other desk
+    desks: {
+        size: [420, 480], foot: [0, 465], small: true, still: true,
+        draw: ({ pc, away, tilt = 2, blink }) => `${away ? '' : at(210, 0, 1, man({ legs: [], tilt: pc ? -tilt : tilt, dx: pc ? -12 : 12, d: pc ? -1 : 1, blink, l: [-70, -220, -30, -170], r: [70, -220, 30, -170] }))}
+            ${box(32, -140, 356, 139, 0, W)}${box(8, -156, 404, 20, 6, W)}
+            ${at(210, -154, 1, pc ? `${line('M-46-2 H46', 6)}${box(-98, -118, 196, 112, 8, W)}${[[-15, -78], [3, -78], [-15, -60], [3, -60]].map(([x, y]) => flat(x, y, 13, 13, 1.5, away ? G : K)).join('')}${box(118, -92, 50, 88, 5, W)}${dot(143, -74, 5, away ? G : O, 3.6)}${line('M130-24 h26 M130-36 h26', 3.6)}`
+            : `${box(-84, -108, 168, 104, 12, W)}${box(-15, -72, 30, 30, 2, away ? G : O, 4)}${line('M-92-2 H92', 6)}`)}`,
+        drawings: [{}, { tilt: -2 }, { blink: true }, { away: true }, { pc: true }, { pc: true, tilt: -2 }, { pc: true, blink: true }, { pc: true, away: true }],
+    },
+    // The folder both computers write to: more and more sheets in it
+    folder: {
+        size: [240, 210], foot: [120, 195], small: true, still: true,
+        draw: ({ n = 0 }) => `${shape('M-92 0 V-116 q0-8 8-8 H-34 l14 16 H84 q8 0 8 8 V0Z', G)}${Array.from({ length: n }, (_, i) => at([-22, 14, -4, 24, -30][i], [-6, -14, -24, -34, -42][i], 1, box(-58, -122, 116, 120, 3, W, 4.4) + line('M-40-104 h54 M-40-90 h34', 4.4), [-3, 2, -1, 4, -5][i])).reverse().join('')}${shape('M-100-84 H100 L88 0 H-88Z', O)}`,
+        drawings: [{}, { n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }],
     },
     // The GM3 page (gm3.js says which drawing is there). Opening: he waters his monstera, and its new leaf opens
     water: {

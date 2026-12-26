@@ -81,7 +81,7 @@
 
     window.wsScenes(({ all, one, calm, upright, clamp, mix, wire, after, during, live, stop, show, hide, row, put, size, box }) => {
         const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
-        const ground = (s, y) => wire(s.svg, [[-300, y], [s.el.clientWidth + 300, y]], '', false);
+        const ground = (s, y) => { const x = -s.picture.getBoundingClientRect().left; wire(s.svg, [[x - 20, y], [x + s.el.clientWidth + 20, y]], '', false); }; // from edge to edge of the page
         const stand = (s) => { s.set = one('.set', s.picture); const b = box(s, s.set); s.u = b.w / 200; s.low = s.u * getComputedStyle(s.set).getPropertyValue('--ground'); ground(s, b.y + b.h - s.low); };
         const book = (s, el, start, then) => { // a flip book: first these drawings, each for so many milliseconds, then those for ever
             let at = 0;

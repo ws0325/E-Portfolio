@@ -69,7 +69,7 @@ create table folio.works ( -- texts are empty as long as the ones in index.html 
     title_zh text, title_en text, text_zh text, text_en text, changed timestamptz
 );
 insert into folio.works (id, page, place, best) values
-    ('guide', 'elective-guide', 1, true), ('figma', 'autofigma-appdesign', 2, true), ('gm3', 'gm3-design-skill', 3, false), ('meter', 'ai-meter', 4, false),
+    ('guide', 'elective-guide', 1, true), ('figma', 'autofigma-appdesign', 2, true), ('gm3', 'gm3-design-skill', 3, false), ('meter', 'argus-ai-usage', 4, false),
     ('library', 'ar-library', 5, true), ('store', 'huawei-store', 6, false), ('room', 'projects/choranomad-3d', 7, false), ('moon', 'lighting-design', 8, false);
 insert into folio.channels (code, name) values ('poster', '中文海报二维码');
 
