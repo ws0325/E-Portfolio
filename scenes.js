@@ -193,12 +193,19 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
         look();
     };
     const where = one('.where'), ways = where ? all('a', where) : []; // not every page has steps
+    // A browser asks for a lazy picture when it shows. For one that is still cut away that is too late on a slow connection, so a scene gets all of its own (in this language) a little earlier
+    const bring = (s) => {
+        if (s.got === document.documentElement.lang) return;
+        s.got = document.documentElement.lang;
+        all('img[loading="lazy"]', s.el).forEach((m) => { if (m.getClientRects().length) m.loading = 'eager'; });
+    };
     const look = () => {
         const vh = innerHeight, on = wsStops.paged && wsStops.turn(), mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
         where?.classList.toggle('here', !!step);
         if (step) ways.forEach((a, i) => { if (i + 1 === +step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
         for (const s of scenes) {
             const b = s.el.getBoundingClientRect(), n = beats(s);
+            if (b.top < vh * 2 && b.bottom > -vh) bring(s);
             if (b.bottom < 0 || b.top > vh) { // gone: next time it plays again
                 if (s.beat >= 0) { stop(s); s.beat = -1; s.el.classList.remove('on'); all('.here, .grown', s.picture).forEach((el) => { if (!keep || !el.closest(keep)) el.classList.remove('here', 'grown'); }); s.texts.forEach((t) => t.classList.remove('now')); }
                 continue;
