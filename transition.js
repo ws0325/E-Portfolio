@@ -5,6 +5,7 @@
     const root = document.documentElement;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const zh = () => { try { return localStorage.getItem('ws-portfolio-lang') === 'zh'; } catch { return root.lang.startsWith('zh'); } };
+    if (zh()) root.lang = 'zh-CN'; // before the first picture, so only the screens in this language are fetched (app.js changes the words later)
     const pause = (ms) => new Promise((done) => setTimeout(done, ms));
     // Before the scripts of a page have run, its parts lie in other places and may be in the other language. html.unready, set in the
     // head, hides them until the last script of the page says so. app.js and works.js begin at ws:built and not at DOMContentLoaded,

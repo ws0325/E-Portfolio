@@ -1,4 +1,4 @@
-// The case studies, scene by scene (ar-library.html, huawei-store.html). Every scene stays in place for a while (.hold is sticky). As soon as
+// The case studies, scene by scene (ar-library.html, huawei-store.html, elective-guide.html). Every scene stays in place for a while (.hold is sticky). As soon as
 // it is there its picture plays by itself to the end, so nothing ever stops halfway; a scene with several beats (data-beats) goes on to the
 // next one with the scrolling. On touch screens the words of the beats move with the finger, and stops.js says which beat is on. In the page: <section class="scene" data-scene="name" data-step="1" data-beats="2" data-tall="3">, with .hold,
 // .words and .picture in it (data-tall: the beats on upright phones). Without the script everything is plain text.
@@ -192,10 +192,10 @@ window.wsScenes = (build, { before = () => [], keep = '' } = {}) => {
         }), ...all('.part, .onward').flatMap((el) => wsStops.cover(el).map(at(el.className)))]);
         look();
     };
-    const where = one('.where'), ways = all('a', where);
+    const where = one('.where'), ways = where ? all('a', where) : []; // not every page has steps
     const look = () => {
         const vh = innerHeight, on = wsStops.paged && wsStops.turn(), mid = scenes.find((s) => { const b = s.el.getBoundingClientRect(); return b.top <= vh / 2 && b.bottom > vh / 2; }), step = mid?.el.dataset.step;
-        where.classList.toggle('here', !!step);
+        where?.classList.toggle('here', !!step);
         if (step) ways.forEach((a, i) => { if (i + 1 === +step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
         for (const s of scenes) {
             const b = s.el.getBoundingClientRect(), n = beats(s);

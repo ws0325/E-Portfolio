@@ -113,13 +113,19 @@ const star = (x, y, s = 1) => line(`M${x} ${y - 9 * s} v${18 * s} M${x - 9 * s} 
 // ---- The scenes, 800 x 600 each
 const scenes = {
     // The guide: he goes down the list with the magnifier, and what he looks at is a course without an exam. The phone has the shape
-    // of a real one and stands on the line. on: the orange row, y: how far the lens has moved (79 is one row), way: it is between two rows
+    // of a real one and stands on the line; the row of filters, the circles and the bars are those of the guide.
+    // on: the orange row, y: how far the lens has moved (79 is one row), way: it is between two rows
     guide: (m = {}) => {
         const up = -262 + (m.y ?? 0), tick = (x, y, k) => line(`M${x - 17 * k} ${y} l${12 * k} ${13 * k} l${22 * k}-${27 * k}`, 8 * k);
-        const row = (i) => { const y = -396 + i * 84, on = i === (m.on ?? 1); return box(-88, y, 176, 68, 14, on ? O : W, on ? LW : 3) + bars(-72, y + 26, 50) + (on ? tick(36, y + 34, 1) : line(`M48 ${y + 34} h22`)); };
+        const row = (i) => {
+            const y = -396 + i * 84, on = i === (m.on ?? 1), exam = i > 2;
+            return `${on ? box(-95, y - 1, 190, 72, 12, O) : ''}${line(`M-80 ${y + 17} h${[62, 50, 70, 54][i]}`, 6)}${dot(72, y + 17, 7, exam ? K : W, 3.5)}${box(-80, y + 36, 160, 20, 6, W, 3.5)}${exam ? flat(8, y + 36, 72, 20, 6, K) : ''}`
+                + [[96, 136], [64, 128], [48, 96], [40, 88]][i].map((x) => line(`M${x - 80} ${y + 36} v20`, 3.5)).join('');
+        };
         return `${ground()}
-        ${at(285, 540, 1, `${box(-114, -480, 228, 480, 40, K)}${flat(-102, -468, 204, 456, 29, W)}${flat(-30, -455, 60, 17, 9, K)}${line('M-84-418 h72', 6)}${[0, 1, 2, 3].map(row).join('')}
-            ${box(-88, -58, 176, 32, 16, W, 3)}${flat(-84, -54, 64, 24, 12, K)}${line('M6-42 h16 M52-42 h16')}`)}
+        ${at(285, 540, 1, `${box(-114, -480, 228, 480, 40, K)}${flat(-102, -468, 204, 456, 29, W)}${flat(-30, -455, 60, 17, 9, K)}
+            ${box(-88, -430, 176, 24, 7, W, 3.5)}${flat(-88, -430, 44, 24, 7, K)}${[0, 44].map((x) => line(`M${x}-430 v24`, 3.5)).join('')}${[0, 1, 2, 3].map(row).join('')}
+            ${line('M-88-60 H88', 3)}${flat(-68, -48, 22, 18, 5, K)}${dot(0, -39, 9, W, 3.5)}${dot(52, -39, 8, W, 3.5)}${dot(65, -39, 8, W, 3.5)}`)}
         ${at(548, 540, 1.06, man({ l: [-84, -200 + (m.y ?? 0) * 0.5, -122, up], tilt: -(m.y ?? 0) * 0.07, blink: m.blink, hold: at(-122, up, 1, m.way ? glass : `<circle cx="-92" cy="0" r="50" fill="${O}"/>${glass}${tick(-92, 1, 1.5)}`) }))}`;
     },
 
