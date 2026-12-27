@@ -500,12 +500,18 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
     },
-    // The Argus page (argus.js says which drawing is there). In the evening he pulls the cord of the lamp; the page draws the cord on above him
-    blind: {
-        size: [340, 500], foot: [186, 485], still: true,
-        draw: ({ y = -262, elbow = -214, r, ...m }) => line(`M-92-500 V${y + 20}`, 4.5) + dot(-92, y + 32, 12, O)
-            + man({ l: [-106, elbow, -92, y], r, ...m }),
-        drawings: [{ tilt: -2 }, { y: -376, elbow: -312, tilt: -6 }, { y: -318, elbow: -272, tilt: -1 }, { y: -250, tilt: 3 }, { y: -192, tilt: 6, up: -8 }, { tilt: -2, blink: true }],
+    // The Argus page (argus.js says which drawing is there). In bed he pulls the cord of the lamp and sleeps until it is morning; the page draws the lamp
+    bed: {
+        size: [600, 470], foot: [170, 455], still: true,
+        draw: ({ y, elbow = -214, asleep, zz = 0, ...m }) => `${line('M-124 0 V-206', 15)}${line('M-124-4 V-202', 5, W)}${box(-112, -154, 104, 52, 20, W)}
+            ${line(`M-62-455 V${(y ?? -296) + 64}`, 4.5)}${dot(-62, (y ?? -296) + 76, 12, O)}
+            ${asleep ? at(318, -126, 1, man({ legs: [], dx: 0, l: [-70, -206, -6, -196], r: [70, -206, 6, -196], both: true, blink: true, mouth: 'flat' }), -90) + word(-4, -216 - zz * 6, 'z', 40) + word(32, -252 - zz * 10, 'z', 54)
+                : at(30, 44, 1, man({ legs: [], r: [84, -200, 60, -168], both: true, ...(y === undefined ? {} : { l: [-106, elbow, -92, y] }), ...m }))}
+            ${shape(asleep ? `M20-100 C8-164 14-${208 + zz * 4} 84-${206 + zz * 4} C160-${204 + zz * 3} 190-152 262-146 S330-168 352-158 Q376-146 374-100Z` : 'M-22-100 C-26-128-8-142 30-142 C110-142 190-150 262-146 S330-168 352-158 Q376-146 374-100Z', O)}
+            ${box(-120, -104, 504, 48, 12, W)}${box(-132, -58, 528, 24, 6, G)}${line('M-112-34 V-4 M376-34 V-4', 10)}`,
+        // 0 and 1 he holds the cord, 2 and 3 pulls it, 4 has let go; 5 and 6 asleep; 7 and 8 he stretches, 9 awake, 10 blinks
+        drawings: [{ y: -262, tilt: -2 }, { y: -346, elbow: -300, tilt: -5 }, { y: -262, tilt: 2 }, { y: -204, tilt: 5 }, { tilt: -2 }, { asleep: true }, { asleep: true, zz: 1 },
+            ...[-4, 4].map((tilt) => ({ l: [-116, -300, -78 - tilt * 2, -384], r: [116, -300, 78 - tilt * 2, -384], tilt, blink: true, mouth: 'open' })), { dx: 12, d: 1, high: 8, tilt: 3 }, { dx: 12, d: 1, high: 8, tilt: 3, blink: true }],
     },
     // In the middle of the work the quota is used up: the light on the laptop goes out, and he with it
     stuck: {
@@ -521,12 +527,12 @@ const films = {
         draw: ({ sip, warm = 0, hail, ...m }) => {
             const [x, y] = sip ? [40, -318] : [84, -224];
             return `${box(-58, -88, 116, 88, 5, W)}${line('M-58-62 h116', 4)}
-                ${at(0, 46, 1, man({ sits: true, both: true, dx: 12, d: 1, legs: [[104, -148, 112, -60], [84, -140, 76, -60]], l: [-104, -212, -60, -166], r: sip ? [110, -262, x + 8, y] : [96, -206, x, y], mouth: hail ? 'open' : '', ...m,
+                ${at(0, 46, 1, man({ sits: true, both: true, dx: 12, d: 1, legs: [[104, -148, 112, -60], [84, -140, 76, -60]], l: [-104, -212, -60, -166], r: sip ? [110, -262, x + 8, y] : [96, -206, x, y], mouth: hail === true ? 'open' : '', ...m,
                     hold: at(x, y, 1, shape('M-17-24 H19 L15 16 H-13Z', O) + (sip ? '' : line(`M-5 ${-38 - warm} q-7-8 0-16 q7-8 0-16 M9 ${-40 - warm} q-7-8 0-16`, 3.6)), sip ? -34 : 0) }))}
-                ${hail ? line('M2-478 V-440', 10, O) + line('M2-419 V-418', 11, O) : ''}`;
+                ${hail === 'done' ? line('M-22-450 l16 17 l32-38', 11, O) : hail ? line('M2-478 V-440', 10, O) + line('M2-419 V-418', 11, O) : ''}`;
         },
-        // 0 and 1 the coffee steams, 2 he drinks, 3 and 4 he looks up, 5 and 6 he looks up: there is something
-        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { high: 10, tilt: -4 }, { high: 10, tilt: -4, warm: 5, blink: true }, { hail: true, high: 10, tilt: -5 }, { hail: true, high: 10, tilt: -2, warm: 5 }],
+        // 0 and 1 the coffee steams, 2 he drinks, 3 and 4 he looks up, 5 and 6 he looks up: there is something, 7 and 8: it is done
+        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { high: 10, tilt: -4 }, { high: 10, tilt: -4, warm: 5, blink: true }, { hail: true, high: 10, tilt: -5 }, { hail: true, high: 10, tilt: -2, warm: 5 }, { hail: 'done', high: 10, tilt: -5 }, { hail: 'done', high: 10, tilt: -2, warm: 5 }],
     },
     // Codex and Claude Code, the one who has the work, and the box on its way through the air
     codex: WORKER(1, 'codex'),

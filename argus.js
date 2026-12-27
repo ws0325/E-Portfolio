@@ -1,5 +1,5 @@
 // Project page for Argus AI Usage: what its pictures do and what the notch says meanwhile (notch.js); scenes.js says when. The page is a Mac's screen for
-// one day of work with two tools: Codex on the left and Claude Code on the right, everywhere. The figures are strips of drawings (design/figures.js).
+// one day of work: Codex on the left and Claude Code on the right, everywhere. The figures are strips of drawings (design/figures.js).
 (() => {
     const root = document.documentElement, one = (what) => document.querySelector(what), notch = window.wsNotch;
     const zh = () => root.lang.startsWith('zh'), say = (en, cn) => (zh() ? cn : en);
@@ -12,9 +12,9 @@
 
     // ---- The main window: the app itself in a frame, with its own sample data (argus-app/). On phones it is a picture of that window, as wide as on a computer
     const win = one('.win'), shelf = win.querySelector('div'), still = matchMedia('(max-width: 619px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape)');
-    let frame = null, awake = false; // awake: somebody works in it, so a wheel moves what is in it
+    let frame = null, awake = false, asked = null; // awake: somebody works in it, so a wheel moves what is in it. asked: the page that the notch wants there
     const fit = () => {
-        const [w, h] = [win.offsetWidth, win.offsetHeight - 30], z = Math.min(0.92, Math.max(0.5, w / (notch.small.matches ? 860 : 1380)));
+        const [w, h] = [win.offsetWidth, win.offsetHeight], z = Math.min(0.92, Math.max(0.5, w / (notch.small.matches ? 860 : 1380)));
         if (frame) Object.assign(frame.style, { width: `${w / z}px`, height: `${h / z}px`, transform: `scale(${z})` });
     };
     const load = () => {
@@ -25,6 +25,7 @@
             const inner = frame.contentWindow;
             let busy = -1e9;
             inner.addEventListener('pointerdown', () => { awake = true; });
+            if (asked !== null) inner.argusGo(asked);
             inner.addEventListener('wheel', (e) => { // the page goes on when somebody only passes by
                 const d = e.deltaY, room = (el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(inner.getComputedStyle(el).overflowY) && (d > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0);
                 let el = e.target;
@@ -78,7 +79,7 @@
         };
         const times = (n, ...pages) => Array.from({ length: n }, () => pages).flat();
         // Somebody stands there: x and floor are where his feet are, u is how many pixels one unit of the drawing has
-        const CELLS = { codex: [590, 200, 575], claude: [590, 200, 575], giver: [460, 165, 445], pointer: [480, 130, 465], coffee: [510, 130, 495], blind: [500, 186, 485], desks: [480, 210, 465], folder: [210, 120, 195], job: [110, 65, 55] };
+        const CELLS = { codex: [590, 200, 575], claude: [590, 200, 575], giver: [460, 165, 445], pointer: [480, 130, 465], coffee: [510, 130, 495], bed: [470, 170, 455], desks: [480, 210, 465], folder: [210, 120, 195], job: [110, 65, 55] };
         const stand = (el, name, x, floor, u) => { const [h, fx, fy] = CELLS[name]; Object.assign(el.style, { height: `${h * u}px`, left: `${x - fx * u}px`, top: `${floor - fy * u}px` }); };
 
         // ---- How large the notch is: as large as the bar leaves room for. edge: where the screen begins that it hangs from, on upright phones below the bar
@@ -88,10 +89,10 @@
             const [W, H] = [root.clientWidth, innerHeight], [a, b] = sides.map((el) => el.getBoundingClientRect()), free = 2 * Math.min(W / 2 - a.right, b.left - W / 2) - 36;
             if (!notch.small.matches) {
                 const small = clamp(W / 1150, 1, 1.35);
-                return { edge: 0, big: clamp(Math.min(free / 265, H / 330), 1, 2.6), ks: { bare: small, idle: small, hover: clamp(Math.min(free / 515, H / 480), 0.8, 1.7), open: clamp(Math.min(free / 596, (H * 0.42) / 252), 0.8, 1.5) } };
+                return { edge: 0, big: clamp(Math.min(free / 425, H / 330), 1, 2.6), ks: { bare: small, idle: small, hover: clamp(Math.min(free / 553, H / 480), 0.8, 1.6), open: clamp(Math.min(free / 640, (H * 0.43) / 304), 0.75, 1.35) } };
             }
             const flat = W > H, room = flat ? free : W - 18, tablet = !flat && W >= 620, small = tablet ? 1.3 : 1;
-            return { edge: flat ? 0 : bar.offsetHeight + 4, big: Math.min(flat ? 1.5 : tablet ? 3.2 : 2.3, room / 138), ks: { bare: small, idle: small, hover: Math.min(tablet ? 1.6 : 1.1, room / 372), open: flat || tablet ? Math.min(1.25, Math.max(0.7, room / 596), flat ? (H - 96) / 252 : 9) : 1 } };
+            return { edge: flat ? 0 : bar.offsetHeight + 4, big: Math.min(flat ? 1.3 : tablet ? 2.4 : 1.6, room / 280), ks: { bare: small, idle: small, hover: Math.min(tablet ? 1.6 : 1.1, room / 372), open: flat || tablet ? Math.min(1.25, Math.max(0.7, room / 640), flat ? (H - 92) / 304 : 9) : 1 } };
         };
         let stage = null;
         const pose = (s, phase, more = {}) => s === stage && notch.pose(phase, { ks: { ...look.ks, ...(more.big && { bare: look.big, idle: look.big }) }, keep: more.keep, sudden: more.sudden });
@@ -134,7 +135,7 @@
                 book(s, s.he, [...times(2, [0, wait / 4], [1, wait / 4]), [2, 2400], [fresh === 'claude' ? 1 : 0, 900]]);
                 book(s, out, [], [[7, 900], [8, 900]]);
                 book(s, up, [], [[0, 2300], [1, 140]]);
-                after(s, wait, () => { pose(s, 'idle', { keep: true }); if (s === stage) notch.pulse(); });
+                after(s, wait, () => { pose(s, 'idle', { keep: true }); if (s === stage) notch.bump(); });
                 after(s, wait + 700, () => pose(s, 'hover', { keep: true }));
                 after(s, wait + 1300, () => book(s, out, times(3, [9, 220], [10, 220]), [[7, 900], [8, 900]]));
                 after(s, wait + 1900, () => book(s, up, times(3, [2, 220], [3, 220]), [[0, 2300], [1, 140]]));
@@ -172,15 +173,16 @@
                 },
             },
 
-            // One look: the rings fill, and past 80 % the one of Codex turns yellow
+            // One look: the rings fill, orange and then red. And later: he has given the work away and drinks his coffee, and up there he sees who is at it and who is done
             look: {
-                make(s) { s.he = one('.coffee', s.picture); s.marks = all('.mark', s.picture); },
+                make(s) { s.he = one('.coffee', s.picture); s.marks = all('.mark', s.picture); s.says = s.marks.map((el) => one('b', el)); },
                 lay(s) {
                     const low = reach('idle', true), small = notch.small.matches, gap = small ? 22 : 34;
                     s.el.style.setProperty('--reach', `${low + gap + s.marks[0].offsetHeight - (small ? 4 : 18)}px`);
-                    const [w, h] = size(s), up = s.picture.offsetTop, x = middle(s), off = (small ? 33 : 110.5) * look.big, half = root.clientWidth / 2 - 10;
+                    const [w, h] = size(s), up = s.picture.offsetTop, x = middle(s), off = (small ? 52 : 134) * look.big, half = root.clientWidth / 2 - 10;
+                    this.words(s, [say('Completed', '已完成'), say('Streaming', '生成中')]); // the longest, for their place
                     s.lines = s.marks.map((el, i) => {
-                        const side = i ? 1 : -1, at = x + side * off, to = x + side * Math.min(off + (small ? 18 : 0), half - el.offsetWidth / 2);
+                        const side = i ? 1 : -1, at = x + side * off, to = x + side * Math.min(off + (small ? 26 : 0), half - el.offsetWidth / 2);
                         put(el, { x: to, y: low + gap - up });
                         return wire(s.svg, curve([[to, low + gap - 3 - up], [mix(to, at, 0.4), low + gap * 0.55 - up], [at, low + 6 - up]]));
                     });
@@ -188,20 +190,38 @@
                     stand(s.he, 'coffee', w / 2 + 28 * u, floor, u);
                     ground(s, floor);
                 },
-                play(s) {
-                    begin(s, 'bare', { big: true });
-                    let high = false;
-                    const fill = (t) => {
-                        const used = [86, 46].map((v) => v * ease(t));
-                        tell(s, { used: { codex: [used[0], 21], claude: [used[1], 42] } });
-                        s.marks.forEach((el, i) => { one('b', el).textContent = `${Math.round(used[i])}%`; });
-                        if (used[0] >= 80 && !high) { high = true; book(s, s.he, times(2, [5, 420], [6, 420]), [[3, 1300], [0, 1100], [1, 500], [2, 900], [0, 700], [1, 500], [3, 1800], [4, 140]]); }
-                    };
-                    hide(s.marks);
-                    book(s, s.he, [], [[0, 520], [1, 520]]);
-                    after(s, 500, () => { fill(0); pose(s, 'idle', { big: true, keep: true }); });
-                    after(s, 750, () => { s.lines.forEach((l) => { put(l, { for: '0.4s' }); l.classList.add('grown'); }); show(s.marks); });
-                    after(s, 1000, () => { book(s, s.he, [[3, 6000]]); during(s, 2100, fill); });
+                words(s, what) { s.says.forEach((el, i) => { el.textContent = what[i]; }); },
+                play(s, beat) {
+                    const seen = [[3, 1300], [0, 1100], [1, 500], [2, 900], [0, 700], [1, 500], [3, 1800], [4, 140]], sips = [[0, 520], [1, 520], [0, 520], [2, 1100], [0, 620], [1, 520]];
+                    begin(s, beat ? 'idle' : 'bare', { big: true });
+                    if (!beat) {
+                        let far = 0;
+                        const fill = (t) => {
+                            const used = [86, 46].map((v) => v * ease(t));
+                            tell(s, { used: { codex: [used[0], 21], claude: [used[1], 42], gemini: [26, 54] } });
+                            this.words(s, used.map((v) => `${Math.round(v)}%`));
+                            if (used[0] >= 85 && !far) { far = 1; book(s, s.he, times(2, [5, 420], [6, 420]), seen); }
+                        };
+                        hide(s.marks);
+                        book(s, s.he, [], [[0, 520], [1, 520]]);
+                        after(s, 500, () => { fill(0); pose(s, 'idle', { big: true, keep: true }); });
+                        after(s, 750, () => { s.lines.forEach((l) => { put(l, { for: '0.4s' }); l.classList.add('grown'); }); show(s.marks); });
+                        after(s, 1000, () => { book(s, s.he, [[3, 6000]]); during(s, 2100, fill); });
+                        return;
+                    }
+                    // Codex has a small job and Claude Code a big one
+                    const WORDS = { thinking: ['Thinking', '思考中'], streaming: ['Streaming', '生成中'], completed: ['Completed', '已完成'] }, codex = { tool: 'codex', model: 'gpt-6.1-sol', state: 'thinking', since: 4, tokens: 1840 }, claude = { tool: 'claude', model: 'claude-sonnet-5-6', state: 'thinking', since: 2, tokens: 9200 };
+                    const go = (...more) => { [codex, claude].forEach((c, i) => Object.assign(c, more[i])); tell(s, { used: { codex: [12, 24], claude: [46, 42], gemini: [26, 54] }, reset: { codex: [262, 3000], claude: [85, 5040], gemini: [225, 7560] }, sessions: [codex, claude] }); this.words(s, [codex, claude].map((c) => say(...WORDS[c.state]))); };
+                    s.lines.forEach((l) => l.classList.add('grown')); show(s.marks);
+                    book(s, s.he, [], sips);
+                    if (calm.matches) { go({ state: 'completed', rate: 83 }, { state: 'streaming', rate: 48 }); return; }
+                    go();
+                    after(s, 1500, () => go({ state: 'streaming', rate: 76 }));
+                    after(s, 2500, () => go({}, { state: 'streaming', rate: 41 }));
+                    [[79, 46], [85, 52], [83, 48]].forEach(([a, b], i) => after(s, 3300 + i * 900, () => go({ rate: a, tokens: 3400 + i * 1900 }, { rate: b, tokens: 11800 + i * 2300 })));
+                    after(s, 6000, () => { go({ state: 'completed' }); if (s === stage) notch.bump(); });
+                    after(s, 6400, () => book(s, s.he, times(3, [7, 420], [8, 420]), [[3, 1200], ...sips]));
+                    [50, 47, 49, 48].forEach((b, i) => after(s, 7000 + i * 1100, () => go({}, { rate: b })));
                 },
             },
 
@@ -215,7 +235,7 @@
                     const [w, h] = size(s), up = s.picture.offsetTop, tall = upright.matches, small = notch.small.matches, x = middle(s), half = (notch.outline('hover', 2).w * look.ks.hover) / 2, floor = h - 5;
                     const left = innerHeight - open - (small ? s.texts[1].offsetHeight + 60 : 62); // what is left of the page below the panel and, on upright screens, its words
                     s.el.classList.toggle('alone', small && (!tall || left < 300)); // the panel has the page for itself
-                    const u = tall ? Math.min(w / 610, (h - 60) / 700, s.el.matches('.alone') ? 9 : left / 590) : Math.min(0.8 * most(), w / 640, small ? (h - 8) / 640 : left / 590), pole = tall ? w - 12 : clamp(x + half * 0.62, 150 * u, w * 0.46);
+                    const u = tall ? Math.min(w / 610, (h - 60) / 700, s.el.matches('.alone') ? 9 : left / 590) : Math.min(0.8 * most(), w / 640, small ? (h - 70) / 600 : left / 590), pole = tall ? w - 12 : clamp(x + half * 0.62, 150 * u, w * 0.46);
                     const mate = tall ? w * 0.29 : mix(pole, w, 0.6), wide = clamp(Math.min(h - 610 * u, h * 0.19) - 8, 54, 138), top = floor - 465 * u;
                     stand(s.he, 'pointer', pole - 67.6 * u, floor, u);
                     stand(s.mate, 'codex', mate, floor, u);
@@ -238,6 +258,7 @@
                         hide(s.clock);
                         put(s.pole, { tip: s.tips.hover });
                         book(s, s.he, [[0, 380], [2, 220]], look);
+                        tell(s, { sessions: [{ tool: 'claude', model: 'claude-sonnet-5-6', state: 'streaming', rate: 48, since: 36, tokens: 21100 }, { tool: 'gemini', model: 'gemini-3-pro', state: 'thinking', since: 3, tokens: 1280 }, { tool: 'codex', model: 'gpt-6.1-sol', state: 'completed', rate: 83, since: 42, tokens: 7350 }] });
                         after(s, 520, () => { pose(s, 'open', { keep: true }); put(s.pole, { tip: s.tips.open }); });
                         return;
                     }
@@ -261,10 +282,10 @@
                     room(s, 'idle');
                     const [w, h] = size(s);
                     if (still.matches) { // the two sums that answer the question come out of it, so large that they can be read
-                        const low = s.sums.offsetHeight, wide = Math.min(w, (h - low * 0.72) / 0.65), k = wide / 1100;
+                        const low = s.sums.offsetHeight, wide = Math.min(w, (h - low * 0.72) / 0.65), k = wide / 1380;
                         put(s.shot, { wide, y: Math.max(0, (h - wide * 0.65 - low * 0.72) / 2) });
-                        put(s.sums, { fx: (865 - 550) * k, fy: -(wide * 0.65 + low * 0.22 - 480 * k), fk: String((420 * k) / s.sums.offsetWidth) }); // where they are in the picture
-                    } else { put(win, { wide: upright.matches ? w : Math.min(w, (h - 30) * 1.95) }); fit(); }
+                        put(s.sums, { fx: (861 - 690) * k, fy: -(wide * 0.65 + low * 0.22 - 482 * k), fk: String((640 * k) / s.sums.offsetWidth) }); // where they are in the picture
+                    } else { put(win, { wide: upright.matches ? w : Math.min(w, h * 1.78) }); fit(); }
                 },
                 play(s) {
                     begin(s, 'idle');
@@ -276,10 +297,12 @@
 
             // By day at the Mac, in the evening at the other computer. What was used flies into the same folder, and what both have seen counts once
             both: {
-                make(s) { s.desks = all('.desks', s.picture); s.folder = one('.folder', s.picture); s.sky = [one('.sun', s.picture), one('.moon', s.picture)]; s.tally = all('.tally', s.picture); s.canvas = one('canvas', s.picture); s.pen = s.canvas.getContext('2d'); },
+                make(s) { s.desks = all('.desks', s.picture); s.folder = one('.folder', s.picture); s.sky = [one('.sun', s.picture), one('.moon', s.picture)]; s.tally = all('.tally', s.picture); s.bar = one('.taskbar', s.picture); s.canvas = one('canvas', s.picture); s.pen = s.canvas.getContext('2d'); },
                 lay(s) {
                     room(s, 'idle');
-                    const [w, h] = size(s), tall = upright.matches, name = s.tally[0].offsetHeight + 12, dpr = Math.min(3, devicePixelRatio || 1), floor = h - name;
+                    const [w, h] = size(s), tall = upright.matches, small = notch.small.matches, k = small && Math.min(w, innerHeight) < 600 ? 0.82 : 1.1, over = 44 * k + (small ? 12 : 18), name = s.tally[0].offsetHeight + 12 + over, dpr = Math.min(3, devicePixelRatio || 1), floor = h - name; // over: the names stand above the bar
+                    const here = s.picture.getBoundingClientRect(), hold = s.el.querySelector('.hold').getBoundingClientRect();
+                    put(s.bar, { x: (small ? 14 : 22) - here.left, y: here.bottom - hold.bottom + (small ? 10 : 20), k: String(k) });
                     const u = tall ? Math.min(w / 880, (h * 0.42) / 480) : Math.min((h - name) / 560, w / 1330, most()), v = tall ? Math.min(w / 420, (h * 0.34) / 210) : u * 1.05, x = tall ? [215 * u, w - 215 * u] : [w / 2 - Math.min(w * 0.35, 520 * u), w / 2 + Math.min(w * 0.35, 520 * u)];
                     const base = tall ? 210 * v + 34 : floor;
                     s.desks.forEach((el, i) => { stand(el, 'desks', x[i], floor, u); put(s.tally[i], { x: x[i], floor }); });
@@ -312,14 +335,16 @@
                         this.sheets(s, all.filter((k) => k > 0 && k < 1).map((k) => [desk, ease(k)]));
                         upto(all.filter((k) => k >= 1).length / many);
                     }, done);
-                    hide(s.sky); draw(s.folder, 0); this.sheets(s, []); count(0, 0);
-                    if (calm.matches) { count(MAC, PC); draw(s.folder, 5); draw(s.desks[0], 0); draw(s.desks[1], 7); show(s.sky); return; }
+                    hide(s.sky, s.bar); draw(s.folder, 0); this.sheets(s, []); count(0, 0);
+                    if (calm.matches) { count(MAC, PC); draw(s.folder, 5); draw(s.desks[0], 0); draw(s.desks[1], 4); show(s.sky, s.bar); return; }
                     const types = (el, k) => book(s, el, [], [...times(5, [k, 200], [k + 1, 200]), [k, 500], [k + 2, 130]]);
                     types(s.desks[0], 0); draw(s.desks[1], 7);
                     after(s, 250, () => show(s.sky[0]));
                     after(s, 900, () => stream(0, 14, 2300, (k) => { count(Math.round((MAC - 1) * k), 0); draw(s.folder, Math.round(3 * k)); }, () => {
                         hide(s.sky[0]); book(s, s.desks[0], [[3, 1]]);
+                        after(s, 350, () => pose(s, 'gone', { keep: true })); // the Mac is asleep, and the page is the screen of the other computer
                         after(s, 500, () => { show(s.sky[1]); types(s.desks[1], 4); });
+                        after(s, 900, () => show(s.bar));
                         after(s, 1200, () => stream(1, 7, 1500, (k) => { count(MAC - 1, Math.round(PC * k)); draw(s.folder, 3 + Math.round(k)); }, () => {
                             after(s, 700, () => during(s, 1500, (t) => this.sheets(s, t < 1 ? [[0, ease(t), true], [1, ease(t), true]] : []), () => { count(MAC, PC); draw(s.folder, 5); s.tally[2].animate({ scale: [1, 1.24, 1] }, 420); }));
                         }));
@@ -341,7 +366,7 @@
                     after(s, 2200, () => s.log.classList.add('kept'));
                     if (calm.matches) return;
                     after(s, 2900, () => this.fly(s));
-                    after(s, 3750, () => s === stage && notch.pulse());
+                    after(s, 3750, () => s === stage && notch.bump());
                     after(s, 6400, () => hide(lines));
                     after(s, 6750, () => this.next(s));
                 },
@@ -357,25 +382,45 @@
                 },
             },
 
-            // He turns off the light, and the page goes dark. The rings beside the notch are all that is left, and then they go out as well
-            quiet: {
-                make(s) { s.lamp = one('.lamp', s.picture); s.he = one('.blind', s.picture); s.eyes = one('.eyes', s.picture); },
+            // A reset for everybody is announced for eight o'clock. He turns off the light and sleeps, the dial counts on in the dark, and when it is through it is morning
+            reset: {
+                make(s) {
+                    s.lamp = one('.lamp', s.picture); s.he = one('.bed', s.picture); s.dial = one('.notice', s.picture); s.says = ['small', 'b'].map((what) => one(what, s.dial));
+                    one('svg', s.dial).innerHTML = Array.from({ length: 72 }, (_, i) => `<line x1="120" y1="25" x2="120" y2="9" transform="rotate(${i * 5} 120 120)"/>`).join('');
+                    s.ticks = all('line', s.dial);
+                },
                 lay(s) {
                     room(s, 'idle');
-                    const [w, h] = size(s), u = Math.min(h / 768, w / 470, 0.9 * most()), floor = h - 5, x = w / 2 - 236 * u;
+                    const [w, h] = size(s), small = notch.small.matches, u = Math.min(h / 768, w / (small ? 700 : 730), 0.92 * most()), floor = h - 5, x = w / 2 - 350 * u, bed = x + 312 * u, wide = 330 * u;
                     put(s.lamp, { x, y: floor - 752 * u, wide: 360 * u, high: 760 * u });
-                    stand(s.he, 'blind', x + 342 * u, floor, u);
-                    put(s.eyes, { x: x + 156 * u, y: floor - 485 * u, wide: 340 * u, high: 500 * u });
-                    wire(s.svg, [[x + 250 * u, floor - 606 * u], [x + 250 * u, floor - 484 * u]], '', false);
+                    stand(s.he, 'bed', bed, floor, u);
+                    put(s.dial, { x: bed + 226 * u - wide / 2, y: floor - 700 * u, wide, high: wide });
+                    wire(s.svg, [[x + 250 * u, floor - 606 * u], [x + 250 * u, floor - 454 * u]], '', false);
                     ground(s, floor);
                 },
+                turn(s, sec) { // so many seconds are left
+                    const lit = sec ? Math.max(1, Math.round((sec / 82080) * 72)) : 72, two = (n) => String(Math.floor(n)).padStart(2, '0');
+                    s.dial.classList.toggle('done', !sec);
+                    s.ticks.forEach((l, i) => { l.setAttribute('class', i >= lit ? '' : sec && i === lit - 1 ? 'lit tip' : 'lit'); l.style.setProperty('--a', sec ? (0.42 + (0.58 * (i + 1)) / lit).toFixed(2) : 1); });
+                    s.says[0].textContent = sec ? say('Until deadline', '距预告截止') : say('At 8:00 am', '早上 8 点');
+                    s.says[1].textContent = sec ? [sec / 3600, (sec / 60) % 60, sec % 60].map(two).join(':') : say('Reset complete', '已经重置');
+                    const passed = Math.floor(1227 - sec / 60); // it is 23:12 when he goes to bed
+                    if (passed !== s.passed) { s.passed = passed; tell(s, { passed, used: { codex: sec ? [71, 64] : [0, 0], claude: sec ? [33, 55] : [0, 55], gemini: [12, 58] }, reset: { codex: sec ? [1300, 2600] : [1527, 11300], claude: [1400, 5040], gemini: [1450, 7560] } }); }
+                },
                 play(s) {
+                    const LEFT = 8 * 3600 + 47 * 60 + 12, wake = () => { s.lamp.classList.add('off'); book(s, s.he, times(3, [7, 520], [8, 520]), [[9, 2400], [10, 140]]); };
                     begin(s, 'idle');
-                    book(s, s.he, [[0, 1500], [1, 300], [2, 120], [3, 120], [4, 500]], [[0, 2600], [5, 140]]);
-                    if (calm.matches) { tell(s, { on: [] }); return; }
-                    after(s, 2050, () => dark(s));
-                    after(s, 3500, () => tell(s, { on: ['codex'] }));
-                    after(s, 4700, () => tell(s, { on: [] }));
+                    s.passed = undefined; s.lamp.classList.remove('off');
+                    if (calm.matches) { this.turn(s, 0); wake(); return; }
+                    this.turn(s, LEFT);
+                    [1, 2].forEach((n) => after(s, n * 1000, () => this.turn(s, LEFT - n)));
+                    book(s, s.he, [[4, 1000], [0, 420], [1, 300], [2, 120], [3, 420], [2, 160], [4, 700]], [[5, 900], [6, 900]]);
+                    after(s, 1960, () => dark(s));
+                    after(s, 3900, () => during(s, 5200, (t) => this.turn(s, Math.round((LEFT - 3) * (1 - ease(t)))), () => {
+                        if (s !== stage) return;
+                        night(false); notch.bump(); wake();
+                        s.dial.animate({ scale: [1, 1.08, 1] }, { duration: 520, easing: 'ease-out' });
+                    }));
                 },
                 gone(s) { if (s === stage) night(false); },
             },
@@ -386,8 +431,8 @@
                 lay(s) { room(s, 'hover'); crew.lay(s, 'claude'); },
                 play(s) {
                     begin(s, 'bare');
-                    // It is 14:13: Codex has rested, and Claude Code has done the work
-                    tell(s, { passed: 160, used: { codex: [6, 22], claude: [91, 51] }, reset: { codex: [444, 3300], claude: [385, 5040] }, seen: { codex: [[79, 83, 86, 86, 0, 0, 2, 6], [19, 20, 21, 21, 21, 21, 21, 22]], claude: [[38, 46, 55, 63, 72, 80, 86, 91], [41, 42, 44, 45, 47, 48, 50, 51]] }, sums: { codex: [[735200, 0.92, 6], [16497200, 23.78, 131]], claude: [[1503600, 3.71, 11], [18399700, 43.64, 136]] }, all: [2498800, 5] });
+                    // It is the next morning, 10:21: Codex has everything back, and Claude Code has done the work
+                    tell(s, { passed: 1368, used: { codex: [6, 3], claude: [91, 58], gemini: [4, 59] }, reset: { codex: [1560, 11300], claude: [1451, 5040], gemini: [1590, 7560] }, seen: { codex: [[0, 0, 1, 1, 3, 4, 4, 6], [0, 0, 1, 1, 2, 2, 2, 3]], claude: [[38, 46, 55, 63, 72, 80, 86, 91], [50, 51, 52, 53, 54, 56, 57, 58]], gemini: [[0, 0, 1, 2, 2, 3, 4, 4], [58, 58, 58, 58, 59, 59, 59, 59]] }, sums: { codex: [[46500, 0.06], [4748400, 7.15], [16497200, 23.78]], claude: [[810200, 1.97], [6068600, 14.5], [18399700, 43.64]], zcode: [[0, 0], [2931400, 4.11], [9539000, 13.43]] }, all: [856700, 2.03] });
                     crew.play.call(this, s, { tired: 'claude', fresh: 'codex', wait: 1600 });
                 },
             },
@@ -402,5 +447,9 @@
         }); }, { passive: true, capture: true });
         return plan;
     });
-    notch.hear((to) => { if (to === 'window') wsStops.to(scenes.find((s) => s.name === 'window').rests[0]); }); // “Dashboard” in the panel
+    notch.hear((to, route) => { // “Dashboard” in the panel, or something else of the window
+        if (to !== 'window') return;
+        asked = route; frame?.contentWindow.argusGo?.(route);
+        wsStops.to(scenes.find((s) => s.name === 'window').rests[0]);
+    });
 })();

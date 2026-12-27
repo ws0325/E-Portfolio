@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Argus AI Usage | Wang Sai</title>
-    <meta name="description" content="Claude Code and Codex, one on each side of the Mac’s notch: how much of the quota is used and when it resets, and what was used on Mac and Windows in one place.">
+    <meta name="description" content="Claude Code, Codex and Gemini in the Mac’s notch: how much of the quota is left, who is still writing and who is done, and what was used on Mac and Windows in one place.">
     <meta name="theme-color" content="#f4f1ec">
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -33,16 +33,15 @@
 
     <main>
         <!-- The page is the screen of a Mac: its notch hangs at the top all the way down and is live (notch.js). One day with it: who gets the next big job,
-             how it used to be, a look, pointing, a click, what it was worth, a second computer in the evening, what is written down, lights out, and the next
-             job. Every scene stays in its place while its picture plays once (scenes.js); argus.js has what moves. All usage is sample data, the same as in
-             the README of the app. -->
+             how it used to be, a look, a coffee while they work, pointing, a click, what it was worth, a second computer in the evening, what is written down, a night
+             in which a reset comes, and the next job. Every scene stays in its place while its picture plays once (scenes.js); argus.js has what moves. All usage is sample data. -->
         <section class="scene mid opening" data-scene="open">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
                         <h1>Argus AI Usage</h1>
                         <p class="say"><span data-i18n="u_say_1">One big refactor left. <b>Codex, or Claude Code?</b></span> <span style="--at: 3s" data-i18n="u_say_2">Look up, and you know.</span></p>
-                        <p class="by"><span data-i18n="u_by">AI quotas on both sides of the Mac’s notch. Designed and built on my own, December&nbsp;2026.</span> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                        <p class="by"><span data-i18n="u_by">It lives in the Mac’s notch and knows how much AI quota is left. Designed and built on my own, December&nbsp;2026.</span> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
                     </div>
                 </div>
                 <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film claude"></i><i class="film giver"></i><i class="film job"></i><p class="who">Codex</p><p class="who">Claude Code</p></div>
@@ -61,12 +60,16 @@
             </div>
         </section>
 
-        <section class="scene mid" data-scene="look">
+        <section class="scene mid" data-scene="look" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
                         <h2 data-i18n="u_loo_t">There was room beside the notch</h2>
-                        <p data-i18n="u_loo_p">One tool on each side. The ring shows how much of the five hours is used, and past 80% it turns yellow. One look is enough, there is nothing to open.</p>
+                        <p data-i18n="u_loo_p">One tool on each side. The ring shows how much of the five hours is used: orange from 65%, red from 85%. One look is enough, there is nothing to open.</p>
+                    </div>
+                    <div class="words">
+                        <h2 data-i18n="u_wor_t">Hand over the work and have a coffee</h2>
+                        <p data-i18n="u_wor_p">Who is thinking, who is writing and how fast, it all stands up there. A tick means that the job is done.</p>
                     </div>
                 </div>
                 <div class="picture" aria-hidden="true"><p class="mark">Codex <b></b></p><p class="mark">Claude Code <b></b></p><i class="film coffee"></i></div>
@@ -82,7 +85,7 @@
                     </div>
                     <div class="words">
                         <h2 data-i18n="u_cli_t">Click, and the rest comes out</h2>
-                        <p data-i18n="u_cli_p">The five hours, the week, today’s tokens and what they would cost at API prices. There are five ways to draw it. The panel is live, so try it.</p>
+                        <p data-i18n="u_cli_p">Every account with its two limits, what this week has cost, and who is still at work. There are five ways to draw it. The panel is live, so try it.</p>
                     </div>
                 </div>
                 <div class="picture" aria-hidden="true"><i class="pole"></i><i class="film pointer"></i><i class="film codex"></i><svg class="clock" viewBox="-60 -60 120 120"><circle r="54"/><path d="M0-46v6M0 46v-6M46 0h-6M-46 0h6"/><path class="h" d="M0 8V-27"/><path class="m" d="M0 10V-39"/><circle class="pin" r="4"/></svg></div>
@@ -97,7 +100,7 @@
                         <p data-i18n="u_win_p">At API prices, these two weeks would have cost $52.91. The main window has every tool, model and day. <span class="try">This is the app itself with sample data, so click around.</span></p>
                     </div>
                 </div>
-                <div class="picture"><section class="win" aria-label="The main window of Argus AI Usage, with sample data" data-zh="Argus AI Usage 主窗口，示例数据"><p aria-hidden="true"><i></i><i></i><i></i><b>Argus AI Usage</b></p><div></div><button type="button" data-i18n="u_win_h">Tap to try it</button></section><div class="shot"><img class="shot-en" src="images/argus/window-en.webp" alt="The main window of Argus AI Usage on a computer, with sample data" width="1210" height="787" loading="lazy"><img class="shot-zh" src="images/argus/window-zh.webp" alt="电脑上的 Argus AI Usage 主窗口，示例数据" width="1210" height="787" loading="lazy"><p class="sums"><span><i data-i18n="u_win_1">API equivalent</i> <b>$52.91</b></span><span><i data-i18n="u_win_2">Actual spend</i> <b>$20.00</b></span></p></div></div>
+                <div class="picture"><section class="win" aria-label="The main window of Argus AI Usage, with sample data" data-zh="Argus AI Usage 主窗口，示例数据"><div></div><button type="button" data-i18n="u_win_h">Tap to try it</button></section><div class="shot"><img class="shot-en" src="images/argus/window-en.webp" alt="The main window of Argus AI Usage on a computer, with sample data" width="1210" height="787" loading="lazy"><img class="shot-zh" src="images/argus/window-zh.webp" alt="电脑上的 Argus AI Usage 主窗口，示例数据" width="1210" height="787" loading="lazy"><p class="sums"><span><i data-i18n="u_win_1">API equivalent</i> <b>$52.91</b></span><span><i data-i18n="u_win_2">Actual spend</i> <b>$20.00</b></span></p></div></div>
             </div>
         </section>
 
@@ -106,10 +109,10 @@
                 <div class="texts">
                     <div class="words">
                         <h2 data-i18n="u_bot_t">A Mac by day, a PC by night, one ledger</h2>
-                        <p data-i18n="u_bot_p">Each computer keeps its own records. They meet in your own cloud folder or a private GitHub repository, and the same request counts once. There is no server of mine in between.</p>
+                        <p data-i18n="u_bot_p">Windows has no notch, so it waits in the lower left corner and comes out when a tool is at work. What both computers write down meets in your own cloud folder or a private GitHub repository, and the same request counts once.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><svg class="sun" viewBox="-60 -60 120 120"><circle r="27"/><path d="M0-40v-14M0 40v14M40 0h14M-40 0h-14M28-28l10-10M-28 28l-10 10M28 28l10 10M-28-28l-10-10"/></svg><svg class="moon" viewBox="-60 -60 120 120"><path d="M14-34A36 36 0 1 0 34 14A30 30 0 0 1 14-34Z"/></svg><i class="film desks"></i><i class="film desks"></i><canvas></canvas><i class="film folder"></i><p class="tally">Mac <b>0</b></p><p class="tally">Windows <b>0</b></p><p class="tally sum"><b>0</b></p></div>
+                <div class="picture" aria-hidden="true"><svg class="sun" viewBox="-60 -60 120 120"><circle r="27"/><path d="M0-40v-14M0 40v14M40 0h14M-40 0h-14M28-28l10-10M-28 28l-10 10M28 28l10 10M-28-28l-10-10"/></svg><svg class="moon" viewBox="-60 -60 120 120"><path d="M14-34A36 36 0 1 0 34 14A30 30 0 0 1 14-34Z"/></svg><i class="film desks"></i><i class="film desks"></i><canvas></canvas><i class="film folder"></i><p class="tally">Mac <b>0</b></p><p class="tally">Windows <b>0</b></p><p class="tally sum"><b>0</b></p><p class="taskbar"><i></i><span><img src="images/meter/codex.svg" width="20" height="20" alt="">31%</span><span><img src="images/meter/claude.svg" width="20" height="20" alt="">58%</span></p></div>
             </div>
         </section>
 
@@ -125,15 +128,15 @@
             </div>
         </section>
 
-        <section class="scene mid" data-scene="quiet">
+        <section class="scene mid" data-scene="reset">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_qui_t">You call it a day, and so does Argus</h2>
-                        <p data-i18n="u_qui_p">When neither tool is running, both sides of the notch fold away. In the background it takes 56&nbsp;MB of memory and 0.06% of the CPU, measured on an M1&nbsp;Pro.</p>
+                        <h2 data-i18n="u_res_t">You sleep, it waits up for the reset</h2>
+                        <p data-i18n="u_res_p">Now and then, Codex resets everybody’s quota early, usually with no more than a post on X. One Reset looks out for the post and counts down to the deadline. If you like, it sends you a notification.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><svg class="lamp" viewBox="0 0 360 760"><path class="glow" d="M166 146H282L392 748H56Z"/><path d="M76 748V180C76 76 122 36 196 36Q224 36 224 64M26 752H128"/><path class="shade" d="M204 64H244L282 146H166Z"/></svg><i class="film blind"></i><svg class="eyes" viewBox="0 0 340 500"><ellipse cx="160" cy="143" rx="5" ry="7"/><ellipse cx="190" cy="143" rx="5" ry="7"/></svg></div>
+                <div class="picture" aria-hidden="true"><svg class="lamp" viewBox="0 0 360 760"><path class="glow" d="M166 146H282L392 748H56Z"/><path d="M76 748V180C76 76 122 36 196 36Q224 36 224 64M26 752H128"/><path class="shade" d="M204 64H244L282 146H166Z"/></svg><i class="film bed"></i><div class="notice"><svg viewBox="0 0 240 240"></svg><p><small></small><b></b><span><img src="images/meter/codex.svg" width="16" height="16" alt="">Codex</span></p></div></div>
             </div>
         </section>
 
@@ -142,8 +145,8 @@
                 <div class="texts">
                     <div class="words">
                         <h2 data-i18n="u_end_t">The next refactor. Whose turn is it?</h2>
-                        <p data-i18n="u_end_p">Look up. For macOS&nbsp;14 and later and for Windows, free and open source.</p>
-                        <p class="link"><a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.5.0/Argus-AI-Usage-1.5.0-macOS-Universal.dmg" data-i18n="u_mac">Download for Mac</a> <a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.5.0/Argus-AI-Usage-1.5.0-Windows-Universal.exe" data-i18n="u_pc">Download for Windows</a> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                        <p data-i18n="u_end_p">Look up. For Mac and Windows, free and open source.</p>
+                        <p class="link"><a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.8.0/Argus-AI-Usage-1.8.0-macOS-arm64.dmg" data-i18n="u_mac">Download for Mac</a> <a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.8.0/Argus-AI-Usage-1.8.0-Windows-x64.exe" data-i18n="u_pc">Download for Windows</a> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
                     </div>
                 </div>
                 <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film claude"></i><i class="film giver"></i><i class="film job"></i><p class="who">Codex</p><p class="who">Claude Code</p></div>
@@ -156,7 +159,7 @@
             <span class="pic"><img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy"><i class="film cover-library"></i></span>
             <span><small data-i18n="next">Next project</small> <b>ARchive</b></span>
         </a>
-        <p data-i18n="u_note">All usage is sample data, priced as of 24&nbsp;December&nbsp;2026. The installers are not signed by Apple or Microsoft, so your system will ask before you open them the first time. The notch interaction was inspired by Eric&nbsp;Park’s CodexIsland. Not affiliated with Anthropic, OpenAI or the other companies named here.</p>
+        <p data-i18n="u_note">All usage and the announced reset are sample data, priced as of 24&nbsp;December&nbsp;2026. The Mac version needs Apple silicon and macOS&nbsp;14 or later. The installers are not notarized by Apple or signed for Windows, so your system will ask before you open them the first time. The notch interaction was inspired by Eric&nbsp;Park’s CodexIsland. Not affiliated with Anthropic, OpenAI or the other companies named here.</p>
     </footer>
 
     <script src="app.js"></script>

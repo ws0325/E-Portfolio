@@ -1,6 +1,6 @@
 # What is inside app.js
 
-The front end of Argus AI Usage is built with the libraries below. The marks of the tools are only there to name them and belong to their owners.
+The front end of Argus AI Usage is built with the libraries below. The icons in `window.js` and in `notch.js` are from Lucide as well. The marks of the tools are only there to name them and belong to their owners.
 
 ## react 19.3.1
 

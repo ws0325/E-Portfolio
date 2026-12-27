@@ -3,15 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="dark">
     <meta name="robots" content="noindex">
     <title>Argus AI Usage</title>
     <link rel="icon" href="mark.svg">
-    <script src="demo.js"></script>
-    <script type="module" src="app.js"></script>
     <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="window.css">
 </head>
 <body>
+    <!-- On a Mac the sidebar and the toolbar are drawn by the system. Here window.js draws them; the pages in #root are the app itself. -->
+    <nav id="side"></nav>
+    <div id="top"></div>
     <div id="root"></div>
+    <div id="note" role="status"></div>
+    <script src="demo.js"></script>
+    <script src="window.js"></script>
+    <script type="module" src="app.js"></script>
 </body>
 </html>
