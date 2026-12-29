@@ -6,6 +6,8 @@
     { "source": "/elective-guider.html", "destination": "/elective-guide.html", "permanent": true },
     { "source": "/ai-meter", "destination": "/argus-ai-usage.html", "permanent": true },
     { "source": "/ai-meter.html", "destination": "/argus-ai-usage.html", "permanent": true },
+    { "source": "/quotawink", "destination": "/argus-ai-usage.html", "permanent": false },
+    { "source": "/quotawink.html", "destination": "/argus-ai-usage.html", "permanent": false },
     { "source": "/fall", "destination": "/#games", "permanent": false },
     { "source": "/fall.html", "destination": "/#games", "permanent": false },
     { "source": "/story", "destination": "/#games", "permanent": false },

@@ -143,6 +143,8 @@ html:lang(zh) .works h2 { letter-spacing: -0.005em; word-break: keep-all; }
 .works article:has(h2 a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 5px; }
 .says p { margin-top: 16px; font-size: 1.0625rem; line-height: 1.6; color: var(--soft); } /* the name in large black, the words below it smaller and grey */
 html:lang(zh) .says p { line-height: 1.8; }
+.says p.was { margin-top: 6px; font-size: 1rem; font-weight: 600; } /* what comes right after the name */
+.says p.was + p { margin-top: 12px; }
 .works .more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; font-size: 1rem; font-weight: 700; line-height: 1.5; color: var(--ink); }
 .more > span::after { content: '→'; display: inline-block; margin-left: 0.5em; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .more a { position: relative; z-index: 2; } /* a second link lies above the first */

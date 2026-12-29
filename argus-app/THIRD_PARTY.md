@@ -1,6 +1,6 @@
 # What is inside app.js
 
-The front end of Argus AI Usage is built with the libraries below. The icons in `window.js` and in `notch.js` are from Lucide as well. The marks of the tools are only there to name them and belong to their owners.
+The front end of QuotaWink 2.0.0 (formerly Argus AI Usage, GNU AGPL v3, source: https://github.com/ws0325/quotawink) is built with the libraries below. The icons in `window.js` and in `notch.js` are from Lucide as well. The marks of the tools are only there to name them and belong to their owners.
 
 ## react 19.3.1
 

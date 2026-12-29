@@ -3,7 +3,7 @@
 // set or nothing answers. The last answer is kept, so somebody who comes back sees no change happen.
 document.addEventListener('ws:built', () => { // transition.js
     const NAMES = { // drawing, Chinese name, English name; ChoraNomad has no page that leads on
-        guide: ['guide', 'Taylor’s 选修课指南', 'Taylor’s Free Elective Guide'], figma: ['autofigma', 'AutoFigma', 'AutoFigma'], gm3: ['gm3', 'GM3 Design Skill', 'GM3 Design Skill'], meter: ['meter', 'Argus AI Usage', 'Argus AI Usage'],
+        guide: ['guide', 'Taylor’s 选修课指南', 'Taylor’s Free Elective Guide'], figma: ['autofigma', 'AutoFigma', 'AutoFigma'], gm3: ['gm3', 'GM3 Design Skill', 'GM3 Design Skill'], meter: ['meter', 'QuotaWink', 'QuotaWink'],
         library: ['library', 'ARchive', 'ARchive'], store: ['store', '华为零售店空间交互设计', 'Huawei store: spatial interaction design'], moon: ['moon', '带我飞向月球', 'Fly Me To The Moon'],
     };
     const works = document.querySelector('.works'), next = document.querySelector('.onward a');

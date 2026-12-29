@@ -41,25 +41,14 @@ const plant = (x, now = 0, more = 0, droop = 0) => {
 };
 const can = (x, y, r = 0) => at(x, y, 1, shape('M-28 42 L-78 6 L-90 20 L-28 62Z', W) + line('M-92 2 L-74 28', 9) + line('M-24 16 Q-20-4 0-4 T24 16', 8) + line('M27 24 Q54 26 26 56', 7) + shape('M-31 14 H31 L27 66 H-27Z', G), r);
 const drops = (x, y, k) => [[0, 0], [-15, 24], [5, 42], [-10, 66], [3, 86]].map(([a, b], i) => line(`M${x + a - (k ? 3 : 0)} ${y + b + (k ? 11 : 0)} v${i % 2 ? 9 : 13}`, 4.4)).join('');
-// The Argus page: the two who do the work, Codex on the left and Claude Code on the right, as beside the notch. What they have finished lies there in
-// boxes: fresh they stand next to a small pile, tired they sit on a high one. Everything is written for the one who looks to the right; side -1 turns it round
-const JOB = box(-54, -44, 108, 88, 7, O) + line('M-19-15 l-15 15 l15 15 M19-15 l15 15 l-15 15 M6-19 l-12 38', 6.5);
-const finished = (x, n) => Array.from({ length: n }, (_, i) => at(x + [0, 6, -4, 3, -6, 2][i], -(i + 1) * 36, 1, box(-68, 0, 136, 36, 3, i % 3 === 1 ? G : W, 4.6) + line('M-11 18 l8 8 l15-16', 4.6))).join('');
-const mate = (side, logo) => ({ pile = 0, tired, inner, outer, zz, sweat, hold = '', dx = 12, tilt = 0, ...m }) => {
-    const turned = ([ex, ey, hx, hy]) => [ex * side, ey, hx * side, hy], [near, far] = side > 0 ? ['r', 'l'] : ['l', 'r'], high = 134 - pile * 36;
-    const body = man({ logo, dx: dx * side, d: side, back: far, tilt: tilt * side, ...(inner && { [near]: turned(inner) }), ...(outer && { [far]: turned(outer) }), ...(tired && { sits: true, legs: [[104, -148, 112, -58], [84, -140, 76, -56]].map(turned) }), ...m, hold: hold && at(0, -206, 1, hold) });
-    return finished(tired ? -16 * side : -104 * side, pile) + at(tired ? 0 : 34 * side, tired ? high : 0, 1, body + (zz ? word(72 * side, -396 - zz * 6, 'z', 40) + word(108 * side, -428 - zz * 10, 'z', 54) : '') + (sweat ? line(`M${-72 * side} -396 l${-13 * side} -9 M${-76 * side} -366 l${-17 * side} 1`, 4.6) : ''));
-};
-const WORKER = (side, logo) => ({
-    size: [400, 590], foot: [200, 575], small: true, still: true, draw: mate(side, logo),
-    // 0 fresh, 1 blinks, 2 and 3 a hand up, 4 catches, 5 has it, 6 blinks; 7 tired, 8 breathes, 9 and 10 no more, 11 and 12 asleep, 13 awake again; 14 to 17 like 0 to 3, and nothing used yet
-    drawings: [{ pile: 3 }, { pile: 3, blink: true }, { pile: 3, inner: [100, -250, 116, -330] }, { pile: 3, inner: [100, -250, 88, -338], tilt: 4 }, { pile: 3, inner: [100, -240, 122, -278], outer: [10, -230, 58, -262], both: true, high: 5 }, { pile: 3, inner: [100, -206, 62, -200], outer: [-100, -206, -62, -200], both: true, hold: JOB },
-        { pile: 3, inner: [100, -206, 62, -200], outer: [-100, -206, -62, -200], both: true, hold: JOB, blink: true },
-        ...[{ tilt: 13, sweat: 1 }, { tilt: 9 }].map((m) => ({ pile: 6, tired: true, inner: [100, -200, 84, -168], outer: [-60, -190, 20, -164], both: true, mouth: 'down', brows: brow(12 * side, 'sad'), ...m })),
-        ...[[104, -286, 116, -330], [104, -286, 84, -340]].map((inner) => ({ pile: 6, tired: true, inner, outer: [-60, -190, 20, -164], tilt: 6, mouth: 'cross', brows: brow(12 * side, 'sad') })),
-        ...[1, 2].map((zz) => ({ pile: 6, tired: true, inner: [100, -200, 84, -168], outer: [-60, -190, 20, -164], both: true, blink: true, mouth: 'flat', tilt: 15 + zz * 2, zz })),
-        { pile: 6, tired: true, inner: [112, -300, 112, -364], outer: [-112, -300, -112, -364], both: true, mouth: 'open', tilt: -4 },
-        {}, { blink: true }, { inner: [100, -250, 116, -330] }, { inner: [100, -250, 88, -338], tilt: 4 }],
+// The QuotaWink page: the three who write the code, each on a crate with a laptop on the knees. They are drawn looking to the right; side -1 turns them round
+const CODER = (side, logo) => ({
+    size: [270, 440], foot: [side > 0 ? 82 : 188, 425], still: true,
+    draw: ({ near = [44, -186], far = [88, -193], shut, done, ...m }) => `<g transform="scale(${side} 1)">${box(-62, -62, 104, 62, 5, W)}${line('M-62-42 h104', 4)}${at(0, 76, 1, seated({ near, far, logo, chest: [22, -248, { codex: 44, claudecode: 46, gemini: 50 }[logo]], turned: side < 0, ...m,
+        hold: shut ? box(32, -184, 96, 13, 5, W) : box(32, -178, 84, 10, 4, W, 5) + shape('M110-172 L136-250 L148-246 L122-168Z', W, 5) }))}</g>${done ? line(`M${8 * side - 24}-390 l16 17 l32-38`, 11, O) : ''}`,
+    // 0 and 1 types, 2 blinks, 3 to 5 a hand up: he waits for an answer, 6 is done, 7 and 8 rests with the laptop shut
+    drawings: [{}, { near: [50, -193], far: [82, -187], tilt: 2 }, { blink: true }, { far: [60, -364], mouth: 'flat', tilt: -3 }, { far: [82, -354], mouth: 'flat' }, { far: [60, -364], mouth: 'down', tilt: 5, blink: true },
+        ...[{ done: true, tilt: -4 }, {}, { blink: true }].map((m) => ({ shut: true, near: [48, -190], far: [88, -192], ...m }))],
 });
 const films = {
     // Opening of the guide: he goes down a list with the magnifier, behind him the pile of syllabi
@@ -500,7 +489,7 @@ const films = {
         ][i](),
         drawings: [0, 1, 2, 3, 4].map((i) => ({ i })),
     },
-    // The Argus page (argus.js says which drawing is there). In bed he pulls the cord of the lamp and sleeps until it is morning; the page draws the lamp
+    // The QuotaWink page (argus.js says which drawing is there). In bed he pulls the cord of the lamp and sleeps until it is morning; the page draws the lamp
     bed: {
         size: [600, 470], foot: [170, 455], still: true,
         draw: ({ y, elbow = -214, asleep, zz = 0, ...m }) => `${line('M-124 0 V-206', 15)}${line('M-124-4 V-202', 5, W)}${box(-112, -154, 104, 52, 20, W)}
@@ -509,48 +498,25 @@ const films = {
                 : at(30, 44, 1, man({ legs: [], r: [84, -200, 60, -168], both: true, ...(y === undefined ? {} : { l: [-106, elbow, -92, y] }), ...m }))}
             ${shape(asleep ? `M20-100 C8-164 14-${208 + zz * 4} 84-${206 + zz * 4} C160-${204 + zz * 3} 190-152 262-146 S330-168 352-158 Q376-146 374-100Z` : 'M-22-100 C-26-128-8-142 30-142 C110-142 190-150 262-146 S330-168 352-158 Q376-146 374-100Z', O)}
             ${box(-120, -104, 504, 48, 12, W)}${box(-132, -58, 528, 24, 6, G)}${line('M-112-34 V-4 M376-34 V-4', 10)}`,
-        // 0 and 1 he holds the cord, 2 and 3 pulls it, 4 has let go; 5 and 6 asleep; 7 and 8 he stretches, 9 awake, 10 blinks
+        // 0 and 1 he holds the cord, 2 and 3 pulls it, 4 has let go; 5 and 6 asleep; 7 and 8 he stretches, 9 awake, 10 blinks, 11 and 12 with the phone
         drawings: [{ y: -262, tilt: -2 }, { y: -346, elbow: -300, tilt: -5 }, { y: -262, tilt: 2 }, { y: -204, tilt: 5 }, { tilt: -2 }, { asleep: true }, { asleep: true, zz: 1 },
-            ...[-4, 4].map((tilt) => ({ l: [-116, -300, -78 - tilt * 2, -384], r: [116, -300, 78 - tilt * 2, -384], tilt, blink: true, mouth: 'open' })), { dx: 12, d: 1, high: 8, tilt: 3 }, { dx: 12, d: 1, high: 8, tilt: 3, blink: true }],
+            ...[-4, 4].map((tilt) => ({ l: [-116, -300, -78 - tilt * 2, -384], r: [116, -300, 78 - tilt * 2, -384], tilt, blink: true, mouth: 'open' })), { dx: 12, d: 1, high: 8, tilt: 3 }, { dx: 12, d: 1, high: 8, tilt: 3, blink: true },
+            ...[-250, -258].map((y) => ({ dx: 12, d: 1, tilt: 7, mouth: 'flat', r: [96, -200, 74, y], hold: phone(76, y - 16, 10) }))],
     },
-    // In the middle of the work the quota is used up: the light on the laptop goes out, and he with it
-    stuck: {
+    // The one who has the three of them write his code, at his desk
+    maker: {
         size: [420, 500], foot: [0, 485], still: true,
-        draw: ({ gone, tilt = 2, blink }) => `${at(210, 0, 1, man({ legs: [], tilt, blink, ...(gone ? { l: [-112, -306, -48, -376], r: [112, -306, 48, -376], both: true, mouth: 'open', brows: brow(-12, 'sad') } : { l: [-70, -220, -30, -170], r: [70, -220, 30, -170] }) }))}
+        draw: ({ gone, cross, tilt = 2, big, ...m }) => `${at(210, 0, 1, man({ legs: [], tilt, l: [-70, -220, -30, -170], r: [70, -220, 30, -170], ...(gone && { l: [-112, -306, -48, -376], r: [112, -306, 48, -376], both: true, mouth: 'open', brows: brow(-12, 'sad') }), ...(cross && { both: true, mouth: 'cross', brows: brow(m.dx, 'angry') }), ...m }))}
             ${gone ? line('M112-440 l-16-13 M98-404 l-21-5 M308-440 l16-13 M322-404 l21-5') : ''}
-            ${box(32, -140, 356, 139, 0, W)}${box(8, -156, 404, 20, 6, W)}${at(210, -154, 1, `${box(-84, -108, 168, 104, 12, W)}${box(-15, -72, 30, 30, 2, gone ? G : O, 4)}${line('M-92-2 H92', 6)}`)}`,
-        drawings: [{}, { tilt: -2 }, { blink: true }, { gone: true, tilt: 0 }, { gone: true, tilt: -6 }, { gone: true, tilt: 6 }, { gone: true, tilt: 0, blink: true }],
+            ${box(32, -140, 356, 139, 0, W)}${box(8, -156, 404, 20, 6, W)}${at(210, -154, 1, big ? `${line('M-46-2 H46', 6)}${box(-112, -122, 224, 116, 8, W)}${box(-15, -79, 30, 30, 2, O, 4)}` : `${box(-84, -108, 168, 104, 12, W)}${box(-15, -72, 30, 30, 2, gone ? G : O, 4)}${line('M-92-2 H92', 6)}`)}`,
+        // 0 and 1 types, 2 blinks, 3 and 4 looks up, 5 looks to the left, 6 to the right, 7 and 8 waves something away, 9 and 10 oh no, 11 a hand up, 12 and 13 types at a large screen
+        drawings: [{}, { tilt: -2 }, { blink: true }, { dx: 0, high: 10, tilt: -2 }, { dx: 0, high: 10, tilt: -2, blink: true }, { dx: -15, tilt: -6 }, { dx: 15, d: 1, tilt: 6 }, { cross: true, dx: 12, d: 1, tilt: 6, r: [112, -300, 84, -386] }, { cross: true, dx: 12, d: 1, tilt: 2, r: [112, -300, 110, -364] },
+            { gone: true, tilt: -4 }, { gone: true, tilt: 5 }, { dx: 12, d: 1, tilt: 4, both: true, r: [112, -290, 122, -352] }, { big: true }, { big: true, tilt: -2 }],
     },
-    // One look at the menu bar, and he can go on with his coffee; then it tells him that there is not much left
-    coffee: {
-        size: [330, 510], foot: [130, 495], still: true,
-        draw: ({ sip, warm = 0, hail, ...m }) => {
-            const [x, y] = sip ? [40, -318] : [84, -224];
-            return `${box(-58, -88, 116, 88, 5, W)}${line('M-58-62 h116', 4)}
-                ${at(0, 46, 1, man({ sits: true, both: true, dx: 12, d: 1, legs: [[104, -148, 112, -60], [84, -140, 76, -60]], l: [-104, -212, -60, -166], r: sip ? [110, -262, x + 8, y] : [96, -206, x, y], mouth: hail === true ? 'open' : '', ...m,
-                    hold: at(x, y, 1, shape('M-17-24 H19 L15 16 H-13Z', O) + (sip ? '' : line(`M-5 ${-38 - warm} q-7-8 0-16 q7-8 0-16 M9 ${-40 - warm} q-7-8 0-16`, 3.6)), sip ? -34 : 0) }))}
-                ${hail === 'done' ? line('M-22-450 l16 17 l32-38', 11, O) : hail ? line('M2-478 V-440', 10, O) + line('M2-419 V-418', 11, O) : ''}`;
-        },
-        // 0 and 1 the coffee steams, 2 he drinks, 3 and 4 he looks up, 5 and 6 he looks up: there is something, 7 and 8: it is done
-        drawings: [{}, { warm: 5 }, { sip: true, blink: true, tilt: -5 }, { high: 10, tilt: -4 }, { high: 10, tilt: -4, warm: 5, blink: true }, { hail: true, high: 10, tilt: -5 }, { hail: true, high: 10, tilt: -2, warm: 5 }, { hail: 'done', high: 10, tilt: -5 }, { hail: 'done', high: 10, tilt: -2, warm: 5 }],
-    },
-    // Codex and Claude Code, the one who has the work, and the box on its way through the air
-    codex: WORKER(1, 'codex'),
-    claude: WORKER(-1, 'claudecode'),
-    giver: {
-        size: [330, 460], foot: [165, 445], small: true, still: true,
-        draw: ({ empty, ...m }) => man({ ...(empty ? {} : { l: [-100, -206, -62, -200], r: [100, -206, 62, -200], both: true, hold: at(0, -206, 1, JOB) }), ...m }),
-        // 0 looks left, 1 right, 2 up, 3 throws to the left, 4 empty hands, 5 blinks, 6 throws to the right, 7 empty hands, 8 blinks, 9 has it and blinks
-        drawings: [{}, { dx: 12, d: 1 }, { dx: 0, high: 10, mouth: 'open' }, { empty: true, l: [-100, -262, -118, -318], r: [0, -250, -58, -318], both: true, tilt: -5 }, { empty: true }, { empty: true, blink: true }, { empty: true, dx: 12, d: 1, l: [0, -250, 58, -318], r: [100, -262, 118, -318], both: true, tilt: 5 }, { empty: true, dx: 12, d: 1 }, { empty: true, dx: 12, d: 1, blink: true }, { blink: true }],
-    },
-    job: { size: [130, 110], foot: [65, 55], still: true, draw: () => JOB, drawings: [{}, {}] },
-    // He points at the notch with a cursor on a pole. The page draws the rest of the pole: from the top of the drawing, at 76 % of its width, up to where the notch ends
-    pointer: {
-        size: [260, 480], foot: [130, 465], small: true, still: true,
-        draw: ({ y = 0, ...m }) => man({ l: [-10, -170, 68, -214 - y], r: [106, -262, 68, -312 - y], both: true, dx: 12, d: 1, high: 9, ...m, hold: line(`M68 ${-150 - y} V-500`, 10) }),
-        // 0 holds it there, 1 blinks, 2 taps, 3 looks to the side
-        drawings: [{}, { blink: true }, { y: 20, up: 7, tilt: -4 }, { high: 0, tilt: 3 }],
-    },
+    // Codex, Claude Code and Gemini at work
+    codex: CODER(1, 'codex'),
+    claude: CODER(-1, 'claudecode'),
+    gemini: CODER(1, 'gemini'),
     // By day at the Mac, in the evening at the Windows computer: 0 and 1 he types, 2 blinks, 3 nobody there; 4 to 7 the same at the other desk
     desks: {
         size: [420, 480], foot: [0, 465], small: true, still: true,

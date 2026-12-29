@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Argus AI Usage | Wang Sai</title>
-    <meta name="description" content="Claude Code, Codex and Gemini in the Mac’s notch: how much of the quota is left, who is still writing and who is done, and what was used on Mac and Windows in one place.">
+    <title>QuotaWink | Wang Sai</title>
+    <meta name="description" content="QuotaWink (formerly Argus AI Usage) lives in your Mac’s notch with a peripheral-vision light language, so you sense which AI agent is waiting on you, how much quota is left, and when a surprise reset lands without breaking flow.">
     <meta name="theme-color" content="#f4f1ec">
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -27,80 +27,187 @@
     <script src="transition.js"></script>
 
     <header class="bar">
-        <a href="index.html#meter" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
+        <a href="index.html#products" class="btn-back"><b aria-hidden="true">←</b> <span data-i18n="p1_back_btn">Back<i> to Selected Works</i></span></a>
         <button type="button" id="langToggle">EN / 中文</button>
     </header>
 
     <main>
-        <!-- The page is the screen of a Mac: its notch hangs at the top all the way down and is live (notch.js). One day with it: who gets the next big job,
-             how it used to be, a look, a coffee while they work, pointing, a click, what it was worth, a second computer in the evening, what is written down, a night
-             in which a reset comes, and the next job. Every scene stays in its place while its picture plays once (scenes.js); argus.js has what moves. All usage is sample data. -->
-        <section class="scene mid opening" data-scene="open">
+        <!-- QuotaWink 2.0, formerly Argus AI Usage. The page is the screen of a Mac: its notch hangs at the top all the way down and is live (notch.js). Six acts: three agents
+             at work and one of them waits; why version 1 failed; a light instead of numbers, seats, how much of it is seen; a reset in the night; the main window; what nobody sees; and
+             the end. Every scene stays in its place while its picture plays (scenes.js); argus.js has what moves. All usage is sample data. -->
+        <section class="scene mid opening" data-scene="open" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h1>Argus AI Usage</h1>
-                        <p class="say"><span data-i18n="u_say_1">One big refactor left. <b>Codex, or Claude Code?</b></span> <span style="--at: 3s" data-i18n="u_say_2">Look up, and you know.</span></p>
-                        <p class="by"><span data-i18n="u_by">It lives in the Mac’s notch and knows how much AI quota is left. Designed and built on my own, December&nbsp;2026.</span> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                        <small data-i18n="u_eye">QuotaWink 2.0 · formerly Argus AI Usage · independent product · 2026</small>
+                        <h1 data-i18n="u_h1"><span>Three AI agents are running.</span> <span>One has been waiting on you for four minutes.</span> <span>You just don’t know it yet.</span></h1>
+                        <p class="link"><a class="get" href="https://github.com/ws0325/quotawink/releases/download/v2.0.0/QuotaWink-2.0.0-macOS-arm64.dmg" data-i18n="u_get">Download for Mac (v2.0.0)</a> <a href="https://github.com/ws0325/quotawink" target="_blank" rel="noopener" data-i18n="u_git">GitHub</a> <a href="https://github.com/ws0325/quotawink/releases/download/v1.8.3/Argus-AI-Usage-1.8.3-Windows-x64.exe" data-i18n="u_pc">Windows (v1.8.3)</a></p>
+                        <p class="by" data-i18n="u_by">Product, Interaction &amp; Engineering · SwiftUI + TypeScript · AGPL-3.0</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_sub">I built QuotaWink to end the blind guessing of multi-agent coding. It sits inside your Mac’s notch—two tiny eyes in the menu bar for the two agents beside the camera—so a glance tells you who is working, who needs you, and what quota you actually have left.</p>
                     </div>
                 </div>
-                <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film claude"></i><i class="film giver"></i><i class="film job"></i><p class="who">Codex</p><p class="who">Claude Code</p></div>
+                <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film gemini"></i><i class="film claude"></i><i class="film maker"></i><p class="tag">Codex</p><p class="tag">Gemini</p><p class="tag">Claude Code</p><p class="tag count"></p></div>
             </div>
         </section>
 
-        <section class="scene side" data-scene="stuck">
+        <section class="scene side" data-scene="first" data-beats="5">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_stu_t">Halfway through, the quota is gone</h2>
-                        <p data-i18n="u_stu_p">Claude Code and Codex each have two limits, one for five hours and one for the week. To find out how much was left, you had to stop working and ask each tool in turn.</p>
+                        <small data-i18n="u_1">01 · Why v1 failed me</small>
+                        <h2 data-i18n="u_1_t">The MacBook notch sits in peripheral vision—not focal vision.</h2>
+                        <p data-i18n="u_1_a">Once I started running Claude Code, Codex, and Gemini side by side, my real bottleneck stopped being code generation speed. It was switching windows thirty times an hour to check whether an agent was still thinking, stuck on a permission prompt, or about to hit a 5-hour wall.</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_1_b">My first instinct in v1 (then Argus AI Usage) was obvious: put the most important numbers right in the notch—bright green quota rings, percentages, and status text. Then I actually coded with it for a week, and it drove me crazy.</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_1_c">I had run straight into a perceptual conflict: the top of a laptop screen lives in your peripheral vision. Peripheral vision cannot read tiny percentages or words, yet it is hardwired to get hijacked by bright static rings and sudden pop-ups.</p>
+                    </div>
+                    <div class="words">
+                        <h3 data-i18n="u_1_d">Noisy when nothing needed me</h3>
+                        <p data-i18n="u_1_d_p">Quotas move slowly over hours, yet a glowing green ring tugged at my eyes every minute—and agents kept snapping in and out of the notch like a flickering fly.</p>
+                    </div>
+                    <div class="words">
+                        <h3 data-i18n="u_1_e">Blind when it actually mattered</h3>
+                        <p data-i18n="u_1_e_p">When an agent paused waiting for my approval, it looked identical from the corner of my eye to one still thinking. I still lost five minutes staring at the wrong window.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><div class="term"><p><b>›</b><span data-type data-i18n="u_s1">Restyle the login page too</span></p><p><i></i><span data-i18n="u_s2">Editing LoginForm.tsx …</span></p><p class="out"><i></i><span data-i18n="u_s3">Limit reached until 1:57 pm</span></p></div><i class="film stuck"></i></div>
+                <div class="picture" aria-hidden="true">
+                    <div class="terms" data-on="0"></div>
+                    <div class="week" data-on="1"></div>
+                    <i class="film maker" data-on="0 1 3"></i>
+                    <svg class="fly" data-on="3" viewBox="-20 -20 40 40"><path d="M-2-5C-15-20-19-4-4-1M2-5C15-20 19-4 4-1"/><ellipse cy="2" rx="4.5" ry="8"/></svg>
+                    <div class="gaze" data-on="2"></div>
+                    <i class="film codex" data-on="4"></i><i class="film claude" data-on="4"></i><p class="same" data-on="4"></p><p class="same" data-on="4"></p><p class="tag" data-on="4" data-i18n="u_1_x">Still thinking</p><p class="tag" data-on="4" data-i18n="u_1_y">Waiting for you</p><p class="tag count" data-on="4"></p>
+                </div>
             </div>
         </section>
 
-        <section class="scene mid" data-scene="look" data-beats="2">
+        <section class="scene side" data-scene="light" data-beats="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_loo_t">There was room beside the notch</h2>
-                        <p data-i18n="u_loo_p">One tool on each side. The ring shows how much of the five hours is used: orange from 65%, red from 85%. One look is enough, there is nothing to open.</p>
+                        <small data-i18n="u_2">02 · Designing for peripheral vision</small>
+                        <h2 data-i18n="u_2_t">Stop reading the notch. Sense it.</h2>
+                        <p data-i18n="u_2_p">Once I stopped treating the notch like a miniature dashboard and started treating it like an ambient lamp in peripheral vision, every 2.0 decision fell into place.</p>
                     </div>
                     <div class="words">
-                        <h2 data-i18n="u_wor_t">Hand over the work and have a coffee</h2>
-                        <p data-i18n="u_wor_p">Who is thinking, who is writing and how fast, it all stands up there. A tick means that the job is done.</p>
+                        <h3 data-i18n="u_2_a">Kill the green ring; give each state a physical light rhythm</h3>
+                        <p data-i18n="u_2_a_p">Slow-changing quota moved to hover, where you pull it only when you care. Collapsed, the notch shows only icons ringed by a 1.1pt Display P3 “filament + air” glow whose rhythm speaks without words:</p>
+                        <div class="chips" role="group"><button type="button" data-state="thinking" data-i18n="u_st_1">Thinking</button><button type="button" data-state="executing" data-i18n="u_st_2">Executing</button><button type="button" data-state="streaming" data-i18n="u_st_3">Streaming</button><button type="button" data-state="awaiting" data-i18n="u_st_4">Confirm</button><button type="button" data-state="stopped" data-i18n="u_st_5">Stopped</button></div>
+                        <ul class="says"><li data-i18n="u_st_1_p">A slow, calm 3.4-second breath: leave it alone, it’s working.</li><li data-i18n="u_st_2_p">Crisp 1.5-second strokes with a quick afterglow as tools run.</li><li data-i18n="u_st_3_p">Stays bright with tiny uneven flickers, like real handwriting.</li><li data-i18n="u_st_4_p">Waiting on you: shifts amber, swells cleanly twice, then holds steady. A gentle tap on the shoulder, never a siren.</li><li data-i18n="u_st_5_p">The ring splits into two still grey arcs shaped like a pause icon.</li></ul>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><p class="mark">Codex <b></b></p><p class="mark">Claude Code <b></b></p><i class="film coffee"></i></div>
+                <div class="picture" aria-hidden="true"><div class="zoom"><b></b><span class="mark"><svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="11" pathLength="100"/></svg><i class="black"></i><img src="images/meter/claude.svg" alt=""></span></div><svg class="beat"></svg></div>
             </div>
         </section>
 
-        <section class="scene side" data-scene="point" data-beats="2">
+        <section class="scene mid" data-scene="seats">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_poi_t">Point at it, and you know when it’s back</h2>
-                        <p data-i18n="u_poi_p">Codex is worn out and has 2&nbsp;hours 24&nbsp;minutes to rest. Until then, Claude Code can take the work.</p>
-                    </div>
-                    <div class="words">
-                        <h2 data-i18n="u_cli_t">Click, and the rest comes out</h2>
-                        <p data-i18n="u_cli_p">Every account with its two limits, what this week has cost, and who is still at work. There are five ways to draw it. The panel is live, so try it.</p>
+                        <h3 data-i18n="u_2_b">Spatial politeness on the menu bar</h3>
+                        <p data-i18n="u_2_b_p">The right side of macOS is already crowded with Wi-Fi, battery, and tray icons. So the first active agent takes the quieter left seat beside the camera while the right side stays untouched. When the left agent finishes, it settles into a low green ember for eight seconds before letting go—no twitchy popping—and the second agent slides smoothly into the left seat to give your menu bar its space back.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><i class="pole"></i><i class="film pointer"></i><i class="film codex"></i><svg class="clock" viewBox="-60 -60 120 120"><circle r="54"/><path d="M0-46v6M0 46v-6M46 0h-6M-46 0h6"/><path class="h" d="M0 8V-27"/><path class="m" d="M0 10V-39"/><circle class="pin" r="4"/></svg></div>
+                <div class="picture" aria-hidden="true"><i class="film codex"></i><i class="film claude"></i><p class="tag">Codex</p><p class="tag">Claude Code</p><p class="tag count"></p></div>
             </div>
         </section>
 
-        <section class="scene" data-scene="window">
+        <section class="scene mid" data-scene="style" data-beats="3">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_win_t">$20 paid. How much came out of it?</h2>
-                        <p data-i18n="u_win_p">At API prices, these two weeks would have cost $52.91. The main window has every tool, model and day. <span class="try">This is the app itself with sample data, so click around.</span></p>
+                        <h3 data-i18n="u_2_c">Dial the presence all the way down—even on external displays</h3>
+                        <p data-i18n="u_2_c_a">Choose Status (icon + word), Icon (just the mark and light, zero text), or Pure (completely invisible until your cursor touches the notch).</p>
+                        <div class="chips" role="group"><button type="button" data-style="status" data-i18n="u_sy_1">Status</button><button type="button" data-style="icon" data-i18n="u_sy_2">Icon</button><button type="button" data-style="pure" data-i18n="u_sy_3">Pure</button></div>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_2_c_b">Collapsed wings stay pure #000 to vanish into the camera housing; click to bloom into native Liquid Glass (NSGlassEffectView on macOS 26) and Pin it open while you keep typing.</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_2_c_c">Plugged into a Studio Display or non-notch Mac? It becomes a centered floating pill—or folds into the menu-bar wink.</p>
+                        <div class="chips" role="group"><button type="button" data-screen="pill" data-i18n="u_sc_1">Floating pill</button><button type="button" data-screen="eyes" data-i18n="u_sc_2">Menu-bar wink</button></div>
                     </div>
                 </div>
-                <div class="picture"><section class="win" aria-label="The main window of Argus AI Usage, with sample data" data-zh="Argus AI Usage 主窗口，示例数据"><div></div><button type="button" data-i18n="u_win_h">Tap to try it</button></section><div class="shot"><img class="shot-en" src="images/argus/window-en.webp" alt="The main window of Argus AI Usage on a computer, with sample data" width="1210" height="787" loading="lazy"><img class="shot-zh" src="images/argus/window-zh.webp" alt="电脑上的 Argus AI Usage 主窗口，示例数据" width="1210" height="787" loading="lazy"><p class="sums"><span><i data-i18n="u_win_1">API equivalent</i> <b>$52.91</b></span><span><i data-i18n="u_win_2">Actual spend</i> <b>$20.00</b></span></p></div></div>
+                <div class="picture" aria-hidden="true"><i class="film maker"></i><i class="cursor"></i></div>
+            </div>
+        </section>
+
+        <section class="scene mid" data-scene="reset" data-beats="3">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="u_3">03 · One Reset</small>
+                        <h2 data-i18n="u_3_t">When a surprise reset drops overnight, timing matters twice.</h2>
+                        <p data-i18n="u_3_a">Heavy Codex users know the routine: refreshing X to see if OpenAI’s Tibo hinted at a bonus reset. Miss the timing and you either leave 40% of your quota unburned before the cutoff, or sit around wondering if your account actually refilled.</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_3_b">One Reset tracks both the last verified reset and the next committed deadline in your local timezone. The moment a public reset lands, QuotaWink checks your connected accounts and rolls the public notice, your personal recovery (e.g. 72%&nbsp;→&nbsp;0%), and the next forecast into one calm alert—never confusing “announced publicly” with “your account actually reset.”</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_3_c">Reminders never nag for permission on first launch. QuotaWink asks only when you turn a switch on, baselines older unread posts automatically so it never floods you, and lets you set a 5-to-60 minute warning before any window resets so spare quota never goes to waste.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <svg class="lamp" data-on="0 1" viewBox="0 0 360 760" aria-hidden="true"><path class="glow" d="M166 146H282L392 748H56Z"/><path d="M76 748V180C76 76 122 36 196 36Q224 36 224 64M26 752H128"/><path class="shade" d="M204 64H244L282 146H166Z"/></svg><i class="film bed" data-on="0 1"></i>
+                    <div class="dial" data-on="0 1" aria-hidden="true"><svg viewBox="0 0 240 240"></svg><p><small></small><b></b><span><img src="images/meter/codex.svg" width="16" height="16" alt="">Codex</span></p></div>
+                    <div class="alert" data-on="1" aria-hidden="true"><p><img src="argus-app/mark.svg" width="20" height="20" alt=""><b>QuotaWink</b><small data-i18n="u_3_n">now</small></p><p><span data-i18n="u_3_1">Public reset</span><b data-i18n="u_3_1_v">Landed 8:00</b></p><p><span data-i18n="u_3_2">Your account</span><b>72% → 0%</b></p><p><span data-i18n="u_3_3">Next forecast</span><b data-i18n="u_3_3_v">Jan 5, by 8:00</b></p></div>
+                    <div class="asks" data-on="2"><p><label for="warn" data-i18n="u_3_s">Remind me before a window resets</label><button type="button" id="warn" role="switch" aria-checked="false"><i></i></button></p><div class="grant" aria-hidden="true"><img src="argus-app/mark.svg" width="34" height="34" alt=""><span data-i18n="u_3_q">“QuotaWink” would like to send you notifications</span><b data-i18n="u_3_y">Allow</b></div><div class="early"><input type="range" min="5" max="60" step="5" value="60" aria-label="Minutes before the reset" data-zh="重置前多少分钟提醒"><p aria-hidden="true"><b></b><span data-i18n="u_3_r">Reset</span></p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene" data-scene="window" data-beats="4">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="u_4">04 · The dashboard</small>
+                        <h2 data-i18n="u_4_t">From thirteen noisy tabs down to seven honest views.</h2>
+                        <p data-i18n="u_4_p">Early builds kept growing until the sidebar hit thirteen items—even I hesitated finding a setting. For 2.0, I cut navigation down to seven clear places built around what heavy multi-tool users actually come back for.<span class="try"> Click through the live sample below.</span></p>
+                    </div>
+                    <div class="words">
+                        <h3 data-i18n="u_4_a">Up to 3 read-only accounts per platform</h3>
+                        <p data-i18n="u_4_a_p">Track work and personal Claude, Codex, and Gemini plans together ($60/mo across 3 plans) without ever touching or swapping your login tokens.</p>
+                    </div>
+                    <div class="words">
+                        <h3 data-i18n="u_4_b">Plan Value that refuses to cheat (3.4×)</h3>
+                        <p data-i18n="u_4_b_p">Compares your fixed subscription spend ($60) against official API pricing for the exact same tokens ($204), strictly excluding pay-as-you-go API spend so the multiplier stays honest. Even the expanded notch offers 5 tactile gauges—including a 100-cell dot matrix where every single dot equals 1%.</p>
+                        <div class="five" aria-hidden="true"></div>
+                    </div>
+                    <div class="words">
+                        <h3 data-i18n="u_4_c">53-Week Rhythm &amp; Pure-Canvas Share Card</h3>
+                        <p data-i18n="u_4_c_p">See a full year of coding intensity at a glance, then export a crisp 2× summary card rendered locally on Canvas—no screenshots, no external fonts, and dollar figures hidden by default unless you flip them on.</p>
+                    </div>
+                </div>
+                <div class="picture">
+                    <div class="merge" aria-hidden="true"></div>
+                    <section class="win" aria-label="The main window of QuotaWink, with sample data" data-zh="QuotaWink 主窗口，示例数据"><div></div><button type="button" data-i18n="u_4_try">Tap to try it</button></section>
+                    <div class="shot" data-on="0"><img class="shot-en" src="images/argus/window-en.webp" alt="The main window of QuotaWink on a computer, with sample data" width="1210" height="787" loading="lazy"><img class="shot-zh" src="images/argus/window-zh.webp" alt="电脑上的 QuotaWink 主窗口，示例数据" width="1210" height="787" loading="lazy"></div>
+                    <div class="slots" data-on="1" aria-hidden="true"></div>
+                    <div class="worth" data-on="2" aria-hidden="true"></div>
+                    <div class="year" data-on="3"><svg aria-hidden="true"></svg><img class="shot-en" src="images/argus/share-en.webp" alt="A share card for December: 212.23M tokens, 1,368 requests, a streak of 28 days, no dollar figures" width="1080" height="608" loading="lazy"><img class="shot-zh" src="images/argus/share-zh.webp" alt="12 月的分享卡：2.12 亿 Token、1,368 次请求、连续使用 28 天，不显示金额" width="1080" height="608" loading="lazy"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="scene side" data-scene="private" data-beats="2">
+            <div class="hold">
+                <div class="texts">
+                    <div class="words">
+                        <small data-i18n="u_5">05 · What stayed invisible</small>
+                        <h2 data-i18n="u_5_t">A tool that lives in your notch all day has to earn that trust.</h2>
+                        <h3 data-i18n="u_5_a">Privacy by architecture, not by policy</h3>
+                        <p data-i18n="u_5_a_p">Some notch utilities route traffic through a local proxy or hook into your terminal so you can approve shell commands from the menu bar. I deliberately said no.</p>
+                    </div>
+                    <div class="words">
+                        <p class="tell" data-i18n="u_5_b">QuotaWink only reads local session metadata and official quota endpoints—never a line of your prompts, never your source code, never a proxy.</p>
+                    </div>
+                </div>
+                <div class="picture" aria-hidden="true"><p class="post" data-on="0"><img src="images/meter/claude.svg" alt=""><span data-i18n="u_5_1">Your agent</span></p><p class="post" data-on="0"><b>?</b><span data-i18n="u_5_2">Local proxy</span></p><p class="post" data-on="0"><b>API</b><span data-i18n="u_5_3">Official API</span></p><p class="post" data-on="0"><img src="argus-app/mark.svg" alt=""><span data-i18n="u_5_4">QuotaWink only reads</span></p><div class="log" data-on="1"></div></div>
             </div>
         </section>
 
@@ -108,35 +215,22 @@
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_bot_t">A Mac by day, a PC by night, one ledger</h2>
-                        <p data-i18n="u_bot_p">Windows has no notch, so it waits in the lower left corner and comes out when a tool is at work. What both computers write down meets in your own cloud folder or a private GitHub repository, and the same request counts once.</p>
+                        <p class="tell" data-i18n="u_5_c">Even the dashboard’s local search indexes fixed UI labels only, never your accounts, paths, or figures. And Mac&nbsp;⇄&nbsp;Windows sync stays 100% serverless through your own iCloud, OneDrive, Google Drive, or private GitHub repo.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><svg class="sun" viewBox="-60 -60 120 120"><circle r="27"/><path d="M0-40v-14M0 40v14M40 0h14M-40 0h-14M28-28l10-10M-28 28l-10 10M28 28l10 10M-28-28l-10-10"/></svg><svg class="moon" viewBox="-60 -60 120 120"><path d="M14-34A36 36 0 1 0 34 14A30 30 0 0 1 14-34Z"/></svg><i class="film desks"></i><i class="film desks"></i><canvas></canvas><i class="film folder"></i><p class="tally">Mac <b>0</b></p><p class="tally">Windows <b>0</b></p><p class="tally sum"><b>0</b></p><p class="taskbar"><i></i><span><img src="images/meter/codex.svg" width="20" height="20" alt="">31%</span><span><img src="images/meter/claude.svg" width="20" height="20" alt="">58%</span></p></div>
+                <div class="picture" aria-hidden="true"><svg class="sun" viewBox="-60 -60 120 120"><circle r="27"/><path d="M0-40v-14M0 40v14M40 0h14M-40 0h-14M28-28l10-10M-28 28l-10 10M28 28l10 10M-28-28l-10-10"/></svg><svg class="moon" viewBox="-60 -60 120 120"><path d="M14-34A36 36 0 1 0 34 14A30 30 0 0 1 14-34Z"/></svg><i class="film desks"></i><i class="film desks"></i><canvas></canvas><i class="film folder"></i><p class="tag">Mac <b>0</b></p><p class="tag">Windows <b>0</b></p><p class="tag"><b>0</b></p></div>
             </div>
         </section>
 
-        <section class="scene side" data-scene="private">
+        <section class="scene mid" data-scene="quiet" data-tall="2">
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_pri_t">It keeps the numbers, not your words</h2>
-                        <p data-i18n="u_pri_p">These tools write logs on your computer anyway. Argus takes the time, the model and the token counts from them. What was said is never saved, and the ledger stays with you.</p>
+                        <h3 data-i18n="u_5_d">Engineered to disappear from your battery graph</h3>
+                        <p data-i18n="u_5_d_p">An ambient light ring is only calm if it never wakes the CPU. Each state’s filament and glow are pre-rendered once in linear Display P3 at 4× density with subtle film-grain dithering, then faded purely on Core Animation—zero SwiftUI redraws, zero endless layers when idle, and a display-linked spring that stops ticking the instant it settles.</p>
                     </div>
                 </div>
-                <div class="picture" aria-hidden="true"><div class="log"></div></div>
-            </div>
-        </section>
-
-        <section class="scene mid" data-scene="reset">
-            <div class="hold">
-                <div class="texts">
-                    <div class="words">
-                        <h2 data-i18n="u_res_t">You sleep, it waits up for the reset</h2>
-                        <p data-i18n="u_res_p">Now and then, Codex resets everybody’s quota early, usually with no more than a post on X. One Reset looks out for the post and counts down to the deadline. If you like, it sends you a notification.</p>
-                    </div>
-                </div>
-                <div class="picture" aria-hidden="true"><svg class="lamp" viewBox="0 0 360 760"><path class="glow" d="M166 146H282L392 748H56Z"/><path d="M76 748V180C76 76 122 36 196 36Q224 36 224 64M26 752H128"/><path class="shade" d="M204 64H244L282 146H166Z"/></svg><i class="film bed"></i><div class="notice"><svg viewBox="0 0 240 240"></svg><p><small></small><b></b><span><img src="images/meter/codex.svg" width="16" height="16" alt="">Codex</span></p></div></div>
+                <div class="picture"><canvas aria-hidden="true"></canvas><dl><div><dt data-i18n="u_5_n1">Idle CPU (Apple M1 Pro)</dt><dd>0.0416%</dd></div><div><dt data-i18n="u_5_n2">Idle power draw</dt><dd>0.737 mW</dd></div><div><dt data-i18n="u_5_n3">Resident memory</dt><dd>59.6 MiB</dd></div><div><dt data-i18n="u_5_n4">Contrast over pure white docs</dt><dd>≥ 4.5:1</dd></div><div><dt data-i18n="u_5_n5">Automated SwiftUI &amp; TypeScript tests</dt><dd>292+</dd></div></dl></div>
             </div>
         </section>
 
@@ -144,12 +238,12 @@
             <div class="hold">
                 <div class="texts">
                     <div class="words">
-                        <h2 data-i18n="u_end_t">The next refactor. Whose turn is it?</h2>
-                        <p data-i18n="u_end_p">Look up. For Mac and Windows, free and open source.</p>
-                        <p class="link"><a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.8.0/Argus-AI-Usage-1.8.0-macOS-arm64.dmg" data-i18n="u_mac">Download for Mac</a> <a href="https://github.com/ws0325/argus-ai-usage/releases/download/v1.8.0/Argus-AI-Usage-1.8.0-Windows-x64.exe" data-i18n="u_pc">Download for Windows</a> <a href="https://github.com/ws0325/argus-ai-usage" target="_blank" rel="noopener" data-i18n="a_github">View on GitHub</a></p>
+                        <h2 data-i18n="u_end_t">Stop guessing what your AI agents are doing.</h2>
+                        <p data-i18n="u_end_p">Free and open source under GNU AGPL v3. Everything stays on your device.</p>
+                        <p class="link"><a class="get" href="https://github.com/ws0325/quotawink/releases/download/v2.0.0/QuotaWink-2.0.0-macOS-arm64.dmg" data-i18n="u_end_1">Download QuotaWink 2.0.0 (Mac · Apple Silicon)</a> <a href="https://github.com/ws0325/quotawink/releases/download/v1.8.3/Argus-AI-Usage-1.8.3-Windows-x64.exe" data-i18n="u_end_2">Windows x64 (v1.8.3)</a> <a href="https://github.com/ws0325/quotawink" target="_blank" rel="noopener" data-i18n="u_end_3">View on GitHub</a></p>
                     </div>
                 </div>
-                <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film claude"></i><i class="film giver"></i><i class="film job"></i><p class="who">Codex</p><p class="who">Claude Code</p></div>
+                <div class="picture crew" aria-hidden="true"><i class="film codex"></i><i class="film gemini"></i><i class="film claude"></i><i class="film maker"></i><p class="tag">Codex</p><p class="tag">Gemini</p><p class="tag">Claude Code</p></div>
             </div>
         </section>
     </main>
@@ -159,13 +253,17 @@
             <span class="pic"><img src="images/covers/library.webp" alt="" width="1600" height="1200" loading="lazy"><i class="film cover-library"></i></span>
             <span><small data-i18n="next">Next project</small> <b>ARchive</b></span>
         </a>
-        <p data-i18n="u_note">All usage and the announced reset are sample data, priced as of 24&nbsp;December&nbsp;2026. The Mac version needs Apple silicon and macOS&nbsp;14 or later. The installers are not notarized by Apple or signed for Windows, so your system will ask before you open them the first time. The notch interaction was inspired by Eric&nbsp;Park’s CodexIsland. Not affiliated with Anthropic, OpenAI or the other companies named here.</p>
+        <p data-i18n="u_note_1">macOS 14+ (Apple Silicon) · Existing Argus AI Usage history, preferences, and sync configs carry over automatically.</p>
+        <p data-i18n="u_note_2">Unsigned indie build: on first launch on Mac, right-click → Open (or allow in Privacy &amp; Security). On Windows SmartScreen, choose More info → Run anyway.</p>
+        <p data-i18n="u_note_3">Model pricing and FX rates are checked daily against official provider tables and Frankfurter v2. Mac notch interactions were originally inspired by Eric Park’s CodexIsland.</p>
+        <p data-i18n="u_note_4">v2.0.0 · AGPL-3.0. All usage, accounts and reset notices on this page are sample data. CPU, power and memory were measured on a development build with the main window closed. Not affiliated with Anthropic, OpenAI, Google or the other companies named here.</p>
     </footer>
 
     <script src="app.js"></script>
     <script src="works.js"></script>
     <script src="stops.js"></script>
     <script src="scenes.js"></script>
+    <script src="light.js"></script>
     <script src="notch.js"></script>
     <script src="argus.js"></script>
     <script>window.wsReady?.();</script>

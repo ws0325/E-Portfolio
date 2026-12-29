@@ -144,6 +144,7 @@
             body.style.overflowY = '';
             seen = [];
             finger = { y: top(), caught };
+            for (const type of ['touchend', 'touchcancel']) e.target.addEventListener(type, leave, { passive: true }); // what it lies on may be taken out of the page meanwhile, and then the window hears nothing
         }, { passive: true });
         const leave = (e) => {
             if (!finger || e.touches.length) return;
