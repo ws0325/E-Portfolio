@@ -528,8 +528,14 @@ s.shut = () => frame?.contentWindow.document.querySelector('.m-share')?.closest(
                             if (b) box.scrollTo({ top: box.scrollTop + a.top - b.top - Math.max(0, (box.clientHeight - a.height) / 2), behavior: calm.matches ? 'auto' : 'smooth' });
                         };
                         if (!own || beat < 2) return;
-                        after(s, 500, () => slide(beat === 2 ? '.m-stats' : '.m-rhythm'));
-                        if (beat === 3) after(s, 3000, () => { if (awake) return; doc.querySelector('.m-rhythm button')?.click(); after(s, 60, () => [...doc.querySelectorAll('.m-share button')].find((el) => /^(This month|本月)$/.test(el.textContent))?.click()); });
+                        const seek = (what, then, tries = 40) => { // the app may still be putting its page together
+                            if (s.run !== run || awake) return;
+                            const el = what();
+                            if (el) then(el); else if (tries) setTimeout(seek, 120, what, then, tries - 1);
+                        };
+                        const part = beat === 2 ? '.m-stats' : '.m-rhythm', month = () => [...doc.querySelectorAll('.m-share button')].find((el) => /^(This month|本月)$/.test(el.textContent));
+                        after(s, 500, () => seek(() => doc.querySelector(part), () => slide(part)));
+                        if (beat === 3) after(s, 3000, () => seek(() => doc.querySelector('.m-rhythm button'), (el) => { el.click(); seek(month, (b) => b.click()); }));
                     });
                 },
                 gone(s) { awake = false; s.been = false; s.shut(); win.classList.remove('is-on'); },
